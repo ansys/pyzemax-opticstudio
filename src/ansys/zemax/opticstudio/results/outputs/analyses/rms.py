@@ -223,7 +223,7 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : pint.Quantity
             The array containing the relevant data, as outlined above.
 
         Raises
@@ -278,7 +278,7 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : pint.Quantity
             The array containing the relevant data, as outlined above. If the output does
             not hold data corresponding to `key`, then `None` will be returned instead.
         """
@@ -351,7 +351,7 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -387,10 +387,10 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
@@ -488,7 +488,7 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : pint.Quantity
             The array containing the relevant data, as outlined above.
 
         Raises
@@ -601,7 +601,7 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : pint.Quantity
             The array containing the relevant data, as outlined above. If the output does
             not hold data corresponding to `key`, then `None` will be returned instead.
         """
@@ -667,7 +667,7 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -703,10 +703,10 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
@@ -1099,7 +1099,7 @@ class RmsFieldMapOutput(AnalysisOutput[RmsFieldMapExecMetadata]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -1139,10 +1139,10 @@ class RmsFieldMapOutput(AnalysisOutput[RmsFieldMapExecMetadata]):
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes` | :class:`mpl_toolkits.mplot3d.Axes3D`
+        ax : :class:`matplotlib.axes.Axes` | :class:`mpl_toolkits.mplot3d.Axes3D`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes

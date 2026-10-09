@@ -860,7 +860,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
         Returns
         -------
-        tilts : :class:`pint.Quantity`[:class:`~numpy.ndarray`]
+        tilts : pint.Quantity
             The set of tilt angles (tx, ty, tz) in degrees.
         """
         if not isinstance(R, np.ndarray):

@@ -1486,7 +1486,7 @@ class Surface(Component[T_SurfData], abc.ABC):
 
         Returns
         -------
-        Z : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        Z : pint.Quantity
             A quantity with a :class:`numpy.ndarray` magnitude of shape ``(nx, ny)``, in lens units.
         """
         if nx <= 0 or ny <= 0:

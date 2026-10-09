@@ -620,7 +620,7 @@ class DetectorColorObject(BaseDetectorRectangleObject[DetectorColorObjectData]):
 
         Returns
         -------
-        out : :class:`numpy.ndarray` | :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : :class:`numpy.ndarray` | pint.Quantity
             A numpy array containing the requested color data from the detector.
         """
 
@@ -700,7 +700,7 @@ class DetectorColorObject(BaseDetectorRectangleObject[DetectorColorObjectData]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -748,7 +748,7 @@ class DetectorColorObject(BaseDetectorRectangleObject[DetectorColorObjectData]):
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
         ax : Sequence[:class:`matplotlib.axes.Axes`]

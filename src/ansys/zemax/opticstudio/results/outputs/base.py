@@ -360,7 +360,7 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -385,10 +385,10 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         logger.error("Output class %s has no plotting functionality defined.", type(self).__name__)

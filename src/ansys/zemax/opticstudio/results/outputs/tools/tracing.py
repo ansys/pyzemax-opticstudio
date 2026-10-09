@@ -156,7 +156,7 @@ class StructuredRaySegmentArray(  # pyright: ignore[reportGeneralTypeIssues]
 
         Returns
         -------
-        :class:`.StructuredRaySegmentArray` | :class:`pint.Quantity`[:class:`numpy.ndarray`] | :class:`numpy.ndarray`
+        :class:`.StructuredRaySegmentArray` | pint.Quantity | :class:`numpy.ndarray`
             The data corresponding to the specified key.
         """
         x = super().__getitem__(key)

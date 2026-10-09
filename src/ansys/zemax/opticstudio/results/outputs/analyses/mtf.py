@@ -143,7 +143,7 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : pint.Quantity
             The array(s) containing the relevant data, as outlined above.
 
         Raises
@@ -337,7 +337,7 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : pint.Quantity
             The array(s) containing the relevant data, as outlined above. If no data is found for
             the given key, then None is returned.
         """
@@ -427,7 +427,7 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -473,10 +473,10 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
@@ -631,7 +631,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : pint.Quantity
             The array(s) containing the relevant data, as outlined above.
 
         Raises
@@ -808,7 +808,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : pint.Quantity
             The array(s) containing the relevant data, as outlined above. If no data is found for
             the given key, then None is returned.
         """
@@ -896,7 +896,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -942,10 +942,10 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
@@ -1138,7 +1138,7 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : pint.Quantity
             The array(s) containing the relevant data, as outlined above.
         """
         if key is None:
@@ -1351,7 +1351,7 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`] | None
+        out : pint.Quantity | None
             The array(s) containing the relevant data, as outlined above. If the output does
             not hold data corresponding to `key`, then `None` will be returned instead.
         """
@@ -1423,7 +1423,7 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -1469,10 +1469,10 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
@@ -1593,7 +1593,7 @@ class FftMtfOutput(BaseMtfOutput[FftMtfExecMetadata]):
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : pint.Quantity
             The array(s) containing the relevant data, as outlined above.
 
         Raises

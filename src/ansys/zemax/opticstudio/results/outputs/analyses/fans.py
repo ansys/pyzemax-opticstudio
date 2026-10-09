@@ -147,7 +147,7 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
 
         Returns
         -------
-        data : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        data : pint.Quantity
             The requested data array(s) with appropriate units. If the key is a :class:`.Field` or :class:`.Wavelength`
             object then then returned array will be a structured array containing all data columns for the given field
             or wavelength, respectively.
@@ -274,7 +274,7 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
 
         Returns
         -------
-        data : :class:`pint.Quantity`[:class:`numpy.ndarray`] | None
+        data : pint.Quantity | None
             The requested data array(s) with appropriate units. If the key is a :class:`.Field` or :class:`.Wavelength`
             object then then returned array will be a structured array containing all data columns for the given field
             or wavelength, respectively.
@@ -440,7 +440,7 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -476,7 +476,7 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
         axes : :class:`matplotlib.axes.Axes` | Sequence[:class:`matplotlib.axes.Axes`]
@@ -1021,7 +1021,7 @@ class FullFieldAberrationOutput(AnalysisOutput[FullFieldAberrationExecMetadata])
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -1067,10 +1067,10 @@ class FullFieldAberrationOutput(AnalysisOutput[FullFieldAberrationExecMetadata])
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes` | :class:`mpl_toolkits.mplot3d.Axes3D`
+        ax : :class:`matplotlib.axes.Axes` | :class:`mpl_toolkits.mplot3d.Axes3D`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes

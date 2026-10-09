@@ -164,7 +164,7 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : pint.Quantity
             The requested data series.
         """
         if isinstance(key, str):
@@ -277,7 +277,7 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`] | None
+        out : pint.Quantity | None
             The requested data series, or None if the key is not found.
         """
         try:
@@ -329,7 +329,7 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -370,10 +370,10 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes

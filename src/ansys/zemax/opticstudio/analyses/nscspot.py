@@ -289,7 +289,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
 
             Default: None
 
-        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
+        surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
             Object face to analyse.
 
             This can be given as:
@@ -469,7 +469,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
+        surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
             Object face to analyse.
 
             This can be given as:
@@ -596,7 +596,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
+        surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
             Object face to analyse.
 
             This can be given as:

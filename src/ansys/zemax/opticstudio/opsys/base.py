@@ -708,7 +708,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         rot : :class:`numpy.ndarray`
             The 3x3 rotation matrix.
 
-        off : :class:`pint.Quantity`[:class:`~numpy.ndarray`]
+        off : pint.Quantity
             The 3x1 offset vector as a Quantity.
 
         Raises

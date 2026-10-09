@@ -46,7 +46,7 @@ def add_logo_to_figure(fig: "Figure", **kwargs: Any) -> Optional["FigureImage"]:
 
     Parameters
     ----------
-    fig : :class:`matplotlib.Figure`
+    fig : :class:`matplotlib.figure.Figure`
         A handle to a figure object.
 
     kwargs : Keyword Arguments
@@ -1013,7 +1013,7 @@ def get_fig_ax(
 
     Parameters
     ----------
-    fig : :class:`matplotlib.Figure`
+    fig : :class:`matplotlib.figure.Figure`
         A pre-existing figure. The current Axes of this figure will
         be used.
 
@@ -1024,10 +1024,10 @@ def get_fig_ax(
 
     Returns
     -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding current axes object.
     """
     from matplotlib.figure import Figure
@@ -1066,7 +1066,7 @@ def get_fig_ax3d(fig: Optional["Figure"] = None) -> tuple["Figure", "Axes3D"]:
 
     Parameters
     ----------
-    fig : :class:`matplotlib.Figure`
+    fig : :class:`matplotlib.figure.Figure`
         A pre-existing figure. The current Axes3D of this figure will
         be used (or replaced with a new Axes3D if not in 3D projection).
 
@@ -1074,7 +1074,7 @@ def get_fig_ax3d(fig: Optional["Figure"] = None) -> tuple["Figure", "Axes3D"]:
 
     Returns
     -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
         ax : :class:`matplotlib.Axes3D`

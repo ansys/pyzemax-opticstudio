@@ -107,7 +107,7 @@ class FieldCurvatureResults(_StateBasedSerializationMixin):
 
         Returns
         -------
-        data : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        data : pint.Quantity
             The curvature data for the specified wavelength.
 
         Raises
@@ -173,7 +173,7 @@ class FieldCurvatureResults(_StateBasedSerializationMixin):
 
         Returns
         -------
-        data : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        data : pint.Quantity
             The curvature data for the specified wavelength. If curvature data for the specified wavelength
             is not found, returns None.
         """
@@ -197,7 +197,7 @@ class FieldCurvatureResults(_StateBasedSerializationMixin):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -233,10 +233,10 @@ class FieldCurvatureResults(_StateBasedSerializationMixin):
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
@@ -320,7 +320,7 @@ class DistortionResults(_StateBasedSerializationMixin):
 
         Returns
         -------
-        data : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        data : pint.Quantity
             The distortion data for the specified wavelength.
 
         Raises
@@ -381,7 +381,7 @@ class DistortionResults(_StateBasedSerializationMixin):
 
         Returns
         -------
-        data : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        data : pint.Quantity
             The distortion data for the specified wavelength. If distortion data for the specified wavelength
             is not found, returns None.
         """
@@ -405,7 +405,7 @@ class DistortionResults(_StateBasedSerializationMixin):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -441,10 +441,10 @@ class DistortionResults(_StateBasedSerializationMixin):
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
@@ -618,7 +618,7 @@ class FieldCurvatureAndDistortionOutput(AnalysisOutput[FieldCurvatureAndDistorti
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -654,7 +654,7 @@ class FieldCurvatureAndDistortionOutput(AnalysisOutput[FieldCurvatureAndDistorti
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
         axes : tuple[:class:`matplotlib.axes.Axes`, :class:`matplotlib.axes.Axes`]

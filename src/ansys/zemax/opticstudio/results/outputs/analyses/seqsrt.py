@@ -184,7 +184,7 @@ class StructuredSingleRayTraceRayData(Generic[T_Segment], np.ndarray):  # pyrigh
         Returns
         -------
         :class:`.BaseSingleRayTraceRaySegment` | :class:`.StructuredSingleRayTraceRayData`
-            | :class:`pint.Quantity`[:class:`numpy.ndarray`] | :class:`numpy.ndarray`
+            | pint.Quantity | :class:`numpy.ndarray`
             The ray segment or array corresponding to the specified key.
         """
         x = super().__getitem__(key)
@@ -629,7 +629,7 @@ class SingleRayTraceOutput(AnalysisOutput[SingleRayTraceExecMetadata]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -665,10 +665,10 @@ class SingleRayTraceOutput(AnalysisOutput[SingleRayTraceExecMetadata]):
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes3D` | :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.Axes3D` | :class:`matplotlib.axes.Axes`
             The corresponding axes object.
         """
         from matplotlib.axes import Axes

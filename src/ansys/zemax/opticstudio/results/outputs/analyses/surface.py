@@ -292,7 +292,7 @@ class BaseSurfaceOutput(AnalysisOutput[T_SurfaceExecMetaData]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -332,10 +332,10 @@ class BaseSurfaceOutput(AnalysisOutput[T_SurfaceExecMetaData]):
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes` | :class:`mpl_toolkits.mplot3d.Axes3D`
+        ax : :class:`matplotlib.axes.Axes` | :class:`mpl_toolkits.mplot3d.Axes3D`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
@@ -590,7 +590,7 @@ class BaseCrossOutput(AnalysisOutput[T_SurfaceCrossExecMetaData]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -630,10 +630,10 @@ class BaseCrossOutput(AnalysisOutput[T_SurfaceCrossExecMetaData]):
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes` | :class:`mpl_toolkits.mplot3d.Axes3D`
+        ax : :class:`matplotlib.axes.Axes` | :class:`mpl_toolkits.mplot3d.Axes3D`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes

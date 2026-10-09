@@ -307,7 +307,7 @@ class NscQuickFocusTool(Tool):
 
         Parameters
         ----------
-        detector : class:`.NscObject` | str | int | None
+        detector : :class:`.NscObject` | str | int | None
             The detector to optimize. This can be given as an :class:`NscObject` instance, the detector number as an
             integer (corresponding to the object number in the NCE), or the detector name as a str.
 
@@ -422,7 +422,7 @@ class NscQuickFocusTool(Tool):
 
         Parameters
         ----------
-        detector : class:`.NscObject` | str | int | None
+        detector : :class:`.NscObject` | str | int | None
             The detector to optimize. This can be given as an :class:`NscObject` instance, the detector number as an
             integer (corresponding to the object number in the NCE), or the detector name as a str.
 
@@ -502,7 +502,7 @@ class NscQuickFocusTool(Tool):
 
         Parameters
         ----------
-        detector : class:`.NscObject` | str | int | None
+        detector : :class:`.NscObject` | str | int | None
             The detector to optimize. This can be given as an :class:`NscObject` instance, the detector number as an
             integer (corresponding to the object number in the NCE), or the detector name as a str.
 

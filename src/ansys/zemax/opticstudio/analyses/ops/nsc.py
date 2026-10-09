@@ -91,7 +91,7 @@ class NscAnalyses(Analyses):
 
             Default: None
 
-        detector : class:`.NscObject` | str | int | {"auto"}
+        detector : :class:`.NscObject` | str | int | {"auto"}
             Detector to use in the calculation.
 
             This can be given as:
@@ -185,7 +185,7 @@ class NscAnalyses(Analyses):
 
             Default: None
 
-        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
+        surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
             Object face to analyse.
 
             This can be given as:
@@ -344,7 +344,7 @@ class NscAnalyses(Analyses):
 
             Default: None
 
-        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
+        surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
             Object face to analyse.
 
             This can be given as:
@@ -533,7 +533,7 @@ class NscAnalyses(Analyses):
 
             Default: None
 
-        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
+        surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
             Object face to analyse.
 
             This can be given as:
@@ -714,7 +714,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
             Default: None
 
-        detector : class:`.NscObject` | str | int | {"auto"}
+        detector : :class:`.NscObject` | str | int | {"auto"}
             Detector to use in the calculation.
 
             This can be given as:
@@ -789,7 +789,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
             Default: None
 
-        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
+        surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
             Object face to analyse.
 
             This can be given as:
@@ -929,7 +929,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
             Default: None
 
-        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
+        surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
             Object face to analyse.
 
             This can be given as:
@@ -1102,7 +1102,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
             Default: None
 
-        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
+        surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
             Object face to analyse.
 
             This can be given as:

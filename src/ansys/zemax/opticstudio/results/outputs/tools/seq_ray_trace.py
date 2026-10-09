@@ -168,7 +168,7 @@ class StructuredBatchRayTraceData(  # pyright: ignore[reportGeneralTypeIssues]
 
         Returns
         -------
-        :class:`.StructuredBatchRayTraceData` | :class:`pint.Quantity`[:class:`numpy.ndarray`] | :class:`numpy.ndarray`
+        :class:`.StructuredBatchRayTraceData` | pint.Quantity | :class:`numpy.ndarray`
             The data corresponding to the given key.
         """
         x = super().__getitem__(key)
@@ -636,7 +636,7 @@ class StructuredSeqSegmentData(
 
         Returns
         -------
-        :class:`.StructuredSeqSegmentData` | :class:`pint.Quantity`[:class:`numpy.ndarray`] | :class:`numpy.ndarray`
+        :class:`.StructuredSeqSegmentData` | pint.Quantity | :class:`numpy.ndarray`
             The data corresponding to the specified key.
         """
         return super().__getitem__(key)

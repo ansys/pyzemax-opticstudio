@@ -149,7 +149,7 @@ class StructuredGlobalSearchDesignCandidateArray(np.ndarray):
         Returns
         -------
         :class:`.GlobalSearchDesignCandidate` | :class:`.StructuredGlobalSearchDesignCandidateArray`
-            | :class:`pint.Quantity`[:class:`numpy.ndarray`] | :class:`numpy.ndarray`
+            | pint.Quantity | :class:`numpy.ndarray`
             The retrieved item, with appropriate type conversion based on the index.
         """
         x = super().__getitem__(index)

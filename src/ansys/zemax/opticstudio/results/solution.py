@@ -173,7 +173,7 @@ class OutputSolution(Solution):
 
         Returns
         -------
-        figs : list[:class:`matplotlib.Figure`]
+        figs : list[:class:`matplotlib.figure.Figure`]
             The figure objects.
         """
         import matplotlib.pyplot as plt
@@ -560,10 +560,10 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        axes : list[:class:`matplotlib.Axes`]
+        axes : list[:class:`matplotlib.axes.Axes`]
             The corresponding axes object(s).
 
         Raises

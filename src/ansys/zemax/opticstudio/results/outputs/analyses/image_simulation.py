@@ -153,7 +153,7 @@ class ImageSimulationOutput(AnalysisOutput[ImageSimulationExecMetadata]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -183,10 +183,10 @@ class ImageSimulationOutput(AnalysisOutput[ImageSimulationExecMetadata]):
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object.
         """
         from matplotlib.axes import Axes

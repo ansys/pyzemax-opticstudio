@@ -378,7 +378,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
 
             Default: None
 
-        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
+        surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
             Object face to analyse.
 
             This can be given as:
@@ -905,7 +905,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
 
             Default: None
 
-        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
+        surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
             Object face to analyse.
 
             This can be given as:

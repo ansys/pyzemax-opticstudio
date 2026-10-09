@@ -118,7 +118,7 @@ class LateralColorOutput(AnalysisOutput[LateralColorExecMetadata]):
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : pint.Quantity
             The array containing the relevant data, as outlined above.
 
         Raises
@@ -201,7 +201,7 @@ class LateralColorOutput(AnalysisOutput[LateralColorExecMetadata]):
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`] | None
+        out : pint.Quantity | None
             The array containing the relevant data, as outlined above. If the output does
             not hold data corresponding to `key`, then `None` will be returned instead.
         """
@@ -276,7 +276,7 @@ class LateralColorOutput(AnalysisOutput[LateralColorExecMetadata]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -312,10 +312,10 @@ class LateralColorOutput(AnalysisOutput[LateralColorExecMetadata]):
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
@@ -491,7 +491,7 @@ class ChromaticFocalShiftOutput(AnalysisOutput[ChromaticFocalShiftExecMetadata])
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -521,10 +521,10 @@ class ChromaticFocalShiftOutput(AnalysisOutput[ChromaticFocalShiftExecMetadata])
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes

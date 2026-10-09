@@ -97,7 +97,7 @@ class LongitudinalAberrationOutput(AnalysisOutput[LongitudinalAberrationExecMeta
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : pint.Quantity
             The array containing the relevant data, as outlined above.
 
         Raises
@@ -245,7 +245,7 @@ class LongitudinalAberrationOutput(AnalysisOutput[LongitudinalAberrationExecMeta
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -281,10 +281,10 @@ class LongitudinalAberrationOutput(AnalysisOutput[LongitudinalAberrationExecMeta
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes

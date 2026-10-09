@@ -135,7 +135,7 @@ class NscGeometricMtfAnalysis(Analysis[NscGeometricMtfOutput]):
 
             Default: None
 
-        detector : class:`.NscObject` | str | int
+        detector : :class:`.NscObject` | str | int
             Detector to use in the calculation.
 
             This can be given as:
@@ -210,7 +210,7 @@ class NscGeometricMtfAnalysis(Analysis[NscGeometricMtfOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        detector : class:`.NscObject` | str | int
+        detector : :class:`.NscObject` | str | int
             Detector to use in the calculation.
 
             This can be given as:
@@ -270,7 +270,7 @@ class NscGeometricMtfAnalysis(Analysis[NscGeometricMtfOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        detector : class:`.NscObject` | str | int
+        detector : :class:`.NscObject` | str | int
             Detector to use in the calculation.
 
             This can be given as:

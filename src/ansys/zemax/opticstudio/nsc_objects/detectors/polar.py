@@ -380,7 +380,7 @@ class DetectorPolarObject(DetectorObject[DetectorPolarObjectData]):
 
         Returns
         -------
-        out : :class:`numpy.ndarray` | :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : :class:`numpy.ndarray` | pint.Quantity
             A numpy array containing the requested polar data from the detector.
         """
 
@@ -459,7 +459,7 @@ class DetectorPolarObject(DetectorObject[DetectorPolarObjectData]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -507,10 +507,10 @@ class DetectorPolarObject(DetectorObject[DetectorPolarObjectData]):
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : list[:class:`matplotlib.Axes`]
+        ax : list[:class:`matplotlib.axes.Axes`]
             The corresponding axes objects.
         """
         from matplotlib.axes import Axes

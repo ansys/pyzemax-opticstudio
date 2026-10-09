@@ -148,7 +148,7 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
 
         Returns
         -------
-        out : :class:`numpy.ndarray` | :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : :class:`numpy.ndarray` | pint.Quantity
             A 2D numpy array containing the requested coherent data from the detector. If `data_type` is one of
             "amplitude", "power", or "phase", the array will be wrapped as a :class:`pint.Quantity`.
         """
@@ -203,7 +203,7 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : pint.Quantity
             A 2D numpy array, wrapped as a :class:`pint.Quantity`, containing the flux data from the detector.
         """
 
@@ -259,7 +259,7 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -306,10 +306,10 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object.
         """
         from matplotlib.axes import Axes
@@ -373,7 +373,7 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
+        fig : :class:`matplotlib.figure.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -421,10 +421,10 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object.
         """
         from matplotlib.axes import Axes

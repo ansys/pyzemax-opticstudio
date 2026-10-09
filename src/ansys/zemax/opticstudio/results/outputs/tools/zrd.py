@@ -208,7 +208,7 @@ class StructuredZRDSegmentData(StructuredRaySegmentArray[T_Segment, T_ArrayQuant
 
         Returns
         -------
-        :class:`.StructuredZRDSegmentData` | :class:`pint.Quantity`[:class:`numpy.ndarray`] | :class:`numpy.ndarray`
+        :class:`.StructuredZRDSegmentData` | pint.Quantity | :class:`numpy.ndarray`
             The data corresponding to the specified key.
         """
         return super().__getitem__(key)
