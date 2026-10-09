@@ -52,8 +52,6 @@ def get_zos() -> "ZOS":
     ex : RuntimeError
         If a session is not currently active.
     """
-    from .zos import ZOS
-
     if not _SESSION.active:
         raise RuntimeError(
             "The session is currently inactive, there is no ZOS instance to retrieve. Use "
@@ -96,7 +94,7 @@ def launch_zos(
 
     Parameters
     ----------
-    version : Literal["stable", "latest"] | str | Path | :class:`.AZOSVersion`
+    version : {"stable", "latest"} | str | pathlib.Path | :class:`.AZOSVersion`
         An optional override for the Ansys Zemax OpticStudio version to use. The Program
         Files directory will be searched for a corresponding directory with the specified
         version number.
@@ -126,7 +124,7 @@ def launch_zos(
 
         Default: None, such that the default timeout specified in the ZOS-API connection settings will be used.
 
-    load : str | Path | None
+    load : str | pathlib.Path | None
         An optional path to a lens file (``.zmx``) to load immediately after opening the
         application. If the root directory of this path is "Samples", then the corresponding
         file will be automatically loaded from your Zemax/Samples directory.
@@ -204,7 +202,7 @@ def link_zos(
 
     Parameters
     ----------
-    version : Literal["stable", "latest"] | str | Path | :class:`.AZOSVersion`
+    version : {"stable", "latest"} | str | pathlib.Path | :class:`.AZOSVersion`
         An optional override for the Ansys Zemax OpticStudio version to use. The Program
         Files directory will be searched for a corresponding directory with the specified
         version number.
@@ -229,7 +227,7 @@ def link_zos(
 
         Default: "stable", such that the most recent release version of OpticStudio is used.
 
-    load : str | Path | None
+    load : str | pathlib.Path | None
         An optional path to a lens file (``.zmx``) to load immediately after connecting to the
         application. If the root directory of this path is "Samples", then the corresponding
         file will be automatically loaded from your Zemax/Samples directory.
@@ -305,7 +303,7 @@ def where_zos_versions(only: Literal["stable", "pre-release"] | None = None) -> 
 
     Returns
     -------
-    versions : dict[:class:`.AZOSVersion`, Path]
+    versions : dict[:class:`.AZOSVersion`, pathlib.Path]
         The versions of AZOS which are currently installed, with their
         corresponding installation paths.
 

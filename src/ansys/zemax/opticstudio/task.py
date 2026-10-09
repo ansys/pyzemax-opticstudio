@@ -54,7 +54,7 @@ class SettingsView(PrintableBase):
     """View of the settings of a task object."""
 
     def __init__(self, task: "Task", has_interface: bool):
-        """Construct the settings view."""
+        """Initialize the settings view."""
         self.__task = weakref.ref(task)
         self.__has_interface = has_interface
         self.__tmp_cfg_path: Path | None = None
@@ -724,12 +724,12 @@ class SettingsView(PrintableBase):
         """The :class:`.Analysis` or :class:`.Tool` which owns with these settings."""
         return self.__task()  # pyright: ignore[reportReturnType]
 
-    def asdict(self):
+    def asdict(self) -> dict[str, Any]:
         """Make a dict of setting names mapping to their current values.
 
         Returns
         -------
-        d : dict[str]
+        d : dict[str, Any]
             A dict mapping setting names to their values.
         """
         return {name: getattr(self, name) for name in self.names}
@@ -739,7 +739,7 @@ class SettingsView(PrintableBase):
 
         Parameters
         ----------
-        json_file : str | Path
+        json_file : str | pathlib.Path
             The name (possibly including path) of the JSON file to write to.
         """
         json_file = Path(json_file).with_suffix(".json").resolve()
@@ -753,7 +753,7 @@ class SettingsView(PrintableBase):
                 json_file,
             )
 
-    def get(self, name: str, default=None):
+    def get(self, name: str, default=None) -> Any | None:
         """Retrieve the value of the setting with given `name`, or `default` if not found.
 
         Parameters
@@ -781,7 +781,7 @@ class SettingsView(PrintableBase):
 
         Parameters
         ----------
-        json_file : str | Path
+        json_file : str | pathlib.Path
             The name (possibly including path) of the JSON file to read and load settings from.
         """
         with open(Path(json_file).with_suffix(".json").resolve(), mode="r") as fp:
@@ -956,7 +956,7 @@ class ConfigSettingsView(SettingsView):
 
         Parameters
         ----------
-        cfg_file : str | Path
+        cfg_file : str | pathlib.Path
             A settings config file to load settings from.
         """
         cfg_file = Path(cfg_file).with_suffix(".cfg").resolve()
@@ -971,7 +971,7 @@ class ConfigSettingsView(SettingsView):
 
         Parameters
         ----------
-        cfg_file : str | Path
+        cfg_file : str | pathlib.Path
             A settings config file to save the settings to.
         """
         cfg_file = Path(cfg_file).with_suffix(".cfg").resolve()
@@ -1006,7 +1006,7 @@ class ConfigSettingsView(SettingsView):
 
             Default: False
 
-        cfg_file : str | Path
+        cfg_file : str | pathlib.Path
             A settings config file to load settings from.
 
             Default: None
@@ -1040,7 +1040,7 @@ class ConfigSettingsView(SettingsView):
 
             Default: False
 
-        cfg_file : str | Path
+        cfg_file : str | pathlib.Path
             A settings config file to load settings from.
 
             Default: None
@@ -1062,7 +1062,7 @@ class Task(abc.ABC):
     _only_enabled_for: ClassVar[str | None] = None
 
     def __init__(self, opsys: SeqSystem | NscSystem | str | None = None) -> None:
-        """Construct the task."""
+        """Initialize the task."""
         from .launcher import get_zos
 
         opsys = resolve_opsys(opsys)
@@ -1191,9 +1191,17 @@ class Task(abc.ABC):
 
         Parameters
         ----------
-        solution : :class:`.OutputSolution`
+        solution : :class:`.OutputSolution` | None
             A solution object handle to use in this task. If not specified, a new
             solution instance is created and returned.
+
+            Default: None
+
+        name : str | None
+            The name to assign to the solution object if a new one is created. If a solution object is
+            passed, this argument is ignored.
+
+            Default: None, such that the solution object will be named after the task if a new one is created.
 
         Returns
         -------
@@ -1236,7 +1244,7 @@ class Task(abc.ABC):
 
         Parameters
         ----------
-        json_file : str | Path
+        json_file : str | pathlib.Path
             The name (possibly including path) of the JSON file to write to.
         """
         self.settings_view.export_json(json_file)
@@ -1269,7 +1277,7 @@ class Task(abc.ABC):
 
         Parameters
         ----------
-        json_file : str | Path
+        json_file : str | pathlib.Path
             The name (possibly including path) of the JSON file to read and load settings from.
         """
         self.settings_view.import_json(json_file)

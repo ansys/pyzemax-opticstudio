@@ -39,9 +39,19 @@ class Gap(BaseFrozenData):
     """Explicit inter-surface spacing specification for sequential construction."""
 
     thickness: RealQuantityTy
+    """Thickness of the gap."""
 
     def __init__(self, thickness: ConvertableToRealScalarQuantityTy):
-        """Construct the gap specification."""
+        """Initialize the gap specification.
+
+        Parameters
+        ----------
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the gap.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+        """
         object.__setattr__(self, "thickness", lens_quantity(thickness))
 
 
@@ -50,7 +60,9 @@ class BaseCementedLensElementSpec(BaseFrozenData):
     """Base class for cemented lens element specifications for sequential construction."""
 
     surfaces: dict[str, SurfaceData]
+    """Mapping of surface identifiers to their corresponding surface data."""
     stop_surface: str | None
+    """Identifier of the stop surface, if any."""
 
     def __init__(
         self,
@@ -59,7 +71,28 @@ class BaseCementedLensElementSpec(BaseFrozenData):
         inner_thicknesses: tuple[ConvertableToRealScalarQuantityTy, ...] | ConvertableToRealScalarQuantityTy,
         stop_surface: int | None = None,
     ):
-        """Construct the cemented lens element specification."""
+        """Initialize the cemented lens element specification.
+
+        Parameters
+        ----------
+        surfaces : tuple[:class:`.SurfaceData` | tuple[str | None, :class:`.SurfaceData`], ...]
+            The surfaces that make up the cemented lens element. Each surface can be specified
+            either as a :class:`.SurfaceData` instance or as a tuple containing an optional
+            identifier and a :class:`.SurfaceData` instance.
+
+        inner_materials : tuple[str, ...] | str
+            The materials for the inner surfaces between the specified surfaces. If a single
+            string is provided, it will be applied to all inner surfaces.
+
+        inner_thicknesses : tuple[pint.Quantity | float | int | str, ...] | pint.Quantity | float | int | str
+            The thicknesses of the inner surfaces between the specified surfaces. If a single
+            value is provided, it will be applied to all inner surfaces.
+
+        stop_surface : int | None, optional
+            The index of the stop surface, if any.
+
+            Default: None
+        """
         if len(surfaces) < 2:
             raise ValueError("Cemented lens element must have at least two surfaces")
 
@@ -149,7 +182,37 @@ class SingletLensElement(BaseCementedLensElementSpec):
         front_key: str | None = None,
         back_key: str | None = None,
     ):
-        """Construct the lens element specification."""
+        """Initialize the lens element specification.
+
+        Parameters
+        ----------
+        front : :class:`.SurfaceData`
+            The front surface of the singlet lens element.
+
+        back : :class:`.SurfaceData`
+            The back surface of the singlet lens element.
+
+        material : str
+            The material of the lens element.
+
+        center_thickness : pint.Quantity | float | int | str
+            The center thickness of the lens element.
+
+        stop_surface : {"front", "back"} | None
+            The stop surface of the lens element.
+
+            Default: None
+
+        front_key : str | None
+            The identifier for the front surface.
+
+            Default: None
+
+        back_key : str | None
+            The identifier for the back surface.
+
+            Default: None
+        """
         match stop_surface:
             case "front":
                 stop_surf = 0
@@ -185,7 +248,50 @@ class DoubletLensElement(BaseCementedLensElementSpec):
         middle_key: str | None = None,
         back_key: str | None = None,
     ):
-        """Construct the doublet lens element specification."""
+        """Initialize the doublet lens element specification.
+
+        Parameters
+        ----------
+        front : :class:`.SurfaceData`
+            The front surface of the doublet lens element.
+
+        middle : :class:`.SurfaceData`
+            The middle surface of the doublet lens element.
+
+        back : :class:`.SurfaceData`
+            The back surface of the doublet lens element.
+
+        materials : tuple[str, str] | str
+            The materials of the lens element. If a single material is provided, it is applied
+            to both lens elements.
+
+        thicknesses : (
+            tuple[pint.Quantity | float | int | str, pint.Quantity | float | int | str]
+            | pint.Quantity | float | int | str
+        )
+            The thicknesses of the lens element. If a single value is provided, it is applied
+            to both lens elements.
+
+        stop_surface : {"front", "middle", "back"} | None
+            The stop surface of the lens element.
+
+            Default: None
+
+        front_key : str | None
+            The identifier for the front surface.
+
+            Default: None
+
+        middle_key : str | None
+            The identifier for the middle surface.
+
+            Default: None
+
+        back_key : str | None
+            The identifier for the back surface.
+
+            Default: None
+        """
         match stop_surface:
             case "front":
                 stop_surf = 0
@@ -209,13 +315,26 @@ class FlatStopElement(BaseFrozenData):
     """Flat stop element specification for sequential construction."""
 
     data: StandardData
+    """Flat stop element data as a Standard surface."""
 
     def __init__(
         self,
         clear_sdia: ConvertableToRealScalarQuantityTy,
         mech_sdia: ConvertableToRealScalarQuantityTy | None = None,
     ):
-        """Construct the flat stop element specification."""
+        """Initialize the flat stop element specification.
+
+        Parameters
+        ----------
+        clear_sdia : pint.Quantity | float | int | str
+            The clear stop diameter of the flat stop element.
+
+        mech_sdia : pint.Quantity | float | int | str | None
+            The mechanical stop diameter of the flat stop element. If not provided, it defaults
+            to the value of `clear_sdia`.
+
+            Default: None
+        """
         if mech_sdia is None:
             mech_sdia = clear_sdia
         object.__setattr__(self, "data", StandardData(clear_sdia=clear_sdia, mech_sdia=mech_sdia))

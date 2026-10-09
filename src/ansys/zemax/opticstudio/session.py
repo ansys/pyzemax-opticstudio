@@ -56,8 +56,11 @@ class SessionMetadata(BaseFrozenData):
     """Meta-data associated with the PyZemax session."""
 
     platform_version: str
+    """Platform version of the running environment."""
     python_version: Version
+    """Python version of the running environment."""
     pyzemax_version: Version
+    """PyZemax version of the running environment."""
 
     _name_formatter = {
         **BaseFrozenData._name_formatter,

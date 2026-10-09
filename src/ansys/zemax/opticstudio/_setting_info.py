@@ -69,6 +69,7 @@ class _SettingInfo:
         )
 
     def raise_if_unsupported(self, name: str):
+        """Raise an exception if this setting is not supported in the current environment."""
         if not self.is_supported:
             msg = f"The setting '{name}' (ZOS-API name: '{self.name}') requires: "
             if self.min_version:

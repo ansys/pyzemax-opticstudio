@@ -119,7 +119,7 @@ def logdetail(logger: logging.Logger, message: str, *args, **kwargs):
     getattr(logger, "detail")(message, *args, **kwargs)
 
 
-def is_jupyter():
+def is_jupyter() -> bool:
     """Check if code is currently executing inside a Jupyter or IPython environment.
 
     Returns
@@ -137,7 +137,13 @@ def is_jupyter():
 
 
 def get_windows_theme() -> Literal["light", "dark"] | None:
-    """Get the current Windows theme (light or dark), if on Windows."""
+    """Get the current Windows theme (light or dark), if on Windows.
+
+    Returns
+    -------
+    theme : {"light", "dark"} | None
+        The current Windows theme, or None if not on Windows.
+    """
     if os.name != "nt":
         return None
 
@@ -296,7 +302,7 @@ def auto_configure(
 
         Default: "stdout"
 
-    log_to_file : Path | str | bool
+    log_to_file : pathlib.Path | str | bool
         Whether to log to a file, with optional specification of the file path.
 
         If this is set to ``True``, then:
@@ -421,7 +427,7 @@ def configure(
 
         Default: False, such that no stream-based logging is set up.
 
-    log_to_file : Path | str | bool
+    log_to_file : pathlib.Path | str | bool
         Whether to log to a file, with optional specification of the file path.
 
         If this is set to ``True``, then:
@@ -632,6 +638,7 @@ def are_nyi_warnings_enabled(value: bool | None = None) -> bool:
         If specified, set the not-yet-implemented warnings enabled flag to this value.
 
         Default: None, such that the value is not changed.
+
     Returns
     -------
     flag : bool
@@ -701,7 +708,7 @@ def temp_log_level(level: int | _TY_LOG_LEVELS, logger_name: str | None = "packa
         Temporary log level to change to. Use a constant from the :mod:`logging` module,
         e.g. ``logging.WARNING``, or a string corresponding to one of these (e.g. "WARNING").
 
-    logger_name : str
+    logger_name : str | None
         Name of the logger to change.
 
         If set to `None`, then the root logger will be used.
@@ -733,7 +740,7 @@ def tighten_log_level(level: int | _TY_LOG_LEVELS, logger_name: str | None = "pa
         Temporary log level to change to. Use a constant from the :mod:`logging` module,
         e.g. ``logging.WARNING``, or a string corresponding to one of these (e.g. "WARNING").
 
-    logger_name : str
+    logger_name : str | None
         Name of the logger to change.
 
         If set to `None`, then the root logger will be used.
@@ -763,7 +770,7 @@ def suppress_logs(logger_name: str | None = "package"):
 
     Parameters
     ----------
-    logger_name : str
+    logger_name : str | None
         Name of the logger to suppress.
 
         If set to `None`, then the root logger will be used.

@@ -49,12 +49,19 @@ class ZOSApplicationMetadata(BaseFrozenData):
     """Meta-data associated with an OpticStudio application instance."""
 
     zos_version: AZOSVersion
+    """The version of the OpticStudio application."""
     zos_license: LicenseType
+    """The license type of the OpticStudio application."""
     instance_id: int
+    """The instance ID of the OpticStudio application."""
     is_subscription: bool
+    """Indicates whether the OpticStudio application is using a subscription license."""
     expiration_date: date
+    """The expiration date of the OpticStudio application's license."""
     program_dir: Path
+    """The program directory of the OpticStudio application."""
     data_dir: Path
+    """The data directory of the OpticStudio application."""
 
     _name_formatter = {
         **BaseFrozenData._name_formatter,
@@ -85,7 +92,7 @@ class ZOS(PrintableBase):
     """
 
     def __init__(self, TheApplication: Any, version: AZOSVersion):
-        """Construct the ZOS instance."""
+        """Initialize the ZOS instance."""
         self.__TheApplication: Any = TheApplication
         App = self.TheApplication
         version_str = f"{App.ZOSMajorVersion}R{App.ZOSMinorVersion}.{App.ZOSSPVersion:0>2d}"
@@ -379,7 +386,7 @@ class ZOS(PrintableBase):
 
         Parameters
         ----------
-        filename : str | Path
+        filename : str | pathlib.Path
             The name of the lens file (if in current working directory), or path to it. This
             path can include directories in either Windows or *nix form.
 
@@ -396,6 +403,11 @@ class ZOS(PrintableBase):
             If True, any analyses present in the loaded file will be closed immediately after loading.
 
             Default: False.
+
+        Returns
+        -------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem`
+            The loaded optical system, which will be the same object as the parameter `opsys`.
 
         Raises
         ------
@@ -481,7 +493,7 @@ class ZOS(PrintableBase):
 
         Parameters
         ----------
-        filename : str | Path
+        filename : str | pathlib.Path
             The name (including relative path) to the sample file to load.
 
         opsys : str | int | :class:`.SeqSystem` | :class:`.NscSystem`
@@ -493,8 +505,13 @@ class ZOS(PrintableBase):
 
             Default: None, such that :attr:`.ZOS.primary_system` will be used.
 
-        kwargs : dict
+        kwargs : Keyword Arguments
             Additional keyword arguments to pass to :meth:`.ZOS.load`.
+
+        Returns
+        -------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem`
+            The loaded optical system, which will be the same object as the parameter `opsys`.
 
         Raises
         ------
@@ -527,7 +544,7 @@ class ZOS(PrintableBase):
 
         Parameters
         ----------
-        filename : str | Path
+        filename : str | pathlib.Path
             The name (including relative path) to the sample file to load.
 
         opsys : str | int | :class:`.SeqSystem`
@@ -539,8 +556,13 @@ class ZOS(PrintableBase):
 
             Default: None, such that :attr:`.ZOS.primary_system` will be used.
 
-        kwargs : dict
+        kwargs : Keyword Arguments
             Additional keyword arguments to pass to :meth:`.ZOS.load`.
+
+        Returns
+        -------
+        opsys : :class:`.SeqSystem`
+            The loaded optical system, which will be the same object as the parameter `opsys`.
 
         Raises
         ------
@@ -569,7 +591,7 @@ class ZOS(PrintableBase):
 
         Parameters
         ----------
-        filename : str | Path
+        filename : str | pathlib.Path
             The name (including relative path) to the sample file to load.
 
         opsys : str | int | :class:`.NscSystem`
@@ -581,8 +603,13 @@ class ZOS(PrintableBase):
 
             Default: None, such that :attr:`.ZOS.primary_system` will be used.
 
-        kwargs : dict
+        kwargs : Keyword Arguments
             Additional keyword arguments to pass to :meth:`.ZOS.load`.
+
+        Returns
+        -------
+        opsys : :class:`.NscSystem`
+            The loaded optical system, which will be the same object as the parameter `opsys`.
 
         Raises
         ------
@@ -611,7 +638,7 @@ class ZOS(PrintableBase):
 
         Parameters
         ----------
-        filename : str | Path
+        filename : str | pathlib.Path
             The name of the lens file (if in current working directory), or path to it. This
             path can include directories in either Windows or *nix form.
 
@@ -679,14 +706,14 @@ class ZOS(PrintableBase):
 
         Parameters
         ----------
-        filename : str | Path
+        filename : str | pathlib.Path
             The name (including relative path) to the sample file to load.
 
         name : str
             Name to assign to the optical system. This will allow you to retrieve
             the system from this class via :meth:`.ZOS.get_system`.
 
-        kwargs : dict
+        kwargs : Keyword Arguments
             Additional keyword arguments to pass to :meth:`.ZOS.load_new_system`.
 
         Returns
@@ -709,7 +736,7 @@ class ZOS(PrintableBase):
 
         Parameters
         ----------
-        mode : Literal["seq", "nsc"]
+        mode : {"seq", "nsc"}
             The system type mode.
 
         name : str
@@ -787,7 +814,7 @@ class ZOS(PrintableBase):
 
             Default: None, such that :attr:`.ZOS.primary_system` will be used.
 
-        mode : Literal["seq", "nsc"]
+        mode : {"seq", "nsc"} | None
             The system type mode to reset to.
 
             Default: None, such that current mode of `opsys` is used.

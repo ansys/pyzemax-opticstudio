@@ -100,7 +100,7 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], _NoNewAt
 
         self.__temp_params_changed: set["Parameter"] | None = None
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Make a string representation of this model-dependent object, including its type name, name, and data."""
         return f"{self.type_name} of {self.name}:\n" + indent(self.getdata())
 
@@ -197,7 +197,7 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], _NoNewAt
 
         Parameters
         ----------
-        shallow : bool, optional
+        shallow : bool
             If True, only yield parameters directly associated with this component, and not any
             parameters associated with sub-components.
 
@@ -219,7 +219,7 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], _NoNewAt
 
         Parameters
         ----------
-        shallow : bool, optional
+        shallow : bool
             If True, only yield parameters directly associated with this component, and not any
             parameters associated with sub-components.
 
@@ -241,7 +241,7 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], _NoNewAt
 
         Parameters
         ----------
-        shallow : bool, optional
+        shallow : bool
             If True, only yield parameters directly associated with this component, and not any
             parameters associated with sub-components.
 
@@ -263,7 +263,7 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], _NoNewAt
 
         Parameters
         ----------
-        shallow : bool, optional
+        shallow : bool
             If True, only yield parameters directly associated with this component, and not any
             parameters associated with sub-components.
 
