@@ -19,7 +19,7 @@
 from itertools import chain
 import logging
 import numbers
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Generator
 import weakref
 
 from ..utilities.misc import PrintableBase, get_key
@@ -36,11 +36,11 @@ class MaterialCatalog:
     """A single catalog of materials."""
 
     def __init__(self, name: str, owner):
-        """Construct the catalog."""
+        """Initialize the catalog."""
         self.__name = name
         self.__owner = weakref.ref(owner)
 
-    def __getitem__(self, index: int):
+    def __getitem__(self, index: int) -> str:
         """Get the material at the specified integral `index`.
 
         Parameters
@@ -66,12 +66,12 @@ class MaterialCatalog:
         """Check if this catalog contains the specified `material`."""
         return material in self.materials
 
-    def __iter__(self):
+    def __iter__(self) -> Generator[str, None, None]:
         """Enable iterator support via a generator over all material names."""
         for mat in self.materials:
             yield mat
 
-    def __reversed__(self):
+    def __reversed__(self) -> Generator[str, None, None]:
         """Enable iterator support via a generator over all material names in reverse order."""
         for mat in reversed(self.materials):
             yield mat
@@ -101,7 +101,7 @@ class MaterialCatalog:
         return self.__owner()  # pyright: ignore[reportReturnType]
 
     @property
-    def materials(self) -> tuple[str]:
+    def materials(self) -> tuple[str, ...]:
         """Get a tuple of all the material names defined in the catalog."""
         return tuple(self.owner.TheMaterialCatalogs.GetMaterialsInCatalog(self.name))
 
@@ -153,12 +153,28 @@ class MaterialCatalogs(PrintableBase):
     """System material catalog data."""
 
     def __init__(self, TheMaterialCatalogs, owner: "SystemData"):
-        """Construct from the underlying material catalogs data object."""
+        """Initialize from the underlying material catalogs data object."""
         self.__TheMaterialCatalogs = TheMaterialCatalogs
         self.__owner = weakref.ref(owner)
 
     def __getitem__(self, key: str) -> MaterialCatalog:
-        """Retrieve a :class:`.MaterialCatalog` by name."""
+        """Retrieve a :class:`.MaterialCatalog` by name.
+
+        Parameters
+        ----------
+        key : str
+            The name of the material catalog to retrieve.
+
+        Returns
+        -------
+        catalog : :class:`.MaterialCatalog`
+            The material catalog with the specified name.
+
+        Raises
+        ------
+        KeyError
+            If no catalog with the specified name exists.
+        """
         return self.active.get(key) or self.available[key]
 
     def __str__(self) -> str:
@@ -169,7 +185,7 @@ class MaterialCatalogs(PrintableBase):
     Number Active    : {len(active)}
     Active Catalogs  : {', '.join(active)}"""
 
-    def _ipython_key_completions_(self):
+    def _ipython_key_completions_(self) -> tuple[str, ...]:
         return self.available_names
 
     @property
@@ -184,7 +200,7 @@ class MaterialCatalogs(PrintableBase):
         }
 
     @property
-    def active_names(self) -> tuple[str]:
+    def active_names(self) -> tuple[str, ...]:
         """Get the names of catalogs which are active (in use)."""
         return tuple(name for name in self.TheMaterialCatalogs.GetCatalogsInUse() if name)
 
@@ -194,7 +210,7 @@ class MaterialCatalogs(PrintableBase):
         return {name: MaterialCatalog(name, self) for name in self.TheMaterialCatalogs.GetAvailableCatalogs() if name}
 
     @property
-    def available_names(self) -> tuple[str]:
+    def available_names(self) -> tuple[str, ...]:
         """Get the names of all catalogs which can be used."""
         return tuple(name for name in self.TheMaterialCatalogs.GetAvailableCatalogs() if name)
 
@@ -208,7 +224,7 @@ class MaterialCatalogs(PrintableBase):
         }
 
     @property
-    def inactive_names(self) -> tuple[str]:
+    def inactive_names(self) -> tuple[str, ...]:
         """Get the names of catalogs which are inactive (not in use)."""
         return tuple(
             name
@@ -275,7 +291,7 @@ class MaterialCatalogs(PrintableBase):
 
         Returns
         -------
-        catalog : :class:`.MaterialCatalog`
+        catalog : :class:`.MaterialCatalog` | None
             The first catalog which contains the material, or `None` if none found.
         """
         catalogs = self.active if active_only else self.available
@@ -291,7 +307,7 @@ class MaterialCatalogs(PrintableBase):
 
         Returns
         -------
-        catalog : :class:`.MaterialCatalog`
+        catalog : :class:`.MaterialCatalog` | None
             The catalog with the specified name, or `None` if not found.
         """
         try:
@@ -300,7 +316,13 @@ class MaterialCatalogs(PrintableBase):
             return default
 
     def get_available_materials(self) -> chain[str]:
-        """Get an iterator over the names of all materials in active catalogs."""
+        """Get an iterator over the names of all materials in active catalogs.
+
+        Returns
+        -------
+        materials : chain[str]
+            An iterator over the names of all materials in active catalogs.
+        """
         return chain.from_iterable(self.active.values())
 
     def replace(self, old_catalog: str, new_catalog: str):

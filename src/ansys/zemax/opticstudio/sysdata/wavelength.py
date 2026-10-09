@@ -30,7 +30,7 @@ from ..editor_row_base import EditorRowBase, EditorRowData
 from ..env import _TRACE_LOG_LEVEL, logtrace, temp_action_system_status_log_verbosity
 from ..parameter.base import _ParameterInfo
 from ..parameter.waves import SystemWavelengthParameter, SystemWavelengthWeightParameter
-from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy, StructArrayTy
 from ..utilities.misc import PrintableBase, classproperty
 from ..utilities.net import get_zosapi_symbol, raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
@@ -79,7 +79,9 @@ class WavelengthData(EditorRowData):
     """Frozen data associated with a system :class:`.Wavelength` object."""
 
     wavelength: RealQuantityTy
+    """The wavelength value."""
     weight: float
+    """The weight of the wavelength."""
 
     @property
     def description(self) -> str:
@@ -103,7 +105,7 @@ class Wavelength(EditorRowBase[WavelengthData, "SystemWavelengths"]):
     }
 
     @property
-    def _special_str(self):
+    def _special_str(self) -> str:
         if self.is_primary:
             return " (PRIMARY)"
         if not self.is_active:
@@ -148,7 +150,13 @@ class Wavelength(EditorRowBase[WavelengthData, "SystemWavelengths"]):
         return self.TheRow
 
     def make_primary(self) -> bool:
-        """Set this wavelength as the primary one."""
+        """Set this wavelength as the primary one.
+
+        Returns
+        -------
+        bool
+            True if the wavelength was successfully set as primary, False otherwise.
+        """
         opsys_name = get_owning_opsys(self).name
         if self.is_primary:
             logger.warning(
@@ -180,7 +188,7 @@ class SystemWavelengths(PrintableBase):
     __reserved_wave_names = ("all", "primary", "poly")
 
     def __init__(self, TheWavelengths, owner: "SystemData"):
-        """Construct the system wavelengths wrapper."""
+        """Initialize the system wavelengths wrapper."""
         self.__TheWavelengths = TheWavelengths
         self.__owner = weakref.ref(owner)
 
@@ -245,7 +253,7 @@ class SystemWavelengths(PrintableBase):
         """Make a string representation of all the wavelength data."""
         return f"Wavelength data, {self.num} wavelengths\n\n" + "\n\n".join(indent(str(wav)) for wav in self)
 
-    def _ipython_key_completions_(self):
+    def _ipython_key_completions_(self) -> tuple[str, ...]:
         return tuple(w.name for w in self) + ("primary",)
 
     @classproperty
@@ -365,15 +373,17 @@ class SystemWavelengths(PrintableBase):
 
         Parameters
         ----------
-        wavelength : float | :class:`pint.Quantity` | str
+        wavelength : :class:`pint.Quantity` | float | int | str
             The wavelength value.
+
+            If a value is specified without units, it is assumed to be in :attr:`.SystemWavelengths.units`.
 
         weight : float
             Optional weight.
 
             Default: 1.0
 
-        key : str
+        key : str | None
             Optional alias / key to assign to the wavelength.
 
             Default: None
@@ -399,12 +409,12 @@ class SystemWavelengths(PrintableBase):
 
         return wave
 
-    def asarray(self, units: str | PlainUnit | None = None, exclude_inactive: bool = False):
+    def asarray(self, units: str | PlainUnit | None = None, exclude_inactive: bool = False) -> StructArrayTy:
         """Make a structured array of all wavelength values with their weights.
 
         Parameters
         ----------
-        units : str | PlainUnit | None
+        units : str | pint.Unit | None
             Units to convert wavelength values to.
 
             Default: None, such that no conversion is performed.
@@ -452,7 +462,7 @@ class SystemWavelengths(PrintableBase):
 
         Returns
         -------
-        wave : :class:`.Wavelength`
+        wave : :class:`.Wavelength` | None
             The wavelength object, or ``None`` if `predicate` was false for all wavelengths.
         """
         if not callable(predicate):
@@ -470,11 +480,15 @@ class SystemWavelengths(PrintableBase):
 
         Parameters
         ----------
-        min_wave : float | :class:`pint.Quantity` | str
+        min_wave : :class:`pint.Quantity` | float | int | str
             Starting wavelength.
 
-        max_wave : float | :class:`pint.Quantity` | str
+            If a value is specified without units, it is assumed to be in :attr:`.SystemWavelengths.units`.
+
+        max_wave : :class:`pint.Quantity` | float | int | str
             Ending wavelength.
+
+            If a value is specified without units, it is assumed to be in :attr:`.SystemWavelengths.units`.
 
         num_steps : int
             Total number of wavelengths, must be one of: (2, 4, 6, 8, 10, 12).
@@ -528,7 +542,7 @@ class SystemWavelengths(PrintableBase):
 
         Returns
         -------
-        wave : :class:`.Wavelength`
+        wave : :class:`.Wavelength` | None
             The wavelength object, or ``None`` if `key` was invalid.
         """
         if callable(key):
@@ -545,6 +559,11 @@ class SystemWavelengths(PrintableBase):
         ----------
         wavelength : :class:`.Wavelength` | str | int
             The wavelength, wavelength name, or number of the wavelength, to remove.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.minimum``)
+                - a string representing the wavelength name (for example, "custom wave name")
+                - an integer wavelength number (1-based indexing)
 
         Returns
         -------
@@ -576,7 +595,48 @@ class SystemWavelengths(PrintableBase):
         return self._remove_wave(wavelength, data)
 
     def select_preset(self, preset: _TY_WAVE_PRESETS) -> bool:
-        """Replace all system wavelengths with a preset definition."""
+        """Replace all system wavelengths with a preset definition.
+
+        Parameters
+        ----------
+        preset : str
+            The preset to apply to the system wavelengths.
+
+            Can be one of the following preset names:
+                - FdC_Visible
+                - Photopic_Bright
+                - Scotopic_Dark
+                - HeNe_0p6328
+                - HeNe_0p5438
+                - Argon_0p4880
+                - Argon_0p5145
+                - NDYAG_1p0641
+                - NDGlass_1p054
+                - CO2_10p60
+                - CrLiSAF_0p840
+                - TiAl203_0p760
+                - Ruby_0p6943
+                - HeCadmium_0p4416
+                - HeCadmium_0p3536
+                - HeCadmium_0p3250
+                - t_1p014
+                - r_0p707
+                - C_0p656
+                - d_0p587
+                - F_0p486
+                - g_0p436
+                - i_0p365
+                - Fp_0p365
+                - e_0p54607
+                - Cp_0p6438469
+                - FpeCp_Visible
+                - THz_193p10
+
+        Returns
+        -------
+        success : bool
+            True if the preset was successfully applied, False otherwise.
+        """
         if preset not in _TY_WAVE_PRESETS.__args__:
             raise ValueError(f"Expected preset to be one of: {_TY_WAVE_PRESETS.__args__}")
 

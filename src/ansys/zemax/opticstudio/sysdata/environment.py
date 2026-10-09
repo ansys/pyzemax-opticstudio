@@ -37,7 +37,7 @@ class SystemEnvironment(PrintableBase):
     """Wrapper for system explorer environment data."""
 
     def __init__(self, TheEnvironment, owner: "SystemData"):
-        """Construct from the underlying `ISDEnvironmentData`."""
+        """Initialize from the underlying `ISDEnvironmentData`."""
         self.__TheEnvironment = TheEnvironment
         self.__owner = weakref.ref(owner)
 

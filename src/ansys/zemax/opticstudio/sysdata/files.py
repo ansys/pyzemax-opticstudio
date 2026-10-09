@@ -36,7 +36,7 @@ class SystemFiles(PrintableBase):
     """Wrapper for system explorer files data."""
 
     def __init__(self, TheFiles, owner: "SystemData"):
-        """Construct from the underlying `SystemFiles`."""
+        """Initialize from the underlying `SystemFiles`."""
         self.__TheFiles = TheFiles
         self.__owner = weakref.ref(owner)
         self.reload_on_set = True
@@ -237,7 +237,7 @@ class SystemFiles(PrintableBase):
 
         Yields
         ------
-        filepath : Path
+        filepath : pathlib.Path
              The path of an available ABg data file.
         """
         for d in self.__get_abg_data_directories():
@@ -249,7 +249,7 @@ class SystemFiles(PrintableBase):
 
         Yields
         ------
-        filepath : Path
+        filepath : pathlib.Path
              The path of an available coating file.
         """
         for d in self.__get_coating_directories():
@@ -261,7 +261,7 @@ class SystemFiles(PrintableBase):
 
         Yields
         ------
-        filepath : Path
+        filepath : pathlib.Path
              The path of an available gradium profile file.
         """
         for d in self.__get_gradium_profile_directories():
@@ -273,7 +273,7 @@ class SystemFiles(PrintableBase):
 
         Yields
         ------
-        filepath : Path
+        filepath : pathlib.Path
              The path of an available scatter profile file.
         """
         for d in self.__get_scatter_profile_directories():

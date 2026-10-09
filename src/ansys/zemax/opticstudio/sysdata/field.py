@@ -41,7 +41,7 @@ from ..parameter.fields import (
     SystemFieldXParameter,
     SystemFieldYParameter,
 )
-from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy, StructArrayTy
 from ..utilities.misc import PrintableBase, classproperty
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
@@ -59,14 +59,23 @@ class FieldData(EditorRowData):
     """Frozen data associated with a system :class:`.Field` object."""
 
     x: RealQuantityTy
+    """The x-coordinate of the field."""
     y: RealQuantityTy
+    """The y-coordinate of the field."""
     weight: float
+    """The weight of the field."""
     vdx: float
+    """The vignetting factor VDX of the field."""
     vdy: float
+    """The vignetting factor VDY of the field."""
     vcx: float
+    """The vignetting factor VCX of the field."""
     vcy: float
+    """The vignetting factor VCY of the field."""
     van: float
+    """The vignetting factor VAN of the field."""
     tan: float
+    """The vignetting factor TAN of the field."""
 
     _name_formatter = {
         **EditorRowData._name_formatter,
@@ -109,7 +118,7 @@ class Field(EditorRowBase[FieldData, "SystemFields"]):
     }
 
     @property
-    def _special_str(self):
+    def _special_str(self) -> str:
         return " (INACTIVE)" if not self.is_active else super()._special_str
 
     @property
@@ -231,7 +240,7 @@ class SystemFields(PrintableBase):
     __reserved_field_names = ("all", "diff_lim")
 
     def __init__(self, TheFields, owner: "SeqSystemData"):
-        """Construct the system fields wrapper."""
+        """Initialize the system fields wrapper."""
         self.__TheFields = TheFields
         self.__owner = weakref.ref(owner)
 
@@ -287,14 +296,14 @@ class SystemFields(PrintableBase):
         """Get the number of fields."""
         return len(self._fields)
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Make a string representation of all the field data."""
         s = f"""Field data, {self.num} fields
     Field Type    : {self.field_type.name}
     Normalization : {self.norm.name}\n\n"""
         return s + "\n\n".join(indent(str(field)) for field in self)
 
-    def _ipython_key_completions_(self):
+    def _ipython_key_completions_(self) -> tuple[str, ...]:
         return tuple(f.name for f in self)
 
     @classproperty
@@ -495,11 +504,15 @@ class SystemFields(PrintableBase):
 
         Parameters
         ----------
-        x : float | :class:`pint.Quantity` | str
+        x : :class:`pint.Quantity` | float | int | str
             The field x-value.
 
-        y : float | :class:`pint.Quantity` | str
+            If a value is specified without units, it is assumed to be in :attr:`.SystemFields.units`.
+
+        y : :class:`pint.Quantity` | float | int | str
             The field y-value.
+
+            If a value is specified without units, it is assumed to be in :attr:`.SystemFields.units`.
 
         weight : float
             Optional weight.
@@ -511,7 +524,7 @@ class SystemFields(PrintableBase):
 
             Default: 0.0 for each
 
-        key : str, optional
+        key : str | None
             Optional alias / key to assign to the field.
 
             Default: None
@@ -545,12 +558,12 @@ class SystemFields(PrintableBase):
 
         return field
 
-    def asarray(self, units: str | PlainUnit | None = None, exclude_inactive: bool = False):
+    def asarray(self, units: str | PlainUnit | None = None, exclude_inactive: bool = False) -> StructArrayTy:
         """Make a structured array of all field values with their weights and vignetting factors.
 
         Parameters
         ----------
-        units : str | PlainUnit | None
+        units : str | pint.Unit | None
             Units to convert field values to.
 
             Default: None, such that no conversion is performed.
@@ -619,7 +632,7 @@ class SystemFields(PrintableBase):
 
         Returns
         -------
-        field : :class:`.Field`
+        field : :class:`.Field` | None
             The field object, or ``None`` if `predicate` was false for all fields.
         """
         if not callable(predicate):
@@ -641,7 +654,7 @@ class SystemFields(PrintableBase):
 
         Returns
         -------
-        field : :class:`.Field`
+        field : :class:`.Field` | None
             The field object, or ``None`` if `key` was invalid.
         """
         if callable(key):
@@ -670,13 +683,17 @@ class SystemFields(PrintableBase):
         Parameters
         ----------
         index : int
-            Position at which to insert the new field.
+            Position at which to insert the new field (1-based index).
 
-        x : float | :class:`pint.Quantity` | str
+        x : :class:`pint.Quantity` | float | int | str
             The field x-value.
 
-        y : float | :class:`pint.Quantity` | str
+            If a value is specified without units, it is assumed to be in :attr:`.SystemFields.units`.
+
+        y : :class:`pint.Quantity` | float | int | str
             The field y-value.
+
+            If a value is specified without units, it is assumed to be in :attr:`.SystemFields.units`.
 
         weight : float
             Optional weight.
@@ -688,7 +705,7 @@ class SystemFields(PrintableBase):
 
             Default: 0.0 for each
 
-        key : str, optional
+        key : str | None
             Optional alias / key to assign to the field.
 
             Default: None
@@ -735,7 +752,23 @@ class SystemFields(PrintableBase):
         return field
 
     def make_equal_area(self, num: int, maximum: ConvertableToRealScalarQuantityTy) -> bool:
-        """Replace the existing system fields with new fields spread over an equal area."""
+        """Replace the existing system fields with new fields spread over an equal area.
+
+        Parameters
+        ----------
+        num : int
+            The number of fields to create.
+
+        maximum : :class:`pint.Quantity` | float | int | str
+            The maximum field value.
+
+            If a value is specified without units, it is assumed to be in :attr:`.SystemFields.units`.
+
+        Returns
+        -------
+        success : bool
+            True if the fields were successfully replaced, False otherwise.
+        """
         if num < 1:
             raise ValueError("num argument must be a positive integer")
 
@@ -761,8 +794,13 @@ class SystemFields(PrintableBase):
 
         Parameters
         ----------
-        field : :class:`.Field` | int
+        field : :class:`.Field` | str | int
             The field, field name, or number of the field, to remove.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
         Returns
         -------

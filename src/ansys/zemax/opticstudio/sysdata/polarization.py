@@ -42,7 +42,7 @@ class BaseSystemPolarization(PrintableBase):
     """Base class for system explorer polarization data."""
 
     def __init__(self, ThePolarization, owner: "SystemData"):
-        """Construct from the underlying `ISDPolarizationData`."""
+        """Initialize from the underlying `ISDPolarizationData`."""
         self.__ThePolarization = ThePolarization
         self.__owner = weakref.ref(owner)
 
@@ -54,7 +54,7 @@ class BaseSystemPolarization(PrintableBase):
 
     @property
     def axis_reference(self) -> Literal["x", "y", "z"]:
-        """The axis reference method for Jones vector to electric field conversions."""
+        """Get or set the axis reference method for Jones vector to electric field conversions."""
         method_enum = get_zosapi_symbol("SystemData.PolarizationMethod")
         match self.ThePolarization.Method:
             case method_enum.XAxisMethod:
@@ -82,7 +82,7 @@ class BaseSystemPolarization(PrintableBase):
 
     @property
     def convert_thin_film_phase(self) -> bool:
-        """Get or set whether to convert thin-film phase to ray equivalent."""
+        """Get or set whether to convert thin-film phase to its ray equivalent."""
         return bool(self.ThePolarization.ConvertThinFilmPhaseToRayEquivalent)
 
     @convert_thin_film_phase.setter
