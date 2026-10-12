@@ -30,7 +30,8 @@ def _describe_obj(obj: Any) -> str:
 def _get_owning_opsys_base(obj: Any):
     from ..opsys import OpticalSystem
 
-    if opsys := getattr(obj, "opsys", None):
+    opsys = getattr(obj, "opsys", None)
+    if opsys is not None:
         if not isinstance(opsys, OpticalSystem):
             raise RuntimeError(
                 "Found an 'opsys' attribute on " f"{_describe_obj(obj)} but this is not an OpticalSystem"
@@ -38,7 +39,8 @@ def _get_owning_opsys_base(obj: Any):
 
         return opsys
 
-    if owner := getattr(obj, "owner", None):
+    owner = getattr(obj, "owner", None)
+    if owner is not None:
         return _get_owning_opsys_base(owner)
 
     return None
@@ -78,7 +80,7 @@ def resolve_opsys(opsys: Optional[Union[str, "SeqSystem", "NscSystem"]] = None) 
     from ..opsys import OpticalSystem
 
     zos = get_zos()
-    if opsys:  # Use a specified optical system
+    if opsys is not None:  # Use a specified optical system
         if isinstance(opsys, str):
             opsys_name = opsys
             opsys = zos.get_system(opsys_name)
