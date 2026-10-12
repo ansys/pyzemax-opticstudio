@@ -108,23 +108,19 @@ class NscObjectData(ComponentData, abc.ABC):
 
     def __init__(
         self,
-        material: str = "",
+        *,
         x: ConvertableToRealScalarQuantityTy = 0.0,
         y: ConvertableToRealScalarQuantityTy = 0.0,
         z: ConvertableToRealScalarQuantityTy = 0.0,
         tx: ConvertableToRealScalarQuantityTy = 0.0,
         ty: ConvertableToRealScalarQuantityTy = 0.0,
         tz: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
     ):
         """Initialize the object data.
 
         Parameters
         ----------
-        material : str
-            Material name applied to the object.
-
-            Default: "", meaning no material is applied.
-
         x : :class:`pint.Quantity` | float | int | str
             Local x coordinate of the object vertex.
 
@@ -169,6 +165,11 @@ class NscObjectData(ComponentData, abc.ABC):
             If a value is specified without units, it is assumed to be in degrees.
 
             Default: 0.0.
+
+        material : str
+            Material name applied to the object.
+
+            Default: "", meaning no material is applied.
         """
         # Note: have to use use object.__setattr__ here to bypass immutability
         #       otherwise enforced by using frozen=True in dataclass declaration

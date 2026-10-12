@@ -82,21 +82,47 @@ class SourceObjectData(NscObjectData, abc.ABC):
 
     def __init__(
         self,
+        *,
+        num_analysis_rays: int = 0,
+        num_layout_rays: int = 0,
+        power: ConvertableToRealScalarQuantityTy = 1.0,
+        wave_number: int = 0,
         x: ConvertableToRealScalarQuantityTy = 0.0,
         y: ConvertableToRealScalarQuantityTy = 0.0,
         z: ConvertableToRealScalarQuantityTy = 0.0,
         tx: ConvertableToRealScalarQuantityTy = 0.0,
         ty: ConvertableToRealScalarQuantityTy = 0.0,
         tz: ConvertableToRealScalarQuantityTy = 0.0,
-        num_analysis_rays: int = 0,
-        num_layout_rays: int = 0,
-        power: ConvertableToRealScalarQuantityTy = 1.0,
-        wave_number: int = 0,
     ):
         """Initialize the source data.
 
         Parameters
         ----------
+        num_analysis_rays : int
+            Number of analysis rays for the source.
+
+            Default: 0.
+
+        num_layout_rays : int
+            Number of layout rays for the source.
+
+            Default: 0.
+
+        power : :class:`pint.Quantity` | float | int | str
+            Optical power of the source.
+
+            If a value is specified without units, it is assumed to be in watts.
+
+            Default: 1.0.
+
+        wave_number : int
+            Wavelength number of the source.
+
+            This corresponds to the number (1-based indexing) of the system wavelength. A value of 0
+            indicates randomized wavelength selection for each ray.
+
+            Default: 0.
+
         x : :class:`pint.Quantity` | float | int | str
             Local x coordinate of the object vertex.
 
@@ -141,31 +167,6 @@ class SourceObjectData(NscObjectData, abc.ABC):
             If a value is specified without units, it is assumed to be in degrees.
 
             Default: 0.0.
-
-        num_analysis_rays : int
-            Number of analysis rays for the source.
-
-            Default: 0.
-
-        num_layout_rays : int
-            Number of layout rays for the source.
-
-            Default: 0.
-
-        power : :class:`pint.Quantity` | float | int | str
-            Optical power of the source.
-
-            If a value is specified without units, it is assumed to be in watts.
-
-            Default: 1.0.
-
-        wave_number : int
-            Wavelength number of the source.
-
-            This corresponds to the number (1-based indexing) of the system wavelength. A value of 0
-            indicates randomized wavelength selection for each ray.
-
-            Default: 0.
         """
         super().__init__(material="", x=x, y=y, z=z, tx=tx, ty=ty, tz=tz)
 
@@ -285,6 +286,7 @@ class RectangularSourceArrayData(SourceArrayData):
 
     def __init__(
         self,
+        *,
         nx: int = 0,
         ny: int = 0,
         dx: ConvertableToRealScalarQuantityTy = 0.0,
@@ -407,7 +409,7 @@ class CircularSourceArrayData(SourceArrayData):
     radius: RealQuantityTy
     """The radius of the circular source array."""
 
-    def __init__(self, n: int = 0, radius: ConvertableToRealScalarQuantityTy = 0):
+    def __init__(self, *, n: int = 0, radius: ConvertableToRealScalarQuantityTy = 0):
         """Initialize the circular source array data.
 
         Parameters
@@ -485,7 +487,7 @@ class HexapolarSourceArrayData(SourceArrayData):
     spacing: RealQuantityTy
     """The spacing between rings in the hexapolar source array."""
 
-    def __init__(self, n_rings: int = 0, spacing: ConvertableToRealScalarQuantityTy = 0):
+    def __init__(self, *, n_rings: int = 0, spacing: ConvertableToRealScalarQuantityTy = 0):
         """Initialize the hexapolar source array data.
 
         Parameters
@@ -564,7 +566,7 @@ class HexagonalSourceArrayData(SourceArrayData):
     spacing: RealQuantityTy
     """The spacing between rings in the hexagonal source array."""
 
-    def __init__(self, n_rings: int = 0, spacing: ConvertableToRealScalarQuantityTy = 0):
+    def __init__(self, *, n_rings: int = 0, spacing: ConvertableToRealScalarQuantityTy = 0):
         """Initialize the hexagonal source array data.
 
         Parameters
@@ -981,6 +983,7 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
 
     def make_rectangular_array(
         self,
+        *,
         nx: int = 3,
         ny: int = 3,
         dx: ConvertableToRealScalarQuantityTy = 1.0,
@@ -1023,6 +1026,7 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
 
     def make_circular_array(
         self,
+        *,
         n: int = 6,
         radius: ConvertableToRealScalarQuantityTy = 1.0,
     ) -> CircularSourceArraySettings:
@@ -1053,6 +1057,7 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
 
     def make_hexapolar_array(
         self,
+        *,
         n_rings: int = 6,
         spacing: ConvertableToRealScalarQuantityTy = 1.0,
     ) -> HexapolarSourceArraySettings:
@@ -1083,6 +1088,7 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
 
     def make_hexagonal_array(
         self,
+        *,
         n_rings: int = 6,
         spacing: ConvertableToRealScalarQuantityTy = 1.0,
     ) -> HexagonalSourceArraySettings:

@@ -106,13 +106,7 @@ class BaseDetectorRectangleObjectData(DetectorObjectData):
 
     def __init__(
         self,
-        x: ConvertableToRealScalarQuantityTy = 0.0,
-        y: ConvertableToRealScalarQuantityTy = 0.0,
-        z: ConvertableToRealScalarQuantityTy = 0.0,
-        tx: ConvertableToRealScalarQuantityTy = 0.0,
-        ty: ConvertableToRealScalarQuantityTy = 0.0,
-        tz: ConvertableToRealScalarQuantityTy = 0.0,
-        material: str = "",
+        *,
         x_half_width: ConvertableToRealScalarQuantityTy = 1.0,
         y_half_width: ConvertableToRealScalarQuantityTy = 1.0,
         num_x_pixels: int = 1,
@@ -125,61 +119,18 @@ class BaseDetectorRectangleObjectData(DetectorObjectData):
         mirroring: MirrMode | _TY_MIRRORING_MODE = MirrMode.OFF,
         mirroring_conserve_energy: bool = True,
         front_only: bool = False,
+        x: ConvertableToRealScalarQuantityTy = 0.0,
+        y: ConvertableToRealScalarQuantityTy = 0.0,
+        z: ConvertableToRealScalarQuantityTy = 0.0,
+        tx: ConvertableToRealScalarQuantityTy = 0.0,
+        ty: ConvertableToRealScalarQuantityTy = 0.0,
+        tz: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
     ):
         """Initialize the detector rectangle data.
 
         Parameters
         ----------
-        x : :class:`pint.Quantity` | float | int | str
-            Local x coordinate of the object vertex.
-
-            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of the :attr:`.ZOS.primary_system`.
-
-            Default: 0.0.
-
-        y : :class:`pint.Quantity` | float | int | str
-            Local y coordinate of the object vertex.
-
-            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of the :attr:`.ZOS.primary_system`.
-
-            Default: 0.0.
-
-        z : :class:`pint.Quantity` | float | int | str
-            Local z coordinate of the object vertex.
-
-            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of the :attr:`.ZOS.primary_system`.
-
-            Default: 0.0.
-
-        tx : :class:`pint.Quantity` | float | int | str
-            Tilt angle about the local x axis.
-
-            If a value is specified without units, it is assumed to be in degrees.
-
-            Default: 0.0.
-
-        ty : :class:`pint.Quantity` | float | int | str
-            Tilt angle about the local y axis.
-
-            If a value is specified without units, it is assumed to be in degrees.
-
-            Default: 0.0.
-
-        tz : :class:`pint.Quantity` | float | int | str
-            Tilt angle about the local z axis.
-
-            If a value is specified without units, it is assumed to be in degrees.
-
-            Default: 0.0.
-
-        material : str
-            Material name applied to the object.
-
-            Default: "", meaning no material is applied.
-
         x_half_width : :class:`pint.Quantity` | float | int | str
             Half width of the detector in the local x direction.
 
@@ -253,6 +204,57 @@ class BaseDetectorRectangleObjectData(DetectorObjectData):
             Whether the detector only detects light from the front side.
 
             Default: False.
+
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the object.
+
+            Default: "", meaning no material is applied.
+
         """
         super().__init__(material=material, x=x, y=y, z=z, tx=tx, ty=ty, tz=tz)
 

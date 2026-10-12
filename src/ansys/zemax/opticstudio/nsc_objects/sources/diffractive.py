@@ -64,22 +64,54 @@ class SourceDiffractiveObjectData(SourceObjectData):
 
     def __init__(
         self,
+        *,
+        num_analysis_rays: int = 0,
+        num_layout_rays: int = 0,
+        power: ConvertableToRealScalarQuantityTy = 1.0,
+        wave_number: int = 1,
+        sampling: _TY_SOURCE_DIFFRACTIVE_SAMPLING = "32x32",
         x: ConvertableToRealScalarQuantityTy = 0.0,
         y: ConvertableToRealScalarQuantityTy = 0.0,
         z: ConvertableToRealScalarQuantityTy = 0.0,
         tx: ConvertableToRealScalarQuantityTy = 0.0,
         ty: ConvertableToRealScalarQuantityTy = 0.0,
         tz: ConvertableToRealScalarQuantityTy = 0.0,
-        num_analysis_rays: int = 0,
-        num_layout_rays: int = 0,
-        power: ConvertableToRealScalarQuantityTy = 1.0,
-        wave_number: int = 1,
-        sampling: _TY_SOURCE_DIFFRACTIVE_SAMPLING = "32x32",
     ):
         """Initialize the diffractive source data.
 
         Parameters
         ----------
+        num_analysis_rays : int
+            Number of analysis rays for the source.
+
+            Default: 0.
+
+        num_layout_rays : int
+            Number of layout rays for the source.
+
+            Default: 0.
+
+        power : :class:`pint.Quantity` | float | int | str
+            Optical power of the source.
+
+            If a value is specified without units, it is assumed to be in watts.
+
+            Default: 1.0.
+
+        wave_number : int
+            Wavelength number of the source.
+
+            This corresponds to the number (1-based indexing) of the system wavelength. A value of 0
+            indicates randomized wavelength selection for each ray.
+
+            Default: 0.
+
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096",
+        "8192x8192", "16384x16384"}
+            Sampling density of the diffractive source.
+
+            Default: "32x32".
+
         x : :class:`pint.Quantity` | float | int | str
             Local x coordinate of the object vertex.
 
@@ -124,37 +156,6 @@ class SourceDiffractiveObjectData(SourceObjectData):
             If a value is specified without units, it is assumed to be in degrees.
 
             Default: 0.0.
-
-        num_analysis_rays : int
-            Number of analysis rays for the source.
-
-            Default: 0.
-
-        num_layout_rays : int
-            Number of layout rays for the source.
-
-            Default: 0.
-
-        power : :class:`pint.Quantity` | float | int | str
-            Optical power of the source.
-
-            If a value is specified without units, it is assumed to be in watts.
-
-            Default: 1.0.
-
-        wave_number : int
-            Wavelength number of the source.
-
-            This corresponds to the number (1-based indexing) of the system wavelength. A value of 0
-            indicates randomized wavelength selection for each ray.
-
-            Default: 0.
-
-        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096",
-        "8192x8192", "16384x16384"}
-            Sampling density of the diffractive source.
-
-            Default: "32x32".
         """
         super().__init__(
             x=x,

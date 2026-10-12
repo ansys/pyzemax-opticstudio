@@ -70,6 +70,12 @@ class StandardSurfaceObjectData(NscObjectData):
 
     def __init__(
         self,
+        *,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        curv: ConvertableToRealScalarQuantityTy = 0.0,
+        conic: RealValueOrQuantityTy = 0.0,
+        min_aper: ConvertableToRealScalarQuantityTy = 0.0,
+        max_aper: ConvertableToRealScalarQuantityTy = 1.0,
         x: ConvertableToRealScalarQuantityTy = 0,
         y: ConvertableToRealScalarQuantityTy = 0,
         z: ConvertableToRealScalarQuantityTy = 0,
@@ -77,16 +83,48 @@ class StandardSurfaceObjectData(NscObjectData):
         ty: ConvertableToRealScalarQuantityTy = 0,
         tz: ConvertableToRealScalarQuantityTy = 0,
         material: str = "",
-        radius: ConvertableToRealScalarQuantityTy = math.inf,
-        curv: ConvertableToRealScalarQuantityTy = 0.0,
-        conic: RealValueOrQuantityTy = 0.0,
-        min_aper: ConvertableToRealScalarQuantityTy = 0.0,
-        max_aper: ConvertableToRealScalarQuantityTy = 1.0,
     ):
         """Initialize the surface data.
 
         Parameters
         ----------
+        radius : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the standard surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        curv : :class:`pint.Quantity` | float | int | str
+            Curvature (reciprocal of radius of curvature) of the standard surface.
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0, meaning a flat surface.
+
+        conic : float
+            Conic constant of the standard surface.
+
+            Default: 0.0, meaning a spherical surface.
+
+        min_aper : :class:`pint.Quantity` | float | int | str
+            Minimum aperture of the standard surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        max_aper : :class:`pint.Quantity` | float | int | str
+            Maximum aperture of the standard surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
         x : :class:`pint.Quantity` | float | int | str
             Local x coordinate of the object vertex.
 
@@ -136,43 +174,6 @@ class StandardSurfaceObjectData(NscObjectData):
             Material name applied to the object.
 
             Default: "", meaning no material is applied.
-
-        radius : :class:`pint.Quantity` | float | int | str
-            Radius of curvature of the standard surface.
-
-            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of the :attr:`.ZOS.primary_system`.
-
-            Default: infinity, meaning a flat surface.
-
-        curv : :class:`pint.Quantity` | float | int | str
-            Curvature (reciprocal of radius of curvature) of the standard surface.
-
-            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
-            of the :attr:`.ZOS.primary_system`.
-
-            Default: 0.0, meaning a flat surface.
-
-        conic : float
-            Conic constant of the standard surface.
-
-            Default: 0.0, meaning a spherical surface.
-
-        min_aper : :class:`pint.Quantity` | float | int | str
-            Minimum aperture of the standard surface.
-
-            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of the :attr:`.ZOS.primary_system`.
-
-            Default: 0.0.
-
-        max_aper : :class:`pint.Quantity` | float | int | str
-            Maximum aperture of the standard surface.
-
-            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of the :attr:`.ZOS.primary_system`.
-
-            Default: 1.0.
         """
         super().__init__(
             material=material,
@@ -332,13 +333,7 @@ class StandardLensObjectData(NscObjectData):
 
     def __init__(
         self,
-        x: ConvertableToRealScalarQuantityTy = 0,
-        y: ConvertableToRealScalarQuantityTy = 0,
-        z: ConvertableToRealScalarQuantityTy = 0,
-        tx: ConvertableToRealScalarQuantityTy = 0,
-        ty: ConvertableToRealScalarQuantityTy = 0,
-        tz: ConvertableToRealScalarQuantityTy = 0,
-        material: str = "",
+        *,
         front_radius: ConvertableToRealScalarQuantityTy = math.inf,
         front_curv: ConvertableToRealScalarQuantityTy = 0.0,
         front_conic: RealValueOrQuantityTy = 0.0,
@@ -350,61 +345,18 @@ class StandardLensObjectData(NscObjectData):
         back_clear_sdia: ConvertableToRealScalarQuantityTy = 1.0,
         back_mech_sdia: ConvertableToRealScalarQuantityTy = 1.0,
         thickness: ConvertableToRealScalarQuantityTy = 1.0,
+        x: ConvertableToRealScalarQuantityTy = 0,
+        y: ConvertableToRealScalarQuantityTy = 0,
+        z: ConvertableToRealScalarQuantityTy = 0,
+        tx: ConvertableToRealScalarQuantityTy = 0,
+        ty: ConvertableToRealScalarQuantityTy = 0,
+        tz: ConvertableToRealScalarQuantityTy = 0,
+        material: str = "",
     ):
         """Initialize the standard lens data.
 
         Parameters
         ----------
-        x : :class:`pint.Quantity` | float | int | str
-            Local x coordinate of the object vertex.
-
-            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of the :attr:`.ZOS.primary_system`.
-
-            Default: 0.0.
-
-        y : :class:`pint.Quantity` | float | int | str
-            Local y coordinate of the object vertex.
-
-            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of the :attr:`.ZOS.primary_system`.
-
-            Default: 0.0.
-
-        z : :class:`pint.Quantity` | float | int | str
-            Local z coordinate of the object vertex.
-
-            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of the :attr:`.ZOS.primary_system`.
-
-            Default: 0.0.
-
-        tx : :class:`pint.Quantity` | float | int | str
-            Tilt angle about the local x axis.
-
-            If a value is specified without units, it is assumed to be in degrees.
-
-            Default: 0.0.
-
-        ty : :class:`pint.Quantity` | float | int | str
-            Tilt angle about the local y axis.
-
-            If a value is specified without units, it is assumed to be in degrees.
-
-            Default: 0.0.
-
-        tz : :class:`pint.Quantity` | float | int | str
-            Tilt angle about the local z axis.
-
-            If a value is specified without units, it is assumed to be in degrees.
-
-            Default: 0.0.
-
-        material : str
-            Material name applied to the object.
-
-            Default: "", meaning no material is applied.
-
         front_radius : :class:`pint.Quantity` | float | int | str
             Radius of curvature of the front surface.
 
@@ -486,6 +438,56 @@ class StandardLensObjectData(NscObjectData):
             of the :attr:`.ZOS.primary_system`.
 
             Default: 1.0.
+
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the object.
+
+            Default: "", meaning no material is applied.
         """
         super().__init__(
             material=material,

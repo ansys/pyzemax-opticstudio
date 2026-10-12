@@ -60,12 +60,7 @@ class SourceRectangleObjectData(SourceObjectData):
 
     def __init__(
         self,
-        x: ConvertableToRealScalarQuantityTy = 0.0,
-        y: ConvertableToRealScalarQuantityTy = 0.0,
-        z: ConvertableToRealScalarQuantityTy = 0.0,
-        tx: ConvertableToRealScalarQuantityTy = 0.0,
-        ty: ConvertableToRealScalarQuantityTy = 0.0,
-        tz: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         num_analysis_rays: int = 0,
         num_layout_rays: int = 0,
         power: ConvertableToRealScalarQuantityTy = 1.0,
@@ -78,11 +73,97 @@ class SourceRectangleObjectData(SourceObjectData):
         gauss_y: float = 0.0,
         source_x: ConvertableToRealScalarQuantityTy = 0.0,
         source_y: ConvertableToRealScalarQuantityTy = 0.0,
+        x: ConvertableToRealScalarQuantityTy = 0.0,
+        y: ConvertableToRealScalarQuantityTy = 0.0,
+        z: ConvertableToRealScalarQuantityTy = 0.0,
+        tx: ConvertableToRealScalarQuantityTy = 0.0,
+        ty: ConvertableToRealScalarQuantityTy = 0.0,
+        tz: ConvertableToRealScalarQuantityTy = 0.0,
     ):
         """Initialize the source rectangle data.
 
         Parameters
         ----------
+        num_analysis_rays : int
+            Number of analysis rays for the source.
+
+            Default: 0.
+
+        num_layout_rays : int
+            Number of layout rays for the source.
+
+            Default: 0.
+
+        power : :class:`pint.Quantity` | float | int | str
+            Optical power of the source.
+
+            If a value is specified without units, it is assumed to be in watts.
+
+            Default: 1.0.
+
+        wave_number : int
+            Wavelength number of the source.
+
+            This corresponds to the number (1-based indexing) of the system wavelength. A value of 0
+            indicates randomized wavelength selection for each ray.
+
+            Default: 0.
+
+        x_half_width : :class:`pint.Quantity` | float | int | str
+            Half-width of the source rectangle in the x direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
+        y_half_width : :class:`pint.Quantity` | float | int | str
+            Half-width of the source rectangle in the y direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
+        distance : :class:`pint.Quantity` | float | int | str
+            Distance from the source rectangle to the observation plane.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        cosine_exp : float
+            Exponent of the cosine term in the source distribution.
+
+            Default: 0.0.
+
+        gauss_x : float
+            Gaussian distribution parameter in the x direction.
+
+            Default: 0.0.
+
+        gauss_y : float
+            Gaussian distribution parameter in the y direction.
+
+            Default: 0.0.
+
+        source_x : :class:`pint.Quantity` | float | int | str
+            X-coordinate of the source position.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        source_y : :class:`pint.Quantity` | float | int | str
+            Y-coordinate of the source position.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
         x : :class:`pint.Quantity` | float | int | str
             Local x coordinate of the object vertex.
 
@@ -125,86 +206,6 @@ class SourceRectangleObjectData(SourceObjectData):
             Tilt angle about the local z axis.
 
             If a value is specified without units, it is assumed to be in degrees.
-
-            Default: 0.0.
-
-        num_analysis_rays : int
-            Number of analysis rays for the source.
-
-            Default: 0.
-
-        num_layout_rays : int
-            Number of layout rays for the source.
-
-            Default: 0.
-
-        power : :class:`pint.Quantity` | float | int | str
-            Optical power of the source.
-
-            If a value is specified without units, it is assumed to be in watts.
-
-            Default: 1.0.
-
-        wave_number : int
-            Wavelength number of the source.
-
-            This corresponds to the number (1-based indexing) of the system wavelength. A value of 0
-            indicates randomized wavelength selection for each ray.
-
-            Default: 0.
-
-        x_half_width : :class:`pint.Quantity` | float | int | str
-            Half-width of the source rectangle in the x direction.
-
-            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of the :attr:`.ZOS.primary_system`.
-
-            Default: 0.0.
-
-        y_half_width : :class:`pint.Quantity` | float | int | str
-            Half-width of the source rectangle in the y direction.
-
-            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of the :attr:`.ZOS.primary_system`.
-
-            Default: 0.0.
-
-        distance : :class:`pint.Quantity` | float | int | str
-            Distance from the source rectangle to the observation plane.
-
-            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of the :attr:`.ZOS.primary_system`.
-
-            Default: 0.0.
-
-        cosine_exp : float
-            Exponent of the cosine term in the source distribution.
-
-            Default: 0.0.
-
-        gauss_x : float
-            Gaussian distribution parameter in the x direction.
-
-            Default: 0.0.
-
-        gauss_y : float
-            Gaussian distribution parameter in the y direction.
-
-            Default: 0.0.
-
-        source_x : :class:`pint.Quantity` | float | int | str
-            X-coordinate of the source position.
-
-            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of the :attr:`.ZOS.primary_system`.
-
-            Default: 0.0.
-
-        source_y : :class:`pint.Quantity` | float | int | str
-            Y-coordinate of the source position.
-
-            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of the :attr:`.ZOS.primary_system`.
 
             Default: 0.0.
         """

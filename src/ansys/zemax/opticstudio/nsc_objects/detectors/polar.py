@@ -116,6 +116,13 @@ class DetectorPolarObjectData(DetectorObjectData):
 
     def __init__(
         self,
+        *,
+        max_angle: ConvertableToRealScalarQuantityTy = 180.0,
+        radial_size: ConvertableToRealScalarQuantityTy = 10.0,
+        num_angular_pixels: int = 180,
+        num_radial_pixels: int = 181,
+        mirroring: MirrMode | _TY_MIRRORING_MODE = MirrMode.OFF,
+        mirroring_conserve_energy: bool = True,
         x: ConvertableToRealScalarQuantityTy = 0.0,
         y: ConvertableToRealScalarQuantityTy = 0.0,
         z: ConvertableToRealScalarQuantityTy = 0.0,
@@ -123,17 +130,46 @@ class DetectorPolarObjectData(DetectorObjectData):
         ty: ConvertableToRealScalarQuantityTy = 0.0,
         tz: ConvertableToRealScalarQuantityTy = 0.0,
         material: str = "",
-        max_angle: ConvertableToRealScalarQuantityTy = 180.0,
-        radial_size: ConvertableToRealScalarQuantityTy = 10.0,
-        num_angular_pixels: int = 180,
-        num_radial_pixels: int = 181,
-        mirroring: MirrMode | _TY_MIRRORING_MODE = MirrMode.OFF,
-        mirroring_conserve_energy: bool = True,
     ):
         """Construct the detector polar data.
 
         Parameters
         ----------
+        max_angle : :class:`pint.Quantity` | float | int | str
+            Maximum polar angle.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 180.0.
+
+        radial_size : :class:`pint.Quantity` | float | int | str
+            Radial size of the detector.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
+        num_angular_pixels : int
+            Number of angular pixels of the polar detector.
+
+            Default: 180.
+
+        num_radial_pixels : int
+            Number of radial pixels of the polar detector.
+
+            Default: 181.
+
+        mirroring : str | :class:`.DetectorMirroringMode`
+            Mirroring mode of the detector.
+
+            Default: :attr:`.DetectorMirroringMode.OFF`.
+
+        mirroring_conserve_energy : bool
+            Whether to conserve energy when mirroring is applied.
+
+            Default: True.
+
         x : :class:`pint.Quantity` | float | int | str
             Local x coordinate of the object vertex.
 
@@ -183,41 +219,6 @@ class DetectorPolarObjectData(DetectorObjectData):
             Material name applied to the object.
 
             Default: "", meaning no material is applied.
-
-        max_angle : :class:`pint.Quantity` | float | int | str
-            Maximum polar angle.
-
-            If a value is specified without units, it is assumed to be in degrees.
-
-            Default: 180.0.
-
-        radial_size : :class:`pint.Quantity` | float | int | str
-            Radial size of the detector.
-
-            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of the :attr:`.ZOS.primary_system`.
-
-            Default: 1.0.
-
-        num_angular_pixels : int
-            Number of angular pixels of the polar detector.
-
-            Default: 180.
-
-        num_radial_pixels : int
-            Number of radial pixels of the polar detector.
-
-            Default: 181.
-
-        mirroring : str | :class:`.DetectorMirroringMode`
-            Mirroring mode of the detector.
-
-            Default: :attr:`.DetectorMirroringMode.OFF`.
-
-        mirroring_conserve_energy : bool
-            Whether to conserve energy when mirroring is applied.
-
-            Default: True.
         """
         super().__init__(material=material, x=x, y=y, z=z, tx=tx, ty=ty, tz=tz)
 

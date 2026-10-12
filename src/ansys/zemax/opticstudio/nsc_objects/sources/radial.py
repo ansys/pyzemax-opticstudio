@@ -123,12 +123,7 @@ class SourceRadialObjectData(SourceObjectData):
 
     def __init__(
         self,
-        x: ConvertableToRealScalarQuantityTy = 0.0,
-        y: ConvertableToRealScalarQuantityTy = 0.0,
-        z: ConvertableToRealScalarQuantityTy = 0.0,
-        tx: ConvertableToRealScalarQuantityTy = 0.0,
-        ty: ConvertableToRealScalarQuantityTy = 0.0,
-        tz: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         num_analysis_rays: int = 0,
         num_layout_rays: int = 0,
         power: ConvertableToRealScalarQuantityTy = 1.0,
@@ -139,56 +134,17 @@ class SourceRadialObjectData(SourceObjectData):
         max_angle: ConvertableToRealScalarQuantityTy = 90.0,
         number_of_points: int = 5,
         intensities: _TY_SOURCE_RADIAL_INTENSITIES | None = None,
+        x: ConvertableToRealScalarQuantityTy = 0.0,
+        y: ConvertableToRealScalarQuantityTy = 0.0,
+        z: ConvertableToRealScalarQuantityTy = 0.0,
+        tx: ConvertableToRealScalarQuantityTy = 0.0,
+        ty: ConvertableToRealScalarQuantityTy = 0.0,
+        tz: ConvertableToRealScalarQuantityTy = 0.0,
     ):
         """Initialize the source radial data.
 
         Parameters
         ----------
-        x : :class:`pint.Quantity` | float | int | str
-            Local x coordinate of the object vertex.
-
-            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of the :attr:`.ZOS.primary_system`.
-
-            Default: 0.0.
-
-        y : :class:`pint.Quantity` | float | int | str
-            Local y coordinate of the object vertex.
-
-            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of the :attr:`.ZOS.primary_system`.
-
-            Default: 0.0.
-
-        z : :class:`pint.Quantity` | float | int | str
-            Local z coordinate of the object vertex.
-
-            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of the :attr:`.ZOS.primary_system`.
-
-            Default: 0.0.
-
-        tx : :class:`pint.Quantity` | float | int | str
-            Tilt angle about the local x axis.
-
-            If a value is specified without units, it is assumed to be in degrees.
-
-            Default: 0.0.
-
-        ty : :class:`pint.Quantity` | float | int | str
-            Tilt angle about the local y axis.
-
-            If a value is specified without units, it is assumed to be in degrees.
-
-            Default: 0.0.
-
-        tz : :class:`pint.Quantity` | float | int | str
-            Tilt angle about the local z axis.
-
-            If a value is specified without units, it is assumed to be in degrees.
-
-            Default: 0.0.
-
         num_analysis_rays : int
             Number of analysis rays for the source.
 
@@ -253,6 +209,51 @@ class SourceRadialObjectData(SourceObjectData):
             Relative intensities for each point in the radial source.
 
             Default: None.
+
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
         """
         super().__init__(
             x=x,
