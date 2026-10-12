@@ -110,15 +110,25 @@ class SurfaceData(ComponentData, abc.ABC):
     """Data common to all sequential surfaces."""
 
     radius: RealQuantityTy = Quantity(math.inf, "mm")
+    """The radius of curvature of the surface."""
     curv: RealQuantityTy = Quantity(0.0, "1/mm")
+    """The curvature (reciprocal of the radius of curvature) of the surface."""
     conic: RealQuantityTy = Quantity(0.0)
+    """The conic constant of the surface."""
     thickness: RealQuantityTy = Quantity(0.0, "mm")
+    """The thickness of the surface."""
     material: str = ""
+    """Material name applied to the surface."""
     coating: str = ""
+    """Coating name applied to the surface."""
     clear_sdia: RealQuantityTy = Quantity(0.0, "mm")
+    """The clear semi-diameter of the surface."""
     mech_sdia: RealQuantityTy = Quantity(0.0, "mm")
+    """The mechanical semi-diameter of the surface."""
     chip_zone: RealQuantityTy = Quantity(0.0, "mm")
+    """The chip zone of the surface."""
     tce: RealQuantityTy = Quantity(0.0, "1/MK")
+    """The thermal coefficient of expansion (TCE) of the surface."""
 
     _surf_type: ClassVar[Optional[SurfaceType]] = None
 
@@ -139,6 +149,7 @@ class SurfaceData(ComponentData, abc.ABC):
 
     def __init__(
         self,
+        *,
         radius: ConvertableToRealScalarQuantityTy = math.inf,
         curv: ConvertableToRealScalarQuantityTy = 0.0,
         conic: RealValueOrQuantityTy = 0.0,
@@ -150,7 +161,80 @@ class SurfaceData(ComponentData, abc.ABC):
         chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
         tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the surface data."""
+        """Initialize the surface data.
+
+        Parameters
+        ----------
+        radius : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        curv : :class:`pint.Quantity` | float | int | str
+            Curvature (reciprocal of radius of curvature) of the surface.
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0, meaning a flat surface.
+
+        conic : float
+            Conic constant of the surface.
+
+            Default: 0.0, meaning a spherical surface.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        mech_sdia : :class:`pint.Quantity` | float | int | str
+            Mechanical semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        chip_zone : :class:`pint.Quantity` | float | int | str
+            Chip zone semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tce : :class:`pint.Quantity` | float | int | str
+            Thermal coefficient of expansion of the surface.
+
+            If a value is specified without units, it is assumed to be in 1/MK.
+
+            Default: 0.0.
+        """
         curv = cast(RealQuantityTy, to_quantity(curv, 1 / get_lens_units()))
         radius = cast(RealQuantityTy, lens_quantity(radius))
 
@@ -221,7 +305,7 @@ class Surface(Component[T_SurfData], abc.ABC):
     def _refresh_aperture(self):
         self.__aperture = _wrap_aperture_settings(self)
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Make a string representation of the surface, containing associated surface data."""
         base_str = super().__str__()
         if self.has_aperture and self.aperture_type != SurfaceApertureType.FloatingAperture:
@@ -270,7 +354,7 @@ class Surface(Component[T_SurfData], abc.ABC):
             )
 
     @property
-    def _special_str(self):
+    def _special_str(self) -> str:
         if self.is_object:
             return " (OBJECT)"
         if self.is_image:
@@ -294,7 +378,13 @@ class Surface(Component[T_SurfData], abc.ABC):
 
     @property
     def aperture_pickup_from(self) -> Optional["Surface"]:
-        """The surface from which this surface picks up its aperture, if any."""
+        """The surface from which this surface picks up its aperture, if any.
+
+        When setting this property, the value can be given as:
+            - a :class:`.Surface` instance directly (for example, ``opsys[4]``)
+            - a string representing the surface name (for example, "custom surf name")
+            - an integer surface number (0-based indexing)
+        """
         if self.TheLDERow.ApertureData.IsPickedUp:
             return self.opsys[self.TheLDERow.ApertureData.PickupFrom]
         return None
@@ -445,7 +535,7 @@ class Surface(Component[T_SurfData], abc.ABC):
 
     @property
     def is_composite(self) -> bool:
-        """Whether this surface is a composite surface."""
+        """Get or set whether this surface is treated as a composite surface."""
         return bool(self.TheLDERow.CompositeData.IsCompositeSurface)
 
     @is_composite.setter
@@ -1173,14 +1263,14 @@ class Surface(Component[T_SurfData], abc.ABC):
 
         Parameters
         ----------
-        directory : Path | None
+        directory : pathlib.Path | None
             An optional directory to filter the available import files by. If provided, only available
             import files within this directory will be yielded. If ``None``, then the default import
             file directory for this surface type will be used.
 
         Yields
         ------
-        filename : Path
+        filename : pathlib.Path
             The path to an available import file for this surface. The specific files available will depend
             on the surface type.
         """
@@ -1202,7 +1292,7 @@ class Surface(Component[T_SurfData], abc.ABC):
 
         Parameters
         ----------
-        filename : Path | str
+        filename : pathlib.Path | str
             The path to the file to import. If a string is provided that does not contain any path components, it
             will be treated as a filename within the :attr:`.Surface.default_import_directory`.
 
@@ -1238,8 +1328,12 @@ class Surface(Component[T_SurfData], abc.ABC):
         Parameters
         ----------
         other : :class:`.Surface` | str | int
-            The surface to copy the import data settings from, specified as a surface object or a
-            surface index or name.
+            The surface to copy the import data settings from.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[4]``)
+                - a string representing the surface name (for example, "custom surf name")
+                - an integer surface number (0-based indexing)
 
         Raises
         ------
@@ -1281,7 +1375,7 @@ class Surface(Component[T_SurfData], abc.ABC):
 
         Parameters
         ----------
-        set_transforms : bool, optional
+        set_transforms : bool
             Whether to automatically set the composite off-axis transforms via
             :meth:`.Surface.auto_set_composite_off_axis_transforms` after setting
             the surface to be a composite.
@@ -1352,6 +1446,9 @@ class Surface(Component[T_SurfData], abc.ABC):
         offset : :class:`pint.Quantity` | float | int | str
             An offset to apply to the sag values, as a quantity in lens units or a value that can be converted to
             such a quantity.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the system which owns this surface.
 
             Default: 0.0
 
@@ -1484,6 +1581,10 @@ class Surface(Component[T_SurfData], abc.ABC):
         ny : int
             Resolution of grid in y-direction.
 
+        return_xy_grid : bool
+            Whether to return the X and Y coordinate grids along with the sag values. If ``True``,
+            the method returns a tuple ``(X, Y, Z)``; otherwise, it returns only ``Z``.
+
         Returns
         -------
         Z : pint.Quantity
@@ -1548,10 +1649,24 @@ class ProxySurfaceData(SurfaceData):
     """Data associated with a not-yet-implemented surface class."""
 
     data_type: SurfaceType
+    """The type of the surface."""
     proxy_data: dict[str, Any] = field(default_factory=dict)
+    """Dictionary of data specific to this surface type."""
 
     def __init__(self, data_type: SurfaceType, proxy_data: dict[str, Any], **kwargs):
-        """Initialize the proxy surface data."""
+        """Initialize the proxy surface data.
+
+        Parameters
+        ----------
+        data_type : :class:`.SurfaceType`
+            The type of the surface.
+
+        proxy_data : dict[str, Any]
+            Dictionary of data specific to this surface type.
+
+        **kwargs
+            Additional keyword arguments passed to the base class initializer.
+        """
         super().__init__(**kwargs)
         object.__setattr__(self, "data_type", data_type)
         object.__setattr__(self, "proxy_data", proxy_data)

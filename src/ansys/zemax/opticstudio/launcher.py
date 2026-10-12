@@ -18,7 +18,7 @@
 
 import logging
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal, cast
+from typing import TYPE_CHECKING, Literal
 import warnings
 
 from . import _SESSION
@@ -59,7 +59,8 @@ def get_zos() -> "ZOS":
             "connect to an AZOS application instance which is running in interactive mode."
         )
 
-    return cast(ZOS, _SESSION.zos)
+    assert _SESSION.zos is not None, "The ZOS instance is not available in the current session."
+    return _SESSION.zos
 
 
 def launch_zos(

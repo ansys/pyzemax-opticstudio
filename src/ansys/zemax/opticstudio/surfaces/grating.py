@@ -40,8 +40,11 @@ class DiffractionGratingData(SurfaceData):
     """Data associated with a diffraction grating surface."""
 
     frequency: RealQuantityTy = Quantity(0.0, "1/um")
+    """Grating frequency (groove density)."""
     spacing: RealQuantityTy = Quantity(math.inf, "um")
+    """Grating spacing (reciprocal of grating frequency)."""
     diffraction_order: int = 1
+    """Diffraction order of the grating."""
 
     _surf_type = SurfaceType.DiffractionGrating
 
@@ -51,18 +54,87 @@ class DiffractionGratingData(SurfaceData):
 
     def __init__(
         self,
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        coating: str = "",
-        conic: RealValueOrQuantityTy = 0.0,
-        material: str = "",
-        radius: ConvertableToRealScalarQuantityTy = math.inf,
-        tce: ConvertableToRealScalarQuantityTy = 0.0,
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         frequency: ConvertableToRealScalarQuantityTy = 0.0,
         spacing: ConvertableToRealScalarQuantityTy = math.inf,
         diffraction_order: int = 1,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        conic: RealValueOrQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
+        coating: str = "",
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the diffraction grating surface data."""
+        """Initialize the diffraction grating surface data.
+
+        Parameters
+        ----------
+        frequency : :class:`pint.Quantity` | float | int | str
+            Grating frequency (groove density).
+
+            If a value is specified without units, it is assumed to be in 1/um.
+
+            Default: 0.0.
+
+        spacing : :class:`pint.Quantity` | float | int | str
+            Grating spacing (reciprocal of grating frequency).
+
+            If a value is specified without units, it is assumed to be in um.
+
+            Default: infinity.
+
+        diffraction_order : int
+            Diffraction order of the grating.
+
+            Default: 1.
+
+        radius : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        conic : float
+            Conic constant of the surface.
+
+            Default: 0.0, meaning a spherical surface.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tce : :class:`pint.Quantity` | float | int | str
+            Thermal coefficient of expansion of the surface.
+
+            If a value is specified without units, it is assumed to be in 1/MK.
+
+            Default: 0.0.
+        """
         d = to_quantity(spacing, "um")
         t = to_quantity(frequency, "1/um")
         if t.m != 0 and not math.isinf(d.m):

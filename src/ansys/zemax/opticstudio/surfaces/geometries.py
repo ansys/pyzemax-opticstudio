@@ -38,7 +38,9 @@ class TiltedSurfaceData(SurfaceData):
     """Data associated with a tilted surface."""
 
     x_tangent: RealQuantityTy = Quantity(0.0)
+    """Tangent of the tilt angle in the X direction."""
     y_tangent: RealQuantityTy = Quantity(0.0)
+    """Tangent of the tilt angle in the Y direction."""
 
     _surf_type = SurfaceType.Tilted
 
@@ -59,14 +61,54 @@ class TiltedSurfaceData(SurfaceData):
 
     def __init__(
         self,
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
+        x_tangent: ConvertableToRealScalarQuantityTy = 0.0,
+        y_tangent: ConvertableToRealScalarQuantityTy = 0.0,
         thickness: ConvertableToRealScalarQuantityTy = 0.0,
         material: str = "",
         coating: str = "",
-        x_tangent: ConvertableToRealScalarQuantityTy = 0.0,
-        y_tangent: ConvertableToRealScalarQuantityTy = 0.0,
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the tilted surface data."""
+        """Initialize the tilted surface data.
+
+        Parameters
+        ----------
+        x_tangent : :class:`pint.Quantity` | float | int | str
+            Tangent of the tilt angle in the X direction.
+
+            Default: 0.0.
+
+        y_tangent : :class:`pint.Quantity` | float | int | str
+            Tangent of the tilt angle in the Y direction.
+
+            Default: 0.0.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+        """
         super().__init__(
             clear_sdia=clear_sdia,
             thickness=thickness,

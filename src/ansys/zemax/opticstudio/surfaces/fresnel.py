@@ -65,13 +65,21 @@ class FresnelSurfaceData(SurfaceData):
     """Data associated with a Fresnel lens surface."""
 
     a1: RealQuantityTy = Quantity(0.0, "mm**-1")
+    """First even aspheric coefficient (r² term)."""
     a2: RealQuantityTy = Quantity(0.0, "mm**-3")
+    """Second even aspheric coefficient (r⁴ term)."""
     a3: RealQuantityTy = Quantity(0.0, "mm**-5")
+    """Third even aspheric coefficient (r⁶ term)."""
     a4: RealQuantityTy = Quantity(0.0, "mm**-7")
+    """Fourth even aspheric coefficient (r⁸ term)."""
     a5: RealQuantityTy = Quantity(0.0, "mm**-9")
+    """Fifth even aspheric coefficient (r¹⁰ term)."""
     a6: RealQuantityTy = Quantity(0.0, "mm**-11")
+    """Sixth even aspheric coefficient (r¹² term)."""
     a7: RealQuantityTy = Quantity(0.0, "mm**-13")
+    """Seventh even aspheric coefficient (r¹⁴ term)."""
     a8: RealQuantityTy = Quantity(0.0, "mm**-15")
+    """Eighth even aspheric coefficient (r¹⁶ term)."""
 
     _surf_type = SurfaceType.Fresnel
 
@@ -91,13 +99,7 @@ class FresnelSurfaceData(SurfaceData):
 
     def __init__(
         self,
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        coating: str = "",
-        conic: RealValueOrQuantityTy = 0.0,
-        material: str = "",
-        radius: ConvertableToRealScalarQuantityTy = math.inf,
-        tce: ConvertableToRealScalarQuantityTy = 0.0,
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         a1: ConvertableToRealScalarQuantityTy = 0.0,
         a2: ConvertableToRealScalarQuantityTy = 0.0,
         a3: ConvertableToRealScalarQuantityTy = 0.0,
@@ -106,8 +108,128 @@ class FresnelSurfaceData(SurfaceData):
         a6: ConvertableToRealScalarQuantityTy = 0.0,
         a7: ConvertableToRealScalarQuantityTy = 0.0,
         a8: ConvertableToRealScalarQuantityTy = 0.0,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        conic: RealValueOrQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
+        coating: str = "",
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the even aspheric surface data."""
+        """Initialize the Fresnel surface data.
+
+        Parameters
+        ----------
+        a1 : :class:`pint.Quantity` | float | int | str
+            First even aspheric coefficient (r² term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a2 : :class:`pint.Quantity` | float | int | str
+            Second even aspheric coefficient (r⁴ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`³
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a3 : :class:`pint.Quantity` | float | int | str
+            Third even aspheric coefficient (r⁶ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁵
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a4 : :class:`pint.Quantity` | float | int | str
+            Fourth even aspheric coefficient (r⁸ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁷
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a5 : :class:`pint.Quantity` | float | int | str
+            Fifth even aspheric coefficient (r¹⁰ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁹
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a6 : :class:`pint.Quantity` | float | int | str
+            Sixth even aspheric coefficient (r¹² term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`¹¹
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a7 : :class:`pint.Quantity` | float | int | str
+            Seventh even aspheric coefficient (r¹⁴ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`¹³
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a8 : :class:`pint.Quantity` | float | int | str
+            Eighth even aspheric coefficient (r¹⁶ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`¹⁵
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        radius : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        conic : float
+            Conic constant of the surface.
+
+            Default: 0.0, meaning a spherical surface.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tce : :class:`pint.Quantity` | float | int | str
+            Thermal coefficient of expansion of the surface.
+
+            If a value is specified without units, it is assumed to be in 1/MK.
+
+            Default: 0.0.
+        """
         super().__init__(
             clear_sdia=clear_sdia,
             coating=coating,
@@ -398,17 +520,29 @@ class ExtendedFresnelSurfaceData(SurfaceData):
     """Data associated with an Extended Fresnel lens surface."""
 
     a1: RealQuantityTy = Quantity(0.0, "mm**-1")
+    """First even aspheric coefficient (r² term)."""
     a2: RealQuantityTy = Quantity(0.0, "mm**-3")
+    """Second even aspheric coefficient (r⁴ term)."""
     a3: RealQuantityTy = Quantity(0.0, "mm**-5")
+    """Third even aspheric coefficient (r⁶ term)."""
     a4: RealQuantityTy = Quantity(0.0, "mm**-7")
+    """Fourth even aspheric coefficient (r⁸ term)."""
     a5: RealQuantityTy = Quantity(0.0, "mm**-9")
+    """Fifth even aspheric coefficient (r¹⁰ term)."""
     a6: RealQuantityTy = Quantity(0.0, "mm**-11")
+    """Sixth even aspheric coefficient (r¹² term)."""
     a7: RealQuantityTy = Quantity(0.0, "mm**-13")
+    """Seventh even aspheric coefficient (r¹⁴ term)."""
     a8: RealQuantityTy = Quantity(0.0, "mm**-15")
+    """Eighth even aspheric coefficient (r¹⁶ term)."""
     num_facet_terms: int = 0
+    """Number of facet polynomial terms."""
     facet_curv: RealQuantityTy = Quantity(0.0, "1/mm")
+    """Curvature of the facet surface."""
     facet_conic: RealQuantityTy = Quantity(0.0)
+    """Conic constant of the facet surface."""
     facet_coeffs: DoubleArrayQuantityTy = Quantity(np.array([]), "mm")
+    """Facet polynomial coefficients for the lens surface."""
 
     _surf_type = SurfaceType.ExtendedFresnel
 
@@ -442,13 +576,7 @@ class ExtendedFresnelSurfaceData(SurfaceData):
 
     def __init__(
         self,
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        coating: str = "",
-        conic: RealValueOrQuantityTy = 0.0,
-        material: str = "",
-        radius: ConvertableToRealScalarQuantityTy = math.inf,
-        tce: ConvertableToRealScalarQuantityTy = 0.0,
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         a1: ConvertableToRealScalarQuantityTy = 0.0,
         a2: ConvertableToRealScalarQuantityTy = 0.0,
         a3: ConvertableToRealScalarQuantityTy = 0.0,
@@ -461,8 +589,159 @@ class ExtendedFresnelSurfaceData(SurfaceData):
         facet_curv: ConvertableToRealScalarQuantityTy = 0.0,
         facet_conic: RealValueOrQuantityTy = 0.0,
         facet_coeffs: Ty_AsphereCoeffs | None = None,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        conic: RealValueOrQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
+        coating: str = "",
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the extended Fresnel surface data."""
+        """Initialize the extended Fresnel surface data.
+
+        Parameters
+        ----------
+        a1 : :class:`pint.Quantity` | float | int | str
+            First even aspheric coefficient (r² term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a2 : :class:`pint.Quantity` | float | int | str
+            Second even aspheric coefficient (r⁴ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`³
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a3 : :class:`pint.Quantity` | float | int | str
+            Third even aspheric coefficient (r⁶ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁵
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a4 : :class:`pint.Quantity` | float | int | str
+            Fourth even aspheric coefficient (r⁸ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁷
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a5 : :class:`pint.Quantity` | float | int | str
+            Fifth even aspheric coefficient (r¹⁰ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁹
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a6 : :class:`pint.Quantity` | float | int | str
+            Sixth even aspheric coefficient (r¹² term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`¹¹
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a7 : :class:`pint.Quantity` | float | int | str
+            Seventh even aspheric coefficient (r¹⁴ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`¹³
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a8 : :class:`pint.Quantity` | float | int | str
+            Eighth even aspheric coefficient (r¹⁶ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`¹⁵
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        num_facet_terms : int
+            Number of facet terms for the Fresnel surface.
+
+            Default: 0.
+
+        facet_curv : :class:`pint.Quantity` | float | int | str
+            Curvature of the facets for the Fresnel surface.
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        facet_conic : float
+            Conic constant of the facets for the Fresnel surface.
+
+            Default: 0.0, meaning the facets are spherical.
+
+        facet_coeffs : :class:`numpy.ndarray` or :class:`pint.Quantity` of array or dict
+            Even aspheric coefficients for the facets of the Fresnel surface.
+
+            This can be given as:
+                - a dictionary with keys as coefficient numbers and values as the corresponding coefficients
+                - an array containing the coefficients in order
+                - a :class:`pint.Quantity` representing the coefficients as a single array
+
+            Any values specified without units are assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: None, meaning no coefficients are specified.
+
+        radius : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        conic : float
+            Conic constant of the surface.
+
+            Default: 0.0, meaning a spherical surface.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tce : :class:`pint.Quantity` | float | int | str
+            Thermal coefficient of expansion of the surface.
+
+            If a value is specified without units, it is assumed to be in 1/MK.
+
+            Default: 0.0.
+        """
         SurfaceData.__init__(
             self,
             clear_sdia=clear_sdia,
@@ -582,7 +861,23 @@ class ExtendedFresnelSurface(_BaseEvenAsphere[SurfaceRadialPowerCoeffParameter, 
     def facet_alpha(
         self, n: int, value: ConvertableToRealScalarQuantityTy | None = None
     ) -> SurfaceRadialPowerCoeffParameter:
-        """Get or set the facet coefficient parameter for the `n`-th term."""
+        """Get or set the facet coefficient parameter for the `n`-th term.
+
+        Parameters
+        ----------
+        n : int
+            The index of the facet coefficient term (1-based).
+
+        value : :class:`pint.Quantity` | float | int | str | None
+            The value to set for the facet coefficient term. If None, the current value is not changed.
+
+            Default: None
+
+        Returns
+        -------
+        :class:`.SurfaceRadialPowerCoeffParameter`
+            The facet coefficient parameter for the `n`-th term.
+        """
         if n < 1 or n > self.num_facet_terms.value:
             raise ValueError(f"Facet coefficient index must be between 1 and {self.num_facet_terms.value}.")
         coeff_param = getattr(self, f"_f{n}")
@@ -593,7 +888,27 @@ class ExtendedFresnelSurface(_BaseEvenAsphere[SurfaceRadialPowerCoeffParameter, 
     def facet_radial_power(
         self, n: int, value: ConvertableToRealScalarQuantityTy | None = None
     ) -> SurfaceRadialPowerCoeffParameter:
-        """Get or set the facet coefficient parameter for the :math:`r^n` term."""
+        """Get or set the facet coefficient parameter for the :math:`r^n` term.
+
+        .. hint::
+
+            This is equivalent to :meth:`.ExtendedFresnelSurface.facet_alpha` with argument ``n//2``.
+
+        Parameters
+        ----------
+        n : int
+            The radial power, which must be an even integer.
+
+        value : :class:`pint.Quantity` | float | int | str | None
+            If provided, the new value for the specified coefficient parameter.
+
+            Default: None, such that the coefficient is not changed.
+
+        Returns
+        -------
+        :class:`.SurfaceRadialPowerCoeffParameter`
+            The facet coefficient parameter for the specified radial power.
+        """
         if n % 2 != 0:
             raise ValueError("Radial power must be an even integer for Extended Fresnel facet coefficients.")
         if n < 0:
@@ -639,17 +954,29 @@ class CylinderFresnelSurfaceData(SurfaceData):
     """Data associated with a Cylinder Fresnel lens surface."""
 
     a1: RealQuantityTy = Quantity(0.0, "mm**-1")
+    """First even aspheric coefficient (y² term)."""
     a2: RealQuantityTy = Quantity(0.0, "mm**-3")
+    """Second even aspheric coefficient (y⁴ term)."""
     a3: RealQuantityTy = Quantity(0.0, "mm**-5")
+    """Third even aspheric coefficient (y⁶ term)."""
     a4: RealQuantityTy = Quantity(0.0, "mm**-7")
+    """Fourth even aspheric coefficient (y⁸ term)."""
     a5: RealQuantityTy = Quantity(0.0, "mm**-9")
+    """Fifth even aspheric coefficient (y¹⁰ term)."""
     a6: RealQuantityTy = Quantity(0.0, "mm**-11")
+    """Sixth even aspheric coefficient (y¹² term)."""
     a7: RealQuantityTy = Quantity(0.0, "mm**-13")
+    """Seventh even aspheric coefficient (y¹⁴ term)."""
     a8: RealQuantityTy = Quantity(0.0, "mm**-15")
+    """Eighth even aspheric coefficient (y¹⁶ term)."""
     num_facet_terms: int = 0
+    """Number of facet polynomial terms."""
     facet_curv: RealQuantityTy = Quantity(0.0, "1/mm")
+    """Curvature of the facet surface."""
     facet_conic: RealQuantityTy = Quantity(0.0)
+    """Conic constant of the facet surface."""
     facet_coeffs: DoubleArrayQuantityTy = Quantity(np.array([]), "mm")
+    """Facet polynomial coefficients for the lens surface."""
 
     _surf_type = SurfaceType.CylinderFresnel
 
@@ -683,13 +1010,7 @@ class CylinderFresnelSurfaceData(SurfaceData):
 
     def __init__(
         self,
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        coating: str = "",
-        conic: RealValueOrQuantityTy = 0.0,
-        material: str = "",
-        radius: ConvertableToRealScalarQuantityTy = math.inf,
-        tce: ConvertableToRealScalarQuantityTy = 0.0,
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         a1: ConvertableToRealScalarQuantityTy = 0.0,
         a2: ConvertableToRealScalarQuantityTy = 0.0,
         a3: ConvertableToRealScalarQuantityTy = 0.0,
@@ -702,8 +1023,159 @@ class CylinderFresnelSurfaceData(SurfaceData):
         facet_curv: ConvertableToRealScalarQuantityTy = 0.0,
         facet_conic: RealValueOrQuantityTy = 0.0,
         facet_coeffs: Ty_AsphereCoeffs | None = None,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        conic: RealValueOrQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
+        coating: str = "",
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the Cylinder Fresnel surface data."""
+        """Initialize the Cylinder Fresnel surface data.
+
+        Parameters
+        ----------
+        a1 : :class:`pint.Quantity` | float | int | str
+            First even aspheric coefficient (y² term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a2 : :class:`pint.Quantity` | float | int | str
+            Second even aspheric coefficient (y⁴ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`³
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a3 : :class:`pint.Quantity` | float | int | str
+            Third even aspheric coefficient (y⁶ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁵
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a4 : :class:`pint.Quantity` | float | int | str
+            Fourth even aspheric coefficient (y⁸ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁷
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a5 : :class:`pint.Quantity` | float | int | str
+            Fifth even aspheric coefficient (y¹⁰ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁹
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a6 : :class:`pint.Quantity` | float | int | str
+            Sixth even aspheric coefficient (y¹² term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`¹¹
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a7 : :class:`pint.Quantity` | float | int | str
+            Seventh even aspheric coefficient (y¹⁴ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`¹³
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a8 : :class:`pint.Quantity` | float | int | str
+            Eighth even aspheric coefficient (y¹⁶ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`¹⁵
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        num_facet_terms : int
+            Number of facet terms for the Fresnel surface.
+
+            Default: 0.
+
+        facet_curv : :class:`pint.Quantity` | float | int | str
+            Curvature of the facets for the Fresnel surface.
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        facet_conic : float
+            Conic constant of the facets for the Fresnel surface.
+
+            Default: 0.0, meaning the facets are spherical.
+
+        facet_coeffs : :class:`numpy.ndarray` or :class:`pint.Quantity` of array or dict
+            Even aspheric coefficients for the facets of the Fresnel surface.
+
+            This can be given as:
+                - a dictionary with keys as coefficient numbers and values as the corresponding coefficients
+                - an array containing the coefficients in order
+                - a :class:`pint.Quantity` representing the coefficients as a single array
+
+            Any values specified without units are assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: None, meaning no coefficients are specified.
+
+        radius : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        conic : float
+            Conic constant of the surface.
+
+            Default: 0.0, meaning a spherical surface.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tce : :class:`pint.Quantity` | float | int | str
+            Thermal coefficient of expansion of the surface.
+
+            If a value is specified without units, it is assumed to be in 1/MK.
+
+            Default: 0.0.
+        """
         SurfaceData.__init__(
             self,
             clear_sdia=clear_sdia,
@@ -779,7 +1251,23 @@ class CylinderFresnelSurface(_BaseEvenAsphere[SurfaceRadialPowerCoeffParameter, 
     def facet_radial_power(
         self, n: int, value: ConvertableToRealScalarQuantityTy | None = None
     ) -> SurfaceRadialPowerCoeffParameter:
-        """Get or set the facet coefficient parameter for the :math:`y^n` term."""
+        """Get or set the facet coefficient parameter for the :math:`y^n` term.
+
+        Parameters
+        ----------
+        n : int
+            The radial power, which must be an even integer.
+
+        value : :class:`pint.Quantity` | float | int | str | None
+            If provided, the new value for the specified coefficient parameter.
+
+            Default: None, such that the coefficient is not changed.
+
+        Returns
+        -------
+        :class:`.SurfaceRadialPowerCoeffParameter`
+            The facet coefficient parameter for the specified radial power.
+        """
         if n % 2 != 0:
             raise ValueError("Radial power must be an even integer for Cylinder Fresnel facet coefficients.")
         if n < 0:
@@ -863,15 +1351,25 @@ class GeneralizedFresnelSurfaceData(SurfaceData):
     """Data associated with a Generalized Fresnel lens surface."""
 
     a1: RealQuantityTy = Quantity(0.0, "mm**-1")
+    """First even aspheric coefficient (r² term)."""
     a2: RealQuantityTy = Quantity(0.0, "mm**-3")
+    """Second even aspheric coefficient (r⁴ term)."""
     a3: RealQuantityTy = Quantity(0.0, "mm**-5")
+    """Third even aspheric coefficient (r⁶ term)."""
     a4: RealQuantityTy = Quantity(0.0, "mm**-7")
+    """Fourth even aspheric coefficient (r⁸ term)."""
     a5: RealQuantityTy = Quantity(0.0, "mm**-9")
+    """Fifth even aspheric coefficient (r¹⁰ term)."""
     a6: RealQuantityTy = Quantity(0.0, "mm**-11")
+    """Sixth even aspheric coefficient (r¹² term)."""
     a7: RealQuantityTy = Quantity(0.0, "mm**-13")
+    """Seventh even aspheric coefficient (r¹⁴ term)."""
     a8: RealQuantityTy = Quantity(0.0, "mm**-15")
+    """Eighth even aspheric coefficient (r¹⁶ term)."""
     norm_radius: RealQuantityTy = Quantity(100.0, "mm")
+    """Normalization radius for the aspheric coefficients."""
     coeffs: DoubleArrayQuantityTy = Quantity(np.array([]), "mm")
+    """Polynomial coefficients for the lens surface."""
 
     _surf_type = SurfaceType.GeneralizedFresnel
 
@@ -899,13 +1397,7 @@ class GeneralizedFresnelSurfaceData(SurfaceData):
 
     def __init__(
         self,
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        coating: str = "",
-        conic: RealValueOrQuantityTy = 0.0,
-        material: str = "",
-        radius: ConvertableToRealScalarQuantityTy = math.inf,
-        tce: ConvertableToRealScalarQuantityTy = 0.0,
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         a1: ConvertableToRealScalarQuantityTy = 0.0,
         a2: ConvertableToRealScalarQuantityTy = 0.0,
         a3: ConvertableToRealScalarQuantityTy = 0.0,
@@ -914,10 +1406,167 @@ class GeneralizedFresnelSurfaceData(SurfaceData):
         a6: ConvertableToRealScalarQuantityTy = 0.0,
         a7: ConvertableToRealScalarQuantityTy = 0.0,
         a8: ConvertableToRealScalarQuantityTy = 0.0,
-        norm_radius: ConvertableToRealScalarQuantityTy = 100.0,
         coeffs: Ty_ExtPolyCoeffs | None = None,
+        norm_radius: ConvertableToRealScalarQuantityTy = 100.0,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        conic: RealValueOrQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
+        coating: str = "",
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the generalized Fresnel surface data."""
+        """Initialize the generalized Fresnel surface data.
+
+        Parameters
+        ----------
+        a1 : :class:`pint.Quantity` | float | int | str
+            First even aspheric coefficient (r² term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a2 : :class:`pint.Quantity` | float | int | str
+            Second even aspheric coefficient (r⁴ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`³
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a3 : :class:`pint.Quantity` | float | int | str
+            Third even aspheric coefficient (r⁶ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁵
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a4 : :class:`pint.Quantity` | float | int | str
+            Fourth even aspheric coefficient (r⁸ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁷
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a5 : :class:`pint.Quantity` | float | int | str
+            Fifth even aspheric coefficient (r¹⁰ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁹
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a6 : :class:`pint.Quantity` | float | int | str
+            Sixth even aspheric coefficient (r¹² term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`¹¹
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a7 : :class:`pint.Quantity` | float | int | str
+            Seventh even aspheric coefficient (r¹⁴ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`¹³
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a8 : :class:`pint.Quantity` | float | int | str
+            Eighth even aspheric coefficient (r¹⁶ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`¹⁵
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        coeffs : :class:`numpy.ndarray` or :class:`pint.Quantity` of array or dict
+            Polynomial coefficients for the lens surface.
+
+            This can be given as:
+                - a dictionary with keys as (order_x, order_y) int tuple and values as the corresponding coefficients
+                - an array containing the coefficients in order
+                - a :class:`pint.Quantity` representing the coefficients as a single array
+
+            Any values specified without units are assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: None, meaning no coefficients are specified.
+
+        norm_radius : :class:`pint.Quantity` | float | int | str
+            Normalization radius for the polynomial coefficients.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 100.0.
+
+        radius : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        conic : float
+            Conic constant of the surface.
+
+            Default: 0.0, meaning a spherical surface.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        mech_sdia : :class:`pint.Quantity` | float | int | str
+            Mechanical semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        chip_zone : :class:`pint.Quantity` | float | int | str
+            Chip zone semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tce : :class:`pint.Quantity` | float | int | str
+            Thermal coefficient of expansion of the surface.
+
+            If a value is specified without units, it is assumed to be in 1/MK.
+
+            Default: 0.0.
+        """
         super().__init__(
             clear_sdia=clear_sdia,
             coating=coating,
@@ -961,7 +1610,13 @@ class GeneralizedFresnelSurface(Surface[GeneralizedFresnelSurfaceData]):
 
     @property
     def coeffs(self) -> AnyArrayTy:
-        """A :class:`numpy.ndarray` of polynomial coefficients, ordered by increasing polynomial order."""
+        """A :class:`numpy.ndarray` of polynomial coefficients, ordered by increasing polynomial order.
+
+        When setting this property, the value can be given as:
+            - a dictionary with keys as (order_x, order_y) int tuple and values as the corresponding coefficients
+            - an array containing the coefficients in order
+            - a :class:`pint.Quantity` representing the coefficients as a single array
+        """
         return np.array([getattr(self, f"_p{i}") for i in range(1, self.num_terms.value + 1)])
 
     @coeffs.setter
@@ -1093,7 +1748,21 @@ class GeneralizedFresnelSurface(Surface[GeneralizedFresnelSurfaceData]):
         return np.array([float(getattr(self, f"_p{i}")) for i in range(1, self.num_terms.value + 1)])
 
     def power(self, nx: int, ny: int) -> NormalizedExtendedSurfacePolynomialCoeffParameter:
-        """Get the polynomial coefficient parameter for the specified powers in x and y."""
+        """Get the polynomial coefficient parameter for the specified powers in x and y.
+
+        Parameters
+        ----------
+        nx : int
+            Power of x in the polynomial term.
+
+        ny : int
+            Power of y in the polynomial term.
+
+        Returns
+        -------
+        :class:`.NormalizedExtendedSurfacePolynomialCoeffParameter`
+            The polynomial coefficient parameter corresponding to the specified powers.
+        """
         if nx < 0 or ny < 0:
             raise ValueError("Powers must be non-negative.")
         power = nx + ny

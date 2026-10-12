@@ -43,7 +43,16 @@ class ParaxialData(SurfaceData):
     """Data associated with a paraxial surface."""
 
     focal_length: RealQuantityTy = Quantity(0.0, "mm")
+    """Focal length of the paraxial surface as measured in air (unity index)."""
     opd_mode: OPDMode = OPDMode.PhaseIntegration
+    """OPD calculation mode.
+
+    This can be any of the following:
+        - :attr:`.ParaxialSurfaceOPDMode.RealParabasalRayConjugates` or "real parabasal ray conjugates"
+        - :attr:`.ParaxialSurfaceOPDMode.PhaseIntegration` or "phase integration"
+        - :attr:`.ParaxialSurfaceOPDMode.AssumeInfiniteConjugates` or "assume infinite conjugates"
+        - :attr:`.ParaxialSurfaceOPDMode.ParaxialParabasalRayConjugates` or "paraxial parabasal ray conjugates"
+    """
 
     _surf_type = SurfaceType.Paraxial
 
@@ -69,13 +78,55 @@ class ParaxialData(SurfaceData):
 
     def __init__(
         self,
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        tce: ConvertableToRealScalarQuantityTy = 0.0,
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         focal_length: ConvertableToRealScalarQuantityTy = 100.0,
         opd_mode: OPDMode | _TY_PARAXIAL_OPD_MODE = OPDMode.PhaseIntegration,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the paraxial surface data."""
+        """Initialize the paraxial surface data.
+
+        Parameters
+        ----------
+        focal_length : :class:`pint.Quantity` | float | int | str
+            Focal length of the paraxial surface as measured in air (unity index).
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 100.0.
+
+        opd_mode : :class:`OPDMode` | {"real parabasal ray conjugates", "phase integration",
+            "assume infinite conjugates", "paraxial parabasal ray conjugates"}
+
+            OPD calculation mode for the paraxial surface.
+
+            Default: "phase integration".
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tce : :class:`pint.Quantity` | float | int | str
+            Thermal coefficient of expansion of the surface.
+
+            If a value is specified without units, it is assumed to be in 1/MK.
+
+            Default: 0.0.
+        """
         super().__init__(clear_sdia=clear_sdia, tce=tce, thickness=thickness)
         object.__setattr__(self, "focal_length", lens_quantity(focal_length))
         object.__setattr__(self, "opd_mode", OPDMode.from_string(opd_mode) if isinstance(opd_mode, str) else opd_mode)
@@ -104,7 +155,14 @@ class ParaxialSurface(Surface[ParaxialData]):
 
     @property
     def opd_mode(self) -> OPDMode:
-        """OPD calculation mode."""
+        """OPD calculation mode.
+
+        This can be any of the following:
+            - :attr:`.ParaxialSurfaceOPDMode.RealParabasalRayConjugates` or "real parabasal ray conjugates"
+            - :attr:`.ParaxialSurfaceOPDMode.PhaseIntegration` or "phase integration"
+            - :attr:`.ParaxialSurfaceOPDMode.AssumeInfiniteConjugates` or "assume infinite conjugates"
+            - :attr:`.ParaxialSurfaceOPDMode.ParaxialParabasalRayConjugates` or "paraxial parabasal ray conjugates"
+        """
         mode = int(self.TheData.OPDMode)
         return OPDMode(mode)
 
@@ -160,7 +218,9 @@ class ParaxialXYData(SurfaceData):
     """Data associated with a paraxial XY surface."""
 
     power_x: RealQuantityTy = Quantity(0.0, "1/mm")
+    """Optical power in the X direction."""
     power_y: RealQuantityTy = Quantity(0.0, "1/mm")
+    """Optical power in the Y direction."""
 
     _surf_type = SurfaceType.ParaxialXY
 
@@ -176,13 +236,56 @@ class ParaxialXYData(SurfaceData):
 
     def __init__(
         self,
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        tce: ConvertableToRealScalarQuantityTy = 0.0,
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         power_x: ConvertableToRealScalarQuantityTy = 0.0,
         power_y: ConvertableToRealScalarQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the paraxial surface data."""
+        """Initialize the paraxial surface data.
+
+        Parameters
+        ----------
+        power_x : :class:`pint.Quantity` | float | int | str
+            Optical power in the X direction.
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        power_y : :class:`pint.Quantity` | float | int | str
+            Optical power in the Y direction.
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tce : :class:`pint.Quantity` | float | int | str
+            Thermal coefficient of expansion of the surface.
+
+            If a value is specified without units, it is assumed to be in 1/MK.
+
+            Default: 0.0.
+        """
         super().__init__(clear_sdia=clear_sdia, tce=tce, thickness=thickness)
         object.__setattr__(self, "power_x", to_quantity(power_x, get_lens_units() ** -1))
         object.__setattr__(self, "power_y", to_quantity(power_y, get_lens_units() ** -1))
