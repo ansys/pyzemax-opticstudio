@@ -139,6 +139,11 @@ class BaseFrozenData(PrintableBase):
             Number of base type levels above `cls` to include fields from.
 
             Default: 0, such that only fields from this exact dataclass instance are included.
+
+        Returns
+        -------
+        fields : tuple[dataclasses.Field]
+            A tuple containing the fields of this dataclass and all those of `levels` above.
         """
         if levels < 0:
             # set to some arbitrary large value (there won't be more bases in hierarchy than this)
@@ -210,7 +215,7 @@ class BaseFrozenData(PrintableBase):
         name : str
             Name of the field to format.
 
-        spec : str
+        spec : str | None
             Additional formatting specifier to apply to the value.
 
             Default: None

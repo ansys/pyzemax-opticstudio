@@ -46,7 +46,7 @@ def _get_owning_opsys_base(obj: Any):
     return None
 
 
-def get_owning_opsys(obj: Any):
+def get_owning_opsys(obj: Any) -> Union["SeqSystem", "NscSystem"]:
     """Get the :class:`.OpticalSystem` which ultimately owns `obj`, recursively.
 
     This will recursively process the ``owner`` attribute of `obj` until an attribute
@@ -61,7 +61,7 @@ def get_owning_opsys(obj: Any):
 
     Returns
     -------
-    opsys : :class:`.OpticalSystem`
+    opsys : :class:`.SeqSystem` | :class:`.NscSystem`
         The owning optical system of `obj`.
     """
     from ..opsys import NscSystem, SeqSystem
@@ -75,7 +75,20 @@ def get_owning_opsys(obj: Any):
 
 
 def resolve_opsys(opsys: Optional[Union[str, "SeqSystem", "NscSystem"]] = None) -> Union["SeqSystem", "NscSystem"]:
-    """Resolve an optical system from a string name or return the provided optical system."""
+    """Resolve an optical system from a string name or return the provided optical system.
+
+    Parameters
+    ----------
+    opsys : str | :class:`.SeqSystem` | :class:`.NscSystem`
+        The optical system to resolve. If a string is provided, it is interpreted as the name of the optical system.
+
+        Default: None, which retrieves the primary system.
+
+    Returns
+    -------
+    opsys : :class:`.SeqSystem` | :class:`.NscSystem`
+        The resolved optical system.
+    """
     from ..launcher import get_zos
     from ..opsys import OpticalSystem
 

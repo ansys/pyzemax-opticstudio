@@ -121,7 +121,7 @@ class PrintableBase:
 
         Parameters
         ----------
-        style: Literal["rich"] | None
+        style: {"rich"} | None
             Style to use for printing. Set to `None` to use the built-in Python print
             function.
 
@@ -218,7 +218,7 @@ def is_path_like(s: str | Path) -> bool:
 
     Parameters
     ----------
-    s : str
+    s : str | pathlib.Path
         An input string to check for path-like format.
 
     Returns
@@ -238,7 +238,7 @@ def has_path(file: str | Path) -> bool:
 
     Parameters
     ----------
-    file : str
+    file : str | pathlib.Path
         An input filename / filepath. Note this doesn't have to exist.
 
     Returns

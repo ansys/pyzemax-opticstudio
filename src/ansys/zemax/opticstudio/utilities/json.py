@@ -35,14 +35,14 @@ logger = logging.getLogger(__name__)
 
 
 def array_to_dict(arr: AnyArrayTy):
-    """Construct a JSON-serializable dict from a :mod:`numpy` array."""
+    """Construct a JSON-serializable dict from a :class:`numpy.ndarray`."""
     if arr.dtype.names is None:
         return non_struct_array_to_dict(arr)
     return struct_array_to_dict(arr)
 
 
 def non_struct_array_to_dict(arr: AnyArrayTy):
-    """Construct a JSON-serializable dict from a non-structured :mod:`numpy` array."""
+    """Construct a JSON-serializable dict from a non-structured :class:`numpy.ndarray` array."""
     if arr.dtype.names is not None:
         raise ValueError("arr is a structured array, use struct_array_to_dict instead")
 
@@ -54,7 +54,7 @@ def non_struct_array_to_dict(arr: AnyArrayTy):
 
 
 def struct_array_to_dict(arr: StructArrayTy):
-    """Construct a JSON-serializable dict from a structured :mod:`numpy` array."""
+    """Construct a JSON-serializable dict from a structured :class:`numpy.ndarray` array."""
     names: tuple[str, ...] = arr.dtype.names  # pyright: ignore[reportAssignmentType]
     if names is None:
         raise ValueError("arr is not a structured array, use non_struct_array_to_dict instead")

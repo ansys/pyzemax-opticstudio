@@ -36,7 +36,7 @@ def get_longest(items: Iterable[str]) -> str:
     return max(items, key=lambda s: len(s), default="")
 
 
-def indent(s: str | Any, ind: str = "    "):
+def indent(s: str | Any, ind: str = "    ") -> str:
     """Return a copy of `s` indented with the given `ind` character sequence.
 
     Parameters
@@ -57,7 +57,7 @@ def indent(s: str | Any, ind: str = "    "):
     return ind + str(s).replace("\n", "\n" + ind)
 
 
-def indent_spaces(s: str | Any, num: int = 4):
+def indent_spaces(s: str | Any, num: int = 4) -> str:
     """Return a copy of `s` indented with the given `num` of spaces.
 
     This is equivalent to calling :func:`.indent` with ``ind=' ' * num``.
@@ -80,7 +80,7 @@ def indent_spaces(s: str | Any, num: int = 4):
     return indent(s, ind=" " * num)
 
 
-def indent_tab(s: str | Any):
+def indent_tab(s: str | Any) -> str:
     r"""Return a copy of `s` indented with tab characters.
 
     This is equivalent to calling :func:`.indent` with ``ind="\t"`.
@@ -99,11 +99,32 @@ def indent_tab(s: str | Any):
 
 
 def make_flag_str(flag: bool, true_word: str = "on", false_word: str = "off") -> str:
-    """Make a string with toggled true or false word depending on `flag`."""
+    """Make a string with toggled true or false word depending on `flag`.
+
+    Parameters
+    ----------
+    flag : bool
+        The boolean flag to evaluate.
+
+    true_word : str
+        The word to use if `flag` is True.
+
+        Default: "on"
+
+    false_word : str
+        The word to use if `flag` is False.
+
+        Default: "off"
+
+    Returns
+    -------
+    s : str
+        The corresponding word based on the value of `flag`.
+    """
     return true_word if flag else false_word
 
 
-def quoted(s: str | Any, q: str = "'"):
+def quoted(s: str | Any, q: str = "'") -> str:
     """Return a copy of `s` wrapped in quotation marks.
 
     Parameters
@@ -154,7 +175,31 @@ def truncated(s: str | Any, max_len: int = 80, ellipsis: str = "...") -> str:
 
 
 def suggest_matches(s: str, options: Iterable[str], n: int = 3, cutoff: float = 0.4) -> str | None:
-    """Form a suggestion message for close matches to `s` from `options`."""
+    """Form a suggestion message for close matches to `s` from `options`.
+
+    Parameters
+    ----------
+    s : str
+        The string to find close matches for.
+
+    options : Iterable[str]
+        The list of possible options to match against.
+
+    n : int
+        The maximum number of close matches to return.
+
+        Default: 3
+
+    cutoff : float
+        The similarity threshold for considering a match.
+
+        Default: 0.4
+
+    Returns
+    -------
+    msg : str | None
+        Suggestion message if close matches are found, otherwise None.
+    """
     if matches := difflib.get_close_matches(s, options, n=n, cutoff=cutoff):
         if len(matches) == 1:
             return f"Did you mean '{matches[0]}'?"

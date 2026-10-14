@@ -54,7 +54,7 @@ def add_logo_to_figure(fig: "Figure", **kwargs: Any) -> Optional["FigureImage"]:
 
     Returns
     -------
-    figimage : :class:`matplotlib.FigureImage`
+    figimage : :class:`matplotlib.image.FigureImage`
         The image object added to the figure.
     """
     import matplotlib.image as mpimg
@@ -1024,11 +1024,11 @@ def get_fig_ax(
 
     Returns
     -------
-        fig : :class:`matplotlib.figure.Figure`
-            The figure object.
+    fig : :class:`matplotlib.figure.Figure`
+        The figure object.
 
-        ax : :class:`matplotlib.axes.Axes`
-            The corresponding current axes object.
+    ax : :class:`matplotlib.axes.Axes`
+        The corresponding current axes object.
     """
     from matplotlib.figure import Figure
     import matplotlib.pyplot as plt
@@ -1074,11 +1074,11 @@ def get_fig_ax3d(fig: Optional["Figure"] = None) -> tuple["Figure", "Axes3D"]:
 
     Returns
     -------
-        fig : :class:`matplotlib.figure.Figure`
-            The figure object.
+    fig : :class:`matplotlib.figure.Figure`
+        The figure object.
 
-        ax : :class:`matplotlib.Axes3D`
-            The corresponding current axes object.
+    ax : :class:`matplotlib.Axes3D`
+        The corresponding current axes object.
     """
     import matplotlib.pyplot as plt
 
@@ -1137,7 +1137,7 @@ def load_style_sheet(style: str | dict[str, Any] | Path):
 
     Parameters
     ----------
-    style : str | dict[str] | Path
+    style : str | dict[str] | pathlib.Path
         The style specification to use. This is simply forwarded to the
         function :func:`matplotlib.style.use`, except in the cases where
         `style` matches a `.mplstyle` file name in the assets of this
