@@ -60,7 +60,7 @@ class SeqQuickFocusOutput(ToolOutput[SeqQuickFocusExecMetadata]):
 
         Returns
         -------
-        delta : :class:`pint.Quantity`[float]
+        delta : pint.Quantity
             The change in back surface thickness.
         """
         return self.metadata.final_back_thickness - self.metadata.initial_back_thickness

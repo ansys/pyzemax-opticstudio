@@ -55,7 +55,7 @@ class SeqQuickAdjustOutput(ToolOutput[SeqQuickAdjustExecMetadata]):
 
         Returns
         -------
-        delta : :class:`pint.Quantity`[float]
+        delta : pint.Quantity
             The change in the adjusted parameter.
         """
         return self.metadata.final_value - self.metadata.initial_value

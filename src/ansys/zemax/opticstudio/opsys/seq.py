@@ -231,7 +231,7 @@ class SeqDrawRayTraceOptionsBase(BaseFrozenData):
 
         Returns
         -------
-        tuple[:class:`~numpy.ndarray`[float], :class:`~numpy.ndarray`[float]]
+        tuple[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
             The x and y coordinate arrays of the pupil for the ray trace pattern.
         """
         ...
@@ -251,7 +251,7 @@ class SeqDrawHexapolarRayTraceOptions(SeqDrawRayTraceOptionsBase):
 
         Returns
         -------
-        tuple[:class:`~numpy.ndarray`[float], :class:`~numpy.ndarray`[float]]
+        tuple[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
             The x and y coordinate arrays of the pupil for the ray trace pattern.
         """
         rings = np.arange(1, self.num_rings + 1)
@@ -276,7 +276,7 @@ class SeqDrawXYFanRayTraceOptions(SeqDrawRayTraceOptionsBase):
 
         Returns
         -------
-        tuple[:class:`~numpy.ndarray`[float], :class:`~numpy.ndarray`[float]]
+        tuple[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
             The x and y coordinate arrays of the pupil for the ray trace pattern.
         """
         axis_coords = np.linspace(-1, 1, self.num_rays_per_axis)
@@ -297,7 +297,7 @@ class SeqDrawXFanRayTraceOptions(SeqDrawRayTraceOptionsBase):
 
         Returns
         -------
-        tuple[:class:`~numpy.ndarray`[float], :class:`~numpy.ndarray`[float]]
+        tuple[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
             The x and y coordinate arrays of the pupil for the ray trace pattern.
         """
         px = np.linspace(-1, 1, self.num_rays)
@@ -317,7 +317,7 @@ class SeqDrawYFanRayTraceOptions(SeqDrawRayTraceOptionsBase):
 
         Returns
         -------
-        tuple[:class:`~numpy.ndarray`[float], :class:`~numpy.ndarray`[float]]
+        tuple[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
             The x and y coordinate arrays of the pupil for the ray trace pattern.
         """
         py = np.linspace(-1, 1, self.num_rays)
@@ -337,7 +337,7 @@ class SeqDrawRingRayTraceOptions(SeqDrawRayTraceOptionsBase):
 
         Returns
         -------
-        tuple[:class:`~numpy.ndarray`[float], :class:`~numpy.ndarray`[float]]
+        tuple[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
             The x and y coordinate arrays of the pupil for the ray trace pattern.
         """
         angles = np.linspace(0, 2 * np.pi, self.num_rays, endpoint=False)
@@ -381,7 +381,7 @@ class SeqDrawListRayTraceOptions(SeqDrawRayTraceOptionsBase):
 
         Parameters
         ----------
-        pupilxy : :class:`~numpy.ndarray`[float] | None
+        pupilxy : :class:`numpy.ndarray` | None
             Pupil coordinates for the ray trace pattern, as a 2xN array with the first row being the x coordinates
             and the second row being the y coordinates.
 
@@ -432,7 +432,7 @@ class SeqDrawListRayTraceOptions(SeqDrawRayTraceOptionsBase):
 
         Returns
         -------
-        tuple[:class:`~numpy.ndarray`[float], :class:`~numpy.ndarray`[float]]
+        tuple[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
             The x and y coordinate arrays of the pupil for the ray trace pattern.
         """
         if self.pupilxy is not None:
@@ -450,8 +450,8 @@ class SeqDrawListRayTraceOptions(SeqDrawRayTraceOptionsBase):
         Returns
         -------
         tuple[
-            :class:`~numpy.ndarray`[float], :class:`~numpy.ndarray`[float], :class:`~numpy.ndarray`[float],
-            :class:`~numpy.ndarray`[float], :class:`~numpy.ndarray`[float], :class:`~numpy.ndarray`[float],
+            :class:`numpy.ndarray`, :class:`numpy.ndarray`, :class:`numpy.ndarray`,
+            :class:`numpy.ndarray`, :class:`numpy.ndarray`, :class:`numpy.ndarray`,
         ]
             The starting x, y, z coordinates and l, m, n direction cosines of the direct rays for the ray trace pattern.
         """
@@ -476,7 +476,7 @@ class SeqDrawRandomRayTraceOptions(SeqDrawRayTraceOptionsBase):
 
         Returns
         -------
-        tuple[:class:`~numpy.ndarray`[float], :class:`~numpy.ndarray`[float]]
+        tuple[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
             The x and y coordinates of the pupil for the random ray trace pattern.
         """
         px = np.random.uniform(-1, 1, self.num_rays)
@@ -496,7 +496,7 @@ class SeqDrawGridRayTraceOptions(SeqDrawRayTraceOptionsBase):
 
         Returns
         -------
-        tuple[:class:`~numpy.ndarray`[float], :class:`~numpy.ndarray`[float]]
+        tuple[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
             The x and y coordinates of the pupil for the grid ray trace pattern.
         """
         axis_coords = np.linspace(-1, 1, self.num_rays_per_axis)

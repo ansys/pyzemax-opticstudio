@@ -205,7 +205,7 @@ class SourceRadialObjectData(SourceObjectData):
 
             Default: 0.
 
-        intensities : :class:`~numpy.ndarray`[float] | dict[int, float] | None
+        intensities : :class:`numpy.ndarray` | dict[int, float] | None
             Relative intensities for each point in the radial source.
 
             Default: None.

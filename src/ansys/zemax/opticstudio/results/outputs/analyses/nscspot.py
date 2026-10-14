@@ -106,19 +106,19 @@ class NscSpotRayData:
     """Ray intercept data for one NSC spot result."""
 
     x: DoubleArrayQuantityTy
-    """The x-coordinates of the ray intercepts, as a :class:`pint.Quantity`[:class:`~numpy.ndarray`[float]]."""
+    """The x-coordinates of the ray intercepts, as a :class:`pint.Quantity` with a :class:`numpy.ndarray` magnitude."""
     y: DoubleArrayQuantityTy
-    """The y-coordinates of the ray intercepts, as a :class:`pint.Quantity`[:class:`~numpy.ndarray`[float]]."""
+    """The y-coordinates of the ray intercepts, as a :class:`pint.Quantity` with a :class:`numpy.ndarray` magnitude."""
     z: DoubleArrayQuantityTy
-    """The z-coordinates of the ray intercepts, as a :class:`pint.Quantity`[:class:`~numpy.ndarray`[float]]."""
+    """The z-coordinates of the ray intercepts, as a :class:`pint.Quantity` with a :class:`numpy.ndarray` magnitude."""
     l: DoubleArrayTy
-    """The direction cosines of the ray intercepts along the x-axis, as a :class:`numpy.ndarray`[float]."""
+    """The direction cosines of the ray intercepts along the x-axis, as a :class:`numpy.ndarray`."""
     m: DoubleArrayTy
-    """The direction cosines of the ray intercepts along the y-axis, as a :class:`numpy.ndarray`[float]."""
+    """The direction cosines of the ray intercepts along the y-axis, as a :class:`numpy.ndarray`."""
     n: DoubleArrayTy
-    """The direction cosines of the ray intercepts along the z-axis, as a :class:`numpy.ndarray`[float]."""
+    """The direction cosines of the ray intercepts along the z-axis, as a :class:`numpy.ndarray`."""
     flux: DoubleArrayQuantityTy
-    """The flux of the ray intercepts, as a :class:`pint.Quantity`[:class:`~numpy.ndarray`[float]]."""
+    """The flux of the ray intercepts, as a :class:`pint.Quantity` with a :class:`numpy.ndarray` magnitude."""
 
 
 class NscSpotResultInfo(PrintableBase):

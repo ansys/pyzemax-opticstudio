@@ -233,5 +233,5 @@ class SourceRayObject(SourceObject[SourceRayObjectData]):
 
     @property
     def cosines(self) -> DoubleArrayTy:
-        """The direction cosines along the x, y, and z axes as a :class:`~numpy.ndarray`[float]."""
+        """The direction cosines along the x, y, and z axes as a :class:`numpy.ndarray`."""
         return np.array([self.x_cosine.value.m, self.y_cosine.value.m, self.z_cosine.value.m])

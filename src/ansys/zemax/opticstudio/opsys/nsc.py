@@ -169,7 +169,7 @@ class NscDrawExplicitRayTraceOptions(NscDrawRayTraceOptions):
 
         Parameters
         ----------
-        explicit_rays : :class:`.ExplicitNscRays` | :class:`~numpy.ndarray`[float]
+        explicit_rays : :class:`.ExplicitNscRays` | :class:`numpy.ndarray`
             The explicit rays to use in the ray trace.
 
             This can be given as either:

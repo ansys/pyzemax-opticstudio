@@ -546,7 +546,7 @@ class SourceFileObject(_FileBackedSourceObject[SourceFileObjectData]):
 
         Returns
         -------
-        tuple[:class:`pint.Quantity`[float], :class:`pint.Quantity`[float]]
+        tuple[pint.Quantity, pint.Quantity]
             The minimum and maximum wavelengths of the source file, respectively.
         """
         with tighten_log_level("WARNING"):
