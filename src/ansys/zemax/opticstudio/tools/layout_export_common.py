@@ -94,7 +94,7 @@ class LayoutExportToolBase(Tool):
         ],
         opsys=None,
     ):
-        """Construct the tool."""
+        """Initialize the tool."""
         super().__init__(tool_type, opsys=opsys)
 
         self.settings_view._outfile_parent_dir = self.opsys.filepath.parent

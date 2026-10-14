@@ -19,7 +19,7 @@
 from contextlib import contextmanager
 import logging
 from pathlib import Path
-from typing import Iterable, Literal
+from typing import Generator, Iterable, Literal
 
 from .._setting_info import _SettingInfo
 from ..enums.tools import ToolType
@@ -83,7 +83,7 @@ class Seq3DViewExportTool(Seq3DModelExportToolBase):
     }
 
     def __init__(self, opsys=None):
-        """Construct the tool."""
+        """Initialize the tool."""
         super().__init__(ToolType.Seq3DViewerExport, opsys=opsys)
 
     @property
@@ -177,18 +177,22 @@ class Seq3DViewExportTool(Seq3DModelExportToolBase):
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar during execution.
 
             Default: False
 
-        output_file : Path | str
+        output_file : pathlib.Path | str
             The output file path for the exported 3D layout image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         xpixels : int
             The number of pixels in the x-direction for the exported image.
@@ -201,140 +205,136 @@ class Seq3DViewExportTool(Seq3DModelExportToolBase):
             Default: None, such that the current value of this setting is used.
 
         start_surf : :class:`.Surface` | str | int
-            The starting surface for the 3D view export. Can be given as a surface object, surface number,
-            or surface name.
+            The first surface of the lens group to be included in the 3D view export.
 
-            Default: None, such that the current value of this setting
-            is used.
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
+
+            Default: None, such that the current value of this setting is used.
 
         end_surf : :class:`.Surface` | str | int
-            The ending surface for the 3D view export. Can be given as a surface object, surface number,
-            or surface name.
+            The last surface of the lens group to be included in the 3D view export.
 
-            Default: None, such that the current value of this setting
-            is used.
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
+
+            Default: None, such that the current value of this setting is used.
 
         num_rays : int
             The number of rays, per field and wavelength, to use for the 3D view export.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
-        wave : :class:`.Wavelength` | str | int | Literal["all"]
-            The wavelength to use for the 3D view export. Can be given as a wavelength object, wavelength number,
-            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength(s) to use for the export.
 
-            Default: None, such that the current value of this setting
-            is used.
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
-        field : :class:`.Field` | str | int | Literal["all"]
-            The field to use for the 3D view export. Can be given as a field object, field number, or field name.
-            If "all" (case-insensitive) is given, rays for all fields will be included.
+            Default: None, such that the current value of this setting is used.
 
-            Default: None, such that the current value of this setting
-            is used.
+        field : :class:`.Field` | str | int | {"all"}
+            The field(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
+
+            Default: None, such that the current value of this setting is used.
 
         ray_pattern : {"xy-fan", "x-fan", "y-fan", "ring", "list", "random", "grid", "solid-ring"}
             The pattern to use for the rays in the 3D view export.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         hide_faces : bool
             Whether lens faces are hidden in the 3D view export.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         hide_edges : bool
             Whether lens edges are hidden in the 3D view export.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         hide_xbars : bool
             Whether x-bars are hidden in the 3D view export.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         draw_paraxial_pupils : bool
             Whether paraxial pupils are drawn in the 3D view export.
 
-            Default: None, such that the current value as given by
-            :attr:`.Seq3DViewExportTool.draw_paraxial_pupils` is used.
+            Default: None, such that the current value of this setting is used.
 
-        draw_real_entrance_pupils : bool | Literal[4, 8, 16, 32]
+        draw_real_entrance_pupils : bool | {4, 8, 16, 32}
             Whether real entrance pupils are drawn in the 3D view export, and if so, how they are sampled.
 
-            Default: None, such that the current value as given by
-            :attr:`.Seq3DViewExportTool.draw_real_entrance_pupils` is used.
+            Default: None, such that the current value of this setting is used.
 
-        draw_real_exit_pupils : bool | Literal[4, 8, 16, 32]
+        draw_real_exit_pupils : bool | {4, 8, 16, 32}
             Whether real exit pupils are drawn in the 3D view export, and if so, how they are sampled.
 
-            Default: None, such that the current value as given by
-            :attr:`.Seq3DViewExportTool.draw_real_exit_pupils` is used.
+            Default: None, such that the current value of this setting is used.
 
         fletch_rays : bool
             Whether to fletch rays in the 3D view export.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         delete_vignetted : bool
             Whether to delete vignetted rays in the 3D view export.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
             The surface line thickness for the 3D view export.
 
-            Default: None, such that the current value as given by
-            :attr:`.Seq3DViewExportTool.surf_line_thickness` is used.
+            Default: None, such that the current value of this setting is used.
 
         ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
             The ray line thickness for the 3D view export.
 
-            Default: None, such that the current value as given by
-            :attr:`.Seq3DViewExportTool.ray_line_thickness` is used.
+            Default: None, such that the current value of this setting is used.
 
         color_rays_by : {"fields", "wavelength"}
             The setting for coloring rays by fields or wavelength in the 3D view export.
 
-            Default: None, such that the current value as given by
-            :attr:`.Seq3DViewExportTool.color_rays_by` is used.
+            Default: None, such that the current value of this setting is used.
 
         split_nsc_rays : bool
             Whether to split non-sequential component rays in the 3D view export.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         scatter_nsc_rays : bool
             Whether to scatter non-sequential component rays in the 3D view export.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
-        camera_elev : float | int | :class:`pint.Quantity`
+        camera_elev : :class:`pint.Quantity` | float | int | str
             The camera elevation angle in degrees for the 3D view export.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
-        camera_azim : float | int | :class:`pint.Quantity`
+        camera_azim : :class:`pint.Quantity` | float | int | str
             The camera azimuth angle in degrees for the 3D view export.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
-        camera_roll : float | int | :class:`pint.Quantity`
+        camera_roll : :class:`pint.Quantity` | float | int | str
             The camera roll angle in degrees for the 3D view export.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -431,11 +431,11 @@ class Seq3DViewExportTool(Seq3DModelExportToolBase):
 
         Parameters
         ----------
-        lock : bool | str | Iterable[str], optional
-            See :meth:`.Task.temp_settings`.
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
 
-        output_file : Path | str
-            The output file path for the exported 3D view image. Can be an absolute or relative path. If a string
+        output_file : pathlib.Path | str
+            The output file path for the exported 3D layout image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
@@ -452,14 +452,22 @@ class Seq3DViewExportTool(Seq3DModelExportToolBase):
             Default: None, meaning this setting will not be updated.
 
         start_surf : :class:`.Surface` | str | int
-            The starting surface for the 3D view export. Can be given as a surface object, surface number,
-            or surface name.
+            The first surface of the lens group to be included in the 3D view export.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
         end_surf : :class:`.Surface` | str | int
-            The ending surface for the 3D view export. Can be given as a surface object, surface number,
-            or surface name.
+            The last surface of the lens group to be included in the 3D view export.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -468,15 +476,25 @@ class Seq3DViewExportTool(Seq3DModelExportToolBase):
 
             Default: None, meaning this setting will not be updated.
 
-        wave : :class:`.Wavelength` | str | int | Literal["all"]
-            The wavelength to use for the 3D view export. Can be given as a wavelength object, wavelength number,
-            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: None, meaning this setting will not be updated.
 
-        field : :class:`.Field` | str | int | Literal["all"]
-            The field to use for the 3D view export. Can be given as a field object, field number, or field name.
-            If "all" (case-insensitive) is given, rays for all fields will be included.
+        field : :class:`.Field` | str | int | {"all"}
+            The field(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: None, meaning this setting will not be updated.
 
@@ -505,12 +523,12 @@ class Seq3DViewExportTool(Seq3DModelExportToolBase):
 
             Default: None, meaning this setting will not be updated.
 
-        draw_real_entrance_pupils : bool | Literal[4, 8, 16, 32]
+        draw_real_entrance_pupils : bool | {4, 8, 16, 32}
             Whether real entrance pupils are drawn in the 3D view export, and if so, how they are sampled.
 
             Default: None, meaning this setting will not be updated.
 
-        draw_real_exit_pupils : bool | Literal[4, 8, 16, 32]
+        draw_real_exit_pupils : bool | {4, 8, 16, 32}
             Whether real exit pupils are drawn in the 3D view export, and if so, how they are sampled.
 
             Default: None, meaning this setting will not be updated.
@@ -550,17 +568,17 @@ class Seq3DViewExportTool(Seq3DModelExportToolBase):
 
             Default: None, meaning this setting will not be updated.
 
-        camera_elev : float | int | :class:`pint.Quantity`
+        camera_elev : :class:`pint.Quantity` | float | int | str
             The camera elevation angle in degrees for the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
-        camera_azim : float | int | :class:`pint.Quantity`
+        camera_azim : :class:`pint.Quantity` | float | int | str
             The camera azimuth angle in degrees for the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
-        camera_roll : float | int | :class:`pint.Quantity`
+        camera_roll : :class:`pint.Quantity` | float | int | str
             The camera roll angle in degrees for the 3D view export.
 
             Default: None, meaning this setting will not be updated.
@@ -631,40 +649,48 @@ class Seq3DViewExportTool(Seq3DModelExportToolBase):
         camera_azim: ConvertableToRealScalarQuantityTy | None = None,
         camera_roll: ConvertableToRealScalarQuantityTy | None = None,
         **_,
-    ):
+    ) -> Generator[SettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
         ----------
-        lock : bool | str | Iterable[str], optional
+        lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        output_file : Path | str
-            The output file path for the exported 3D view image. Can be an absolute or relative path. If a string
+        output_file : pathlib.Path | str
+            The output file path for the exported 3D layout image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
             Default: None, meaning this setting will not be updated.
 
         xpixels : int
-            The number of pixels in the x-direction for the exported 3D view image.
+            The number of pixels in the x-direction for the exported image.
 
             Default: None, meaning this setting will not be updated.
 
         ypixels : int
-            The number of pixels in the y-direction for the exported 3D view image.
+            The number of pixels in the y-direction for the exported image.
 
             Default: None, meaning this setting will not be updated.
 
         start_surf : :class:`.Surface` | str | int
-            The starting surface for the 3D view export. Can be given as a surface object, surface number,
-            or surface name.
+            The first surface of the lens group to be included in the 3D view export.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
         end_surf : :class:`.Surface` | str | int
-            The ending surface for the 3D view export. Can be given as a surface object, surface number,
-            or surface name.
+            The last surface of the lens group to be included in the 3D view export.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -673,15 +699,25 @@ class Seq3DViewExportTool(Seq3DModelExportToolBase):
 
             Default: None, meaning this setting will not be updated.
 
-        wave : :class:`.Wavelength` | str | int | Literal["all"]
-            The wavelength to use for the 3D view export. Can be given as a wavelength object, wavelength number,
-            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: None, meaning this setting will not be updated.
 
-        field : :class:`.Field` | str | int | Literal["all"]
-            The field to use for the 3D view export. Can be given as a field object, field number, or field name.
-            If "all" (case-insensitive) is given, rays for all fields will be included.
+        field : :class:`.Field` | str | int | {"all"}
+            The field(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: None, meaning this setting will not be updated.
 
@@ -710,12 +746,12 @@ class Seq3DViewExportTool(Seq3DModelExportToolBase):
 
             Default: None, meaning this setting will not be updated.
 
-        draw_real_entrance_pupils : bool | Literal[4, 8, 16, 32]
+        draw_real_entrance_pupils : bool | {4, 8, 16, 32}
             Whether real entrance pupils are drawn in the 3D view export, and if so, how they are sampled.
 
             Default: None, meaning this setting will not be updated.
 
-        draw_real_exit_pupils : bool | Literal[4, 8, 16, 32]
+        draw_real_exit_pupils : bool | {4, 8, 16, 32}
             Whether real exit pupils are drawn in the 3D view export, and if so, how they are sampled.
 
             Default: None, meaning this setting will not be updated.
@@ -727,11 +763,6 @@ class Seq3DViewExportTool(Seq3DModelExportToolBase):
 
         delete_vignetted : bool
             Whether to delete vignetted rays in the 3D view export.
-
-            Default: None, meaning this setting will not be updated.
-
-        only_marginal_chief : bool
-            Whether to include only marginal and chief rays in the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
@@ -760,20 +791,25 @@ class Seq3DViewExportTool(Seq3DModelExportToolBase):
 
             Default: None, meaning this setting will not be updated.
 
-        camera_elev : float | int | :class:`pint.Quantity`
+        camera_elev : :class:`pint.Quantity` | float | int | str
             The camera elevation angle in degrees for the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
-        camera_azim : float | int | :class:`pint.Quantity`
+        camera_azim : :class:`pint.Quantity` | float | int | str
             The camera azimuth angle in degrees for the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
-        camera_roll : float | int | :class:`pint.Quantity`
+        camera_roll : :class:`pint.Quantity` | float | int | str
             The camera roll angle in degrees for the 3D view export.
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        :class:`.SettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,

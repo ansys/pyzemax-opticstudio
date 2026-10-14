@@ -1132,7 +1132,6 @@ class FftThroughFocusMtfAnalysis(
             Default: None, meaning this setting will not be updated.
 
         delta_focus: :class:`pint.Quantity` | float | int | str
-
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 

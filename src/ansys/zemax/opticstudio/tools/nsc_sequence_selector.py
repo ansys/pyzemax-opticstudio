@@ -20,7 +20,7 @@ from contextlib import contextmanager
 import logging
 from pathlib import Path
 import re
-from typing import Iterable, Literal
+from typing import Generator, Iterable, Literal
 
 from .._setting_info import _SettingInfo
 from ..enums.tools import ToolType
@@ -52,7 +52,7 @@ class NscSequenceGeneratorToolBase(Tool):
         selector_method: Literal["SelectViaZRDOrPAFGeneration", "SelectStraightThroughPathsGeneration"],
         opsys=None,
     ):
-        """Construct the tool."""
+        """Initialize the tool."""
         super().__init__(ToolType.SequenceSelector, opsys=opsys, defer_sview_init=True)
 
         getattr(self.TheTool, selector_method)()
@@ -90,6 +90,11 @@ class NscSequenceGeneratorToolBase(Tool):
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar of the sequence generation tool progress.
 
@@ -100,19 +105,19 @@ class NscSequenceGeneratorToolBase(Tool):
 
             Default: True
 
-        enable_auto_grouping : bool | None
+        enable_auto_grouping : bool
             Whether to automatically group the generated sequences.
 
-            Default: None, such that the current value as given by
-            :attr:`.NscSequenceGeneratorToolBase.enable_auto_grouping` is used.
+            Default: None, such that the current value of this setting is used.
 
-        add_to_group : str | None
+        add_to_group : str
             The name of an existing group to add generated sequences to. If the specified group does not
             exist, a new group with the specified name will be created and the generated sequences will be
             added to it.
 
-            Default: None, such that the current value as given by
-            :attr:`.NscSequenceGeneratorToolBase.add_to_group` is used.
+            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting will be ignored.
+
+            Default: None, such that the current value of this setting is used.
 
         kwargs : Keyword Arguments
             Additional keyword arguments for generation, such as ZRD reading settings for the
@@ -210,7 +215,7 @@ class NscSequenceGeneratorStraightThroughPathsTool(NscSequenceGeneratorToolBase)
     }
 
     def __init__(self, opsys=None):
-        """Construct the tool."""
+        """Initialize the tool."""
         super().__init__("SelectStraightThroughPathsGeneration", opsys=opsys)
 
     @property
@@ -238,6 +243,11 @@ class NscSequenceGeneratorStraightThroughPathsTool(NscSequenceGeneratorToolBase)
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar of the sequence generation tool progress.
 
@@ -248,25 +258,24 @@ class NscSequenceGeneratorStraightThroughPathsTool(NscSequenceGeneratorToolBase)
 
             Default: True
 
-        enable_auto_grouping : bool | None
+        enable_auto_grouping : bool
             Whether to automatically group the generated sequences.
 
-            Default: None, such that the current value as given by
-            :attr:`.NscSequenceGeneratorToolBase.enable_auto_grouping` is used.
+            Default: None, such that the current value of this setting is used.
 
-        add_to_group : str | None
+        add_to_group : str
             The name of an existing group to add generated sequences to. If the specified group does not
             exist, a new group with the specified name will be created and the generated sequences will be
             added to it.
 
-            Default: None, such that the current value as given by
-            :attr:`.NscSequenceGeneratorToolBase.add_to_group` is used.
+            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting will be ignored.
 
-        end_with_detector : bool | None
+            Default: None, such that the current value of this setting is used.
+
+        end_with_detector : bool
             Whether to only generate sequences that end with a detector.
 
-            Default: None, such that the current value as given by
-            :attr:`.NscSequenceGeneratorStraightThroughPathsTool.end_with_detector` is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -295,21 +304,23 @@ class NscSequenceGeneratorStraightThroughPathsTool(NscSequenceGeneratorToolBase)
         Parameters
         ----------
         lock : bool | str | Iterable[str]
-            See :meth:`.Task.temp_settings`.
+            See :meth:`.Task.settings`.
 
-        enable_auto_grouping : bool | None
+        enable_auto_grouping : bool
             Whether to automatically group the generated sequences.
 
             Default: None, meaning this setting will not be updated.
 
-        add_to_group : str | None
+        add_to_group : str
             The name of an existing group to add generated sequences to. If the specified group does not
             exist, a new group with the specified name will be created and the generated sequences will be
             added to it.
 
+            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting will be ignored.
+
             Default: None, meaning this setting will not be updated.
 
-        end_with_detector : bool | None
+        end_with_detector : bool
             Whether to only generate sequences that end with a detector.
 
             Default: None, meaning this setting will not be updated.
@@ -336,7 +347,7 @@ class NscSequenceGeneratorStraightThroughPathsTool(NscSequenceGeneratorToolBase)
         add_to_group: str | None = None,
         end_with_detector: bool | None = None,
         **_,
-    ):
+    ) -> Generator[SettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -344,22 +355,29 @@ class NscSequenceGeneratorStraightThroughPathsTool(NscSequenceGeneratorToolBase)
         lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        enable_auto_grouping : bool | None
+        enable_auto_grouping : bool
             Whether to automatically group the generated sequences.
 
             Default: None, meaning this setting will not be updated.
 
-        add_to_group : str | None
+        add_to_group : str
             The name of an existing group to add generated sequences to. If the specified group does not
             exist, a new group with the specified name will be created and the generated sequences will be
             added to it.
 
+            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting will be ignored.
+
             Default: None, meaning this setting will not be updated.
 
-        end_with_detector : bool | None
+        end_with_detector : bool
             Whether to only generate sequences that end with a detector.
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        :class:`.SettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,
@@ -422,7 +440,7 @@ class NscSequenceGeneratorViaRayDatabaseTool(NscSequenceGeneratorToolBase):
     }
 
     def __init__(self, opsys=None):
-        """Construct the tool."""
+        """Initialize the tool."""
         super().__init__("SelectViaZRDOrPAFGeneration", opsys=opsys)
 
     @property
@@ -480,6 +498,11 @@ class NscSequenceGeneratorViaRayDatabaseTool(NscSequenceGeneratorToolBase):
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar of the sequence generation tool progress.
 
@@ -490,44 +513,42 @@ class NscSequenceGeneratorViaRayDatabaseTool(NscSequenceGeneratorToolBase):
 
             Default: True
 
-        enable_auto_grouping : bool | None
+        enable_auto_grouping : bool
             Whether to automatically group the generated sequences.
 
-            Default: None, such that the current value as given by
-            :attr:`.NscSequenceGeneratorToolBase.enable_auto_grouping` is used.
+            Default: None, such that the current value of this setting is used.
 
-        add_to_group : str | None
+        add_to_group : str
             The name of an existing group to add generated sequences to. If the specified group does not
             exist, a new group with the specified name will be created and the generated sequences will be
             added to it.
 
-            Default: None, such that the current value as given by
-            :attr:`.NscSequenceGeneratorToolBase.add_to_group` is used.
+            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting will be ignored.
 
-        zrd_file : str | Path | None
+            Default: None, such that the current value of this setting is used.
+
+        zrd_file : str | pathlib.Path
             The ZRD file to use for generation. Setting this to "default" will result in an attempt to use a
             ZRD file with the same name as the lens file in the same directory.
 
-            Default: None, such that the current value as given by
-            :attr:`.NscSequenceGeneratorViaRayDatabaseTool.zrd_file` is used.
+            Default: None, such that the current value of this setting is used.
 
-        ray_filter : str | None
+        ray_filter : str
             The ray filter string to apply when reading the ZRD file.
 
-            Default: None, such that the current value as given by
-            :attr:`.NscSequenceGeneratorViaRayDatabaseTool.ray_filter` is used.
+            Default: None, such that the current value of this setting is used.
 
-        relative_min_flux : float | None
+        relative_min_flux : float
             The relative minimum flux threshold to apply when reading the ZRD file.
 
-            Default: None, such that the current value as given by
-            :attr:`.NscSequenceGeneratorViaRayDatabaseTool.relative_min_flux` is used.
+            Default: None, such that the current value of this setting is used.
 
-        sort_by : _Ty_SortByType | None
+        sort_by : {"TotalEndingFlux", "NumberOfObjectsStruck", "NumberOfBranches", "LastObjectStruck",
+            "NumberOfUniqueObjectsStruct", "AverageOpticalPathLength", "NumberOfDiffractionEvents"}
+
             The metric by which to sort sequences generated when reading the ZRD file.
 
-            Default: None, such that the current value as given by
-            :attr:`.NscSequenceGeneratorViaRayDatabaseTool.sort_by` is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -562,37 +583,41 @@ class NscSequenceGeneratorViaRayDatabaseTool(NscSequenceGeneratorToolBase):
         Parameters
         ----------
         lock : bool | str | Iterable[str]
-            See :meth:`.Task.temp_settings`.
+            See :meth:`.Task.settings`.
 
-        enable_auto_grouping : bool | None
+        enable_auto_grouping : bool
             Whether to automatically group the generated sequences.
 
             Default: None, meaning this setting will not be updated.
 
-        add_to_group : str | None
+        add_to_group : str
             The name of an existing group to add generated sequences to. If the specified group does not
             exist, a new group with the specified name will be created and the generated sequences will be
             added to it.
 
+            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting will be ignored.
+
             Default: None, meaning this setting will not be updated.
 
-        zrd_file : str | Path | None
+        zrd_file : str | pathlib.Path
             The ZRD file to use for generation. Setting this to "default" will result in an attempt to use a
             ZRD file with the same name as the lens file in the same directory.
 
             Default: None, meaning this setting will not be updated.
 
-        ray_filter : str | None
+        ray_filter : str
             The ray filter string to apply when reading the ZRD file.
 
             Default: None, meaning this setting will not be updated.
 
-        relative_min_flux : float | None
+        relative_min_flux : float
             The relative minimum flux threshold to apply when reading the ZRD file.
 
             Default: None, meaning this setting will not be updated.
 
-        sort_by : _Ty_SortByType | None
+        sort_by : {"TotalEndingFlux", "NumberOfObjectsStruck", "NumberOfBranches", "LastObjectStruck",
+            "NumberOfUniqueObjectsStruct", "AverageOpticalPathLength", "NumberOfDiffractionEvents"}
+
             The metric by which to sort sequences generated when reading the ZRD file.
 
             Default: None, meaning this setting will not be updated.
@@ -625,7 +650,7 @@ class NscSequenceGeneratorViaRayDatabaseTool(NscSequenceGeneratorToolBase):
         relative_min_flux: float | None = None,
         sort_by: _Ty_SortByType | None = None,
         **_,
-    ):
+    ) -> Generator[SettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -633,38 +658,47 @@ class NscSequenceGeneratorViaRayDatabaseTool(NscSequenceGeneratorToolBase):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        enable_auto_grouping : bool | None
+        enable_auto_grouping : bool
             Whether to automatically group the generated sequences.
 
             Default: None, meaning this setting will not be updated.
 
-        add_to_group : str | None
+        add_to_group : str
             The name of an existing group to add generated sequences to. If the specified group does not
             exist, a new group with the specified name will be created and the generated sequences will be
             added to it.
 
+            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting will be ignored.
+
             Default: None, meaning this setting will not be updated.
 
-        zrd_file : str | Path | None
+        zrd_file : str | pathlib.Path
             The ZRD file to use for generation. Setting this to "default" will result in an attempt to use a
             ZRD file with the same name as the lens file in the same directory.
 
             Default: None, meaning this setting will not be updated.
 
-        ray_filter : str | None
+        ray_filter : str
             The ray filter string to apply when reading the ZRD file.
 
             Default: None, meaning this setting will not be updated.
 
-        relative_min_flux : float | None
+        relative_min_flux : float
             The relative minimum flux threshold to apply when reading the ZRD file.
 
             Default: None, meaning this setting will not be updated.
 
-        sort_by : _Ty_SortByType | None
+        sort_by : {"TotalEndingFlux", "NumberOfObjectsStruck", "NumberOfBranches", "LastObjectStruck",
+            "NumberOfUniqueObjectsStruct", "AverageOpticalPathLength", "NumberOfDiffractionEvents"}
+
             The metric by which to sort sequences generated when reading the ZRD file.
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        :class:`.SettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,

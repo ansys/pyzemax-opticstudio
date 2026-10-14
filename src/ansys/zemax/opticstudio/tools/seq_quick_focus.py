@@ -18,7 +18,7 @@
 
 from contextlib import contextmanager
 import logging
-from typing import Iterable, Literal
+from typing import Generator, Iterable, Literal
 
 from .._setting_info import _SettingInfo
 from ..enums.tools import ToolType
@@ -73,7 +73,7 @@ class SeqQuickFocusTool(Tool):
     _only_enabled_for = "seq"
 
     def __init__(self, opsys=None):
-        """Construct the tool."""
+        """Initialize the tool."""
         super().__init__(ToolType.QuickFocus, opsys)
 
     @property
@@ -117,6 +117,11 @@ class SeqQuickFocusTool(Tool):
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar of the progress.
 
@@ -178,10 +183,10 @@ class SeqQuickFocusTool(Tool):
 
         Parameters
         ----------
-        lock : bool | str | Iterable[str], optional
-            See :meth:`.Task.temp_settings`.
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
 
-        criterion : {'spot', 'xspot', 'yspot', 'wavefront}, optional
+        criterion : {'spot', 'xspot', 'yspot', 'wavefront'}
             The optimization criterion.
 
             Options are:
@@ -193,7 +198,7 @@ class SeqQuickFocusTool(Tool):
 
             Default: None, meaning this setting will not be updated.
 
-        use_centroid : bool, optional
+        use_centroid : bool
             Whether to use centroid in spot size calculation.
 
             Default: None, meaning this setting will not be updated.
@@ -215,15 +220,15 @@ class SeqQuickFocusTool(Tool):
         criterion: _TY_CRITERION_TYPE | None = None,
         use_centroid: bool | None = None,
         **_,
-    ):
+    ) -> Generator[SettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
         ----------
-        lock : bool | str | Iterable[str], optional
+        lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        criterion : {'spot', 'xspot', 'yspot', 'wavefront}, optional
+        criterion : {'spot', 'xspot', 'yspot', 'wavefront'}
             The optimization criterion.
 
             Options are:
@@ -235,10 +240,15 @@ class SeqQuickFocusTool(Tool):
 
             Default: None, meaning this setting will not be updated.
 
-        use_centroid : bool, optional
+        use_centroid : bool
             Whether to use centroid in spot size calculation.
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        :class:`.SettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,

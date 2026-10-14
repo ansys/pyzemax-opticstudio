@@ -20,7 +20,7 @@ from contextlib import contextmanager
 import logging
 import math
 from pathlib import Path
-from typing import Iterable, Literal
+from typing import Generator, Iterable, Literal, cast
 
 from .. import Quantity
 from .._setting_info import _convert_lensquantity, _SettingInfo, _validate_lensquantity
@@ -453,7 +453,7 @@ class ExportToCADTool(Tool):
     }
 
     def __init__(self, opsys=None):
-        """Construct the tool."""
+        """Initialize the tool."""
         super().__init__(ToolType.ExportCAD, opsys=opsys)
 
     @property
@@ -467,7 +467,10 @@ class ExportToCADTool(Tool):
 
     @property
     def file_type(self) -> _TY_CAD_FILE_TYPE:
-        """The output CAD file type."""
+        """The output CAD file type.
+
+        This can be any of: "step", "iges", "sat", "stl".
+        """
         return self.settings_view.file_type
 
     @file_type.setter
@@ -476,7 +479,7 @@ class ExportToCADTool(Tool):
 
     @property
     def first_comp(self) -> Surface | NscObject:
-        """The first exported component (surface for sequential, object index for non-sequential)."""
+        """The first exported component (:class:`.Surface` for sequential, :class:`.NscObject` for non-sequential)."""
         return self.settings_view.first_comp
 
     @first_comp.setter
@@ -485,7 +488,7 @@ class ExportToCADTool(Tool):
 
     @property
     def last_comp(self) -> Surface | NscObject:
-        """The last exported component (surface for sequential, object index for non-sequential)."""
+        """The last exported component (:class:`.Surface` for sequential, :class:`.NscObject` for non-sequential)."""
         return self.settings_view.last_comp
 
     @last_comp.setter
@@ -497,7 +500,7 @@ class ExportToCADTool(Tool):
         """Compatibility alias for ``first_comp`` in sequential mode."""
         if self.opsys.is_nsc:
             raise ValueError("first_surface is only available for sequential systems.")
-        return self.first_comp
+        return cast(Surface, self.first_comp)
 
     @first_surface.setter
     def first_surface(self, value: Surface | str | int):
@@ -510,7 +513,7 @@ class ExportToCADTool(Tool):
         """Compatibility alias for ``last_comp`` in sequential mode."""
         if self.opsys.is_nsc:
             raise ValueError("last_surface is only available for sequential systems.")
-        return self.last_comp
+        return cast(Surface, self.last_comp)
 
     @last_surface.setter
     def last_surface(self, value: Surface | str | int):
@@ -523,7 +526,7 @@ class ExportToCADTool(Tool):
         """Compatibility alias for ``first_comp`` in non-sequential mode."""
         if self.opsys.is_seq:
             raise ValueError("first_object is only available for non-sequential systems.")
-        return self._component_index(self.first_comp)
+        return cast(NscObject, self.first_comp)
 
     @first_object.setter
     def first_object(self, value: NscObject | str | int):
@@ -536,7 +539,7 @@ class ExportToCADTool(Tool):
         """Compatibility alias for ``last_comp`` in non-sequential mode."""
         if self.opsys.is_seq:
             raise ValueError("last_object is only available for non-sequential systems.")
-        return self._component_index(self.last_comp)
+        return cast(NscObject, self.last_comp)
 
     @last_object.setter
     def last_object(self, value: NscObject | str | int):
@@ -654,7 +657,10 @@ class ExportToCADTool(Tool):
 
     @property
     def angular_tolerance(self) -> _TY_ANGULAR_TOLERANCE:
-        """The approximate angular accuracy of the exported objects."""
+        """The approximate angular accuracy of the exported objects.
+
+        This can be any of: "low", "medium", "high", "presentation".
+        """
         return self.settings_view.angular_tolerance
 
     @angular_tolerance.setter
@@ -874,7 +880,202 @@ class ExportToCADTool(Tool):
         export_chief_ray: bool | None = None,
         **_,
     ) -> ExportToCADOutput:
-        """Execute Export CAD with the specified settings."""
+        """Execute the CAD export with the specified settings.
+
+        Parameters
+        ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        output_file : pathlib.Path | str
+            The path of the exported CAD file.
+
+            If no file extension is specified, the extension is determined from ``file_type``.
+
+            Default: None, such that the current value of this setting is used.
+
+        file_type : {'step', 'iges', 'sat', 'stl'}
+            The output CAD file type.
+
+            Default: None, such that the current value of this setting is used.
+
+        configuration_mode : {'current', 'single', 'all-by-file', 'all-by-layer', 'all-at-once'}
+            The configuration export mode.
+
+            If ``configuration_mode`` is ``'single'``, ``configuration`` must also be specified. If
+            ``configuration`` is specified without ``configuration_mode``, the single-configuration mode is used.
+
+            Default: None, such that the current configuration is used unless ``configuration`` is specified.
+
+        configuration : int
+            The configuration number to export when using single-configuration mode.
+
+            Default: None, such that the current configuration is used unless ``configuration_mode`` requires it.
+
+        first_comp : :class:`.Surface` | :class:`.NscObject` | str | int | {'auto'}
+            The first component to export.
+
+            For sequential systems this corresponds to ``first_surface``. For non-sequential systems this corresponds
+            to ``first_object``.
+
+            Default: None, such that the current value of this setting is used.
+
+        last_comp : :class:`.Surface` | :class:`.NscObject` | str | int | {'auto'}
+            The last component to export.
+
+            For sequential systems this corresponds to ``last_surface``. For non-sequential systems this corresponds
+            to ``last_object``.
+
+            Default: None, such that the current value of this setting is used.
+
+        first_surface : :class:`.Surface` | str | int
+            Compatibility alias for ``first_comp`` in sequential mode.
+
+            Default: None, such that the current value of this setting is used.
+
+        last_surface : :class:`.Surface` | str | int
+            Compatibility alias for ``last_comp`` in sequential mode.
+
+            Default: None, such that the current value of this setting is used.
+
+        first_object : int
+            Compatibility alias for ``first_comp`` in non-sequential mode.
+
+            Default: None, such that the current value of this setting is used.
+
+        last_object : int
+            Compatibility alias for ``last_comp`` in non-sequential mode.
+
+            Default: None, such that the current value of this setting is used.
+
+        wavelength : int | {'all'}
+            The wavelength to export.
+
+            Default: None, such that the current value of this setting is used.
+
+        field : int | {'all'}
+            The field to export.
+
+            Default: None, such that the current value of this setting is used.
+
+        num_rays : int
+            The number of rays to export.
+
+            Default: None, such that the current value of this setting is used.
+
+        ray_pattern : {'xy-fan', 'x-fan', 'y-fan', 'ring', 'list', 'random', 'grid', 'solid-ring', 'solid-beam'}
+            The ray pattern to export.
+
+            Default: None, such that the current value of this setting is used.
+
+        ray_layer : int
+            Layer of the output file to place rays.
+
+            Default: None, such that the current value of this setting is used.
+
+        lens_layer : int
+            Layer of the output file to place lenses.
+
+            Default: None, such that the current value of this setting is used.
+
+        delete_vignetted : bool
+            Whether to delete vignetted rays.
+
+            Default: None, such that the current value of this setting is used.
+
+        surfaces_as_solids : bool
+            Whether to export sequential surfaces as solids.
+
+            Default: None, such that the current value of this setting is used.
+
+        export_dummy_surfaces : bool
+            Whether to export dummy surfaces.
+
+            Default: None, such that the current value of this setting is used.
+
+        dummy_thickness : :class:`pint.Quantity` | float | int | str
+            The thickness of dummy surfaces to export.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the system associated with this tool instance.
+
+            Default: None, such that the current value of this setting is used.
+
+        spline_segments : int | str
+            The number of segments to use when exporting spline entities.
+
+            Default: None, such that the current value of this setting is used.
+
+        tolerance : :class:`pint.Quantity` | float | int | str
+            The approximate accuracy of the exported objects in lens units.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the system associated with this tool instance.
+
+            Default: None, such that the current value of this setting is used.
+
+        angular_tolerance : {'low', 'medium', 'high', 'presentation'}
+            The approximate angular accuracy of the exported objects.
+
+            Default: None, such that the current value of this setting is used.
+
+        split_nsc_rays : bool
+            Whether to split non-sequential rays.
+
+            Default: None, such that the current value of this setting is used.
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential rays.
+
+            Default: None, such that the current value of this setting is used.
+
+        use_polarization : bool
+            Whether to use polarization.
+
+            Default: None, such that the current value of this setting is used.
+
+        ray_filter : str
+            The non-sequential ray filter to apply.
+
+            Default: None, such that the current value of this setting is used.
+
+        auto_name_faces : bool
+            Whether to automatically name faces.
+
+            Default: None, such that the current value of this setting is used.
+
+        file_version : str
+            The file version to use for the exported CAD file.
+
+            Default: None, such that the current value of this setting is used.
+
+        export_ray_footprint : bool
+            Whether to export the ray footprint.
+
+            Default: None, such that the current value of this setting is used.
+
+        ray_footprint_layer : int
+            The layer of the output file to place the ray footprint.
+
+            Default: None, such that the current value of this setting is used.
+
+        export_chief_ray : bool
+            Whether to export the chief ray.
+
+            Default: None, such that the current value of this setting is used.
+
+        Returns
+        -------
+        out : :class:`.ExportToCADOutput`
+            The output object containing information about the exported CAD file.
+        """
         first_comp, last_comp = self._resolve_component_kwargs(
             first_comp,
             last_comp,
@@ -979,7 +1180,182 @@ class ExportToCADTool(Tool):
         export_chief_ray: bool | None = None,
         **_,
     ) -> SettingsView:
-        """Specify/retrieve Export CAD settings."""
+        """Specify / retrieve values for the Export CAD settings.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        output_file : pathlib.Path | str
+            The path of the exported CAD file.
+
+            If no file extension is specified, the extension is determined from ``file_type``.
+
+            Default: None, meaning this setting will not be updated.
+
+        file_type : {'step', 'iges', 'sat', 'stl'}
+            The output CAD file type.
+
+            Default: None, meaning this setting will not be updated.
+
+        first_comp : :class:`.Surface` | :class:`.NscObject` | str | int | {'auto'}
+            The first component to export.
+
+            For sequential systems this corresponds to ``first_surface``. For non-sequential systems this corresponds
+            to ``first_object``.
+
+            Default: None, meaning this setting will not be updated.
+
+        last_comp : :class:`.Surface` | :class:`.NscObject` | str | int | {'auto'}
+            The last component to export.
+
+            For sequential systems this corresponds to ``last_surface``. For non-sequential systems this corresponds
+            to ``last_object``.
+
+            Default: None, meaning this setting will not be updated.
+
+        first_surface : :class:`.Surface` | str | int
+            Compatibility alias for ``first_comp`` in sequential mode.
+
+            Default: None, meaning this setting will not be updated.
+
+        last_surface : :class:`.Surface` | str | int
+            Compatibility alias for ``last_comp`` in sequential mode.
+
+            Default: None, meaning this setting will not be updated.
+
+        first_object : int
+            Compatibility alias for ``first_comp`` in non-sequential mode.
+
+            Default: None, meaning this setting will not be updated.
+
+        last_object : int
+            Compatibility alias for ``last_comp`` in non-sequential mode.
+
+            Default: None, meaning this setting will not be updated.
+
+        num_rays : int
+            The number of rays to export.
+
+            Default: None, meaning this setting will not be updated.
+
+        wavelength : int | {'all'}
+            The wavelength to export.
+
+            Default: None, meaning this setting will not be updated.
+
+        field : int | {'all'}
+            The field to export.
+
+            Default: None, meaning this setting will not be updated.
+
+        ray_pattern : {'xy-fan', 'x-fan', 'y-fan', 'ring', 'list', 'random', 'grid', 'solid-ring', 'solid-beam'}
+            The ray pattern to export.
+
+            Default: None, meaning this setting will not be updated.
+
+        ray_layer : int
+            Layer of the output file to place rays.
+
+            Default: None, meaning this setting will not be updated.
+
+        lens_layer : int
+            Layer of the output file to place lenses.
+
+            Default: None, meaning this setting will not be updated.
+
+        delete_vignetted : bool
+            Whether to delete vignetted rays.
+
+            Default: None, meaning this setting will not be updated.
+
+        surfaces_as_solids : bool
+            Whether to export sequential surfaces as solids.
+
+            Default: None, meaning this setting will not be updated.
+
+        export_dummy_surfaces : bool
+            Whether to export dummy surfaces.
+
+            Default: None, meaning this setting will not be updated.
+
+        dummy_thickness : :class:`pint.Quantity` | float | int | str
+            The thickness of dummy surfaces to export.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the system associated with this tool instance.
+
+            Default: None, meaning this setting will not be updated.
+
+        spline_segments : int | str
+            The number of segments to use when exporting spline entities.
+
+            Default: None, meaning this setting will not be updated.
+
+        tolerance : :class:`pint.Quantity` | float | int | str
+            The approximate accuracy of the exported objects in lens units.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the system associated with this tool instance.
+
+            Default: None, meaning this setting will not be updated.
+
+        angular_tolerance : {'low', 'medium', 'high', 'presentation'}
+            The approximate angular accuracy of the exported objects.
+
+            Default: None, meaning this setting will not be updated.
+
+        split_nsc_rays : bool
+            Whether to split non-sequential rays.
+
+            Default: None, meaning this setting will not be updated.
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential rays.
+
+            Default: None, meaning this setting will not be updated.
+
+        use_polarization : bool
+            Whether to use polarization.
+
+            Default: None, meaning this setting will not be updated.
+
+        ray_filter : str
+            The non-sequential ray filter to apply.
+
+            Default: None, meaning this setting will not be updated.
+
+        auto_name_faces : bool
+            Whether to automatically name faces.
+
+            Default: None, meaning this setting will not be updated.
+
+        file_version : str
+            The file version to use for the exported CAD file.
+
+            Default: None, meaning this setting will not be updated.
+
+        export_ray_footprint : bool
+            Whether to export the ray footprint.
+
+            Default: None, meaning this setting will not be updated.
+
+        ray_footprint_layer : int
+            The layer of the output file to place the ray footprint.
+
+            Default: None, meaning this setting will not be updated.
+
+        export_chief_ray : bool
+            Whether to export the chief ray.
+
+            Default: None, meaning this setting will not be updated.
+
+        Returns
+        -------
+        settings : :class:`.SettingsView`
+            A view object of the underlying settings.
+        """
         first_comp, last_comp = self._resolve_component_kwargs(
             first_comp,
             last_comp,
@@ -1056,8 +1432,183 @@ class ExportToCADTool(Tool):
         ray_footprint_layer: int | None = None,
         export_chief_ray: bool | None = None,
         **_,
-    ):
-        """Use temporary Export CAD settings in a context-managed scope."""
+    ) -> Generator[SettingsView, None, None]:
+        """Use temporary Export CAD settings in a context-managed scope.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.temp_settings`.
+
+        output_file : pathlib.Path | str
+            The path of the exported CAD file.
+
+            If no file extension is specified, the extension is determined from ``file_type``.
+
+            Default: None, meaning this setting will not be updated.
+
+        file_type : {'step', 'iges', 'sat', 'stl'}
+            The output CAD file type.
+
+            Default: None, meaning this setting will not be updated.
+
+        first_comp : :class:`.Surface` | :class:`.NscObject` | str | int | {'auto'}
+            The first component to export.
+
+            For sequential systems this corresponds to ``first_surface``. For non-sequential systems this corresponds
+            to ``first_object``.
+
+            Default: None, meaning this setting will not be updated.
+
+        last_comp : :class:`.Surface` | :class:`.NscObject` | str | int | {'auto'}
+            The last component to export.
+
+            For sequential systems this corresponds to ``last_surface``. For non-sequential systems this corresponds
+            to ``last_object``.
+
+            Default: None, meaning this setting will not be updated.
+
+        first_surface : :class:`.Surface` | str | int
+            Compatibility alias for ``first_comp`` in sequential mode.
+
+            Default: None, meaning this setting will not be updated.
+
+        last_surface : :class:`.Surface` | str | int
+            Compatibility alias for ``last_comp`` in sequential mode.
+
+            Default: None, meaning this setting will not be updated.
+
+        first_object : int
+            Compatibility alias for ``first_comp`` in non-sequential mode.
+
+            Default: None, meaning this setting will not be updated.
+
+        last_object : int
+            Compatibility alias for ``last_comp`` in non-sequential mode.
+
+            Default: None, meaning this setting will not be updated.
+
+        num_rays : int
+            The number of rays to export.
+
+            Default: None, meaning this setting will not be updated.
+
+        wavelength : int | {'all'}
+            The wavelength to export.
+
+            Default: None, meaning this setting will not be updated.
+
+        field : int | {'all'}
+            The field to export.
+
+            Default: None, meaning this setting will not be updated.
+
+        ray_pattern : {'xy-fan', 'x-fan', 'y-fan', 'ring', 'list', 'random', 'grid', 'solid-ring', 'solid-beam'}
+            The ray pattern to export.
+
+            Default: None, meaning this setting will not be updated.
+
+        ray_layer : int
+            Layer of the output file to place rays.
+
+            Default: None, meaning this setting will not be updated.
+
+        lens_layer : int
+            Layer of the output file to place lenses.
+
+            Default: None, meaning this setting will not be updated.
+
+        delete_vignetted : bool
+            Whether to delete vignetted rays.
+
+            Default: None, meaning this setting will not be updated.
+
+        surfaces_as_solids : bool
+            Whether to export sequential surfaces as solids.
+
+            Default: None, meaning this setting will not be updated.
+
+        export_dummy_surfaces : bool
+            Whether to export dummy surfaces.
+
+            Default: None, meaning this setting will not be updated.
+
+        dummy_thickness : :class:`pint.Quantity` | float | int | str
+            The thickness of dummy surfaces to export.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the system associated with this tool instance.
+
+            Default: None, meaning this setting will not be updated.
+
+        spline_segments : int | str
+            The number of segments to use when exporting spline entities.
+
+            Default: None, meaning this setting will not be updated.
+
+        tolerance : :class:`pint.Quantity` | float | int | str
+            The approximate accuracy of the exported objects in lens units.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the system associated with this tool instance.
+
+            Default: None, meaning this setting will not be updated.
+
+        angular_tolerance : {'low', 'medium', 'high', 'presentation'}
+            The approximate angular accuracy of the exported objects.
+
+            Default: None, meaning this setting will not be updated.
+
+        split_nsc_rays : bool
+            Whether to split non-sequential rays.
+
+            Default: None, meaning this setting will not be updated.
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential rays.
+
+            Default: None, meaning this setting will not be updated.
+
+        use_polarization : bool
+            Whether to use polarization.
+
+            Default: None, meaning this setting will not be updated.
+
+        ray_filter : str
+            The non-sequential ray filter to apply.
+
+            Default: None, meaning this setting will not be updated.
+
+        auto_name_faces : bool
+            Whether to automatically name faces.
+
+            Default: None, meaning this setting will not be updated.
+
+        file_version : str
+            The file version to use for the exported CAD file.
+
+            Default: None, meaning this setting will not be updated.
+
+        export_ray_footprint : bool
+            Whether to export the ray footprint.
+
+            Default: None, meaning this setting will not be updated.
+
+        ray_footprint_layer : int
+            The layer of the output file to place the ray footprint.
+
+            Default: None, meaning this setting will not be updated.
+
+        export_chief_ray : bool
+            Whether to export the chief ray.
+
+            Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        :class:`.SettingsView`
+            A view object of the underlying settings.
+        """
         first_comp, last_comp = self._resolve_component_kwargs(
             first_comp,
             last_comp,

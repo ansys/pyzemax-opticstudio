@@ -20,7 +20,7 @@ from contextlib import contextmanager
 import logging
 import math
 from pathlib import Path
-from typing import Iterable, Literal
+from typing import Generator, Iterable, Literal
 
 from .. import Quantity
 from .._setting_info import _SettingInfo
@@ -156,7 +156,7 @@ class ExportToSpeosLensSystemTool(Tool):
         reason="This may enable more streamlined workflows when using both OpticStudio and Speos together via Python.",
     )
     def __init__(self, opsys=None):
-        """Construct the tool."""
+        """Initialize the tool."""
         super().__init__(ToolType.ExportToSpeosLensSystem, opsys=opsys)
 
     @property
@@ -170,7 +170,7 @@ class ExportToSpeosLensSystemTool(Tool):
 
     @property
     def sensor_width(self) -> RealQuantityTy:
-        """Sensor width in mm."""
+        """Width of the sensor."""
         return self.settings_view.sensor_width
 
     @sensor_width.setter
@@ -179,7 +179,7 @@ class ExportToSpeosLensSystemTool(Tool):
 
     @property
     def sensor_height(self) -> RealQuantityTy:
-        """Sensor height in mm."""
+        """Height of the sensor."""
         return self.settings_view.sensor_height
 
     @sensor_height.setter
@@ -252,7 +252,7 @@ class ExportToSpeosLensSystemTool(Tool):
     @property
     def file_format_version(self) -> Literal[2, 3]:
         """The OPTDistortion file format version."""
-        return int(self.TheTool.FileFormatVersion)
+        return int(self.TheTool.FileFormatVersion)  # pyright: ignore[reportReturnType]
 
     @Task._wraps_run
     def run(
@@ -276,62 +276,67 @@ class ExportToSpeosLensSystemTool(Tool):
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar during execution.
 
             Default: False
 
-        output_file : Path | str
+        output_file : pathlib.Path | str
             Output .OPTDistortion file path. If set to "default", the current lens file name/path is used
             with an .OPTDistortion extension.
 
-            Default: None, meaning this setting is not updated.
+            Default: None, such that the current value of this setting is used.
 
-        sensor_width : float | int | Quantity | "auto"
+        sensor_width : :class:`pint.Quantity` | float | int | str | "auto"
             Sensor width. If set to "auto", the value is computed as :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
 
-            Default: None, meaning this setting is not updated.
+            Default: None, such that the current value of this setting is used.
 
-        sensor_height : float | int | Quantity | "auto"
+        sensor_height : :class:`pint.Quantity` | float | int | str | "auto"
             Sensor height. If set to "auto", the value is computed as :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
 
-            Default: None, meaning this setting is not updated.
+            Default: None, such that the current value of this setting is used.
 
         skip_system_reversal : bool
             If True, skip automatic system reversal before export.
 
-            Default: None, meaning this setting is not updated.
+            Default: None, such that the current value of this setting is used.
 
         assume_radial_symmetry : bool
             If True, use radial sensor sampling for axially symmetric systems.
 
-            Default: None, meaning this setting is not updated.
+            Default: None, such that the current value of this setting is used.
 
         sample_points : int
             Number of radial sample points (R Sensor Sampling).
 
-            Default: None, meaning this setting is not updated.
+            Default: None, such that the current value of this setting is used.
 
         x_sampling : int
             Number of sample points along X at the sensor.
 
-            Default: None, meaning this setting is not updated.
+            Default: None, such that the current value of this setting is used.
 
         y_sampling : int
             Number of sample points along Y at the sensor.
 
-            Default: None, meaning this setting is not updated.
+            Default: None, such that the current value of this setting is used.
 
         sample_size : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048",
         "4096x4096", "8192x8192", "16384x16384"}
             Ray sampling grid used to compute transferred parameters.
 
-            Default: None, meaning this setting is not updated.
+            Default: None, such that the current value of this setting is used.
 
         configuration : int
             Configuration index used by the tool. ``0`` selects current configuration.
 
-            Default: None, meaning this setting is not updated.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -388,7 +393,70 @@ class ExportToSpeosLensSystemTool(Tool):
         configuration: int | None = None,
         **_,
     ) -> SettingsView:
-        """Specify/retrieve Export to Speos Lens System settings."""
+        r"""Specify / retrieve values for the Export to Speos Lens System settings.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        output_file : pathlib.Path | str
+            Output .OPTDistortion file path. If set to "default", the current lens file name/path is used
+            with an .OPTDistortion extension.
+
+            Default: None, meaning this setting will not be updated.
+
+        sensor_width : :class:`pint.Quantity` | float | int | str | "auto"
+            Sensor width. If set to "auto", the value is computed as :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
+
+            Default: None, meaning this setting will not be updated.
+
+        sensor_height : :class:`pint.Quantity` | float | int | str | "auto"
+            Sensor height. If set to "auto", the value is computed as :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
+
+            Default: None, meaning this setting will not be updated.
+
+        skip_system_reversal : bool
+            If True, skip automatic system reversal before export.
+
+            Default: None, meaning this setting will not be updated.
+
+        assume_radial_symmetry : bool
+            If True, use radial sensor sampling for axially symmetric systems.
+
+            Default: None, meaning this setting will not be updated.
+
+        sample_points : int
+            Number of radial sample points (R Sensor Sampling).
+
+            Default: None, meaning this setting will not be updated.
+
+        x_sampling : int
+            Number of sample points along X at the sensor.
+
+            Default: None, meaning this setting will not be updated.
+
+        y_sampling : int
+            Number of sample points along Y at the sensor.
+
+            Default: None, meaning this setting will not be updated.
+
+        sample_size : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048",
+        "4096x4096", "8192x8192", "16384x16384"}
+            Ray sampling grid used to compute transferred parameters.
+
+            Default: None, meaning this setting will not be updated.
+
+        configuration : int
+            Configuration index used by the tool. ``0`` selects current configuration.
+
+            Default: None, meaning this setting will not be updated.
+
+        Returns
+        -------
+        settings : :class:`.SettingsView`
+            A view object of the underlying settings.
+        """
         return super().settings(
             lock=lock,
             **filter_none_to_dict(
@@ -420,8 +488,71 @@ class ExportToSpeosLensSystemTool(Tool):
         sample_size: _TY_SAMPLE_SIZE | None = None,
         configuration: int | None = None,
         **_,
-    ):
-        """Use temporary Export to Speos Lens System settings in a context-managed scope."""
+    ) -> Generator[SettingsView, None, None]:
+        r"""Use temporary Export to Speos Lens System settings in a context-managed scope.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.temp_settings`.
+
+        output_file : pathlib.Path | str
+            Output .OPTDistortion file path. If set to "default", the current lens file name/path is used
+            with an .OPTDistortion extension.
+
+            Default: None, meaning this setting will not be updated.
+
+        sensor_width : :class:`pint.Quantity` | float | int | str | "auto"
+            Sensor width. If set to "auto", the value is computed as :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
+
+            Default: None, meaning this setting will not be updated.
+
+        sensor_height : :class:`pint.Quantity` | float | int | str | "auto"
+            Sensor height. If set to "auto", the value is computed as :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
+
+            Default: None, meaning this setting will not be updated.
+
+        skip_system_reversal : bool
+            If True, skip automatic system reversal before export.
+
+            Default: None, meaning this setting will not be updated.
+
+        assume_radial_symmetry : bool
+            If True, use radial sensor sampling for axially symmetric systems.
+
+            Default: None, meaning this setting will not be updated.
+
+        sample_points : int
+            Number of radial sample points (R Sensor Sampling).
+
+            Default: None, meaning this setting will not be updated.
+
+        x_sampling : int
+            Number of sample points along X at the sensor.
+
+            Default: None, meaning this setting will not be updated.
+
+        y_sampling : int
+            Number of sample points along Y at the sensor.
+
+            Default: None, meaning this setting will not be updated.
+
+        sample_size : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048",
+        "4096x4096", "8192x8192", "16384x16384"}
+            Ray sampling grid used to compute transferred parameters.
+
+            Default: None, meaning this setting will not be updated.
+
+        configuration : int
+            Configuration index used by the tool. ``0`` selects current configuration.
+
+            Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        :class:`.SettingsView`
+            A view object of the underlying settings.
+        """
         with super().temp_settings(
             lock=lock,
             **filter_none_to_dict(

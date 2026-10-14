@@ -19,7 +19,7 @@
 from contextlib import contextmanager
 import logging
 from pathlib import Path
-from typing import Iterable, Literal
+from typing import Generator, Iterable, Literal
 
 from .._setting_info import _SettingInfo
 from ..enums.tools import ToolType
@@ -47,7 +47,7 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
     }
 
     def __init__(self, opsys=None):
-        """Construct the tool."""
+        """Initialize the tool."""
         super().__init__(ToolType.CrossSectionExport, opsys=opsys)
 
     @property
@@ -85,18 +85,22 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar during execution.
 
             Default: False
 
-        output_file : Path | str
+        output_file : pathlib.Path | str
             The output file path for the exported cross section image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         xpixels : int
             The number of pixels in the x-direction for the exported image.
@@ -109,74 +113,81 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
             Default: None, such that the current value of this setting is used.
 
         start_surf : :class:`.Surface` | str | int
-            The starting surface for the cross section export. Can be given as a surface object, surface number,
-            or surface name.
+            The first surface of the lens group to be included in the cross section export.
 
-            Default: None, such that the current value of this setting
-            is used.
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
+
+            Default: None, such that the current value of this setting is used.
 
         end_surf : :class:`.Surface` | str | int
-            The ending surface for the cross section export. Can be given as a surface object, surface number,
-            or surface name.
+            The last surface of the lens group to be included in the cross section export.
 
-            Default: None, such that the current value of this setting
-            is used.
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
+
+            Default: None, such that the current value of this setting is used.
 
         num_rays : int
             The number of rays, per field and wavelength, to use for the cross section export.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
-        wave : :class:`.Wavelength` | str | int | Literal["all"]
-            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
-            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength(s) to use for the export.
 
-            Default: None, such that the current value of this setting
-            is used.
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
-        field : :class:`.Field` | str | int | Literal["all"]
-            The field to use for the cross section export. Can be given as a field object, field number, or field name.
-            If "all" (case-insensitive) is given, rays for all fields will be included.
+            Default: None, such that the current value of this setting is used.
 
-            Default: None, such that the current value of this setting
-            is used.
+        field : :class:`.Field` | str | int | {"all"}
+            The field(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
+
+            Default: None, such that the current value of this setting is used.
 
         fletch_rays : bool
             Whether to fletch rays in the cross section export.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         delete_vignetted : bool
             Whether to delete vignetted rays in the cross section export.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         only_marginal_chief : bool
             Whether to include only marginal and chief rays in the cross section export.
 
-            Default: None, such that the current value as given by
-            :attr:`.SeqCrossSectionExportTool.only_marginal_chief` is used.
+            Default: None, such that the current value of this setting is used.
 
         surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
             The surface line thickness for the cross section export.
 
-            Default: None, such that the current value as given by
-            :attr:`.SeqCrossSectionExportTool.surf_line_thickness` is used.
+            Default: None, such that the current value of this setting is used.
 
         ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
             The ray line thickness for the cross section export.
 
-            Default: None, such that the current value as given by
-            :attr:`.SeqCrossSectionExportTool.ray_line_thickness` is used.
+            Default: None, such that the current value of this setting is used.
 
         color_rays_by : {"fields", "wavelength"}
             The setting for coloring rays by fields or wavelength in the cross section export.
 
-            Default: None, such that the current value as given by
-            :attr:`.SeqCrossSectionExportTool.color_rays_by` is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -251,10 +262,10 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
 
         Parameters
         ----------
-        lock : bool | str | Iterable[str], optional
-            See :meth:`.Task.temp_settings`.
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
 
-        output_file : Path | str
+        output_file : pathlib.Path | str
             The output file path for the exported cross section image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
@@ -272,14 +283,22 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
             Default: None, meaning this setting will not be updated.
 
         start_surf : :class:`.Surface` | str | int
-            The starting surface for the cross section export. Can be given as a surface object, surface number,
-            or surface name.
+            The first surface of the lens group to be included in the cross section export.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
         end_surf : :class:`.Surface` | str | int
-            The ending surface for the cross section export. Can be given as a surface object, surface number,
-            or surface name.
+            The last surface of the lens group to be included in the cross section export.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -288,15 +307,25 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
 
             Default: None, meaning this setting will not be updated.
 
-        wave : :class:`.Wavelength` | str | int | Literal["all"]
-            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
-            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: None, meaning this setting will not be updated.
 
-        field : :class:`.Field` | str | int | Literal["all"]
-            The field to use for the cross section export. Can be given as a field object, field number, or field name.
-            If "all" (case-insensitive) is given, rays for all fields will be included.
+        field : :class:`.Field` | str | int | {"all"}
+            The field(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: None, meaning this setting will not be updated.
 
@@ -374,7 +403,7 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
         ray_line_thickness: _TY_LINE_THICK_TYPE | None = None,
         color_rays_by: _TY_RAYS_COLOR_BY | None = None,
         **_,
-    ):
+    ) -> Generator[SettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -382,7 +411,7 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
         lock : bool | str | Iterable[str], optional
             See :meth:`.Task.temp_settings`.
 
-        output_file : Path | str
+        output_file : pathlib.Path | str
             The output file path for the exported cross section image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
@@ -400,14 +429,22 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
             Default: None, meaning this setting will not be updated.
 
         start_surf : :class:`.Surface` | str | int
-            The starting surface for the cross section export. Can be given as a surface object, surface number,
-            or surface name.
+            The first surface of the lens group to be included in the cross section export.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
         end_surf : :class:`.Surface` | str | int
-            The ending surface for the cross section export. Can be given as a surface object, surface number,
-            or surface name.
+            The last surface of the lens group to be included in the cross section export.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -416,15 +453,25 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
 
             Default: None, meaning this setting will not be updated.
 
-        wave : :class:`.Wavelength` | str | int | Literal["all"]
-            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
-            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: None, meaning this setting will not be updated.
 
-        field : :class:`.Field` | str | int | Literal["all"]
-            The field to use for the cross section export. Can be given as a field object, field number, or field name.
-            If "all" (case-insensitive) is given, rays for all fields will be included.
+        field : :class:`.Field` | str | int | {"all"}
+            The field(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: None, meaning this setting will not be updated.
 
@@ -457,6 +504,11 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
             The setting for coloring rays by fields or wavelength in the cross section export.
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        :class:`.SettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,

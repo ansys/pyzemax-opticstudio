@@ -19,7 +19,7 @@
 import logging
 from pathlib import Path
 import tempfile
-from typing import Literal, Mapping, overload
+from typing import TYPE_CHECKING, Literal, Mapping, cast, overload
 
 from ...enums.tools import ToolType
 from ...nsc_objects import NscObject
@@ -29,10 +29,9 @@ from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from ...versioning import AZOSVersion
 from ..arghelpers import ExplicitNscRays, SourceFileOption, ZRDFileOption
 from ..layout_export_common import _TY_LINE_THICK_TYPE
-from ..nsc_3dview_export import Nsc3DViewExportOutput, Nsc3DViewExportTool
+from ..nsc_3dview_export import Nsc3DViewExportTool
 from ..nsc_layout_export_common import _TY_NSC_RAYS_COLOR_BY
 from ..nsc_quick_focus import (
-    NscQuickFocusOutput,
     NscQuickFocusTool,
 )
 from ..nsc_quick_focus import _TY_CRITERION_TYPE as _TY_QF_CRITERION_TYPE
@@ -40,21 +39,28 @@ from ..nsc_quick_focus import _TY_SAMPLING_TYPE as _TY_QF_SAMPLING_TYPE
 from ..nsc_quick_focus import _TY_SEQUENCE_TYPE as _TY_QF_SEQUENCE_TYPE
 from ..nsc_quick_focus import _TY_SNAP_TO_SEQUENCE_TYPE as _TY_QF_SNAP_TO_SEQUENCE_TYPE
 from ..nsc_ray_trace import (
-    NscRayTraceExplicitRaysOutput,
-    NscRayTraceOutput,
-    NscRayTraceSourceOutput,
     NscRayTraceTool,
-    NscRayTraceZRDOutput,
 )
 from ..nsc_sequence_selector import (
-    NscSequenceGenerationOutput,
     NscSequenceGeneratorStraightThroughPathsTool,
     NscSequenceGeneratorViaRayDatabaseTool,
     _Ty_SortByType,
 )
-from ..nsc_shaded_model_export import _TY_OPACITY_TYPE, NscShadedModelExportOutput, NscShadedModelExportTool
+from ..nsc_shaded_model_export import _TY_OPACITY_TYPE, NscShadedModelExportTool
 from ..zrd_reader import RayDatabaseReaderTool
 from .base import SystemTools, Tools
+
+if TYPE_CHECKING:
+    from ..nsc_3dview_export import Nsc3DViewExportOutput
+    from ..nsc_quick_focus import NscQuickFocusOutput
+    from ..nsc_ray_trace import (
+        NscRayTraceExplicitRaysOutput,
+        NscRayTraceOutput,
+        NscRayTraceSourceOutput,
+        NscRayTraceZRDOutput,
+    )
+    from ..nsc_sequence_selector import NscSequenceGenerationOutput
+    from ..nsc_shaded_model_export import NscShadedModelExportOutput
 
 logger = logging.getLogger(__name__)
 
@@ -104,24 +110,29 @@ class NscTools(Tools):
         camera_elev: ConvertableToRealScalarQuantityTy = 45,
         camera_azim: ConvertableToRealScalarQuantityTy = 35,
         camera_roll: ConvertableToRealScalarQuantityTy = -30,
-    ) -> Nsc3DViewExportOutput:
+    ) -> "Nsc3DViewExportOutput":
         """Execute a new non-sequential 3D view export tool with the specified settings.
 
         Parameters
         ----------
-        opsys : :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+        opsys : :class:`.NscSystem` | str | None
+            The optical system to run the tool on. If not given then this will default to the primary system as given
+            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
+            :meth:`.ZOS.get_system`.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
 
         show_progress : bool
             Whether to display a progress bar during execution.
 
             Default: False
 
-        output_file : Path | str
+        output_file : pathlib.Path | str
             The output file path for the exported 3D view image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
@@ -183,17 +194,17 @@ class NscTools(Tools):
 
             Default: False
 
-        camera_elev : float | int | :class:`pint.Quantity`
+        camera_elev : :class:`pint.Quantity` | float | int | str
             The camera elevation angle in degrees for the 3D view export.
 
             Default: 45
 
-        camera_azim : float | int | :class:`pint.Quantity`
+        camera_azim : :class:`pint.Quantity` | float | int | str
             The camera azimuth angle in degrees for the 3D view export.
 
             Default: 35
 
-        camera_roll : float | int | :class:`pint.Quantity`
+        camera_roll : :class:`pint.Quantity` | float | int | str
             The camera roll angle in degrees for the 3D view export.
 
             Default: -30
@@ -269,24 +280,29 @@ class NscTools(Tools):
         camera_roll: ConvertableToRealScalarQuantityTy = -30,
         opacity: _TY_OPACITY_TYPE = "50%",
         brightness: ConvertableToRealScalarQuantityTy = "50%",
-    ) -> NscShadedModelExportOutput:
+    ) -> "NscShadedModelExportOutput":
         """Execute a new non-sequential shaded model export tool with the specified settings.
 
         Parameters
         ----------
-        opsys : :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+        opsys : :class:`.NscSystem` | str | None
+            The optical system to run the tool on. If not given then this will default to the primary system as given
+            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
+            :meth:`.ZOS.get_system`.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
 
         show_progress : bool
             Whether to display a progress bar during execution.
 
             Default: False
 
-        output_file : Path | str
+        output_file : pathlib.Path | str
             The output file path for the exported shaded model image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
@@ -303,7 +319,7 @@ class NscTools(Tools):
 
             Default: 1080
 
-        zrd_file : Path | str
+        zrd_file : pathlib.Path | str
             The ZRD file to use for the shaded model export.
 
             Default: None
@@ -348,17 +364,17 @@ class NscTools(Tools):
 
             Default: False
 
-        camera_elev : float | int | :class:`pint.Quantity`
+        camera_elev : :class:`pint.Quantity` | float | int | str
             The camera elevation angle in degrees for the shaded model export.
 
             Default: 45
 
-        camera_azim : float | int | :class:`pint.Quantity`
+        camera_azim : :class:`pint.Quantity` | float | int | str
             The camera azimuth angle in degrees for the shaded model export.
 
             Default: 35
 
-        camera_roll : float | int | :class:`pint.Quantity`
+        camera_roll : :class:`pint.Quantity` | float | int | str
             The camera roll angle in degrees for the shaded model export.
 
             Default: -30
@@ -368,7 +384,7 @@ class NscTools(Tools):
 
             Default: "50%"
 
-        brightness : float | int | :class:`pint.Quantity`
+        brightness : :class:`pint.Quantity` | float | int | str
             The brightness setting for the shaded model export.
 
             Default: "50%"
@@ -403,7 +419,7 @@ class NscTools(Tools):
             )
 
     @staticmethod
-    def open_nsc_ray_trace(opsys: NscSystem | str | None = None):
+    def open_nsc_ray_trace(opsys: NscSystem | str | None = None) -> NscRayTraceTool:
         """Open a new NSC Ray Trace tool.
 
         Parameters
@@ -443,7 +459,7 @@ class NscTools(Tools):
         rayfile: Literal[False] = False,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceOutput: ...
+    ) -> "NscRayTraceOutput": ...
     @overload # noqa: E301
     @classmethod
     def run_nsc_ray_trace(
@@ -464,7 +480,7 @@ class NscTools(Tools):
         rayfile: ZRDFileOption | Literal[True],
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceZRDOutput: ...
+    ) -> "NscRayTraceZRDOutput": ...
     @overload # noqa: E301
     @classmethod
     def run_nsc_ray_trace(
@@ -485,7 +501,7 @@ class NscTools(Tools):
         rayfile: SourceFileOption,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceSourceOutput: ...
+    ) -> "NscRayTraceSourceOutput": ...
     @overload # noqa: E301
     @classmethod
     def run_nsc_ray_trace(
@@ -506,7 +522,7 @@ class NscTools(Tools):
         rayfile: str,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceZRDOutput | NscRayTraceSourceOutput: ...
+    ) -> "NscRayTraceZRDOutput | NscRayTraceSourceOutput": ...
     @overload # noqa: E301
     @classmethod
     def run_nsc_ray_trace(
@@ -527,7 +543,7 @@ class NscTools(Tools):
         rayfile: Literal[False] = False,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceExplicitRaysOutput: ...
+    ) -> "NscRayTraceExplicitRaysOutput": ...
     @overload # noqa: E301
     @classmethod
     def run_nsc_ray_trace(
@@ -548,7 +564,7 @@ class NscTools(Tools):
         rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput | NscRayTraceExplicitRaysOutput: ...
+    ) -> "NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput | NscRayTraceExplicitRaysOutput": ...
     # fmt: on
 
     @classmethod
@@ -570,23 +586,29 @@ class NscTools(Tools):
         rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput | NscRayTraceExplicitRaysOutput:
+    ) -> "NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput | NscRayTraceExplicitRaysOutput":
         """Execute a new NSC Ray Trace with the specified settings.
 
         Parameters
         ----------
-        opsys : :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+        opsys : :class:`.NscSystem` | str | None
+            The optical system to run the tool on. If not given then this will default to the primary system as given
+            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
+            :meth:`.ZOS.get_system`.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
 
         show_progress : bool | "auto"
-            Whether to display a progress bar of the NSC Ray Trace progress.
+            Whether to display a progress bar of the NSC Ray Trace progress. If set to "auto",
+            then a progress bar will be displayed if the total number of rays to trace is
+            equal to or above the threshold of 1E6 rays, or if ray splitting and / or scattering is enabled.
 
-            Default: "auto", such that progress only displayed if total number of rays
-            to trace is equal to or above threshold of 1E6 rays.
+            Default: "auto"
 
         clear_detectors : bool
             Whether to clear detectors before executing the ray trace.
@@ -612,9 +634,12 @@ class NscTools(Tools):
             .. warning::
 
                 Use of this argument is recommended only for investigating a few specific rays, rather than for
-                tracing a large number of rays in a regular pattern. This is because each explicit ray is traced
-                from its own temporary source ray object which is created for the purpose of the ray trace, and so
-                performance will be significantly worse than using the standard source objects defined in the system.
+                tracing a large number of rays. This is because each explicit ray is traced from its own temporary
+                source ray object which is created for the purpose of the ray trace, and so performance will be
+                significantly worse than using the standard source objects defined in the system.
+
+                If you need to trace a regular pattern of rays, you can add a :class:`.SourceRayObject` to the system
+                and configure it to emit the desired pattern of rays via :meth:`.SourceObject.change_array_settings`.
 
             Default: None
 
@@ -675,7 +700,10 @@ class NscTools(Tools):
 
         Returns
         -------
-        out : :class:`NscRayTraceOutput` | :class:`NscRayTraceZRDOutput` | :class:`NscRayTraceSourceOutput`
+        out : (
+            :class:`.NscRayTraceOutput` | :class:`.NscRayTraceExplicitRaysOutput` |
+            :class:`.NscRayTraceZRDOutput` | :class:`.NscRayTraceSourceOutput`
+        )
             Output object containing information about the ray trace.
         """
         delete_rayfile_after = False
@@ -726,7 +754,8 @@ class NscTools(Tools):
             )
 
         if generate_sequences:
-            if not isinstance(out, NscRayTraceZRDOutput) or not out.zrd_file.is_file():
+            zrd_out = cast("NscRayTraceZRDOutput", out)
+            if not hasattr(out, "zrd_file") or not zrd_out.zrd_file.is_file():
                 logger.error("Ray trace output did not generate expected ZRD file for sequence generation!")
                 return out
 
@@ -734,20 +763,21 @@ class NscTools(Tools):
                 opsys,
                 mode="via-ray-database",
                 enable_auto_grouping=generate_sequences == "auto-grouped",
-                zrd_file=out.zrd_file.name,
+                zrd_file=zrd_out.zrd_file.name,
             )
             if delete_rayfile_after:
-                out.delete_zrd()
+                zrd_out.delete_zrd()
 
-        if isinstance(out, NscRayTraceExplicitRaysOutput):
-            out._read_rays()
-            if out._tmp_zrd.is_file():
-                out._tmp_zrd.unlink()
+        if hasattr(out, "_read_rays"):
+            explicit_rays_out = cast("NscRayTraceExplicitRaysOutput", out)
+            explicit_rays_out._read_rays()
+            if explicit_rays_out._tmp_zrd.is_file():
+                explicit_rays_out._tmp_zrd.unlink()
 
         return out
 
     @staticmethod
-    def open_zrd_reader(opsys: NscSystem | str | None = None):
+    def open_zrd_reader(opsys: NscSystem | str | None = None) -> RayDatabaseReaderTool:
         """Open a new ray database reader tool.
 
         Parameters
@@ -761,7 +791,7 @@ class NscTools(Tools):
 
         Returns
         -------
-        tool : :class:`.NscRayTraceTool`
+        tool : :class:`.RayDatabaseReaderTool`
             The newly instantiated tool object.
         """
         return RayDatabaseReaderTool(opsys)
@@ -831,7 +861,7 @@ class NscTools(Tools):
         enable_auto_grouping: bool = True,
         add_to_group: str | None = None,
         end_with_detector: bool = False,
-    ) -> NscSequenceGenerationOutput: ...
+    ) -> "NscSequenceGenerationOutput": ...
     @overload # noqa: E301
     @classmethod
     def run_sequence_generator(
@@ -847,7 +877,7 @@ class NscTools(Tools):
         ray_filter: str | None = None,
         relative_min_flux: float = 0.0,
         sort_by: _Ty_SortByType = "TotalEndingFlux",
-    ) -> NscSequenceGenerationOutput: ...
+    ) -> "NscSequenceGenerationOutput": ...
     @overload # noqa: E301
     @classmethod
     def run_sequence_generator(
@@ -861,7 +891,7 @@ class NscTools(Tools):
         enable_auto_grouping: bool = True,
         add_to_group: str | None = None,
         **kwargs,
-    ) -> NscSequenceGenerationOutput: ...
+    ) -> "NscSequenceGenerationOutput": ...
     # fmt: on
 
     @classmethod
@@ -876,17 +906,22 @@ class NscTools(Tools):
         enable_auto_grouping: bool = True,
         add_to_group: str | None = None,
         **kwargs,
-    ):
+    ) -> "NscSequenceGenerationOutput":
         """Execute a new sequence generation tool with the specified settings.
 
         Parameters
         ----------
-        opsys : :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+        opsys : :class:`.NscSystem` | str | None
+            The optical system to run the tool on. If not given then this will default to the primary system as given
+            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
+            :meth:`.ZOS.get_system`.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
 
         mode : {"straight-through-paths", "via-ray-database"}
             The mode for the sequence generator tool to open, which determines the method by which sequences are
@@ -914,12 +949,15 @@ class NscTools(Tools):
             exist, a new group with the specified name will be created and the generated sequences will be
             added to it.
 
+            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting will be ignored.
+
             Default: None
 
         kwargs : Keyword Arguments
-            Additional keyword arguments for generation, such as ZRD reading settings for the
-            :class:`.NscSequenceGeneratorViaRayDatabaseTool`. See individual tool classes for supported
-            additional settings.
+            Additional keyword arguments for the selected generation mode. For ``mode="straight-through-paths"``,
+            ``end_with_detector`` defaults to False. For ``mode="via-ray-database"``, ``zrd_file`` defaults to
+            "default", ``ray_filter`` defaults to None, ``relative_min_flux`` defaults to 0.0, and ``sort_by``
+            defaults to "TotalEndingFlux".
 
         Returns
         -------
@@ -992,24 +1030,45 @@ class NscTools(Tools):
         criterion: _TY_QF_CRITERION_TYPE = "spot",
         wavelength: Wavelength | str | int | Literal["all"] = "all",
         sampling: _TY_QF_SAMPLING_TYPE | str = 257,
-    ) -> NscQuickFocusOutput:
+    ) -> "NscQuickFocusOutput":
         """Execute a new NSC quick focus tool with the specified settings.
 
         Parameters
         ----------
+        opsys : :class:`.NscSystem` | str | None
+            The optical system to run the tool on. If not given then this will default to the primary system as given
+            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
+            :meth:`.ZOS.get_system`.
+
+            Default: None
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
         detector : :class:`.NscObject` | str | int | None
-            The detector to optimize. This can be given as an :class:`NscObject` instance, the detector number as an
-            integer (corresponding to the object number in the NCE), or the detector name as a str.
+            Detector to use in the calculation.
+
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
 
             Default: None, such that the tool automatically selects the first suitable detector in the system.
 
-        sequence : str | None
+        sequence : :class:`.NscSequence` | :class:`.NscSequenceGroup` | str | int | None
             The sequence, or sequence group, to use for the quick focus.
 
             Default: None, such that the tool automatically selects the first suitable sequence group or sequence
             for the selected detector.
 
-        snap_to_sequence : bool | None
+        snap_to_sequence : :class:`.NscSequence` | str | int | None
             Which sequence within the selected group (if a group is selected) to snap the detector rotation to. If a
             single sequence is selected, then this will automatically snap to that sequence.
 
@@ -1031,8 +1090,14 @@ class NscTools(Tools):
 
             Default: "spot" (the radial spot size).
 
-        wavelength : :class:`Wavelength` | str | int
+        wavelength : :class:`Wavelength` | str | int | {"all"}
             The wavelength to use for the quick focus. Use "all" to indicate all wavelengths.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", indicating all wavelengths will be used.
 
@@ -1066,7 +1131,7 @@ class NscSystemTools(SystemTools[NscSystem]):
     """An interface through which to open and run non-sequential mode tools on a specific system."""
 
     def __init__(self, opsys: NscSystem):
-        """Construct an interface instance for a specific optical system."""
+        """Initialize an interface instance for a specific optical system."""
         super().__init__(opsys)
 
     def open_3d_layout_export(self) -> Nsc3DViewExportTool:
@@ -1099,17 +1164,22 @@ class NscSystemTools(SystemTools[NscSystem]):
         camera_elev: ConvertableToRealScalarQuantityTy = 45,
         camera_azim: ConvertableToRealScalarQuantityTy = 35,
         camera_roll: ConvertableToRealScalarQuantityTy = -30,
-    ) -> Nsc3DViewExportOutput:
+    ) -> "Nsc3DViewExportOutput":
         """Execute a new non-sequential 3D view export tool with the specified settings.
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar during execution.
 
             Default: False
 
-        output_file : Path | str
+        output_file : pathlib.Path | str
             The output file path for the exported 3D view image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
@@ -1126,12 +1196,12 @@ class NscSystemTools(SystemTools[NscSystem]):
 
             Default: 1080
 
-        zrd_file : Path | str
+        zrd_file : Path | str | None
             The ZRD file to use for the 3D view export.
 
             Default: None
 
-        ray_filter : str
+        ray_filter : str | None
             The setting for the ray filter in the 3D view export.
 
             Default: None
@@ -1171,17 +1241,17 @@ class NscSystemTools(SystemTools[NscSystem]):
 
             Default: False
 
-        camera_elev : float | int | :class:`pint.Quantity`
+        camera_elev : :class:`pint.Quantity` | float | int | str
             The camera elevation angle in degrees for the 3D view export.
 
             Default: 45
 
-        camera_azim : float | int | :class:`pint.Quantity`
+        camera_azim : :class:`pint.Quantity` | float | int | str
             The camera azimuth angle in degrees for the 3D view export.
 
             Default: 35
 
-        camera_roll : float | int | :class:`pint.Quantity`
+        camera_roll : :class:`pint.Quantity` | float | int | str
             The camera roll angle in degrees for the 3D view export.
 
             Default: -30
@@ -1245,17 +1315,22 @@ class NscSystemTools(SystemTools[NscSystem]):
         camera_roll: ConvertableToRealScalarQuantityTy = -30,
         opacity: _TY_OPACITY_TYPE = "50%",
         brightness: ConvertableToRealScalarQuantityTy = "50%",
-    ) -> NscShadedModelExportOutput:
+    ) -> "NscShadedModelExportOutput":
         """Execute a new non-sequential shaded model export tool with the specified settings.
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar during execution.
 
             Default: False
 
-        output_file : Path | str
+        output_file : pathlib.Path | str
             The output file path for the exported shaded model image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
@@ -1272,7 +1347,7 @@ class NscSystemTools(SystemTools[NscSystem]):
 
             Default: 1080
 
-        zrd_file : Path | str
+        zrd_file : pathlib.Path | str
             The ZRD file to use for the shaded model export.
 
             Default: None
@@ -1317,17 +1392,17 @@ class NscSystemTools(SystemTools[NscSystem]):
 
             Default: False
 
-        camera_elev : float | int | :class:`pint.Quantity`
+        camera_elev : :class:`pint.Quantity` | float | int | str
             The camera elevation angle in degrees for the shaded model export.
 
             Default: 45
 
-        camera_azim : float | int | :class:`pint.Quantity`
+        camera_azim : :class:`pint.Quantity` | float | int | str
             The camera azimuth angle in degrees for the shaded model export.
 
             Default: 35
 
-        camera_roll : float | int | :class:`pint.Quantity`
+        camera_roll : :class:`pint.Quantity` | float | int | str
             The camera roll angle in degrees for the shaded model export.
 
             Default: -30
@@ -1337,7 +1412,7 @@ class NscSystemTools(SystemTools[NscSystem]):
 
             Default: "50%"
 
-        brightness : float | int | :class:`pint.Quantity`
+        brightness : :class:`pint.Quantity` | float | int | str
             The brightness setting for the shaded model export.
 
             Default: "50%"
@@ -1371,7 +1446,7 @@ class NscSystemTools(SystemTools[NscSystem]):
             brightness=brightness,
         )
 
-    def open_nsc_ray_trace(self):
+    def open_nsc_ray_trace(self) -> NscRayTraceTool:
         """Open a new NSC Ray Trace tool.
 
         Returns
@@ -1400,7 +1475,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         rayfile: Literal[False] = False,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceOutput: ...
+    ) -> "NscRayTraceOutput": ...
     @overload # noqa: E301
     def run_nsc_ray_trace(
         self,
@@ -1419,7 +1494,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         rayfile: ZRDFileOption | Literal[True],
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceZRDOutput: ...
+    ) -> "NscRayTraceZRDOutput": ...
     @overload # noqa: E301
     def run_nsc_ray_trace(
         self,
@@ -1438,7 +1513,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         rayfile: SourceFileOption,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceSourceOutput: ...
+    ) -> "NscRayTraceSourceOutput": ...
     @overload # noqa: E301
     def run_nsc_ray_trace(
         self,
@@ -1457,7 +1532,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         rayfile: str,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceZRDOutput | NscRayTraceSourceOutput: ...
+    ) -> "NscRayTraceZRDOutput | NscRayTraceSourceOutput": ...
     @overload # noqa: E301
     def run_nsc_ray_trace(
         self,
@@ -1476,7 +1551,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         rayfile: Literal[False] = False,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceExplicitRaysOutput: ...
+    ) -> "NscRayTraceExplicitRaysOutput": ...
     @overload # noqa: E301
     def run_nsc_ray_trace(
         self,
@@ -1495,7 +1570,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput | NscRayTraceExplicitRaysOutput: ...
+    ) -> "NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput | NscRayTraceExplicitRaysOutput": ...
     # fmt: on
 
     def run_nsc_ray_trace(
@@ -1515,16 +1590,22 @@ class NscSystemTools(SystemTools[NscSystem]):
         rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput | NscRayTraceExplicitRaysOutput:
+    ) -> "NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput | NscRayTraceExplicitRaysOutput":
         """Execute a new NSC Ray Trace with the specified settings.
 
         Parameters
         ----------
-        show_progress : bool | "auto"
-            Whether to display a progress bar of the NSC Ray Trace progress.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: "auto", such that progress only displayed if total number of rays
-            to trace is equal to or above threshold of 1E6 rays.
+            Default: None
+
+        show_progress : bool | "auto"
+            Whether to display a progress bar of the NSC Ray Trace progress. If set to "auto",
+            then a progress bar will be displayed if the total number of rays to trace is
+            equal to or above the threshold of 1E6 rays, or if ray splitting and / or scattering is enabled.
+
+            Default: "auto"
 
         clear_detectors : bool
             Whether to clear detectors before executing the ray trace.
@@ -1550,9 +1631,12 @@ class NscSystemTools(SystemTools[NscSystem]):
             .. warning::
 
                 Use of this argument is recommended only for investigating a few specific rays, rather than for
-                tracing a large number of rays in a regular pattern. This is because each explicit ray is traced
-                from its own temporary source ray object which is created for the purpose of the ray trace, and so
-                performance will be significantly worse than using the standard source objects defined in the system.
+                tracing a large number of rays. This is because each explicit ray is traced from its own temporary
+                source ray object which is created for the purpose of the ray trace, and so performance will be
+                significantly worse than using the standard source objects defined in the system.
+
+                If you need to trace a regular pattern of rays, you can add a :class:`.SourceRayObject` to the system
+                and configure it to emit the desired pattern of rays via :meth:`.SourceObject.change_array_settings`.
 
             Default: None
 
@@ -1613,7 +1697,10 @@ class NscSystemTools(SystemTools[NscSystem]):
 
         Returns
         -------
-        out : :class:`NscRayTraceOutput` | :class:`NscRayTraceZRDOutput` | :class:`NscRayTraceSourceOutput`
+        out : (
+            :class:`.NscRayTraceOutput` | :class:`.NscRayTraceExplicitRaysOutput` |
+            :class:`.NscRayTraceZRDOutput` | :class:`.NscRayTraceSourceOutput`
+        )
             Output object containing information about the ray trace.
         """
         return NscTools.run_nsc_ray_trace(
@@ -1634,12 +1721,12 @@ class NscSystemTools(SystemTools[NscSystem]):
             ray_filter=ray_filter,
         )
 
-    def open_zrd_reader(self):
+    def open_zrd_reader(self) -> RayDatabaseReaderTool:
         """Open a new ray database reader tool.
 
         Returns
         -------
-        tool : :class:`.NscRayTraceTool`
+        tool : :class:`.RayDatabaseReaderTool`
             The newly instantiated tool object.
         """
         return NscTools.open_zrd_reader(self.opsys)
@@ -1688,7 +1775,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         enable_auto_grouping: bool = True,
         add_to_group: str | None = None,
         end_with_detector: bool = False,
-    ) -> NscSequenceGenerationOutput: ...
+    ) -> "NscSequenceGenerationOutput": ...
     @overload # noqa: E301
     def run_sequence_generator(
         self,
@@ -1702,7 +1789,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         ray_filter: str | None = None,
         relative_min_flux: float = 0.0,
         sort_by: _Ty_SortByType = "TotalEndingFlux",
-    ) -> NscSequenceGenerationOutput: ...
+    ) -> "NscSequenceGenerationOutput": ...
     @overload # noqa: E301
     def run_sequence_generator(
         self,
@@ -1714,7 +1801,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         enable_auto_grouping: bool = True,
         add_to_group: str | None = None,
         **kwargs,
-    ) -> NscSequenceGenerationOutput: ...
+    ) -> "NscSequenceGenerationOutput": ...
     # fmt: on
 
     def run_sequence_generator(
@@ -1727,11 +1814,16 @@ class NscSystemTools(SystemTools[NscSystem]):
         enable_auto_grouping: bool = True,
         add_to_group: str | None = None,
         **kwargs,
-    ):
+    ) -> "NscSequenceGenerationOutput":
         """Execute a new sequence generation tool with the specified settings.
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         mode : {"straight-through-paths", "via-ray-database"}
             The mode for the sequence generator tool to open, which determines the method by which sequences are
             generated.
@@ -1758,12 +1850,15 @@ class NscSystemTools(SystemTools[NscSystem]):
             exist, a new group with the specified name will be created and the generated sequences will be
             added to it.
 
+            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting will be ignored.
+
             Default: None
 
         kwargs : Keyword Arguments
-            Additional keyword arguments for generation, such as ZRD reading settings for the
-            :class:`.NscSequenceGeneratorViaRayDatabaseTool`. See individual tool classes for supported
-            additional settings.
+            Additional keyword arguments for the selected generation mode. For ``mode="straight-through-paths"``,
+            ``end_with_detector`` defaults to False. For ``mode="via-ray-database"``, ``zrd_file`` defaults to
+            "default", ``ray_filter`` defaults to None, ``relative_min_flux`` defaults to 0.0, and ``sort_by``
+            defaults to "TotalEndingFlux".
 
         Returns
         -------
@@ -1803,24 +1898,38 @@ class NscSystemTools(SystemTools[NscSystem]):
         criterion: _TY_QF_CRITERION_TYPE = "spot",
         wavelength: Wavelength | str | int | Literal["all"] = "all",
         sampling: _TY_QF_SAMPLING_TYPE | str = 257,
-    ) -> NscQuickFocusOutput:
+    ) -> "NscQuickFocusOutput":
         """Execute a new NSC quick focus tool with the specified settings.
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
         detector : :class:`.NscObject` | str | int | None
-            The detector to optimize. This can be given as an :class:`NscObject` instance, the detector number as an
-            integer (corresponding to the object number in the NCE), or the detector name as a str.
+            Detector to use in the calculation.
+
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
 
             Default: None, such that the tool automatically selects the first suitable detector in the system.
 
-        sequence : str | None
+        sequence : :class:`.NscSequence` | :class:`.NscSequenceGroup` | str | int | None
             The sequence, or sequence group, to use for the quick focus.
 
             Default: None, such that the tool automatically selects the first suitable sequence group or sequence
             for the selected detector.
 
-        snap_to_sequence : bool | None
+        snap_to_sequence : :class:`.NscSequence` | str | int | None
             Which sequence within the selected group (if a group is selected) to snap the detector rotation to. If a
             single sequence is selected, then this will automatically snap to that sequence.
 
@@ -1842,8 +1951,14 @@ class NscSystemTools(SystemTools[NscSystem]):
 
             Default: "spot" (the radial spot size).
 
-        wavelength : :class:`Wavelength` | str | int
+        wavelength : :class:`Wavelength` | str | int | {"all"}
             The wavelength to use for the quick focus. Use "all" to indicate all wavelengths.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", indicating all wavelengths will be used.
 

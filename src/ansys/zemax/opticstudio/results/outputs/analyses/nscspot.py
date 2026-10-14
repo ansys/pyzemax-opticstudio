@@ -547,7 +547,7 @@ class NscSpotOutput(AnalysisOutput[NscSpotExecMetadata]):
                     fig.delaxes(ax)
 
                 for idx, sequence_name in enumerate(sequence_names):
-                    ax = cast(Axes, axes[divmod(idx, cols)])
+                    ax = cast("Axes", axes[divmod(idx, cols)])
                     self._plot_sequence_axis(
                         ax,
                         sequence_name,
@@ -575,7 +575,7 @@ class NscSpotOutput(AnalysisOutput[NscSpotExecMetadata]):
                 assert isinstance(axes, np.ndarray)
 
                 for idx, (sequence_name, wave_name) in enumer:
-                    ax = cast(Axes, axes[divmod(idx, cols)])
+                    ax = cast("Axes", axes[divmod(idx, cols)])
                     self._plot_single_axis(
                         ax,
                         sequence_name,
@@ -592,7 +592,7 @@ class NscSpotOutput(AnalysisOutput[NscSpotExecMetadata]):
                 N = rows = cols = 1
                 fig, axes = get_fig_ax(fig, nrows=1, ncols=1, squeeze=False)
                 assert isinstance(axes, np.ndarray)
-                ax = cast(Axes, axes[0, 0])
+                ax = cast("Axes", axes[0, 0])
                 for idx, (sequence_name, wave_name) in enumerate(((s, w) for s in sequence_names for w in wave_names)):
                     self._plot_single_axis(
                         ax,

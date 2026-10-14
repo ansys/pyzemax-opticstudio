@@ -19,7 +19,7 @@
 from contextlib import contextmanager
 import logging
 from pathlib import Path
-from typing import Iterable, Literal, overload
+from typing import Generator, Iterable, Literal, overload
 
 from .._setting_info import _SettingInfo
 from ..enums.file_manager import _CH_TY_KNOWN_FOLDERS, _TY_KNOWN_FOLDERS, FileSource, KnownFolder
@@ -57,7 +57,7 @@ class FileManager(Tool):
     )
 
     def __init__(self, opsys=None):
-        """Construct the tool."""
+        """Initialize the tool."""
         super().__init__(ToolType.FileManager, opsys, defer_sview_init=True)
         self._update_file_infos()
         self._initialize(self.TheTool, has_interface=True)
@@ -140,9 +140,8 @@ class FileManager(Tool):
 
         Parameters
         ----------
-        file : :class:`.File` | :class:`pathlib.Path`
-            The file to add. If a Path is provided,
-            it will be converted to a File with the project source.
+        file : :class:`.File` | pathlib.Path
+            The file to add. If a Path is provided, it will be converted to a :class:`.File` with the project source.
         """
         if isinstance(file, Path):
             try:
@@ -420,12 +419,17 @@ class FileManager(Tool):
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar of the progress.
 
             Default: False
 
-        all_to : {'project', 'root'}, optional
+        all_to : {'project', 'root'}
             Whether to set all files to the project or root source before execution.
 
             Default: None, such that the current file source settings are preserved.
@@ -496,10 +500,10 @@ class FileManager(Tool):
 
         Parameters
         ----------
-        lock : bool | str | Iterable[str], optional
+        lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        all_to : {'project', 'root'}, optional
+        all_to : {'project', 'root'}
             Whether to set all files to the project or root source.
 
             Default: None, meaning this setting will not be updated.
@@ -518,18 +522,23 @@ class FileManager(Tool):
     @contextmanager
     def temp_settings(
         self, lock: bool | str | Iterable[str] = False, all_to: Literal["project", "root"] | None = None, **_
-    ):
+    ) -> Generator[SettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
         ----------
-        lock : bool | str | Iterable[str], optional
+        lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        all_to : {'project', 'root'}, optional
+        all_to : {'project', 'root'}
             Whether to set all files to the project or root source.
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        :class:`.SettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -554,7 +563,7 @@ class ProjectToFileConverter(Tool):
     )
 
     def __init__(self, opsys=None):
-        """Construct the tool."""
+        """Initialize the tool."""
         super().__init__(ToolType.ProjectToFileConverter, opsys, defer_sview_init=True)
 
         self.__files_in_use: list[FileWithOverwrite] = []
@@ -611,7 +620,10 @@ class ProjectToFileConverter(Tool):
 
     @overwrite.setter
     def overwrite(self, value: Literal["all", "none"]):
-        """Set whether to overwrite existing files during conversion."""
+        """Set whether to overwrite existing files during conversion.
+
+        This can be either "all" to overwrite all files, "none" to overwrite no files.
+        """
         if value.casefold() == "all":
             self.TheTool.SetFilesAllOverwrite()
             for file_status in self.__files_in_use:
@@ -674,6 +686,28 @@ class ProjectToFileConverter(Tool):
     ) -> ConvertProjectToFileOutput:
         """Execute the Convert Project to File tool with the specified settings.
 
+        Parameters
+        ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        output_folder : str | pathlib.Path
+            The output folder for the converted files.
+
+            Default: None, such that the current value of this setting is used.
+
+        overwrite : {'all', 'none'}
+            Whether to overwrite existing files during conversion.
+
+            Default: None, such that the current value of this setting is used.
+
         Returns
         -------
         out : :class:`.ConvertProjectToFileOutput`
@@ -707,16 +741,18 @@ class ProjectToFileConverter(Tool):
 
         Parameters
         ----------
-        lock : bool | str | Iterable[str], optional
+        lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        output_folder : str or Path, optional
-            The output folder for the converted files. If not provided, the current
-            setting will be preserved.
+        output_folder : str | pathlib.Path
+            The output folder for the converted files.
 
-        overwrite : {'all', 'none'}, optional
-            Whether to overwrite existing files during conversion. If not provided,
-            the current setting will be preserved.
+            Default: None, meaning this setting will not be updated.
+
+        overwrite : {'all', 'none'}
+            Whether to overwrite existing files during conversion.
+
+            Default: None, meaning this setting will not be updated.
 
         Returns
         -------
@@ -739,21 +775,28 @@ class ProjectToFileConverter(Tool):
         output_folder: str | Path | None = None,
         overwrite: Literal["all", "none"] | None = None,
         **_,
-    ):
+    ) -> Generator[SettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
         ----------
-        lock : bool | str | Iterable[str], optional
+        lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        output_folder : str or Path, optional
-            The output folder for the converted files. If not provided, the current
-            setting will be preserved.
+        output_folder : str | pathlib.Path
+            The output folder for the converted files.
 
-        overwrite : {'all', 'none', 'mixed'}, optional
-            Whether to overwrite existing files during conversion. If not provided,
-            the current setting will be preserved.
+            Default: None, meaning this setting will not be updated.
+
+        overwrite : {'all', 'none'}
+            Whether to overwrite existing files during conversion.
+
+            Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        :class:`.SettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,

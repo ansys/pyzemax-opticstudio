@@ -18,7 +18,7 @@
 
 from contextlib import contextmanager
 import logging
-from typing import Iterable, Literal
+from typing import Generator, Iterable, Literal
 
 from ..._setting_info import _SettingInfo, _validate_num_cores
 from ...enums.tools import ToolType
@@ -44,7 +44,7 @@ class HammerOptimizationTool(Tool):
     }
 
     def __init__(self, opsys=None):
-        """Construct the tool."""
+        """Initialize the tool."""
         super().__init__(ToolType.HammerOptimization, opsys)
 
     @property
@@ -87,18 +87,27 @@ class HammerOptimizationTool(Tool):
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar of the progress.
 
             Default: False
 
-        algorithm : {"damped least squares", "dls", "orthogonal descent", "od"}, optional
-            The optimization algorithm to use. If not provided, the current setting will be used.
+        algorithm : {"damped least squares", "dls", "orthogonal descent", "od"}
+            The optimization algorithm to use.
 
-        num_cores : int | Literal["auto"], optional
-            The number of CPU cores to use for optimization. If not provided, the current setting will be used.
+            Default: None, such that the current value of this setting is used.
 
-        duration : ConvertableToRealScalarQuantityTy
+        num_cores : int | "auto"
+            The number of CPU cores to use for optimization.
+
+            Default: None, such that the current value of this setting is used.
+
+        duration : :class:`pint.Quantity` | float | int | str
             The duration of the optimization. Can be specified as a string (e.g., "10 s", "1 min") or a numeric
             value representing seconds.
 
@@ -168,19 +177,22 @@ class HammerOptimizationTool(Tool):
         num_cores: int | Literal["auto"] | None = None,
         **_,
     ) -> SettingsView:
-        """Get a settings view for the hammer optimization tool.
+        """Specify / retrieve values for the hammer optimization settings.
 
         Parameters
         ----------
-        lock : bool | str | Iterable[str], optional
-            See :meth:`.Task.temp_settings`.
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
 
-        algorithm : {"damped least squares", "dls", "orthogonal descent", "od"}, optional
-            The optimization algorithm to set in the settings view.
+        algorithm : {"damped least squares", "dls", "orthogonal descent", "od"}
+            The optimization algorithm to use.
 
-        num_cores : int | "auto", optional
-            The number of CPU cores to set in the settings view. If "auto", then the tool
-            will automatically determine the optimal number of cores to use.
+            Default: None, meaning this setting will not be updated.
+
+        num_cores : int | "auto"
+            The number of CPU cores to use for optimization.
+
+            Default: None, meaning this setting will not be updated.
 
         Returns
         -------
@@ -199,20 +211,28 @@ class HammerOptimizationTool(Tool):
         algorithm: _TY_OPT_ALG_TYPE | None = None,
         num_cores: int | Literal["auto"] | None = None,
         **_,
-    ):
+    ) -> Generator[SettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
         ----------
-        lock : bool | str | Iterable[str], optional
+        lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        algorithm : {"damped least squares", "dls", "orthogonal descent", "od"}, optional
-            The optimization algorithm to set in the settings view.
+        algorithm : {"damped least squares", "dls", "orthogonal descent", "od"}
+            The optimization algorithm to use.
 
-        num_cores : int | "auto", optional
-            The number of CPU cores to set in the settings view. If "auto", then the tool
-            will automatically determine the optimal number of cores to use.
+            Default: None, meaning this setting will not be updated.
+
+        num_cores : int | "auto"
+            The number of CPU cores to use for optimization.
+
+            Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        :class:`.SettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,

@@ -19,7 +19,7 @@
 from functools import reduce
 import logging
 from pathlib import Path
-from typing import Literal, overload
+from typing import TYPE_CHECKING, Literal, overload
 
 from ...env import temp_log_level
 from ...opsys import SeqSystem
@@ -37,23 +37,20 @@ from ...utilities._type_aliases import (
 )
 from ...utilities.misc import timed_op
 from ...utilities.refs import resolve_opsys
-from ..convert_to_nsc import _TY_HIGH_FIDELITY_RESOLUTION, ConvertToNscOutput, ConvertToNSCTool
+from ..convert_to_nsc import _TY_HIGH_FIDELITY_RESOLUTION, ConvertToNSCTool
 from ..export_to_speos_lens_system import (
     _TY_SAMPLE_SIZE,
     _TY_SENSOR_SIZE,
-    ExportToSpeosLensSystemOutput,
     ExportToSpeosLensSystemTool,
 )
 from ..layout_export_common import _TY_LINE_THICK_TYPE
-from ..seq_3dview_export import Seq3DViewExportOutput, Seq3DViewExportTool
+from ..seq_3dview_export import Seq3DViewExportTool
 from ..seq_layout_export_common import _TY_RAY_PATTERN_TYPE
 from ..seq_quick_adjust import (
-    SeqQuickAdjustOutput,
     SeqQuickAdjustTool,
 )
 from ..seq_quick_adjust import _TY_CRITERION_TYPE as _TY_QA_CRITERION_TYPE
 from ..seq_quick_focus import (
-    SeqQuickFocusOutput,
     SeqQuickFocusTool,
 )
 from ..seq_quick_focus import _TY_CRITERION_TYPE as _TY_QF_CRITERION_TYPE
@@ -66,9 +63,18 @@ from ..seq_ray_trace import (
     BatchRayTracePupilUnpolarized,
     BatchRayTraceResults,
 )
-from ..seq_shaded_model_export import _TY_OPACITY_TYPE, SeqShadedModelExportOutput, SeqShadedModelExportTool
-from ..seq_xsection_export import SeqCrossSectionExportOutput, SeqCrossSectionExportTool
+from ..seq_shaded_model_export import _TY_OPACITY_TYPE, SeqShadedModelExportTool
+from ..seq_xsection_export import SeqCrossSectionExportTool
 from .base import SystemTools, Tools
+
+if TYPE_CHECKING:
+    from ..convert_to_nsc import ConvertToNscOutput
+    from ..export_to_speos_lens_system import ExportToSpeosLensSystemOutput
+    from ..seq_3dview_export import Seq3DViewExportOutput
+    from ..seq_quick_adjust import SeqQuickAdjustOutput
+    from ..seq_quick_focus import SeqQuickFocusOutput
+    from ..seq_shaded_model_export import SeqShadedModelExportOutput
+    from ..seq_xsection_export import SeqCrossSectionExportOutput
 
 logger = logging.getLogger(__name__)
 
@@ -117,17 +123,34 @@ class SeqTools(Tools):
         surf_line_thickness: _TY_LINE_THICK_TYPE = "standard",
         ray_line_thickness: _TY_LINE_THICK_TYPE = "standard",
         color_rays_by: Literal["fields", "wavelength"] = "fields",
-    ) -> SeqCrossSectionExportOutput:
+    ) -> "SeqCrossSectionExportOutput":
         """Execute a new sequential cross-section export tool with the specified settings.
+
+        .. hint::
+
+            It is recommended to use the :meth:`.SeqSystem.static_draw` method, with ``mode="cross-section"``,
+            instead of calling this tool method directly.
 
         Parameters
         ----------
+        opsys : :class:`.SeqSystem` | str | None
+            The optical system to run the tool on. If not given then this will default to the primary system as given
+            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
+            :meth:`.ZOS.get_system`.
+
+            Default: None
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar during execution.
 
             Default: False
 
-        output_file : Path | str
+        output_file : pathlib.Path | str
             The output file path for the exported cross section image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
@@ -145,14 +168,22 @@ class SeqTools(Tools):
             Default: 1080
 
         start_surf : :class:`.Surface` | str | int
-            The starting surface for the cross section export. Can be given as a surface object, surface number,
-            or surface name.
+            The first surface of the lens group to be included in the cross section export.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
 
             Default: "object"
 
         end_surf : :class:`.Surface` | str | int
-            The ending surface for the cross section export. Can be given as a surface object, surface number,
-            or surface name.
+            The last surface of the lens group to be included in the cross section export.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
 
             Default: "image"
 
@@ -161,15 +192,25 @@ class SeqTools(Tools):
 
             Default: 7
 
-        wave : :class:`.Wavelength` | str | int | Literal["all"]
-            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
-            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "primary"
 
-        field : :class:`.Field` | str | int | Literal["all"]
-            The field to use for the cross section export. Can be given as a field object, field number, or field name.
-            If "all" (case-insensitive) is given, rays for all fields will be included.
+        field : :class:`.Field` | str | int | {"all"}
+            The field(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all"
 
@@ -281,17 +322,34 @@ class SeqTools(Tools):
         camera_elev: ConvertableToRealScalarQuantityTy = 45,
         camera_azim: ConvertableToRealScalarQuantityTy = 35,
         camera_roll: ConvertableToRealScalarQuantityTy = -30,
-    ) -> Seq3DViewExportOutput:
+    ) -> "Seq3DViewExportOutput":
         """Execute a new sequential 3D view export tool with the specified settings.
+
+        .. hint::
+
+            It is recommended to use the :meth:`.SeqSystem.static_draw` method, with ``mode="3d layout"``,
+            instead of calling this tool method directly.
 
         Parameters
         ----------
+        opsys : :class:`.SeqSystem` | str | None
+            The optical system to run the tool on. If not given then this will default to the primary system as given
+            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
+            :meth:`.ZOS.get_system`.
+
+            Default: None
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar during execution.
 
             Default: False
 
-        output_file : Path | str
+        output_file : pathlib.Path | str
             The output file path for the exported 3D view image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
@@ -309,14 +367,22 @@ class SeqTools(Tools):
             Default: 1080
 
         start_surf : :class:`.Surface` | str | int
-            The starting surface for the 3D view export. Can be given as a surface object, surface number,
-            or surface name.
+            The first surface of the lens group to be included in the 3D view export.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
 
             Default: "object"
 
         end_surf : :class:`.Surface` | str | int
-            The ending surface for the 3D view export. Can be given as a surface object, surface number,
-            or surface name.
+            The last surface of the lens group to be included in the 3D view export.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
 
             Default: "image"
 
@@ -325,15 +391,25 @@ class SeqTools(Tools):
 
             Default: 7
 
-        wave : :class:`.Wavelength` | str | int | Literal["all"]
-            The wavelength to use for the 3D view export. Can be given as a wavelength object, wavelength number,
-            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "primary"
 
-        field : :class:`.Field` | str | int | Literal["all"]
-            The field to use for the 3D view export. Can be given as a field object, field number, or field name.
-            If "all" (case-insensitive) is given, rays for all fields will be included.
+        field : :class:`.Field` | str | int | {"all"}
+            The field(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all"
 
@@ -362,12 +438,12 @@ class SeqTools(Tools):
 
             Default: False
 
-        draw_real_entrance_pupils : bool | Literal[4, 8, 16, 32]
+        draw_real_entrance_pupils : bool | {4, 8, 16, 32}
             Whether real entrance pupils are drawn in the 3D view export, and if so, how they are sampled.
 
             Default: False
 
-        draw_real_exit_pupils : bool | Literal[4, 8, 16, 32]
+        draw_real_exit_pupils : bool | {4, 8, 16, 32}
             Whether real exit pupils are drawn in the 3D view export, and if so, how they are sampled.
 
             Default: False
@@ -397,17 +473,27 @@ class SeqTools(Tools):
 
             Default: "fields"
 
-        camera_elev : float | int | :class:`pint.Quantity`
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the 3D view export.
+
+            Default: False
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the 3D view export.
+
+            Default: False
+
+        camera_elev : :class:`pint.Quantity` | float | int | str
             The camera elevation angle in degrees for the 3D view export.
 
             Default: 45
 
-        camera_azim : float | int | :class:`pint.Quantity`
+        camera_azim : :class:`pint.Quantity` | float | int | str
             The camera azimuth angle in degrees for the 3D view export.
 
             Default: 35
 
-        camera_roll : float | int | :class:`pint.Quantity`
+        camera_roll : :class:`pint.Quantity` | float | int | str
             The camera roll angle in degrees for the 3D view export.
 
             Default: -30
@@ -500,18 +586,35 @@ class SeqTools(Tools):
         opacity: _TY_OPACITY_TYPE = "50%",
         brightness: ConvertableToRealScalarQuantityTy = "50%",
         draw_section: ConvertableToRealScalarQuantityTy = "100%",
-    ) -> SeqShadedModelExportOutput:
+    ) -> "SeqShadedModelExportOutput":
         """Execute a new sequential shaded model export tool with the specified settings.
+
+        .. hint::
+
+            It is recommended to use the :meth:`.SeqSystem.static_draw` method, with ``mode="shaded model"``,
+            instead of calling this tool method directly.
 
         Parameters
         ----------
+        opsys : :class:`.SeqSystem` | str | None
+            The optical system to run the tool on. If not given then this will default to the primary system as given
+            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
+            :meth:`.ZOS.get_system`.
+
+            Default: None
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar during execution.
 
             Default: False
 
-        output_file : Path | str
-            The output file path for the exported cross section image. Can be an absolute or relative path. If a string
+        output_file : pathlib.Path | str
+            The output file path for the exported shaded model image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
@@ -528,31 +631,49 @@ class SeqTools(Tools):
             Default: 1080
 
         start_surf : :class:`.Surface` | str | int
-            The starting surface for the cross section export. Can be given as a surface object, surface number,
-            or surface name.
+            The first surface of the lens group to be included in the shaded model export.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
 
             Default: "object"
 
         end_surf : :class:`.Surface` | str | int
-            The ending surface for the cross section export. Can be given as a surface object, surface number,
-            or surface name.
+            The last surface of the lens group to be included in the shaded model export.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
 
             Default: "image"
 
         num_rays : int
-            The number of rays, per field and wavelength, to use for the cross section export.
+            The number of rays, per field and wavelength, to use for the shaded model export.
 
             Default: 7
 
-        wave : :class:`.Wavelength` | str | int | Literal["all"]
-            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
-            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "primary"
 
-        field : :class:`.Field` | str | int | Literal["all"]
-            The field to use for the cross section export. Can be given as a field object, field number, or field name.
-            If "all" (case-insensitive) is given, rays for all fields will be included.
+        field : :class:`.Field` | str | int | {"all"}
+            The field(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all"
 
@@ -596,27 +717,27 @@ class SeqTools(Tools):
 
             Default: False
 
-        angular_segments : Literal[8, 16, 32, 64, 128]
+        angular_segments : {8, 16, 32, 64, 128}
             The number of angular segments for the shaded model export.
 
             Default: 32
 
-        radial_segments : Literal[8, 16, 32, 64, 128]
+        radial_segments : {8, 16, 32, 64, 128}
             The number of radial segments for the shaded model export.
 
             Default: 16
 
-        camera_elev : float | int | :class:`pint.Quantity`
+        camera_elev : :class:`pint.Quantity` | float | int | str
             The camera elevation angle in degrees for the shaded model export.
 
             Default: 45
 
-        camera_azim : float | int | :class:`pint.Quantity`
+        camera_azim : :class:`pint.Quantity` | float | int | str
             The camera azimuth angle in degrees for the shaded model export.
 
             Default: 35
 
-        camera_roll : float | int | :class:`pint.Quantity`
+        camera_roll : :class:`pint.Quantity` | float | int | str
             The camera roll angle in degrees for the shaded model export.
 
             Default: -30
@@ -626,12 +747,12 @@ class SeqTools(Tools):
 
             Default: "50%"
 
-        brightness : float | int | :class:`pint.Quantity`
+        brightness : :class:`pint.Quantity` | float | int | str
             The brightness setting for the shaded model export.
 
             Default: "50%"
 
-        draw_section : float | int | :class:`pint.Quantity`
+        draw_section : :class:`pint.Quantity` | float | int | str
             The draw section setting for the shaded model export.
 
             Default: "100%"
@@ -692,6 +813,127 @@ class SeqTools(Tools):
         """
         return ConvertToNSCTool(opsys)
 
+    @classmethod
+    def run_convert_to_nsc(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        first_surf: Surface | str | int = "object",
+        last_surf: Surface | str | int = "image",
+        ignore_err: bool = True,
+        convert_system: bool = True,
+        create_sources_detectors: bool = True,
+        to_global_coords: bool = False,
+        stop_mech_hwidth: ConvertableToRealScalarQuantityTy | Literal["auto", "none"] = "auto",
+        overfill_factor: float = 1.0,
+        high_fidelity_resolution: _TY_HIGH_FIDELITY_RESOLUTION = "65x65",
+    ) -> "ConvertToNscOutput":
+        """Execute a new NSC conversion with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str | None
+            The optical system to run the tool on. If not given then this will default to the primary system as given
+            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
+            :meth:`.ZOS.get_system`.
+
+            Default: None
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        first_surf : :class:`.Surface` | str | int
+            The first surface of the lens group to be converted.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
+
+            Default: "object"
+
+        last_surf : :class:`.Surface` | str | int
+            The last surface of the lens group to be converted.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
+
+        ignore_err : bool
+            Whether errors generated by the conversion are ignored.
+
+            Default: True
+
+        convert_system : bool
+            Whether to perform a conversion of the underlying system to a :class:`.NscSystem`.
+
+            Default: True
+
+        create_sources_detectors : bool
+            Whether to create sources and detectors in the NSC system.
+
+            Default: True
+
+        to_global_coords : bool
+            Whether to convert surface positions to global coordinates.
+
+            Default: False
+
+        stop_mech_hwidth : :class:`pint.Quantity` | float | int | str | {"auto", "none"}
+            The mechanical half-width of the stop in the NSC system.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the system associated with this tool instance.
+
+            If set to "auto", the mechanical half-width will be determined automatically by the tool.
+
+            If set to "none", the STOP will not be converted to a NSC stop aperture.
+
+            Default: "auto", which sets the stop mechanical half-width to 1.1x the
+            current stop diameter of the sequential system.
+
+        overfill_factor : float
+            The overfill factor for sources in the NSC system.
+
+            Default: 1.0
+
+        high_fidelity_resolution : {'33x33', '65x65', '129x129', '257x257', '513x513', '1025x1025', '2049x2049'}
+            The high fidelity resolution for surface to Grid Sag Surface object conversion.
+
+            Default: "65x65"
+
+        Returns
+        -------
+        out : :class:`.ConvertToNscOutput`
+            The output object containing information about the conversion.
+        """
+        with cls.open_convert_to_nsc(opsys) as tool:
+            if stop_mech_hwidth is None:  # convert so that setting is updated rather than ignored
+                stop_mech_hwidth = "none"
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                first_surf=first_surf,
+                last_surf=last_surf,
+                ignore_err=ignore_err,
+                convert_system=convert_system,
+                create_sources_detectors=create_sources_detectors,
+                to_global_coords=to_global_coords,
+                stop_mech_hwidth=stop_mech_hwidth,
+                overfill_factor=overfill_factor,
+                high_fidelity_resolution=high_fidelity_resolution,
+            )
+
     @staticmethod
     def open_export_to_speos_lens_system(
         opsys: SeqSystem | str | None = None,
@@ -731,28 +973,40 @@ class SeqTools(Tools):
         y_sampling: int = 64,
         sample_size: _TY_SAMPLE_SIZE = "64x64",
         configuration: int = 0,
-    ) -> ExportToSpeosLensSystemOutput:
+    ) -> "ExportToSpeosLensSystemOutput":
         r"""Execute a new Export to Speos Lens System tool with the specified settings.
 
         Parameters
         ----------
+        opsys : :class:`.SeqSystem` | str | None
+            The optical system to run the tool on. If not given then this will default to the primary system as given
+            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
+            :meth:`.ZOS.get_system`.
+
+            Default: None
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar during execution.
 
             Default: False
 
-        output_file : Path | str
+        output_file : pathlib.Path | str
             Output .OPTDistortion file path. If "default", uses the current lens file path/name
             with .OPTDistortion extension.
 
             Default: "default"
 
-        sensor_width : float | int | Quantity | "auto"
+        sensor_width : :class:`pint.Quantity` | float | int | str | "auto"
             Sensor width. If "auto", this uses :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
 
             Default: "auto"
 
-        sensor_height : float | int | Quantity | "auto"
+        sensor_height : :class:`pint.Quantity` | float | int | str | "auto"
             Sensor height. If "auto", this uses :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
 
             Default: "auto"
@@ -814,107 +1068,6 @@ class SeqTools(Tools):
                 configuration=configuration,
             )
 
-    @classmethod
-    def run_convert_to_nsc(
-        cls,
-        opsys: SeqSystem | str | None = None,
-        name: str | None = None,
-        *,
-        show_progress: bool = False,
-        first_surf: Surface | str | int = "object",
-        last_surf: Surface | str | int = "image",
-        ignore_err: bool = True,
-        convert_system: bool = True,
-        create_sources_detectors: bool = True,
-        to_global_coords: bool = False,
-        stop_mech_hwidth: ConvertableToRealScalarQuantityTy | Literal["auto", "none"] = "auto",
-        overfill_factor: float = 1.0,
-        high_fidelity_resolution: _TY_HIGH_FIDELITY_RESOLUTION = "65x65",
-    ) -> ConvertToNscOutput:
-        """Execute a new NSC conversion with the specified settings.
-
-        Parameters
-        ----------
-        opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
-
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
-
-        show_progress : bool
-            Whether to display a progress bar of the progress.
-
-            Default: False
-
-        first_surf : Surface | str | int
-            The first surface of the lens group the be converted.
-
-            Default "object"
-
-        last_surf : Surface | str | int
-            The last surface of the lens group the be converted.
-
-            Default "image"
-
-        ignore_err : bool
-            Whether errors generated by the conversion are ignored.
-
-            Default: True
-
-        convert_system : bool
-            Whether to perform a conversion of the underlying system to a :class:`.NscSystem`.
-
-            Default: True
-
-        create_sources_detectors : bool
-            Whether to create sources and detectors in the NSC system.
-
-            Default: True
-
-        to_global_coords : bool
-            Whether to convert surface positions to global coordinates.
-
-            Default: False
-
-        stop_mech_hwidth : Quantity | str | 'auto' | 'none'
-            The mechanical half-width of the stop in the NSC system.
-
-            Default: "auto", which sets the stop mechanical half-width to 1.1x the
-            current stop diameter of the sequential system.
-
-        overfill_factor : float
-            The overfill factor for sources in the NSC system.
-
-            Default: 1.0
-
-        high_fidelity_resolution : {'33x33', '65x65', '129x129', '257x257', '513x513', '1025x1025', '2049x2049'}
-            The high fidelity resolution for surface to Grid Sag Surface object conversion.
-
-            Default: '65x65'
-
-        Returns
-        -------
-        out : :class:`.ConvertToNscOutput`
-            The output object containing information about the conversion.
-        """
-        with cls.open_convert_to_nsc(opsys) as tool:
-            if stop_mech_hwidth is None:  # convert so that setting is updated rather than ignored
-                stop_mech_hwidth = "none"
-            return tool.run(
-                name=name,
-                show_progress=show_progress,
-                first_surf=first_surf,
-                last_surf=last_surf,
-                ignore_err=ignore_err,
-                convert_system=convert_system,
-                create_sources_detectors=create_sources_detectors,
-                to_global_coords=to_global_coords,
-                stop_mech_hwidth=stop_mech_hwidth,
-                overfill_factor=overfill_factor,
-                high_fidelity_resolution=high_fidelity_resolution,
-            )
-
     @staticmethod
     def open_quick_adjust(opsys: SeqSystem | str | None = None) -> SeqQuickAdjustTool:
         """Open a new sequential quick adjust tool.
@@ -947,17 +1100,22 @@ class SeqTools(Tools):
         ) = "opsys.front_surface.radius",  # pyright: ignore[reportArgumentType]
         criterion: _TY_QA_CRITERION_TYPE = "spot",
         evaluation_surface: Surface | str | int = "image",
-    ) -> SeqQuickAdjustOutput:
+    ) -> "SeqQuickAdjustOutput":
         """Execute a new sequential quick adjust tool with the specified settings.
 
         Parameters
         ----------
-        opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+        opsys : :class:`.SeqSystem` | str | None
+            The optical system to run the tool on. If not given then this will default to the primary system as given
+            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
+            :meth:`.ZOS.get_system`.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
 
         show_progress : bool
             Whether to display a progress bar of the progress.
@@ -985,6 +1143,11 @@ class SeqTools(Tools):
 
         evaluation_surface : :class:`.Surface` | str | int
             The evaluation surface for the quick adjust calculation.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: "image"
 
@@ -1034,17 +1197,22 @@ class SeqTools(Tools):
         show_progress: bool = False,
         criterion: _TY_QF_CRITERION_TYPE = "spot",
         use_centroid: bool = False,
-    ) -> SeqQuickFocusOutput:
+    ) -> "SeqQuickFocusOutput":
         """Execute a new sequential quick focus tool with the specified settings.
 
         Parameters
         ----------
-        opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+        opsys : :class:`.SeqSystem` | str | None
+            The optical system to run the tool on. If not given then this will default to the primary system as given
+            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
+            :meth:`.ZOS.get_system`.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
 
         show_progress : bool
             Whether to display a progress bar of the progress.
@@ -1136,6 +1304,17 @@ class SeqTools(Tools):
 
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
+
+        pupil : bool
+            Whether to perform the batch ray trace using normalized pupil coordinates (True)
+            or direct coordinates (False).
+
+            Default: True.
+
+        polarization : bool
+            Whether to include polarization effects in the batch ray trace.
+
+            Default: False.
 
         Returns
         -------
@@ -1265,17 +1444,22 @@ class SeqTools(Tools):
         pupil: bool = True,
         polarization: bool = False,
         **kwargs,
-    ):
+    ) -> BatchRayTraceResults:
         """Execute a new sequential batch ray trace with the specified settings.
 
         Parameters
         ----------
-        opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+        opsys : :class:`.SeqSystem` | str | None
+            The optical system to run the tool on. If not given then this will default to the primary system as given
+            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
+            :meth:`.ZOS.get_system`.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
 
         show_progress : bool
             Whether to display a progress bar of the progress.
@@ -1292,8 +1476,82 @@ class SeqTools(Tools):
 
             Default: False
 
-        **kwargs
-            Additional keyword arguments to be passed to the underlying tool's run method.
+        ray_trace_type : {"real", "paraxial"}
+            The type of rays to trace for the batch ray trace.
+
+            Default: "real"
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength(s) to use for the batch ray trace.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: "all"
+
+        start_surf : :class:`.Surface` | str | int
+            The first surface of the lens group to be included in the batch ray trace for a direct ray trace.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[0]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
+
+            Default: "object"
+
+        end_surf : :class:`.Surface` | str | int
+            The last surface of the lens group to be included in the batch ray trace.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
+
+            Default: "image"
+
+        field : :class:`.Field` | str | int
+            The field(s) to use for the batch ray trace.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Default: 1
+
+        hx, hy : float | int | numpy.ndarray | None
+            The normalized object height in X and Y for a pupil ray trace. Both must be specified together. If both
+            are specified, ``field`` defaults to -1 and is not used.
+
+            Default: None
+
+        px, py : float | int | numpy.ndarray
+            The normalized pupil coordinates in X and Y for a pupil ray trace.
+
+            Default: 0.0
+
+        x, y, z : :class:`pint.Quantity` | float | int | numpy.ndarray
+            The ray intersection coordinates on ``start_surf`` for a direct ray trace.
+
+            Default: (0.0, 0.0, 0.0)
+
+        l, m, n : float | int | numpy.ndarray
+            The direction cosines in X, Y, Z for a direct ray trace.
+
+            Default: (0.0, 0.0, 1.0)
+
+        jx, jy : complex | float | None
+            The X and Y components of the Jones vector for a polarized ray trace.
+
+            Default: None
+
+        ex, ey, ez : complex | float | numpy.ndarray | None
+            The X, Y, and Z components of the electric field for a polarized pupil ray trace.
+
+            Default: None
 
         Returns
         -------
@@ -1354,24 +1612,44 @@ class SeqTools(Tools):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str | None
-            Optical system on which to run. If None, uses the current primary system.
+            The optical system to run the tool on. If not given then this will default to the primary system as given
+            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
+            :meth:`.ZOS.get_system`.
+
+            Default: None
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
 
         show_progress : bool
             Whether to show progress for each underlying batch run.
 
+            Default: False
+
         end_surf : :class:`.Surface` | str | int
-            Final surface in the stitched path (inclusive). Tracing starts at
-            the object surface for pupil traces, or at ``start_surf`` (from
-            ``kwargs``) for direct traces.
+            The last surface of the lens group to be included in the batch ray traces.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
+
+            Default: "image"
 
         pupil : bool
             Whether to use normalized pupil batch tracing settings.
 
+            Default: True
+
         polarization : bool
             Whether to use polarized batch tracing.
 
+            Default: False
+
         **kwargs
-            Additional keyword arguments forwarded to :meth:`run_batch_ray_trace`.
+            Additional keyword arguments forwarded to :meth:`.run_batch_ray_trace`.
 
         Returns
         -------
@@ -1446,7 +1724,7 @@ class SeqSystemTools(SystemTools[SeqSystem]):
     """An interface through which to open and run sequential mode tools on a specific system."""
 
     def __init__(self, opsys: SeqSystem):
-        """Construct an interface instance for a specific optical system."""
+        """Initialize an interface instance for a specific optical system."""
         super().__init__(opsys)
 
     def open_cross_section_export(self) -> SeqCrossSectionExportTool:
@@ -1478,17 +1756,27 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         surf_line_thickness: _TY_LINE_THICK_TYPE = "standard",
         ray_line_thickness: _TY_LINE_THICK_TYPE = "standard",
         color_rays_by: Literal["fields", "wavelength"] = "fields",
-    ) -> SeqCrossSectionExportOutput:
+    ) -> "SeqCrossSectionExportOutput":
         """Execute a new sequential cross-section export tool with the specified settings.
+
+        .. hint::
+
+            It is recommended to use the :meth:`.SeqSystem.static_draw` method, with ``mode="cross-section"``,
+            instead of calling this tool method directly.
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar during execution.
 
             Default: False
 
-        output_file : Path | str
+        output_file : pathlib.Path | str
             The output file path for the exported cross section image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
@@ -1506,14 +1794,22 @@ class SeqSystemTools(SystemTools[SeqSystem]):
             Default: 1080
 
         start_surf : :class:`.Surface` | str | int
-            The starting surface for the cross section export. Can be given as a surface object, surface number,
-            or surface name.
+            The first surface of the lens group to be included in the cross section export.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
 
             Default: "object"
 
         end_surf : :class:`.Surface` | str | int
-            The ending surface for the cross section export. Can be given as a surface object, surface number,
-            or surface name.
+            The last surface of the lens group to be included in the cross section export.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
 
             Default: "image"
 
@@ -1522,15 +1818,25 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
             Default: 7
 
-        wave : :class:`.Wavelength` | str | int | Literal["all"]
-            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
-            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "primary"
 
-        field : :class:`.Field` | str | int | Literal["all"]
-            The field to use for the cross section export. Can be given as a field object, field number, or field name.
-            If "all" (case-insensitive) is given, rays for all fields will be included.
+        field : :class:`.Field` | str | int | {"all"}
+            The field(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all"
 
@@ -1630,17 +1936,27 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         camera_elev: ConvertableToRealScalarQuantityTy = 45,
         camera_azim: ConvertableToRealScalarQuantityTy = 35,
         camera_roll: ConvertableToRealScalarQuantityTy = -30,
-    ) -> Seq3DViewExportOutput:
+    ) -> "Seq3DViewExportOutput":
         """Execute a new sequential 3D view export tool with the specified settings.
+
+        .. hint::
+
+            It is recommended to use the :meth:`.SeqSystem.static_draw` method, with ``mode="3d layout"``,
+            instead of calling this tool method directly.
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar during execution.
 
             Default: False
 
-        output_file : Path | str
+        output_file : pathlib.Path | str
             The output file path for the exported 3D view image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
@@ -1658,14 +1974,22 @@ class SeqSystemTools(SystemTools[SeqSystem]):
             Default: 1080
 
         start_surf : :class:`.Surface` | str | int
-            The starting surface for the 3D view export. Can be given as a surface object, surface number,
-            or surface name.
+            The first surface of the lens group to be included in the 3D view export.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
 
             Default: "object"
 
         end_surf : :class:`.Surface` | str | int
-            The ending surface for the 3D view export. Can be given as a surface object, surface number,
-            or surface name.
+            The last surface of the lens group to be included in the 3D view export.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
 
             Default: "image"
 
@@ -1674,15 +1998,25 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
             Default: 7
 
-        wave : :class:`.Wavelength` | str | int | Literal["all"]
-            The wavelength to use for the 3D view export. Can be given as a wavelength object, wavelength number,
-            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "primary"
 
-        field : :class:`.Field` | str | int | Literal["all"]
-            The field to use for the 3D view export. Can be given as a field object, field number, or field name.
-            If "all" (case-insensitive) is given, rays for all fields will be included.
+        field : :class:`.Field` | str | int | {"all"}
+            The field(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all"
 
@@ -1711,12 +2045,12 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
             Default: False
 
-        draw_real_entrance_pupils : bool | Literal[4, 8, 16, 32]
+        draw_real_entrance_pupils : bool | {4, 8, 16, 32}
             Whether real entrance pupils are drawn in the 3D view export, and if so, how they are sampled.
 
             Default: False
 
-        draw_real_exit_pupils : bool | Literal[4, 8, 16, 32]
+        draw_real_exit_pupils : bool | {4, 8, 16, 32}
             Whether real exit pupils are drawn in the 3D view export, and if so, how they are sampled.
 
             Default: False
@@ -1746,17 +2080,27 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
             Default: "fields"
 
-        camera_elev : float | int | :class:`pint.Quantity`
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the 3D view export.
+
+            Default: False
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the 3D view export.
+
+            Default: False
+
+        camera_elev : :class:`pint.Quantity` | float | int | str
             The camera elevation angle in degrees for the 3D view export.
 
             Default: 45
 
-        camera_azim : float | int | :class:`pint.Quantity`
+        camera_azim : :class:`pint.Quantity` | float | int | str
             The camera azimuth angle in degrees for the 3D view export.
 
             Default: 35
 
-        camera_roll : float | int | :class:`pint.Quantity`
+        camera_roll : :class:`pint.Quantity` | float | int | str
             The camera roll angle in degrees for the 3D view export.
 
             Default: -30
@@ -1837,18 +2181,28 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         opacity: _TY_OPACITY_TYPE = "50%",
         brightness: ConvertableToRealScalarQuantityTy = "50%",
         draw_section: ConvertableToRealScalarQuantityTy = "100%",
-    ) -> SeqShadedModelExportOutput:
+    ) -> "SeqShadedModelExportOutput":
         """Execute a new sequential shaded model export tool with the specified settings.
+
+        .. hint::
+
+            It is recommended to use the :meth:`.SeqSystem.static_draw` method, with ``mode="shaded model"``,
+            instead of calling this tool method directly.
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar during execution.
 
             Default: False
 
-        output_file : Path | str
-            The output file path for the exported cross section image. Can be an absolute or relative path. If a string
+        output_file : pathlib.Path | str
+            The output file path for the exported shaded model image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
@@ -1865,31 +2219,49 @@ class SeqSystemTools(SystemTools[SeqSystem]):
             Default: 1080
 
         start_surf : :class:`.Surface` | str | int
-            The starting surface for the cross section export. Can be given as a surface object, surface number,
-            or surface name.
+            The first surface of the lens group to be included in the shaded model export.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
 
             Default: "object"
 
         end_surf : :class:`.Surface` | str | int
-            The ending surface for the cross section export. Can be given as a surface object, surface number,
-            or surface name.
+            The last surface of the lens group to be included in the shaded model export.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
 
             Default: "image"
 
         num_rays : int
-            The number of rays, per field and wavelength, to use for the cross section export.
+            The number of rays, per field and wavelength, to use for the shaded model export.
 
             Default: 7
 
-        wave : :class:`.Wavelength` | str | int | Literal["all"]
-            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
-            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "primary"
 
-        field : :class:`.Field` | str | int | Literal["all"]
-            The field to use for the cross section export. Can be given as a field object, field number, or field name.
-            If "all" (case-insensitive) is given, rays for all fields will be included.
+        field : :class:`.Field` | str | int | {"all"}
+            The field(s) to use for the export.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all"
 
@@ -1933,27 +2305,27 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
             Default: False
 
-        angular_segments : Literal[8, 16, 32, 64, 128]
+        angular_segments : {8, 16, 32, 64, 128}
             The number of angular segments for the shaded model export.
 
             Default: 32
 
-        radial_segments : Literal[8, 16, 32, 64, 128]
+        radial_segments : {8, 16, 32, 64, 128}
             The number of radial segments for the shaded model export.
 
             Default: 16
 
-        camera_elev : float | int | :class:`pint.Quantity`
+        camera_elev : :class:`pint.Quantity` | float | int | str
             The camera elevation angle in degrees for the shaded model export.
 
             Default: 45
 
-        camera_azim : float | int | :class:`pint.Quantity`
+        camera_azim : :class:`pint.Quantity` | float | int | str
             The camera azimuth angle in degrees for the shaded model export.
 
             Default: 35
 
-        camera_roll : float | int | :class:`pint.Quantity`
+        camera_roll : :class:`pint.Quantity` | float | int | str
             The camera roll angle in degrees for the shaded model export.
 
             Default: -30
@@ -1963,12 +2335,12 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
             Default: "50%"
 
-        brightness : float | int | :class:`pint.Quantity`
+        brightness : :class:`pint.Quantity` | float | int | str
             The brightness setting for the shaded model export.
 
             Default: "50%"
 
-        draw_section : float | int | :class:`pint.Quantity`
+        draw_section : :class:`pint.Quantity` | float | int | str
             The draw section setting for the shaded model export.
 
             Default: "100%"
@@ -2009,6 +2381,126 @@ class SeqSystemTools(SystemTools[SeqSystem]):
             draw_section=draw_section,
         )
 
+    def open_convert_to_nsc(self) -> ConvertToNSCTool:
+        """Open a new sequential convert to NSC tool.
+
+        Returns
+        -------
+        tool : :class:`.ConvertToNSCTool`
+            The newly instantiated sequential convert to NSC tool object.
+        """
+        return ConvertToNSCTool(self.opsys)
+
+    def run_convert_to_nsc(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        first_surf: Surface | str | int = "object",
+        last_surf: Surface | str | int = "image",
+        ignore_err: bool = True,
+        convert_system: bool = True,
+        create_sources_detectors: bool = True,
+        to_global_coords: bool = False,
+        stop_mech_hwidth: ConvertableToRealScalarQuantityTy | Literal["auto", "none"] = "auto",
+        overfill_factor: float = 1.0,
+        high_fidelity_resolution: _TY_HIGH_FIDELITY_RESOLUTION = "65x65",
+    ) -> "ConvertToNscOutput":
+        """Execute a new NSC conversion with the specified settings.
+
+        Parameters
+        ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        first_surf : :class:`.Surface` | str | int
+            The first surface of the lens group to be converted.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
+
+            Default: "object"
+
+        last_surf : :class:`.Surface` | str | int
+            The last surface of the lens group to be converted.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
+
+        ignore_err : bool
+            Whether errors generated by the conversion are ignored.
+
+            Default: True
+
+        convert_system : bool
+            Whether to perform a conversion of the underlying system to a :class:`.NscSystem`.
+
+            Default: True
+
+        create_sources_detectors : bool
+            Whether to create sources and detectors in the NSC system.
+
+            Default: True
+
+        to_global_coords : bool
+            Whether to convert surface positions to global coordinates.
+
+            Default: False
+
+        stop_mech_hwidth : :class:`pint.Quantity` | float | int | str | {"auto", "none"}
+            The mechanical half-width of the stop in the NSC system.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the system associated with this tool instance.
+
+            If set to "auto", the mechanical half-width will be determined automatically by the tool.
+
+            If set to "none", the STOP will not be converted to a NSC stop aperture.
+
+            Default: "auto", which sets the stop mechanical half-width to 1.1x the
+            current stop diameter of the sequential system.
+
+        overfill_factor : float
+            The overfill factor for sources in the NSC system.
+
+            Default: 1.0
+
+        high_fidelity_resolution : {'33x33', '65x65', '129x129', '257x257', '513x513', '1025x1025', '2049x2049'}
+            The high fidelity resolution for surface to Grid Sag Surface object conversion.
+
+            Default: "65x65"
+
+        Returns
+        -------
+        out : :class:`.ConvertToNscOutput`
+            The output object containing information about the conversion.
+        """
+        return SeqTools.run_convert_to_nsc(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            first_surf=first_surf,
+            last_surf=last_surf,
+            ignore_err=ignore_err,
+            convert_system=convert_system,
+            create_sources_detectors=create_sources_detectors,
+            to_global_coords=to_global_coords,
+            stop_mech_hwidth=stop_mech_hwidth,
+            overfill_factor=overfill_factor,
+            high_fidelity_resolution=high_fidelity_resolution,
+        )
+
     def open_export_to_speos_lens_system(self) -> ExportToSpeosLensSystemTool:
         """Open a new Export to Speos Lens System tool.
 
@@ -2034,28 +2526,33 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         y_sampling: int = 64,
         sample_size: _TY_SAMPLE_SIZE = "64x64",
         configuration: int = 0,
-    ) -> ExportToSpeosLensSystemOutput:
+    ) -> "ExportToSpeosLensSystemOutput":
         r"""Execute a new Export to Speos Lens System tool with the specified settings.
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar during execution.
 
             Default: False
 
-        output_file : Path | str
+        output_file : pathlib.Path | str
             Output .OPTDistortion file path. If "default", uses the current lens file path/name
             with .OPTDistortion extension.
 
             Default: "default"
 
-        sensor_width : float | int | Quantity | "auto"
+        sensor_width : :class:`pint.Quantity` | float | int | str | "auto"
             Sensor width. If "auto", this uses :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
 
             Default: "auto"
 
-        sensor_height : float | int | Quantity | "auto"
+        sensor_height : :class:`pint.Quantity` | float | int | str | "auto"
             Sensor height. If "auto", this uses :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
 
             Default: "auto"
@@ -2117,113 +2614,6 @@ class SeqSystemTools(SystemTools[SeqSystem]):
             configuration=configuration,
         )
 
-    def open_convert_to_nsc(self) -> ConvertToNSCTool:
-        """Open a new sequential convert to NSC tool.
-
-        Returns
-        -------
-        tool : :class:`.ConvertToNSCTool`
-            The newly instantiated sequential convert to NSC tool object.
-        """
-        return ConvertToNSCTool(self.opsys)
-
-    def run_convert_to_nsc(
-        self,
-        name: str | None = None,
-        *,
-        show_progress: bool = False,
-        first_surf: Surface | str | int = "object",
-        last_surf: Surface | str | int = "image",
-        ignore_err: bool = True,
-        convert_system: bool = True,
-        create_sources_detectors: bool = True,
-        to_global_coords: bool = False,
-        stop_mech_hwidth: ConvertableToRealScalarQuantityTy | Literal["auto", "none"] = "auto",
-        overfill_factor: float = 1.0,
-        high_fidelity_resolution: _TY_HIGH_FIDELITY_RESOLUTION = "65x65",
-    ) -> ConvertToNscOutput:
-        """Execute a new NSC conversion with the specified settings.
-
-        Parameters
-        ----------
-        opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
-
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
-
-        show_progress : bool
-            Whether to display a progress bar of the progress.
-
-            Default: False
-
-        first_surf : Surface | str | int
-            The first surface of the lens group the be converted.
-
-            Default "object"
-
-        last_surf : Surface | str | int
-            The last surface of the lens group the be converted.
-
-            Default "image"
-
-        ignore_err : bool
-            Whether errors generated by the conversion are ignored.
-
-            Default: True
-
-        convert_system : bool
-            Whether to perform a conversion of the underlying system to a :class:`.NscSystem`.
-
-            Default: True
-
-        create_sources_detectors : bool
-            Whether to create sources and detectors in the NSC system.
-
-            Default: True
-
-        to_global_coords : bool
-            Whether to convert surface positions to global coordinates.
-
-            Default: False
-
-        stop_mech_hwidth : Quantity | str | 'auto' | 'none'
-            The mechanical half-width of the stop in the NSC system.
-
-            Default: "auto", which sets the stop mechanical half-width to 1.1x the
-            current stop diameter of the sequential system.
-
-        overfill_factor : float
-            The overfill factor for sources in the NSC system.
-
-            Default: 1.0
-
-        high_fidelity_resolution : {'33x33', '65x65', '129x129', '257x257', '513x513', '1025x1025', '2049x2049'}
-            The high fidelity resolution for surface to Grid Sag Surface object conversion.
-
-            Default: '65x65'
-
-        Returns
-        -------
-        out : :class:`.ConvertToNscOutput`
-            The output object containing information about the conversion.
-        """
-        return SeqTools.run_convert_to_nsc(
-            self.opsys,
-            name=name,
-            show_progress=show_progress,
-            first_surf=first_surf,
-            last_surf=last_surf,
-            ignore_err=ignore_err,
-            convert_system=convert_system,
-            create_sources_detectors=create_sources_detectors,
-            to_global_coords=to_global_coords,
-            stop_mech_hwidth=stop_mech_hwidth,
-            overfill_factor=overfill_factor,
-            high_fidelity_resolution=high_fidelity_resolution,
-        )
-
     def open_quick_adjust(self) -> SeqQuickAdjustTool:
         """Open a new sequential quick adjust tool.
 
@@ -2244,11 +2634,16 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         ) = "opsys.front_surface.radius",  # pyright: ignore[reportArgumentType]
         criterion: _TY_QA_CRITERION_TYPE = "spot",
         evaluation_surface: Surface | str | int = "image",
-    ) -> SeqQuickAdjustOutput:
+    ) -> "SeqQuickAdjustOutput":
         """Execute a new sequential quick adjust tool with the specified settings.
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar of the progress.
 
@@ -2275,6 +2670,11 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
         evaluation_surface : :class:`.Surface` | str | int
             The evaluation surface for the quick adjust calculation.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: "image"
 
@@ -2309,11 +2709,16 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         show_progress: bool = False,
         criterion: _TY_QF_CRITERION_TYPE = "spot",
         use_centroid: bool = False,
-    ) -> SeqQuickFocusOutput:
+    ) -> "SeqQuickFocusOutput":
         """Execute a new sequential quick focus tool with the specified settings.
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar of the progress.
 
@@ -2389,6 +2794,19 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
     def open_batch_ray_trace(self, *, pupil: bool = True, polarization: bool = False):
         """Open a new sequential batch ray trace tool.
+
+        Parameters
+        ----------
+        pupil : bool
+            Whether to perform the batch ray trace using normalized pupil coordinates (True)
+            or direct coordinates (False).
+
+            Default: True.
+
+        polarization : bool
+            Whether to include polarization effects in the batch ray trace.
+
+            Default: False.
 
         Returns
         -------
@@ -2497,17 +2915,15 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         pupil: bool = True,
         polarization: bool = False,
         **kwargs,
-    ):
+    ) -> BatchRayTraceResults:
         """Execute a new sequential batch ray trace with the specified settings.
 
         Parameters
         ----------
-        opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+        name : str
+            Name to assign to the resulting output object.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None
 
         show_progress : bool
             Whether to display a progress bar of the progress.
@@ -2524,8 +2940,82 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
             Default: False
 
-        **kwargs
-            Additional keyword arguments to be passed to the underlying tool's run method.
+        ray_trace_type : {"real", "paraxial"}
+            The type of rays to trace for the batch ray trace.
+
+            Default: "real"
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength(s) to use for the batch ray trace.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: "all"
+
+        start_surf : :class:`.Surface` | str | int
+            The first surface of the lens group to be included in the batch ray trace for a direct ray trace.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[0]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
+
+            Default: "object"
+
+        end_surf : :class:`.Surface` | str | int
+            The last surface of the lens group to be included in the batch ray trace.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
+
+            Default: "image"
+
+        field : :class:`.Field` | str | int
+            The field(s) to use for the batch ray trace.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Default: 1
+
+        hx, hy : float | int | numpy.ndarray | None
+            The normalized object height in X and Y for a pupil ray trace. Both must be specified together. If both
+            are specified, ``field`` defaults to -1 and is not used.
+
+            Default: None
+
+        px, py : float | int | numpy.ndarray
+            The normalized pupil coordinates in X and Y for a pupil ray trace.
+
+            Default: 0.0
+
+        x, y, z : :class:`pint.Quantity` | float | int | numpy.ndarray
+            The ray intersection coordinates on ``start_surf`` for a direct ray trace.
+
+            Default: (0.0, 0.0, 0.0)
+
+        l, m, n : float | int | numpy.ndarray
+            The direction cosines in X, Y, Z for a direct ray trace.
+
+            Default: (0.0, 0.0, 1.0)
+
+        jx, jy : complex | float | None
+            The X and Y components of the Jones vector for a polarized ray trace.
+
+            Default: None
+
+        ex, ey, ez : complex | float | numpy.ndarray | None
+            The X, Y, and Z components of the electric field for a polarized pupil ray trace.
+
+            Default: None
 
         Returns
         -------
@@ -2551,7 +3041,52 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         polarization: bool = False,
         **kwargs,
     ) -> FullSequentialRayPathResults:
-        """Build stitched full ray paths by tracing from the start surface through ``end_surf``."""
+        """Build stitched full ray paths by tracing from the start surface through ``end_surf``.
+
+        This convenience method runs the batch ray trace tool repeatedly, once per requested destination surface, then
+        stitches the resulting intercept points into a single ZRD-like ray container that is compatible with PyVista ray
+        overlay helpers.
+
+        Parameters
+        ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to show progress for each underlying batch run.
+
+            Default: False
+
+        end_surf : :class:`.Surface` | str | int
+            The last surface of the lens group to be included in the batch ray traces.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
+
+            Default: "image"
+
+        pupil : bool
+            Whether to use normalized pupil batch tracing settings.
+
+            Default: True
+
+        polarization : bool
+            Whether to use polarized batch tracing.
+
+            Default: False
+
+        **kwargs
+            Additional keyword arguments forwarded to :meth:`.run_batch_ray_trace`.
+
+        Returns
+        -------
+        out : :class:`.FullSequentialRayPathResults`
+            Stitched full-ray-path results.
+        """
         return SeqTools.run_full_sequential_ray_path(
             self.opsys,
             name=name,

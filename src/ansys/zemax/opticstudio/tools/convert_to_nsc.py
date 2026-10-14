@@ -20,7 +20,7 @@ from contextlib import contextmanager
 from io import StringIO
 import logging
 import numbers
-from typing import Iterable, Literal, cast
+from typing import Generator, Iterable, Literal, cast
 
 from rich.console import Console
 
@@ -206,7 +206,7 @@ class ConvertToNSCTool(Tool):
 
     @property
     def first_surf(self) -> Surface:
-        """The first surface of the lens group the be converted."""
+        """The first surface of the lens group to be converted."""
         return self.settings_view.first_surf
 
     @first_surf.setter
@@ -215,7 +215,7 @@ class ConvertToNSCTool(Tool):
 
     @property
     def last_surf(self) -> Surface:
-        """The last surface of the lens group the be converted."""
+        """The last surface of the lens group to be converted."""
         return self.settings_view.last_surf
 
     @last_surf.setter
@@ -278,7 +278,10 @@ class ConvertToNSCTool(Tool):
 
     @property
     def high_fidelity_resolution(self) -> _TY_HIGH_FIDELITY_RESOLUTION:
-        """The high fidelity resolution for surface to Grid Sag Surface object conversion."""
+        """The high fidelity resolution for surface to Grid Sag Surface object conversion.
+
+        This can be any of: '33x33', '65x65', '129x129', '257x257', '513x513', '1025x1025', '2049x2049'.
+        """
         return self.settings_view.high_fidelity_resolution
 
     @high_fidelity_resolution.setter
@@ -306,18 +309,33 @@ class ConvertToNSCTool(Tool):
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar of the progress.
 
             Default: False
 
-        first_surf : Surface | str | int
-            The first surface of the lens group the be converted.
+        first_surf : :class:`.Surface` | str | int
+            The first surface of the lens group to be converted.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
 
             Default: None, such that the current value of this setting is used.
 
-        last_surf : Surface | str | int
-            The last surface of the lens group the be converted.
+        last_surf : :class:`.Surface` | str | int
+            The last surface of the lens group to be converted.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
 
             Default: None, such that the current value of this setting is used.
 
@@ -334,16 +352,22 @@ class ConvertToNSCTool(Tool):
         create_sources_detectors : bool
             Whether to create sources and detectors in the NSC system.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         to_global_coords : bool
             Whether to convert surface positions to global coordinates.
 
             Default: None, such that the current value of this setting is used.
 
-        stop_mech_hwidth : Quantity | str | 'auto'
+        stop_mech_hwidth : :class:`pint.Quantity` | float | int | str | {"auto", "none"}
             The mechanical half-width of the stop in the NSC system.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the system associated with this tool instance.
+
+            If set to "auto", the mechanical half-width will be determined automatically by the tool.
+
+            If set to "none", the STOP will not be converted to a NSC stop aperture.
 
             Default: None, such that the current value of this setting is used.
 
@@ -355,8 +379,7 @@ class ConvertToNSCTool(Tool):
         high_fidelity_resolution : {'33x33', '65x65', '129x129', '257x257', '513x513', '1025x1025', '2049x2049'}
             The high fidelity resolution for surface to Grid Sag Surface object conversion.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -465,16 +488,26 @@ class ConvertToNSCTool(Tool):
 
         Parameters
         ----------
-        lock : bool | str | Iterable[str], optional
-            See :meth:`.Task.temp_settings`.
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
 
-        first_surf : Surface | str | int
-            The first surface of the lens group the be converted.
+        first_surf : :class:`.Surface` | str | int
+            The first surface of the lens group to be converted.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
-        last_surf : Surface | str | int
-            The last surface of the lens group the be converted.
+        last_surf : :class:`.Surface` | str | int
+            The last surface of the lens group to be converted.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -498,8 +531,15 @@ class ConvertToNSCTool(Tool):
 
             Default: None, meaning this setting will not be updated.
 
-        stop_mech_hwidth : Quantity | str | 'auto'
+        stop_mech_hwidth : :class:`pint.Quantity` | float | int | str | {"auto", "none"}
             The mechanical half-width of the stop in the NSC system.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the system associated with this tool instance.
+
+            If set to "auto", the mechanical half-width will be determined automatically by the tool.
+
+            If set to "none", the STOP will not be converted to a NSC stop aperture.
 
             Default: None, meaning this setting will not be updated.
 
@@ -547,21 +587,31 @@ class ConvertToNSCTool(Tool):
         overfill_factor: float | None = None,
         high_fidelity_resolution: _TY_HIGH_FIDELITY_RESOLUTION | None = None,
         **_,
-    ):
+    ) -> Generator[SettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
         ----------
-        lock : bool | str | Iterable[str], optional
+        lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        first_surf : Surface | str | int
-            The first surface of the lens group the be converted.
+        first_surf : :class:`.Surface` | str | int
+            The first surface of the lens group to be converted.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
-        last_surf : Surface | str | int
-            The last surface of the lens group the be converted.
+        last_surf : :class:`.Surface` | str | int
+            The last surface of the lens group to be converted.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -585,8 +635,15 @@ class ConvertToNSCTool(Tool):
 
             Default: None, meaning this setting will not be updated.
 
-        stop_mech_hwidth : Quantity | str | 'auto'
+        stop_mech_hwidth : :class:`pint.Quantity` | float | int | str | {"auto", "none"}
             The mechanical half-width of the stop in the NSC system.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the system associated with this tool instance.
+
+            If set to "auto", the mechanical half-width will be determined automatically by the tool.
+
+            If set to "none", the STOP will not be converted to a NSC stop aperture.
 
             Default: None, meaning this setting will not be updated.
 
@@ -599,6 +656,11 @@ class ConvertToNSCTool(Tool):
             The high fidelity resolution for surface to Grid Sag Surface object conversion.
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        :class:`.SettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,

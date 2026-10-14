@@ -19,7 +19,7 @@
 from dataclasses import asdict, dataclass
 from pathlib import Path
 import re
-from typing import Generator, Literal
+from typing import TYPE_CHECKING, Generator, Literal, Union
 import warnings
 
 import numpy as np
@@ -37,13 +37,18 @@ from ..utilities._type_aliases import (
 from ..utilities.misc import has_path
 from ..utilities.units import array_lens_quantity, lens_quantity, to_array_quantity
 
+if TYPE_CHECKING:
+    from ..nsc_objects.nscobj import NscObject
+
 
 @dataclass(init=False)
 class ZRDFileOption:
     """Dataclass representing a ZRD file output to be used with :class:`.NscRayTraceTool`."""
 
     filename: str | None
+    """Name of the ZRD file (not including the path)."""
     format_type: ZRDFormatType
+    """Format type of the ZRD file."""
 
     def __init__(
         self,
@@ -60,7 +65,20 @@ class ZRDFileOption:
             ]
         ) = ZRDFormatType.CompressedFullData,
     ):
-        """Construct from optional filename and format type of ZRD data."""
+        """Initialize from optional filename and format type of ZRD data.
+
+        Parameters
+        ----------
+        filename : str | None
+            Name of the ZRD file (not including the path).
+
+        format_type : ZRDFormatType | {"UFD", "CBD", "CFD",
+            "UncompressedFullData", "CompressedBasicData", "CompressedFullData"}
+
+            Format type of the ZRD file.
+
+            Default: ZRDFormatType.CompressedFullData
+        """
         if filename:
             if has_path(filename):
                 raise ValueError()
@@ -82,17 +100,42 @@ class SourceFileOption:
     """Dataclass representing a source file output to be used with :class:`.NscRayTraceTool`."""
 
     filename: str
-    # TODO (sjr) Probably change this to type NscObject base wrapper once implemented?
+    """Name of the source file (not including the path)."""
     object_num: int
+    """Object number at which rays are saved."""
 
     _default_fmt = ".tm25ray"
 
-    def __init__(self, filename: str | Path, object_num: int):
-        """Construct from filename and object number to save rays at."""
+    def __init__(self, filename: str | Path, object_num: Union["NscObject", str, int]):
+        """Initialize from filename and object number to save rays at.
+
+        Parameters
+        ----------
+        filename : str | pathlib.Path
+            Name of the source file (not including the path).
+
+        object_num : :class:`.NscObject` | str | int
+            The object to analyse.
+
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Front Lens"), this will be resolved
+                  via :attr:`.ZOS.primary_system` lookup
+                - an integer object number (1-based indexing)
+        """
+        from ..nsc_objects.nscobj import NscObject
+
         if has_path(filename):
             raise ValueError()
 
-        self.object_num = object_num
+        if isinstance(object_num, NscObject):
+            object_num = object_num.number
+        elif isinstance(object_num, str):
+            from ..launcher import get_zos
+
+            object_num = get_zos().primary_system.infer_as("nsc")[object_num].number
+        self.object_num = int(object_num)
+
         if ext := Path(filename).suffix:
             expect = (".dat", ".sdf", ".tm25ray")
             if ext.casefold() not in expect:
@@ -284,7 +327,7 @@ class ExplicitNscRays:
 
         Parameters
         ----------
-        copy : bool, optional
+        copy : bool
             Whether to return a copy of the rays object.
 
             Default: False
@@ -319,22 +362,22 @@ class ExplicitNscRays:
 
         Parameters
         ----------
-        x_lim : tuple, optional
+        x_lim : tuple | None
             The lower and upper limits for the x positions. If None, no randomization is done for x.
 
             Default: None
 
-        y_lim : tuple, optional
+        y_lim : tuple | None
             The lower and upper limits for the y positions. If None, no randomization is done for y.
 
             Default: None
 
-        z_lim : tuple, optional
+        z_lim : tuple | None
             The lower and upper limits for the z positions. If None, no randomization is done for z.
 
             Default: None
 
-        copy : bool, optional
+        copy : bool
             Whether to return a copy of the rays object.
 
             Default: False
@@ -387,7 +430,7 @@ class ExplicitNscRays:
 
         Parameters
         ----------
-        which : str, optional
+        which : str
             Which direction cosines to randomize. Options are:
             - "lmn": randomize all direction cosines (default)
             - "lm": randomize l and m direction cosines
@@ -399,7 +442,7 @@ class ExplicitNscRays:
 
             Default: "lmn"
 
-        copy : bool, optional
+        copy : bool
             Whether to return a copy of the rays object.
 
             Default: False

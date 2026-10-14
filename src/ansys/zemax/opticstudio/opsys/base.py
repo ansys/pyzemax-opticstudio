@@ -1027,6 +1027,8 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             quantity in units of time. Only one of ``cycles`` or ``duration`` may be specified; if both
             are given, then ``cycles`` will be ignored.
 
+            If a value is specified without units, it will be assumed to be in seconds.
+
             Default: None
 
         num_cores : int | "auto"
@@ -1078,6 +1080,8 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         duration : :class:`pint.Quantity` | float | int | str
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time.
+
+            If a value is specified without units, it will be assumed to be in seconds.
 
             Default: "10 s"
 
@@ -1145,6 +1149,8 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         duration : :class:`pint.Quantity` | float | int | str
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time.
+
+            If a value is specified without units, it will be assumed to be in seconds.
 
             Default: "1 min"
 
