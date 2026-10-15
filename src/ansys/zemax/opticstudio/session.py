@@ -38,6 +38,7 @@ from .utilities.data import BaseFrozenData
 from .utilities.misc import is_path_like, timed_op
 from .utilities.net import raise_if_disconnected, suppress_remoting_exception
 from .utilities.strings import indent, quoted
+from .utilities.windows import get_windows_file_property
 from .versioning import AZOSVersion, get_unsupported_opticstudio_version_warning, is_supported_opticstudio_version
 from .zos import ZOS
 
@@ -168,7 +169,7 @@ class _ZOSSession:
         """
         return cast(ModuleType, self.__backend.zosapi if self.__backend else None)
 
-    def _select_backend(self, version: AZOSVersion | datetime.date) -> ZOSConnectionBackend:
+    def _select_backend(self, version: AZOSVersion) -> ZOSConnectionBackend:
         """Select the backend to use for the session."""
         # For now we only have one backend, but this method allows for future expansion and scope
         # for selecting an appropriate backend based on the OpticStudio version specified
@@ -229,7 +230,9 @@ class _ZOSSession:
             # Make the ZOS instance
             self.__zos = ZOS(app, rversion)
             if not is_supported_opticstudio_version(self.__zos.version):
-                warnings.warn(get_unsupported_opticstudio_version_warning(self.__zos.version), stacklevel=2)
+                msg = get_unsupported_opticstudio_version_warning(self.__zos.version)
+                warnings.warn(msg, stacklevel=2)
+                logger.warning(msg, stacklevel=2)
             self.__zos._post_init()
         finally:
             self.__attempting_connection = False
@@ -257,7 +260,7 @@ class _ZOSSession:
         self.__conn_type = ZOSConnectionType.NotConnected
 
     @classmethod
-    def determine_api_path(cls, version: str | Path | AZOSVersion) -> tuple[AZOSVersion | datetime.date, Path]:
+    def determine_api_path(cls, version: str | Path | AZOSVersion) -> tuple[AZOSVersion, Path]:
         if is_path_like(version):  # pyright: ignore[reportArgumentType]
             dll_path = Path(version).expanduser().resolve()  # pyright: ignore[reportArgumentType]
             if not dll_path.exists():
@@ -266,19 +269,31 @@ class _ZOSSession:
                 raise ValueError(f"The specified version path '{dll_path}' is not a directory!")
 
             try:
-                # Attempt to parse the version from the final path component
+                # First, attempt to parse the version from the final path component
                 rversion = AZOSVersion(dll_path.name)
             except:
-                # otherwise just determine the modified date of the ZOSAPI.dll file
-                # in the directory, this will then be used later on in ZOS.__init__
-                # to construct an AZOSVersion object using the app version info
-                zosapi_dll = dll_path / "ZOSAPI.dll"
-                if zosapi_dll.is_file():
-                    rversion = datetime.datetime.fromtimestamp(zosapi_dll.stat().st_mtime).date()
-                else:
-                    raise ValueError(
-                        f"Could not determine version from path '{dll_path}'; " "ZOSAPI.dll not found in directory."
-                    )
+                logger.debug(
+                    "Failed to parse version from path component '%s'; attempting to read from exe.",
+                    dll_path.name,
+                )
+                # If that fails, next try to get the version from the exe file
+                rversion = AZOSVersion(_get_zos_version_str_from_exe(dll_path / "OpticStudio.exe"))
+                logger.debug("Determined version from exe: %s", rversion)
+
+                if _is_zos_path_dev_version(dll_path):
+                    zosapi_dll = dll_path / "ZOSAPI.dll"
+                    if zosapi_dll.is_file():
+                        dll_mod_date = datetime.datetime.fromtimestamp(zosapi_dll.stat().st_mtime).date()
+                        rversion = AZOSVersion(str(rversion) + " ALPHA " + str(dll_mod_date))
+                        logger.debug(
+                            "Version path seems to be a development version, updating version to "
+                            "include pre-release information: %s",
+                            rversion,
+                        )
+                    else:
+                        raise ValueError(
+                            f"Could not determine version from path '{dll_path}'; " "ZOSAPI.dll not found in directory."
+                        )
         else:
             versions = cls.where_zos_versions()
             if not versions:
@@ -362,15 +377,7 @@ class _ZOSSession:
                 if vnum <= 0 or not zos_path.is_dir():
                     continue
 
-                # Note: Auto-installer version directory names do not include service pack information,
-                #       so we cannot parse that here. We simply have to make do without this for the
-                #       version discovery - however the actual version will be determined later on when
-                #       the ZOS object is created, using the app version info. We *could* use a library
-                #       like win32api to get the version info from the OpticStudio.exe file, but this
-                #       would introduce a dependency on pywin32, which I would prefer to avoid for now.
-                epoch, major = divmod(vnum, 10)
-                version_name = f"Ansys Zemax OpticStudio {epoch} R{major}"
-                if parsed := _parse_version(zos_path, version_name):
+                if parsed := _parse_version(zos_path, _get_zos_version_str_from_exe(zos_path / "OpticStudio.exe")):
                     version_list.append(parsed)
         except Exception as e:
             logger.warning("Could not detect OpticStudio versions installed via the Ansys automated installer: %s", e)
@@ -385,3 +392,20 @@ class _ZOSSession:
                 return {v: p for v, p in versions.items() if v.is_prerelease}
 
         return versions
+
+
+def _get_zos_version_str_from_exe(path: str | Path) -> str:
+    version_str = get_windows_file_property(path, "ProductVersion")
+    if not version_str:
+        raise RuntimeError(f"Could not determine version from file: '{path}'")
+
+    epoch, major, sp, _ = map(int, version_str.split("."))
+    return f"{epoch}R{major}.{sp:0>2d}"
+
+
+def _is_zos_path_dev_version(path: str | Path) -> bool:
+    path = Path(path).expanduser().resolve()
+    if not path.is_dir():
+        return False
+
+    return (path / "runtimes").is_dir()

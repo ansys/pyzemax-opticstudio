@@ -1,0 +1,101 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Tube source type and associated logic."""
+
+from dataclasses import dataclass
+
+from ... import Quantity
+from ...enums import NscObjectType
+from ...parameter.base import _ParameterInfo
+from ...parameter.sources import TubeLengthParameter, TubeRadiusParameter
+from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
+from ...utilities.units import lens_quantity
+from .base import SourceObject, SourceObjectData
+
+
+@dataclass(init=False, frozen=True)
+class SourceTubeObjectData(SourceObjectData):
+    """Data associated with a non-sequential source tube object."""
+
+    tube_length: RealQuantityTy = Quantity(1.0, "mm")
+    tube_radius: RealQuantityTy = Quantity(1.0, "mm")
+
+    _obj_type = NscObjectType.SourceTube
+
+    def __init__(
+        self,
+        x: ConvertableToRealScalarQuantityTy = 0.0,
+        y: ConvertableToRealScalarQuantityTy = 0.0,
+        z: ConvertableToRealScalarQuantityTy = 0.0,
+        tx: ConvertableToRealScalarQuantityTy = 0.0,
+        ty: ConvertableToRealScalarQuantityTy = 0.0,
+        tz: ConvertableToRealScalarQuantityTy = 0.0,
+        num_analysis_rays: int = 0,
+        num_layout_rays: int = 0,
+        power: ConvertableToRealScalarQuantityTy = 1.0,
+        wave_number: int = 0,
+        tube_length: ConvertableToRealScalarQuantityTy = 1.0,
+        tube_radius: ConvertableToRealScalarQuantityTy = 1.0,
+    ):
+        """Construct the source tube data."""
+        super().__init__(
+            x=x,
+            y=y,
+            z=z,
+            tx=tx,
+            ty=ty,
+            tz=tz,
+            num_analysis_rays=num_analysis_rays,
+            num_layout_rays=num_layout_rays,
+            power=power,
+            wave_number=wave_number,
+        )
+
+        object.__setattr__(self, "tube_length", lens_quantity(tube_length))
+        object.__setattr__(self, "tube_radius", lens_quantity(tube_radius))
+
+
+class SourceTubeObject(SourceObject[SourceTubeObjectData]):
+    """A source tube non-sequential object type."""
+
+    data_class_type = SourceTubeObjectData
+
+    _api_data_name = "IObjectSourceTube"
+
+    _param_metadata = {
+        **SourceObject._param_metadata,
+        "tube_length": _ParameterInfo(TubeLengthParameter, "TheData.LengthCell"),
+        "tube_radius": _ParameterInfo(TubeRadiusParameter, "TheData.RadiusACell"),
+    }
+
+    @property
+    def tube_length(self) -> TubeLengthParameter:
+        """Length of the source tube."""
+        return self._tube_length
+
+    @tube_length.setter
+    def tube_length(self, value: ConvertableToRealScalarQuantityTy):
+        self._tube_length.value = value
+
+    @property
+    def tube_radius(self) -> TubeRadiusParameter:
+        """Radius of the source tube."""
+        return self._tube_radius
+
+    @tube_radius.setter
+    def tube_radius(self, value: ConvertableToRealScalarQuantityTy):
+        self._tube_radius.value = value

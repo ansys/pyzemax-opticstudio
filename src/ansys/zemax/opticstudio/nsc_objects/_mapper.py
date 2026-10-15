@@ -25,10 +25,26 @@ from .detectors.rectangle import DetectorColorObject, DetectorRectangleObject
 from .nscobj import ProxyNscObject
 from .nullobj import NullObject
 from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, TriangleObject
+from .sources.diffractive import SourceDiffractiveObject
+from .sources.diode import SourceDiodeObject
 from .sources.ellipse import SourceEllipseObject
+from .sources.filament import SourceFilamentObject
+from .sources.file import (
+    SourceDLLObject,
+    SourceEULUMDATFileObject,
+    SourceFileObject,
+    SourceIESNAFileObject,
+    SourceImportedObject,
+)
+from .sources.gauss import SourceGaussianObject
 from .sources.point import SourcePointObject
+from .sources.radial import SourceRadialObject
 from .sources.ray import SourceRayObject
-from .sources.volume import SourceVolumeEllipseObject
+from .sources.rectangle import SourceRectangleObject
+from .sources.reference import SourceReferenceObject
+from .sources.tube import SourceTubeObject
+from .sources.two_angle import SourceTwoAngleObject
+from .sources.volume import SourceVolumeCylindricalObject, SourceVolumeEllipseObject, SourceVolumeRectangularObject
 from .standard import StandardLensObject, StandardSurfaceObject
 from .stops import StopEllipticalObject, StopRectangularObject
 
@@ -52,14 +68,46 @@ def get_nsc_object_class(obj_type: NscObjectType):
             return NullObject
         case NscObjectType.Rectangle:
             return RectangleObject
+        case NscObjectType.SourceDiffractive:
+            return SourceDiffractiveObject
+        case NscObjectType.SourceDiode:
+            return SourceDiodeObject
+        case NscObjectType.SourceDLL:
+            return SourceDLLObject
         case NscObjectType.SourceEllipse:
             return SourceEllipseObject
+        case NscObjectType.SourceEULUMDATFile:
+            return SourceEULUMDATFileObject
+        case NscObjectType.SourceFilament:
+            return SourceFilamentObject
+        case NscObjectType.SourceFile:
+            return SourceFileObject
+        case NscObjectType.SourceGaussian:
+            return SourceGaussianObject
+        case NscObjectType.SourceIESNAFile:
+            return SourceIESNAFileObject
+        case NscObjectType.SourceImported:
+            return SourceImportedObject
         case NscObjectType.SourcePoint:
             return SourcePointObject
+        case NscObjectType.SourceRadial:
+            return SourceRadialObject
         case NscObjectType.SourceRay:
             return SourceRayObject
+        case NscObjectType.SourceObject:
+            return SourceReferenceObject
+        case NscObjectType.SourceRectangle:
+            return SourceRectangleObject
+        case NscObjectType.SourceTube:
+            return SourceTubeObject
+        case NscObjectType.SourceTwoAngle:
+            return SourceTwoAngleObject
+        case NscObjectType.SourceVolumeCylindrical:
+            return SourceVolumeCylindricalObject
         case NscObjectType.SourceVolumeElliptical:
             return SourceVolumeEllipseObject
+        case NscObjectType.SourceVolumeRectangular:
+            return SourceVolumeRectangularObject
         case NscObjectType.StandardLens:
             return StandardLensObject
         case NscObjectType.StandardSurface:

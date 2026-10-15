@@ -71,10 +71,38 @@ if TYPE_CHECKING:
         TriangleObject,
         TriangleObjectData,
     )
+    from ..nsc_objects.sources.diffractive import SourceDiffractiveObject, SourceDiffractiveObjectData
+    from ..nsc_objects.sources.diode import SourceDiodeObject, SourceDiodeObjectData
     from ..nsc_objects.sources.ellipse import SourceEllipseObject, SourceEllipseObjectData
+    from ..nsc_objects.sources.filament import SourceFilamentObject, SourceFilamentObjectData
+    from ..nsc_objects.sources.file import (
+        SourceDLLObject,
+        SourceDLLObjectData,
+        SourceEULUMDATFileObject,
+        SourceEULUMDATFileObjectData,
+        SourceFileObject,
+        SourceFileObjectData,
+        SourceIESNAFileObject,
+        SourceIESNAFileObjectData,
+        SourceImportedObject,
+        SourceImportedObjectData,
+    )
+    from ..nsc_objects.sources.gauss import SourceGaussianObject, SourceGaussianObjectData
     from ..nsc_objects.sources.point import SourcePointObject, SourcePointObjectData
+    from ..nsc_objects.sources.radial import SourceRadialObject, SourceRadialObjectData
     from ..nsc_objects.sources.ray import SourceRayObject, SourceRayObjectData
-    from ..nsc_objects.sources.volume import SourceVolumeEllipseObject, SourceVolumeEllipseObjectData
+    from ..nsc_objects.sources.rectangle import SourceRectangleObject, SourceRectangleObjectData
+    from ..nsc_objects.sources.reference import SourceReferenceObject, SourceReferenceObjectData
+    from ..nsc_objects.sources.tube import SourceTubeObject, SourceTubeObjectData
+    from ..nsc_objects.sources.two_angle import SourceTwoAngleObject, SourceTwoAngleObjectData
+    from ..nsc_objects.sources.volume import (
+        SourceVolumeCylindricalObject,
+        SourceVolumeCylindricalObjectData,
+        SourceVolumeEllipseObject,
+        SourceVolumeEllipseObjectData,
+        SourceVolumeRectangularObject,
+        SourceVolumeRectangularObjectData,
+    )
     from ..nsc_objects.standard import (
         StandardLensObject,
         StandardLensObjectData,
@@ -260,13 +288,45 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def append(self, obj_type: Literal[NscObjectType.StopRectangular, "StopRectangular"], *, data: None = ..., key: str | None = ..., **kwargs) -> "StopRectangularObject": ...  # noqa: E501
     @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceDiffractive, "SourceDiffractive"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceDiffractiveObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceDiode, "SourceDiode"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceDiodeObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceDLL, "SourceDLL"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceDLLObject": ...  # noqa: E501
+    @overload
     def append(self, obj_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceEllipseObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceEULUMDATFile, "SourceEULUMDATFile"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceEULUMDATFileObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceFilament, "SourceFilament"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceFilamentObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceFile, "SourceFile"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceFileObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceGaussian, "SourceGaussian"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceGaussianObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceIESNAFile, "SourceIESNAFile"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceIESNAFileObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceImported, "SourceImported"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceImportedObject": ...  # noqa: E501
     @overload
     def append(self, obj_type: Literal[NscObjectType.SourcePoint, "SourcePoint"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourcePointObject": ...  # noqa: E501
     @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceRadial, "SourceRadial"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceRadialObject": ...  # noqa: E501
+    @overload
     def append(self, obj_type: Literal[NscObjectType.SourceRay, "SourceRay"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceRayObject": ...  # noqa: E501
     @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceObject, "SourceObject"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceReferenceObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceRectangle, "SourceRectangle"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceRectangleObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceTube, "SourceTube"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceTubeObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceTwoAngle, "SourceTwoAngle"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceTwoAngleObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceVolumeCylindrical, "SourceVolumeCylindrical"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceVolumeCylindricalObject": ...  # noqa: E501
+    @overload
     def append(self, obj_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceVolumeEllipseObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceVolumeRectangular, "SourceVolumeRectangular"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceVolumeRectangularObject": ...  # noqa: E501
     @overload
     def append(self, obj_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DetectorRectangleObject": ...  # noqa: E501
     @overload
@@ -297,13 +357,45 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def append(self, *, data: "StopRectangularObjectData", key: str | None = ..., **kwargs) -> "StopRectangularObject": ... # noqa: E501
     @overload
+    def append(self, *, data: "SourceDiffractiveObjectData", key: str | None = ..., **kwargs) -> "SourceDiffractiveObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "SourceDiodeObjectData", key: str | None = ..., **kwargs) -> "SourceDiodeObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "SourceDLLObjectData", key: str | None = ..., **kwargs) -> "SourceDLLObject": ... # noqa: E501
+    @overload
     def append(self, *, data: "SourceEllipseObjectData", key: str | None = ..., **kwargs) -> "SourceEllipseObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "SourceEULUMDATFileObjectData", key: str | None = ..., **kwargs) -> "SourceEULUMDATFileObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "SourceFilamentObjectData", key: str | None = ..., **kwargs) -> "SourceFilamentObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "SourceFileObjectData", key: str | None = ..., **kwargs) -> "SourceFileObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "SourceGaussianObjectData", key: str | None = ..., **kwargs) -> "SourceGaussianObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "SourceIESNAFileObjectData", key: str | None = ..., **kwargs) -> "SourceIESNAFileObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "SourceImportedObjectData", key: str | None = ..., **kwargs) -> "SourceImportedObject": ... # noqa: E501
     @overload
     def append(self, *, data: "SourcePointObjectData", key: str | None = ..., **kwargs) -> "SourcePointObject": ... # noqa: E501
     @overload
+    def append(self, *, data: "SourceRadialObjectData", key: str | None = ..., **kwargs) -> "SourceRadialObject": ... # noqa: E501
+    @overload
     def append(self, *, data: "SourceRayObjectData", key: str | None = ..., **kwargs) -> "SourceRayObject": ... # noqa: E501
     @overload
+    def append(self, *, data: "SourceReferenceObjectData", key: str | None = ..., **kwargs) -> "SourceReferenceObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "SourceRectangleObjectData", key: str | None = ..., **kwargs) -> "SourceRectangleObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "SourceTubeObjectData", key: str | None = ..., **kwargs) -> "SourceTubeObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "SourceTwoAngleObjectData", key: str | None = ..., **kwargs) -> "SourceTwoAngleObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "SourceVolumeCylindricalObjectData", key: str | None = ..., **kwargs) -> "SourceVolumeCylindricalObject": ... # noqa: E501
+    @overload
     def append(self, *, data: "SourceVolumeEllipseObjectData", key: str | None = ..., **kwargs) -> "SourceVolumeEllipseObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "SourceVolumeRectangularObjectData", key: str | None = ..., **kwargs) -> "SourceVolumeRectangularObject": ... # noqa: E501
     @overload
     def append(self, *, data: "DetectorRectangleObjectData", key: str | None = ..., **kwargs) -> "DetectorRectangleObject": ... # noqa: E501
     @overload
@@ -446,13 +538,45 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def find_type(self, obj_type: Literal[NscObjectType.StopRectangular, "StopRectangular"]) -> "StopRectangularObject": ... # noqa: E501
     @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceDiffractive, "SourceDiffractive"]) -> "SourceDiffractiveObject": ... # noqa: E501
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceDiode, "SourceDiode"]) -> "SourceDiodeObject": ... # noqa: E501
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceDLL, "SourceDLL"]) -> "SourceDLLObject": ...
+    @overload
     def find_type(self, obj_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"]) -> "SourceEllipseObject": ... # noqa: E501
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceEULUMDATFile, "SourceEULUMDATFile"]) -> "SourceEULUMDATFileObject": ... # noqa: E501
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceFilament, "SourceFilament"]) -> "SourceFilamentObject": ... # noqa: E501
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceFile, "SourceFile"]) -> "SourceFileObject": ...
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceGaussian, "SourceGaussian"]) -> "SourceGaussianObject": ... # noqa: E501
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceIESNAFile, "SourceIESNAFile"]) -> "SourceIESNAFileObject": ... # noqa: E501
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceImported, "SourceImported"]) -> "SourceImportedObject": ... # noqa: E501
     @overload
     def find_type(self, obj_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> "SourcePointObject": ...
     @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceRadial, "SourceRadial"]) -> "SourceRadialObject": ... # noqa: E501
+    @overload
     def find_type(self, obj_type: Literal[NscObjectType.SourceRay, "SourceRay"]) -> "SourceRayObject": ...
     @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceObject, "SourceObject"]) -> "SourceReferenceObject": ... # noqa: E501
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceRectangle, "SourceRectangle"]) -> "SourceRectangleObject": ... # noqa: E501
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceTube, "SourceTube"]) -> "SourceTubeObject": ... # noqa: E501
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceTwoAngle, "SourceTwoAngle"]) -> "SourceTwoAngleObject": ... # noqa: E501
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceVolumeCylindrical, "SourceVolumeCylindrical"]) -> "SourceVolumeCylindricalObject": ... # noqa: E501
+    @overload
     def find_type(self, obj_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]) -> "SourceVolumeEllipseObject": ... # noqa: E501
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceVolumeRectangular, "SourceVolumeRectangular"]) -> "SourceVolumeRectangularObject": ... # noqa: E501
     @overload
     def find_type(self, obj_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"]) -> "DetectorRectangleObject": ... # noqa: E501
     @overload
@@ -520,13 +644,45 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def filter_type(self, obj_type: Literal[NscObjectType.StopRectangular, "StopRectangular"]) -> Generator["StopRectangularObject", None, None]: ... # noqa: E501
     @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceDiffractive, "SourceDiffractive"]) -> Generator["SourceDiffractiveObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceDiode, "SourceDiode"]) -> Generator["SourceDiodeObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceDLL, "SourceDLL"]) -> Generator["SourceDLLObject", None, None]: ... # noqa: E501
+    @overload
     def filter_type(self, obj_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"]) -> Generator["SourceEllipseObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceEULUMDATFile, "SourceEULUMDATFile"]) -> Generator["SourceEULUMDATFileObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceFilament, "SourceFilament"]) -> Generator["SourceFilamentObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceFile, "SourceFile"]) -> Generator["SourceFileObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceGaussian, "SourceGaussian"]) -> Generator["SourceGaussianObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceIESNAFile, "SourceIESNAFile"]) -> Generator["SourceIESNAFileObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceImported, "SourceImported"]) -> Generator["SourceImportedObject", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, obj_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> Generator["SourcePointObject", None, None]: ... # noqa: E501
     @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceRadial, "SourceRadial"]) -> Generator["SourceRadialObject", None, None]: ... # noqa: E501
+    @overload
     def filter_type(self, obj_type: Literal[NscObjectType.SourceRay, "SourceRay"]) -> Generator["SourceRayObject", None, None]: ... # noqa: E501
     @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceObject, "SourceObject"]) -> Generator["SourceReferenceObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceRectangle, "SourceRectangle"]) -> Generator["SourceRectangleObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceTube, "SourceTube"]) -> Generator["SourceTubeObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceTwoAngle, "SourceTwoAngle"]) -> Generator["SourceTwoAngleObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceVolumeCylindrical, "SourceVolumeCylindrical"]) -> Generator["SourceVolumeCylindricalObject", None, None]: ... # noqa: E501
+    @overload
     def filter_type(self, obj_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]) -> Generator["SourceVolumeEllipseObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceVolumeRectangular, "SourceVolumeRectangular"]) -> Generator["SourceVolumeRectangularObject", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, obj_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"]) -> Generator["DetectorRectangleObject", None, None]: ... # noqa: E501
     @overload
@@ -588,13 +744,45 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.StopRectangular, "StopRectangular"], *, data: None = ..., key: str | None = ..., **kwargs) -> "StopRectangularObject": ...  # noqa: E501
     @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceDiffractive, "SourceDiffractive"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceDiffractiveObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceDiode, "SourceDiode"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceDiodeObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceDLL, "SourceDLL"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceDLLObject": ...  # noqa: E501
+    @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceEllipseObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceEULUMDATFile, "SourceEULUMDATFile"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceEULUMDATFileObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceFilament, "SourceFilament"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceFilamentObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceFile, "SourceFile"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceFileObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceGaussian, "SourceGaussian"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceGaussianObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceIESNAFile, "SourceIESNAFile"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceIESNAFileObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceImported, "SourceImported"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceImportedObject": ...  # noqa: E501
     @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.SourcePoint, "SourcePoint"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourcePointObject": ...  # noqa: E501
     @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceRadial, "SourceRadial"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceRadialObject": ...  # noqa: E501
+    @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.SourceRay, "SourceRay"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceRayObject": ...  # noqa: E501
     @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceObject, "SourceObject"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceReferenceObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceRectangle, "SourceRectangle"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceRectangleObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceTube, "SourceTube"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceTubeObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceTwoAngle, "SourceTwoAngle"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceTwoAngleObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceVolumeCylindrical, "SourceVolumeCylindrical"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceVolumeCylindricalObject": ...  # noqa: E501
+    @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceVolumeEllipseObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceVolumeRectangular, "SourceVolumeRectangular"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceVolumeRectangularObject": ...  # noqa: E501
     @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DetectorRectangleObject": ...  # noqa: E501
     @overload
@@ -625,13 +813,45 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def insert(self, index: int, *, data: "StopRectangularObjectData", key: str | None = ..., **kwargs) -> "StopRectangularObject": ... # noqa: E501
     @overload
+    def insert(self, index: int, *, data: "SourceDiffractiveObjectData", key: str | None = ..., **kwargs) -> "SourceDiffractiveObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "SourceDiodeObjectData", key: str | None = ..., **kwargs) -> "SourceDiodeObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "SourceDLLObjectData", key: str | None = ..., **kwargs) -> "SourceDLLObject": ... # noqa: E501
+    @overload
     def insert(self, index: int, *, data: "SourceEllipseObjectData", key: str | None = ..., **kwargs) -> "SourceEllipseObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "SourceEULUMDATFileObjectData", key: str | None = ..., **kwargs) -> "SourceEULUMDATFileObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "SourceFilamentObjectData", key: str | None = ..., **kwargs) -> "SourceFilamentObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "SourceFileObjectData", key: str | None = ..., **kwargs) -> "SourceFileObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "SourceGaussianObjectData", key: str | None = ..., **kwargs) -> "SourceGaussianObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "SourceIESNAFileObjectData", key: str | None = ..., **kwargs) -> "SourceIESNAFileObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "SourceImportedObjectData", key: str | None = ..., **kwargs) -> "SourceImportedObject": ... # noqa: E501
     @overload
     def insert(self, index: int, *, data: "SourcePointObjectData", key: str | None = ..., **kwargs) -> "SourcePointObject": ... # noqa: E501
     @overload
+    def insert(self, index: int, *, data: "SourceRadialObjectData", key: str | None = ..., **kwargs) -> "SourceRadialObject": ... # noqa: E501
+    @overload
     def insert(self, index: int, *, data: "SourceRayObjectData", key: str | None = ..., **kwargs) -> "SourceRayObject": ... # noqa: E501
     @overload
+    def insert(self, index: int, *, data: "SourceReferenceObjectData", key: str | None = ..., **kwargs) -> "SourceReferenceObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "SourceRectangleObjectData", key: str | None = ..., **kwargs) -> "SourceRectangleObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "SourceTubeObjectData", key: str | None = ..., **kwargs) -> "SourceTubeObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "SourceTwoAngleObjectData", key: str | None = ..., **kwargs) -> "SourceTwoAngleObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "SourceVolumeCylindricalObjectData", key: str | None = ..., **kwargs) -> "SourceVolumeCylindricalObject": ... # noqa: E501
+    @overload
     def insert(self, index: int, *, data: "SourceVolumeEllipseObjectData", key: str | None = ..., **kwargs) -> "SourceVolumeEllipseObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "SourceVolumeRectangularObjectData", key: str | None = ..., **kwargs) -> "SourceVolumeRectangularObject": ... # noqa: E501
     @overload
     def insert(self, index: int, *, data: "DetectorRectangleObjectData", key: str | None = ..., **kwargs) -> "DetectorRectangleObject": ... # noqa: E501
     @overload

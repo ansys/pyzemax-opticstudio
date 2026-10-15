@@ -52,10 +52,26 @@ if TYPE_CHECKING:
     from .faces import NscObjectFaces
     from .nullobj import NullObject
     from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, TriangleObject
+    from .sources.diffractive import SourceDiffractiveObject
+    from .sources.diode import SourceDiodeObject
     from .sources.ellipse import SourceEllipseObject
+    from .sources.filament import SourceFilamentObject
+    from .sources.file import (
+        SourceDLLObject,
+        SourceEULUMDATFileObject,
+        SourceFileObject,
+        SourceIESNAFileObject,
+        SourceImportedObject,
+    )
+    from .sources.gauss import SourceGaussianObject
     from .sources.point import SourcePointObject
+    from .sources.radial import SourceRadialObject
     from .sources.ray import SourceRayObject
-    from .sources.volume import SourceVolumeEllipseObject
+    from .sources.rectangle import SourceRectangleObject
+    from .sources.reference import SourceReferenceObject
+    from .sources.tube import SourceTubeObject
+    from .sources.two_angle import SourceTwoAngleObject
+    from .sources.volume import SourceVolumeCylindricalObject, SourceVolumeEllipseObject, SourceVolumeRectangularObject
     from .standard import StandardLensObject, StandardSurfaceObject
     from .stops import StopEllipticalObject, StopRectangularObject
 
@@ -366,13 +382,45 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     @overload
     def infer_as(self, obj_type: Literal[NscObjectType.StopRectangular, "StopRectangular"]) -> "StopRectangularObject": ... # noqa: E501
     @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceDiffractive, "SourceDiffractive"]) -> "SourceDiffractiveObject": ... # noqa: E501
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceDiode, "SourceDiode"]) -> "SourceDiodeObject": ... # noqa: E501
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceDLL, "SourceDLL"]) -> "SourceDLLObject": ...
+    @overload
     def infer_as(self, obj_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"]) -> "SourceEllipseObject": ... # noqa: E501
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceEULUMDATFile, "SourceEULUMDATFile"]) -> "SourceEULUMDATFileObject": ... # noqa: E501
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceFilament, "SourceFilament"]) -> "SourceFilamentObject": ... # noqa: E501
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceFile, "SourceFile"]) -> "SourceFileObject": ...
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceGaussian, "SourceGaussian"]) -> "SourceGaussianObject": ... # noqa: E501
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceIESNAFile, "SourceIESNAFile"]) -> "SourceIESNAFileObject": ... # noqa: E501
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceImported, "SourceImported"]) -> "SourceImportedObject": ... # noqa: E501
     @overload
     def infer_as(self, obj_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> "SourcePointObject": ...
     @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceRadial, "SourceRadial"]) -> "SourceRadialObject": ... # noqa: E501
+    @overload
     def infer_as(self, obj_type: Literal[NscObjectType.SourceRay, "SourceRay"]) -> "SourceRayObject": ...
     @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceObject, "SourceObject"]) -> "SourceReferenceObject": ... # noqa: E501
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceRectangle, "SourceRectangle"]) -> "SourceRectangleObject": ... # noqa: E501
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceTube, "SourceTube"]) -> "SourceTubeObject": ... # noqa: E501
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceTwoAngle, "SourceTwoAngle"]) -> "SourceTwoAngleObject": ... # noqa: E501
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceVolumeCylindrical, "SourceVolumeCylindrical"]) -> "SourceVolumeCylindricalObject": ... # noqa: E501
+    @overload
     def infer_as(self, obj_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]) -> "SourceVolumeEllipseObject": ... # noqa: E501
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceVolumeRectangular, "SourceVolumeRectangular"]) -> "SourceVolumeRectangularObject": ... # noqa: E501
     @overload
     def infer_as(self, obj_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"]) -> "DetectorRectangleObject": ... # noqa: E501
     @overload
@@ -425,13 +473,45 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     @overload
     def change_type(self, new_type: Literal[NscObjectType.StopRectangular, "StopRectangular"]) -> "StopRectangularObject": ... # noqa: E501
     @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceDiffractive, "SourceDiffractive"]) -> "SourceDiffractiveObject": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceDiode, "SourceDiode"]) -> "SourceDiodeObject": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceDLL, "SourceDLL"]) -> "SourceDLLObject": ...
+    @overload
     def change_type(self, new_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"]) -> "SourceEllipseObject": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceEULUMDATFile, "SourceEULUMDATFile"]) -> "SourceEULUMDATFileObject": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceFilament, "SourceFilament"]) -> "SourceFilamentObject": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceFile, "SourceFile"]) -> "SourceFileObject": ...
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceGaussian, "SourceGaussian"]) -> "SourceGaussianObject": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceIESNAFile, "SourceIESNAFile"]) -> "SourceIESNAFileObject": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceImported, "SourceImported"]) -> "SourceImportedObject": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> "SourcePointObject": ...
     @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceRadial, "SourceRadial"]) -> "SourceRadialObject": ... # noqa: E501
+    @overload
     def change_type(self, new_type: Literal[NscObjectType.SourceRay, "SourceRay"]) -> "SourceRayObject": ...
     @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceObject, "SourceObject"]) -> "SourceReferenceObject": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceRectangle, "SourceRectangle"]) -> "SourceRectangleObject": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceTube, "SourceTube"]) -> "SourceTubeObject": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceTwoAngle, "SourceTwoAngle"]) -> "SourceTwoAngleObject": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceVolumeCylindrical, "SourceVolumeCylindrical"]) -> "SourceVolumeCylindricalObject": ... # noqa: E501
+    @overload
     def change_type(self, new_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]) -> "SourceVolumeEllipseObject": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceVolumeRectangular, "SourceVolumeRectangular"]) -> "SourceVolumeRectangularObject": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"]) -> "DetectorRectangleObject": ... # noqa: E501
     @overload
@@ -518,16 +598,64 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     def temp_change_type(self, new_type: Literal[NscObjectType.StopRectangular, "StopRectangular"]) -> Generator["StopRectangularObject", None, None]: ... # noqa: E501
     @overload
     @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceDiffractive, "SourceDiffractive"]) -> Generator["SourceDiffractiveObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceDiode, "SourceDiode"]) -> Generator["SourceDiodeObject", None, None]: ...  # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceDLL, "SourceDLL"]) -> Generator["SourceDLLObject", None, None]: ...  # noqa: E501
+    @overload
+    @contextmanager
     def temp_change_type(self, new_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"]) -> Generator["SourceEllipseObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceEULUMDATFile, "SourceEULUMDATFile"]) -> Generator["SourceEULUMDATFileObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceFilament, "SourceFilament"]) -> Generator["SourceFilamentObject", None, None]: ...  # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceFile, "SourceFile"]) -> Generator["SourceFileObject", None, None]: ...  # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceGaussian, "SourceGaussian"]) -> Generator["SourceGaussianObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceIESNAFile, "SourceIESNAFile"]) -> Generator["SourceIESNAFileObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceImported, "SourceImported"]) -> Generator["SourceImportedObject", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> Generator["SourcePointObject", None, None]: ...  # noqa: E501
     @overload
     @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceRadial, "SourceRadial"]) -> Generator["SourceRadialObject", None, None]: ...  # noqa: E501
+    @overload
+    @contextmanager
     def temp_change_type(self, new_type: Literal[NscObjectType.SourceRay, "SourceRay"]) -> Generator["SourceRayObject", None, None]: ...  # noqa: E501
     @overload
     @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceObject, "SourceObject"]) -> Generator["SourceReferenceObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceRectangle, "SourceRectangle"]) -> Generator["SourceRectangleObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceTube, "SourceTube"]) -> Generator["SourceTubeObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceTwoAngle, "SourceTwoAngle"]) -> Generator["SourceTwoAngleObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceVolumeCylindrical, "SourceVolumeCylindrical"]) -> Generator["SourceVolumeCylindricalObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
     def temp_change_type(self, new_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]) -> Generator["SourceVolumeEllipseObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceVolumeRectangular, "SourceVolumeRectangular"]) -> Generator["SourceVolumeRectangularObject", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"]) -> Generator["DetectorRectangleObject", None, None]: ... # noqa: E501

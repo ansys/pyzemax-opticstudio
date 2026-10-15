@@ -347,6 +347,27 @@ def test_exec_fft_mtf_vs_field(seq_sys_for_slow_analyses, settings, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
+def test_fft_mtf_vs_field_normalizes_negative_scan_axis(seq_sys_for_slow_analyses):
+    opsys = seq_sys_for_slow_analyses
+
+    if zmx.get_zos().version <= zmx.versioning.AZOSVersion("26R1.01"):
+        pytest.skip("Skipping test for ZOS version <= 26R1.01 due to bug in underlying analysis")
+
+    out = opsys.analyses.run_fft_mtf_vs_field(scan_type="-y", freq_1=20)
+    fields = tuple(opsys.system_data.fields)
+
+    expected_max_field_r = max(np.hypot(field.x.value.m, field.y.value.m) for field in fields)
+
+    assert out.metadata.max_field_r.m == pytest.approx(expected_max_field_r)
+
+    if out.metadata.field_normalization_type == "radial":
+        expected_x = out._x.m * out.metadata.max_field_r.m
+    else:
+        expected_x = out._x.m * out.metadata.max_field_y.m
+
+    assert_array_almost_equal(out.x.m, -expected_x)
+
+
 def test_verify_geometric_mtf_default_settings(seq_sys_for_analyses, caplog):
     opsys = seq_sys_for_analyses
 

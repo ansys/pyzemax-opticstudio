@@ -1,7 +1,7 @@
 .. _visualize_multi_designs:
 
-Visualizing multiple designs
-----------------------------
+Visualize multiple designs
+--------------------------
 
 .. jupyter-execute::
     :hide-code:
@@ -18,14 +18,19 @@ Visualizing multiple designs
 
     zos = zmx.launch_zos()
 
-PyZemax also provides functions for visualizing multiple designs in a grid layout. This is useful for comparing different design iterations or
-configurations side by side. The :func:`.visualize.static_draw_design_files` and :func:`.visualize.draw_design_files` functions allow you to specify
-a directory containing design files and automatically load and visualize each design in a grid layout. The ``static_draw_design_files`` function
-creates a static image plot, while the ``draw_design_files`` function creates an interactive plot. Both functions let you specify a file pattern
-to match lens files within the given directory, the maximum number of designs to draw, the number of rows in the grid layout, and callback functions for
-customizing titles and actions after each design loads.
+Use the :func:`.visualize.static_draw_design_files` and
+:func:`.visualize.draw_design_files` functions to visualize multiple designs in
+a grid. Specify a directory containing design files, a file pattern, the maximum
+number of designs, the number of grid rows, and callback functions for customizing
+titles and actions after PyZemax loads each design. The
+``static_draw_design_files`` function creates a static image, and the
+``draw_design_files`` function creates an interactive plot.
 
-As an example, the following code displays the static images of all the "Wide angle" type designs within the Samples/Sequential/Objectives directory:
+Compare design files
+~~~~~~~~~~~~~~~~~~~~
+
+The following example displays static images for designs whose filenames start
+with ``Wide angle`` in the ``Samples/Sequential/Objectives`` directory:
 
 .. jupyter-execute::
 
@@ -73,19 +78,21 @@ As an example, the following code displays the static images of all the "Wide an
             show_progress=False,
         );
 
-Via global search optimization
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Compare global search designs
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The preceding functions are leveraged in the :meth:`.GlobalSearchDesignCandidatesViewer.compare_design_models` and
-:meth:`.GlobalSearchDesignCandidatesViewer.compare_design_images` methods of the :class:`.GlobalSearchDesignCandidatesViewer` class,
-which is returned by both :meth:`.OpticalSystem.global_search` and :func:`.view_global_search_design_candidates`. These provide
-a convenient way to visualize and compare multiple designs generated during a global search optimization.
+Use the :meth:`.GlobalSearchDesignCandidatesViewer.compare_design_models` and
+:meth:`.GlobalSearchDesignCandidatesViewer.compare_design_images` methods of the
+:class:`.GlobalSearchDesignCandidatesViewer` class to compare designs from a
+global search. The :meth:`.OpticalSystem.global_search` method and the
+:func:`.view_global_search_design_candidates` function both return this viewer.
 
-The following example demonstrates this for a phone camera lens design, starting from a parallel plates design form. First,
-a global search is executed with the default settings, and then the top 4 generated candidates are visualized and compared using
-the :meth:`.GlobalSearchDesignCandidatesViewer.compare_design_models` method. By default, the ``link_views`` argument is set to ``True``,
-which links the camera views of all the design models together so they rotate and zoom in sync. Setting this to
-``False`` allows for independent camera views for each design model.
+The following example starts with a design for a phone camera lens from a parallel
+plates design form. It runs a global search and then uses the
+:meth:`.GlobalSearchDesignCandidatesViewer.compare_design_models` method to
+compare the top four candidates. By default, the ``link_views`` parameter is
+``True``, which synchronizes rotation and zooming across all design model views.
+Set the ``link_views`` parameter to ``False`` to use independent camera views.
 
 .. jupyter-execute::
     :hide-code:
@@ -98,8 +105,8 @@ which links the camera views of all the design models together so they rotate an
     # Load the cell phone camera lens design form
     opsys = zos.load("CellPhoneStart.zmx")
 
-    # Run a global search optimization for 10 minutes (note: in a real workflow you would
-    # typically want to run for a much longer duration to generate better candidates)
+    # Run a global search optimization for 10 minutes (A real workflow typically
+    # uses a longer duration to generate better candidates.)
     out_global = opsys.global_search(duration="10 min")
 
 .. jupyter-execute::
@@ -152,10 +159,12 @@ which links the camera views of all the design models together so they rotate an
         show_progress=False,
     );
 
-Note that, by default, :meth:`.OpticalSystem.global_search` also produces a table summarizing the generated candidate designs.
+By default, the :meth:`.OpticalSystem.global_search` method also produces a table
+that summarizes the generated candidate designs.
 
-The code below also demonstrates the use of the :meth:`.GlobalSearchDesignCandidatesViewer.compare_design_images` method,
-which compares the static design images of the top 6 generated candidates.
+The following example uses the
+:meth:`.GlobalSearchDesignCandidatesViewer.compare_design_images` method to
+compare static images of the top six candidates.
 
 .. container:: only-light
 

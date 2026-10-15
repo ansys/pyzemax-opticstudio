@@ -179,6 +179,15 @@ class ObjectScatteringTypes(VersionedEnum):
     User = 7
 
 
+class SourceArrayType(VersionedEnum):
+    """Array types available for a source object."""
+
+    Rectangular = 1
+    Circular = 2
+    Hexapolar = 3
+    Hexagonal = 4
+
+
 # fmt: off
 
 # TODO (sjr) Remove corresponding literals here when the NSC object class has been wrapped
@@ -255,22 +264,6 @@ _Ty_ProxyNscObjectTypes = Literal[
     NscObjectType.ReverseRadianceDetector, "ReverseRadianceDetector",
     NscObjectType.ReverseRadianceTarget, "ReverseRadianceTarget",
     NscObjectType.Slide, "Slide",
-    NscObjectType.SourceDiffractive, "SourceDiffractive",
-    NscObjectType.SourceDiode, "SourceDiode",
-    NscObjectType.SourceDLL, "SourceDLL",
-    NscObjectType.SourceEULUMDATFile, "SourceEULUMDATFile",
-    NscObjectType.SourceFilament, "SourceFilament",
-    NscObjectType.SourceFile, "SourceFile",
-    NscObjectType.SourceGaussian, "SourceGaussian",
-    NscObjectType.SourceIESNAFile, "SourceIESNAFile",
-    NscObjectType.SourceImported, "SourceImported",
-    NscObjectType.SourceObject, "SourceObject",
-    NscObjectType.SourceRadial, "SourceRadial",
-    NscObjectType.SourceRectangle, "SourceRectangle",
-    NscObjectType.SourceTube, "SourceTube",
-    NscObjectType.SourceTwoAngle, "SourceTwoAngle",
-    NscObjectType.SourceVolumeCylindrical, "SourceVolumeCylindrical",
-    NscObjectType.SourceVolumeRectangular, "SourceVolumeRectangular",
     NscObjectType.Sphere, "Sphere",
     NscObjectType.Swept, "Swept",
     NscObjectType.TabulatedFactedRadial, "TabulatedFactedRadial",

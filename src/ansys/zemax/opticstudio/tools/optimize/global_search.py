@@ -110,7 +110,7 @@ class GlobalSearchOptimizationTool(Tool):
             min_version=AZOSVersion("27 R1"),
         ),
         "output_path": _SettingInfo(
-            "OutputPath",
+            "GetOutputPath/SetOutputPath",
             validator=_validate_to_folder,
             converter=_convert_to_folder,
             min_version=AZOSVersion("27 R1"),
@@ -188,11 +188,13 @@ class GlobalSearchOptimizationTool(Tool):
         output_path: Path | str | None = None,
         filtering_level: _TY_FILTERING_LEVEL | None = None,
         num_to_save: int | None = None,
-    ) -> bool:
+    ):
         from ...launcher import get_zos
 
         if self._setting_metadata["output_path"].is_supported:
             requested_to_folder = output_path if output_path is not None else self.output_path
+            if requested_to_folder == "default":
+                requested_to_folder = self.opsys.filepath.parent
         else:
             requested_to_folder = self.opsys.filepath.parent
 

@@ -84,16 +84,13 @@ class ZOS(PrintableBase):
     instantiation of classes of this type should never be required nor desired.
     """
 
-    def __init__(self, TheApplication: Any, version: AZOSVersion | date):
+    def __init__(self, TheApplication: Any, version: AZOSVersion):
         """Construct the ZOS instance."""
         self.__TheApplication: Any = TheApplication
         App = self.TheApplication
         version_str = f"{App.ZOSMajorVersion}R{App.ZOSMinorVersion}.{App.ZOSSPVersion:0>2d}"
-        if isinstance(version, date):
-            version_str += f"ALPHA {version}"
-        else:
-            if version.is_prerelease:
-                version_str += f"{version.pre_spec} {version.pre_build_date}"
+        if version.is_prerelease:
+            version_str += f"{version.pre_spec} {version.pre_build_date}"
 
         self.__meta = ZOSApplicationMetadata(
             zos_version=AZOSVersion(version_str),
@@ -260,8 +257,13 @@ class ZOS(PrintableBase):
                 logger.info("Closing the OpticStudio application instance.")
                 self.TheApplication.CloseApplication()
                 logger.info("Successfully closed the OpticStudio application instance.")
-            self.__TheApplication = None
+        elif conn_type == ZOSConnectionType.Interactive:
+            if self.TheApplication is not None:
+                logger.info("Closing the interactive OpticStudio application link.")
+                self.TheApplication.CloseApplication()
+                logger.info("Successfully closed the interactive OpticStudio application link.")
 
+        self.__TheApplication = None
         self._systems.clear()
         self._open_tasks.clear()
 
