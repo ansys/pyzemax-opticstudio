@@ -4975,7 +4975,7 @@ class SeqAnalyses(Analyses):
         scan_type: _TY_RI_SCAN_TYPE | _TY_RI_SCAN_TYPE_THEODOLITE = "+y",
         ray_density: int = 10,
         field_density: int = 20,
-        used_pol: bool = False,
+        use_pol: bool = False,
         remove_vignetting: bool = True,
     ) -> "RelativeIlluminationOutput":
         """Execute a new Relative Illumination analysis with the specified settings.
@@ -5021,7 +5021,7 @@ class SeqAnalyses(Analyses):
 
             Default: 20
 
-        used_pol : bool
+        use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
             Default: False
@@ -5043,7 +5043,7 @@ class SeqAnalyses(Analyses):
                 scan_type=scan_type,
                 ray_density=ray_density,
                 field_density=field_density,
-                used_pol=used_pol,
+                use_pol=use_pol,
                 remove_vignetting=remove_vignetting,
             )
 
@@ -9367,7 +9367,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         scan_type: _TY_RI_SCAN_TYPE | _TY_RI_SCAN_TYPE_THEODOLITE = "+y",
         ray_density: int = 10,
         field_density: int = 20,
-        used_pol: bool = False,
+        use_pol: bool = False,
         remove_vignetting: bool = True,
     ) -> "RelativeIlluminationOutput":
         """Execute a new Relative Illumination analysis with the specified settings.
@@ -9406,7 +9406,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: 20
 
-        used_pol : bool
+        use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
             Default: False
@@ -9428,7 +9428,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             scan_type=scan_type,
             ray_density=ray_density,
             field_density=field_density,
-            used_pol=used_pol,
+            use_pol=use_pol,
             remove_vignetting=remove_vignetting,
         )
 
