@@ -74,6 +74,9 @@ class EditorRowBase(OpticalModelDependentBase[T_RowData, T_Owner], abc.ABC):
 
     def __getattribute__(self, attr) -> Any:
         """Intercept access to attributes, checking if the row has been removed."""
+        if attr == "__class__":
+            return super().__getattribute__(attr)
+
         if attr == "_EditorRowBase__invalid":
             try:
                 return super().__getattribute__(attr)
@@ -82,8 +85,8 @@ class EditorRowBase(OpticalModelDependentBase[T_RowData, T_Owner], abc.ABC):
 
         if self.__invalid:
             raise RuntimeError(
-                f"{self.type_name} {repr(self)} has been removed from system "
-                f"'{get_owning_opsys(self).name}', and is now unusable."
+                f"{type(self).type_name} {object.__repr__(self)} has been removed "
+                "from its system, and is now unusable."
             )
 
         return super().__getattribute__(attr)

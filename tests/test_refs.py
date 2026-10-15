@@ -18,6 +18,8 @@
 
 import pytest
 
+from ansys.zemax.opticstudio.nsc_objects import NullObject
+from ansys.zemax.opticstudio.surfaces import Standard
 from ansys.zemax.opticstudio.utilities.refs import get_owning_opsys
 
 
@@ -32,3 +34,26 @@ def test_get_owning_opsys_error_message_avoids_recursive_stringification():
 
     with pytest.raises(AttributeError, match=r"Could not find an 'opsys' attribute on object of type"):
         get_owning_opsys(obj)
+
+
+@pytest.fixture(params=[NullObject, Standard])
+def removed_row(request):
+    row = object.__new__(request.param)
+    object.__setattr__(row, "_EditorRowBase__invalid", False)
+    row._invalidate()
+    return row
+
+
+def test_removed_row_allows_gallery_type_checks(removed_row):
+    from matplotlib.animation import Animation
+
+    assert removed_row.__class__ is type(removed_row)
+    assert not isinstance(removed_row, Animation)
+
+
+@pytest.mark.parametrize("attr", ["name", "number", "TheRow", "owner", "getdata"])
+def test_removed_row_access_raises_without_recursion(removed_row, attr):
+    with pytest.raises(RuntimeError, match="has been removed.*unusable") as exc_info:
+        getattr(removed_row, attr)
+
+    assert type(exc_info.value) is RuntimeError

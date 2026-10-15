@@ -54,4 +54,4 @@ if __name__ == "__main__":
 
     zos.close()
 
-design = opsys = out = zos = None
+    opsys = out = zos = None

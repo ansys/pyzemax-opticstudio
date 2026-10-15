@@ -10,10 +10,9 @@
    :align: center
    :class: only-light
 
-.. vale off
 
 **Quick Links**:
-`installation <using/installation.html>`_ |
+`Installation <using/installation.html>`_ |
 `Quick Reference <quickref.html>`_ |
 `Source Code <https://github.com/ansys/pyzemax-opticstudio>`_ |
 `Issue Tracker <https://github.com/ansys/pyzemax-opticstudio/issues>`_
@@ -22,6 +21,8 @@ PyZemax is an open source package wrapping the Ansys Zemax OpticStudio (AZOS) AP
 the API experience via more Pythonic workflows and interoperability with popular Python libraries.
 
 Key features:
+
+.. vale off
 
 * **Easy to use**: Simple one-liner function calls to connect to AZOS. No more boilerplate. Intuitive design reflecting underlying API with Pythonic patterns.
 * **Compact**: Minimize code duplication. Use well-tested features. Fewer user-code bugs.
