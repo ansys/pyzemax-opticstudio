@@ -113,7 +113,7 @@ class BatchRayTracePupilBase(BatchRayTraceBase):
 
     @property
     def field(self) -> Field | None:
-        """The field for which the ray trace will be performed, if applicable."""
+        """The field for which the ray trace is performed, if applicable."""
         return self.__field
 
     @field.setter
@@ -706,7 +706,7 @@ class BatchRayTraceDirectBase(BatchRayTraceBase):
 
     @property
     def start_surf(self) -> Surface:
-        """The starting surface from which rays will be traced."""
+        """The starting surface from which rays are traced."""
         return self.__start_surf
 
     @property

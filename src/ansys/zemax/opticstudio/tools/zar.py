@@ -197,17 +197,17 @@ class CreateZARTool(Tool):
         zar_file : str | pathlib.Path
             The Zemax Archive file path.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_data_compression : bool
             Whether to use data compression in the Zemax Archive file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         overwrite : bool
             Whether to overwrite the existing Zemax Archive file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -239,17 +239,17 @@ class CreateZARTool(Tool):
         zar_file : str | pathlib.Path
             The Zemax Archive file path.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_data_compression : bool
             Whether to use data compression in the Zemax Archive file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         overwrite : bool
             Whether to overwrite the existing Zemax Archive file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -307,7 +307,7 @@ class RestoreZARTool(Tool):
             self.__zar_file = val
             logger.warning(
                 "Setting the ZAR file to the current directory '.' won't change the ZAR file. "
-                "Note: If you are using the reset_settings method, the ZAR file will not be "
+                "Note: If you are using the reset_settings method, the ZAR file is not "
                 "reset to the current directory."
             )
         else:
@@ -502,22 +502,22 @@ class RestoreZARTool(Tool):
         zar_file : str | pathlib.Path
             The Zemax Archive file path.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         file_status : list[:class:`.ArchivedFileOverwriteStatus`] | dict[str, bool]
             The overwrite status for archived files.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         output_folder : str | pathlib.Path
             The output folder for restored files.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         to_project_directory : bool
             Whether to overwrite the existing Zemax Archive file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -555,22 +555,22 @@ class RestoreZARTool(Tool):
         zar_file : str | pathlib.Path
             The Zemax Archive file path.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         file_status : list[:class:`.ArchivedFileOverwriteStatus`] | dict[str, bool]
             The overwrite status for archived files.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         output_folder : str | pathlib.Path
             The output folder for restored files.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         to_project_directory : bool
             Whether to overwrite the existing Zemax Archive file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

@@ -68,7 +68,7 @@ class OutputSolution(Solution):
 
     An example pattern with this class is to inform an :class:`.Analysis` instance
     to use a solution via :meth:`.Analysis.attach_solution`. All :class:`.Output` objects,
-    generated via calls to :meth:`.Analysis.run`, will then be stored in the solution
+    generated via calls to :meth:`.Analysis.run`, are then stored in the solution
     object associated with the analysis (which can be obtained via :attr:`.Analysis.solution`).
     """
 
@@ -166,8 +166,8 @@ class OutputSolution(Solution):
         ----------
         show : bool
             Whether to display the resulting figures. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
@@ -366,7 +366,7 @@ class AnalysisParamCycleSolution(ParamCycleSolution[T_ValueType, T_AnalysisResul
 
         This mirrors the scan solution plotting, but produces a discrete colorbar whose
         sections correspond to each cycled parameter value. If an output class defines
-        ``_cycle_solution_plot_hook`` it will be used to render its content on the axes.
+        ``_cycle_solution_plot_hook`` it is used to render its content on the axes.
 
         Parameters
         ----------
@@ -543,15 +543,15 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
         Parameters
         ----------
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
+            Name of a colormap, or a colormap object itself. This is sampled from
             to plot the individual parameter scan results in a gradient of colors.
 
             Default: None, such that a default colormap is chosen based on the scan type (delta or absolute).
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
@@ -657,7 +657,7 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
         filename : str | pathlib.Path | None
             The file path to save the resulting GIF to.
 
-            Default: None, such that the GIF will be saved to the current working directory
+            Default: None, such that the GIF is saved to the current working directory
             with a default name based on the solution name.
 
         kwargs : Keyword Arguments

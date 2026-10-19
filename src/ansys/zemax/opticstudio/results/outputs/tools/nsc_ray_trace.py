@@ -132,9 +132,9 @@ class NscRayTraceZRDOutput(NscRayTraceOutput[NscRayTraceGenZRDExecMetadata]):
     def open_zrd(self, show_progress: bool = False) -> Generator["ZRDResultsReader", None, None]:
         """Read the :attr:`.NscRayTraceZRDOutput.zrd_file` in a context-managed block.
 
-        This is a convenience method which will automatically open, and manage, a new
-        :class:`.RayDatabaseReaderTool`, set its :attr:`.RayDatabaseReaderTool.zrd_file`
-        setting to the ZRD file associated with this object, then yield the return of
+        This is a convenience method which automatically opens, and manages, a new
+        :class:`.RayDatabaseReaderTool`, sets its :attr:`.RayDatabaseReaderTool.zrd_file`
+        setting to the ZRD file associated with this object, then yields the return of
         :meth:`RayDatabaseReaderTool.run`.
 
         As such, one can then read the rays from a generated ZRD file with this simple
@@ -181,7 +181,7 @@ class NscRayTraceZRDOutput(NscRayTraceOutput[NscRayTraceGenZRDExecMetadata]):
 
         .. warning::
 
-            This will attempt to read *all* the rays into memory at once. If the ZRD file is very
+            This attempts to read *all* the rays into memory at once. If the ZRD file is very
             large then this may fail or result in a degradation in system performance.
 
             Consider using :meth:`.ZRDResultsReader.read` instead for very large files, where you

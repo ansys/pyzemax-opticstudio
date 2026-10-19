@@ -131,7 +131,7 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
                 - "tan" for tangential data for each field
                 - "sag" for sagittal data for each field
 
-            If a field or field name is given then this will return a tuple consisting
+            If a field or field name is given then this returns a tuple consisting
             of two arrays: the first being the tangential data and the second the sagittal
             data. If the name is suffixed with "_tan" then a single array is returned, and
             similarly for "_sag".
@@ -325,7 +325,7 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
                 - "tan" for tangential data for each field
                 - "sag" for sagittal data for each field
 
-            If a field or field name is given then this will return a tuple consisting
+            If a field or field name is given then this returns a tuple consisting
             of two arrays: the first being the tangential data and the second the sagittal
             data. If the name is suffixed with "_tan" then a single array is returned, and
             similarly for "_sag".
@@ -428,8 +428,7 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
         Parameters
         ----------
         fig : :class:`matplotlib.figure.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -445,8 +444,8 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
@@ -461,7 +460,7 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
             Default: False
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
+            Name of a colormap, or a colormap object itself. This is sampled from
             to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
@@ -619,7 +618,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
                 - "tan" for tangential data for each field
                 - "sag" for sagittal data for each field
 
-            If a field or field name is given then this will return a tuple consisting
+            If a field or field name is given then this returns a tuple consisting
             of two arrays: the first being the tangential data and the second the sagittal
             data. If the name is suffixed with "_tan" then a single array is returned, and
             similarly for "_sag".
@@ -796,7 +795,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
                 - "tan" for tangential data for each field
                 - "sag" for sagittal data for each field
 
-            If a field or field name is given then this will return a tuple consisting
+            If a field or field name is given then this returns a tuple consisting
             of two arrays: the first being the tangential data and the second the sagittal
             data. If the name is suffixed with "_tan" then a single array is returned, and
             similarly for "_sag".
@@ -897,8 +896,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
         Parameters
         ----------
         fig : :class:`matplotlib.figure.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -914,8 +912,8 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
@@ -930,7 +928,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
             Default: False
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
+            Name of a colormap, or a colormap object itself. This is sampled from
             to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
@@ -1126,7 +1124,7 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
             This can be "freq_1" to "freq_6", "tan" for tangential
             data for each frequency, "sag" for sagittal data for each frequency.
 
-            If a frequency is given then this will return a tuple consisting
+            If a frequency is given then this returns a tuple consisting
             of two arrays: the first being the tangential data and the second the sagittal
             data. If the name is suffixed with "_tan" then a single array is returned, and
             similarly for "_sag".
@@ -1339,7 +1337,7 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
             This can be "freq_1" to "freq_6", "tan" for tangential
             data for each frequency, "sag" for sagittal data for each frequency.
 
-            If a frequency is given then this will return a tuple consisting
+            If a frequency is given then this returns a tuple consisting
             of two arrays: the first being the tangential data and the second the sagittal
             data. If the name is suffixed with "_tan" then a single array is returned, and
             similarly for "_sag".
@@ -1353,7 +1351,7 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
         -------
         out : pint.Quantity | None
             The array(s) containing the relevant data, as outlined above. If the output does
-            not hold data corresponding to `key`, then `None` will be returned instead.
+            not hold data corresponding to `key`, then `None` is returned instead.
         """
         try:
             return self[key]
@@ -1424,8 +1422,7 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
         Parameters
         ----------
         fig : :class:`matplotlib.figure.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -1441,8 +1438,8 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
@@ -1457,7 +1454,7 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
             Default: False
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
+            Name of a colormap, or a colormap object itself. This is sampled from
             to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
@@ -1581,7 +1578,7 @@ class FftMtfOutput(BaseMtfOutput[FftMtfExecMetadata]):
                 - "sag" for sagittal data for each field
                 - "diff_lim" for diffraction limited data
 
-            If a field or field name is given then this will return a tuple consisting
+            If a field or field name is given then this returns a tuple consisting
             of two arrays: the first being the tangential data and the second the sagittal
             data. If the name is suffixed with "_tan" then a single array is returned, and
             similarly for "_sag".

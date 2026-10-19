@@ -368,7 +368,7 @@ class ExtendedCubicSplineData(SurfaceData):
         sags : array-like or :class:`pint.Quantity`
             Sag values at each sample point along the surface extent.
 
-            If this argument is not specified, the sag values array will be initialized to zeros with
+            If this argument is not specified, the sag values array is initialized to zeros with
             a length equal to `number_of_steps`.
 
         number_of_steps : int | None

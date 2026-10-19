@@ -108,8 +108,7 @@ class LayoutExportOutput(ToolOutput[T_LayoutExportExecMetadata]):
         Parameters
         ----------
         fig : :class:`matplotlib.figure.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -125,14 +124,14 @@ class LayoutExportOutput(ToolOutput[T_LayoutExportExecMetadata]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
         invert : bool | "auto"
             Whether to invert the colors of the image for better visibility when plotted on a dark
-            background. If set to "auto", then the colors will be inverted if a dark background is
+            background. If set to "auto", then the colors are inverted if a dark background is
             detected.
 
             Default: "auto"

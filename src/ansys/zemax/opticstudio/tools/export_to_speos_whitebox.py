@@ -78,7 +78,7 @@ class ExportToSpeosWhiteboxTool(Tool):
 
         output_file : pathlib.Path | str
             Output file path for the exported Whitebox model. If set to "default", the output file
-            will be set to the current system file path with a ".ODX" extension.
+            is set to the current system file path with a ".ODX" extension.
 
             Default: None, such that the current value of this setting is used.
 

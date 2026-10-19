@@ -437,8 +437,8 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         ----------
         folder_path : pathlib.Path | str
             The path to the folder to use as the project directory. If the folder is not already a
-            directory, it will be created. If the system is already in project directory mode, an
-            error will be raised.
+            directory, it is created. If the system is already in project directory mode, an
+            error is raised.
 
         Raises
         ------
@@ -777,13 +777,13 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         """Get a component by its alias, number, comment, or by a unary predicate.
 
         This is an alternative to using the ``[]`` dict look-up, where (like a dict) this method
-        will return ``None`` if `key` is invalid rather than raising an exception.
+        returns ``None`` if `key` is invalid rather than raising an exception.
 
         Parameters
         ----------
         key : str | int | Callable[[:class:`.Component`], bool]
             The alias name, component number, component comment, or a unary predicate. If the latter
-            is used, the function call will be equivalent to :meth:`.SeqSystem.find`.
+            is used, the function call is equivalent to :meth:`.SeqSystem.find`.
 
         Returns
         -------
@@ -803,7 +803,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         Parameters
         ----------
         analysis_type : :class:`.AnalysisType` | None
-            If given, only open analyses of this type will be returned.
+            If given, only open analyses of this type are returned.
 
             Default: None
 
@@ -825,7 +825,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         Parameters
         ----------
         tool_type : ToolType | None
-            If given, only open tools of this type will be returned.
+            If given, only open tools of this type are returned.
 
             Default: None
 
@@ -949,7 +949,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         .. hint::
 
-            If you just want a *temporary* copy of the system, which will be closed
+            If you just want a *temporary* copy of the system, which is closed
             automatically when you are done with it, use this method in a context
             managed scope:
 
@@ -958,13 +958,13 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                 with opsys.make_copy() as temp_opys_copy:
                     # Do stuff with temp copy
 
-                # The temporary copy will be closed (and resources freed up) on
+                # The temporary copy is closed (and resources freed up) on
                 # exit from the with block above
 
         Parameters
         ----------
         name : str | None
-            Optional name to assign to the copy. If not given, then this will default
+            Optional name to assign to the copy. If not given, then this defaults
             to ``"<opsys.name> Copy <N>"`` where ``opsys`` is this system and ``N`` is
             1 + the number of copies of ``opsys`` already made so far.
 
@@ -1025,20 +1025,20 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         duration : :class:`pint.Quantity` | float | int | str
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time. Only one of ``cycles`` or ``duration`` may be specified; if both
-            are given, then ``cycles`` will be ignored.
+            are given, then ``cycles`` is ignored.
 
-            If a value is specified without units, it will be assumed to be in seconds.
+            If a value is specified without units, it is assumed to be in seconds.
 
             Default: None
 
         num_cores : int | "auto"
             The number of CPU cores to use for the optimization. If "auto", then the tool
-            will automatically determine the optimal number of cores to use.
+            automatically determines the optimal number of cores to use.
 
             Default: "auto"
 
         show_variable_changes : bool
-            If True, then the changes in variable parameters will be tabulated and printed to the console
+            If True, then the changes in variable parameters are tabulated and printed to the console
             after the optimization is complete.
 
             Default: True
@@ -1073,7 +1073,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         num_cores : int | "auto"
             The number of CPU cores to use for the optimization. If "auto", then the tool
-            will automatically determine the optimal number of cores to use.
+            automatically determines the optimal number of cores to use.
 
             Default: "auto"
 
@@ -1081,12 +1081,12 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time.
 
-            If a value is specified without units, it will be assumed to be in seconds.
+            If a value is specified without units, it is assumed to be in seconds.
 
             Default: "10 s"
 
         show_variable_changes : bool
-            If True, then the changes in variable parameters will be tabulated and printed to the console
+            If True, then the changes in variable parameters are tabulated and printed to the console
             after the optimization is complete.
 
             Default: True
@@ -1127,7 +1127,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         num_cores : int | "auto"
             The number of CPU cores to use for the optimization. If "auto", then the tool
-            will automatically determine the optimal number of cores to use.
+            automatically determines the optimal number of cores to use.
 
             Default: "auto"
 
@@ -1144,13 +1144,13 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         output_path : pathlib.Path | str
             The folder to save the generated designs to.
 
-            Default: "default", such that the designs will be saved to the same folder as the lens file.
+            Default: "default", such that the designs are saved to the same folder as the lens file.
 
         duration : :class:`pint.Quantity` | float | int | str
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time.
 
-            If a value is specified without units, it will be assumed to be in seconds.
+            If a value is specified without units, it is assumed to be in seconds.
 
             Default: "1 min"
 
@@ -1161,9 +1161,9 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             Default: True
 
         show_designs_summary : bool | int
-            If True, then a summary of all the designs found during the global search will be tabulated
+            If True, then a summary of all the designs found during the global search is tabulated
             and printed to the console after the optimization is complete. If an integer is provided,
-            then a summary of that many designs will be tabulated and printed.
+            then a summary of that many designs is tabulated and printed.
 
             Default: True
 
@@ -1210,8 +1210,8 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         ----------
         mode : {"nsc", "seq"} | None
             If given, the mode to reset the system to. If ``"nsc"``, the system
-            will be reset to non-sequential mode, if ``"seq"``, it will be reset
-            to sequential mode. If ``None``, the system will be reset to its
+            is reset to non-sequential mode, if ``"seq"``, it is reset
+            to sequential mode. If ``None``, the system is reset to its
             current mode.
 
             Default: None
@@ -1256,9 +1256,9 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         ----------
         filename : str | pathlib.Path | None
             The name of the file (if in current working directory), or path to it, to save the system to. If any
-            of the parent directories of `filename` do not exist, they will be created automatically.
+            of the parent directories of `filename` do not exist, they are created automatically.
 
-            Default: None, such that the current :attr:`.OpticalSystem.filepath` will be used.
+            Default: None, such that the current :attr:`.OpticalSystem.filepath` is used.
 
         Returns
         -------
@@ -1298,22 +1298,22 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
     ) -> int:
         """Set all parameters as variable via their solvers, if they can be set as variable.
 
-        The solve type of any parameters which cannot be set as variable will be left unchanged.
+        The solve types of any parameters which cannot be set as variable are left unchanged.
 
         Parameters
         ----------
         clear_existing : bool
-            If True, any existing variable parameters will be cleared before setting parameters as variable.
+            If True, any existing variable parameters are cleared before setting parameters as variable.
 
             Default: False
 
         exclude_comps : Sequence[:class:`.Component`] | :class:`.Component` | None
-            If given, any parameters associated with these components will be excluded from being set as variable.
+            If given, any parameters associated with these components are excluded from being set as variable.
 
             Default: None
 
         exclude_categories : Sequence[:class:`.ParameterCategory`] | :class:`.ParameterCategory` | None
-            If given, any parameters of these categories will be excluded from being set as variable.
+            If given, any parameters of these categories are excluded from being set as variable.
 
             Default: None
 
@@ -1348,7 +1348,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         """Use temporary parameter values in a context-managed scope.
 
         Any changes to :class:`.Parameter` values, associated with this system, inside the
-        context block will be reversed (to their initial values) on exit from the scope.
+        context block are reversed (to their initial values) on exit from the scope.
 
         Yields
         ------
@@ -1369,8 +1369,8 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                 # a FFT-MTF analysis:
                 out = zos.analyses.run_fft_mtf(wave=opsys.primary_wavelength)
 
-            # Values of opsys["front"].radius and opsys["rear"].thickness will
-            # be reset to their initial values on exit from the context
+            # Values of opsys["front"].radius and opsys["rear"].thickness are
+            # reset to their initial values on exit from the context
 
         Temporarily alter several parameters of a lens of interest:
 

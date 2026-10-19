@@ -1014,8 +1014,7 @@ def get_fig_ax(
     Parameters
     ----------
     fig : :class:`matplotlib.figure.Figure`
-        A pre-existing figure. The current Axes of this figure will
-        be used.
+        A pre-existing figure. The current Axes of this figure is used.
 
         Default: None, such that a new figure is created with one Axes is created.
 
@@ -1067,8 +1066,8 @@ def get_fig_ax3d(fig: Optional["Figure"] = None) -> tuple["Figure", "Axes3D"]:
     Parameters
     ----------
     fig : :class:`matplotlib.figure.Figure`
-        A pre-existing figure. The current Axes3D of this figure will
-        be used (or replaced with a new Axes3D if not in 3D projection).
+        A pre-existing figure. The current Axes3D of this figure is used
+        (or replaced with a new Axes3D if not in 3D projection).
 
         Default: None, such that a new figure is created with one Axes is created.
 
@@ -1107,7 +1106,7 @@ def has_dark_background(color: tuple[float, float, float] | str | None = None, l
 
     lum_thresh : float
         The threshold for luminance. If the luminance of `color` is below `lum_thresh`
-        then the color will be considered dark.
+        then the color is considered dark.
 
         Default: 0.5
 
@@ -1141,7 +1140,7 @@ def load_style_sheet(style: str | dict[str, Any] | Path):
         The style specification to use. This is simply forwarded to the
         function :func:`matplotlib.style.use`, except in the cases where
         `style` matches a `.mplstyle` file name in the assets of this
-        package. In that case, the matching style sheet file will be used.
+        package. In that case, the matching style sheet file is used.
     """
     import matplotlib.pyplot as plt
 

@@ -53,7 +53,7 @@ class LateralColorAnalysis(Analysis[LateralColorOutput]):
     def all_waves(self) -> bool:
         """Whether to compute lateral color for all wavelengths.
 
-        If False, then the difference between the shortest and longest wavelength rays will be used.
+        If False, then the difference between the shortest and longest wavelength rays is used.
         """
         return self.settings_view.all_waves
 
@@ -101,7 +101,7 @@ class LateralColorAnalysis(Analysis[LateralColorOutput]):
 
         all_waves : bool
             Whether to compute lateral color for all wavelengths. If False, then the difference between the
-            shortest and longest wavelength rays will be used.
+            shortest and longest wavelength rays is used.
 
             Default: None, such that the current value of this setting is used.
 
@@ -170,19 +170,19 @@ class LateralColorAnalysis(Analysis[LateralColorOutput]):
 
         all_waves : bool
             Whether to compute lateral color for all wavelengths. If False, then the difference between the
-            shortest and longest wavelength rays will be used.
+            shortest and longest wavelength rays is used.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_real_rays : bool
             Whether to use real or paraxial rays.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         include_airy_disk : bool
             Whether to include the Airy disk radius in the results data.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -219,19 +219,19 @@ class LateralColorAnalysis(Analysis[LateralColorOutput]):
 
         all_waves : bool
             Whether to compute lateral color for all wavelengths. If False, then the difference between the
-            shortest and longest wavelength rays will be used.
+            shortest and longest wavelength rays is used.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_real_rays : bool
             Whether to use real or paraxial rays.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         include_airy_disk : bool
             Whether to include the Airy disk radius in the results data.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -307,7 +307,7 @@ class ChromaticFocalShiftAnalysis(Analysis[ChromaticFocalShiftOutput]):
                 - a value that converts to a :class:`pint.Quantity` representing a wavelength override, if no
                   units are specified then microns are assumed.
 
-            Default: None, meaning the current primary wavelength value will be used.
+            Default: None, meaning the current primary wavelength value is used.
 
         pupil_zone : float
             The normalized radius of the pupil zone to consider for the analysis. Must be in the range [0, 1].
@@ -363,7 +363,7 @@ class ChromaticFocalShiftAnalysis(Analysis[ChromaticFocalShiftOutput]):
         pupil_zone : float
             The normalized radius of the pupil zone to consider for the analysis. Must be in the range [0, 1].
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -395,7 +395,7 @@ class ChromaticFocalShiftAnalysis(Analysis[ChromaticFocalShiftOutput]):
         pupil_zone : float
             The normalized radius of the pupil zone to consider for the analysis. Must be in the range [0, 1].
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

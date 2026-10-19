@@ -352,7 +352,7 @@ class ShadedModelVisualizationExportTool(Tool):
                 - an integer surface number (0-based indexing)
                 - the string "all" to indicate all surfaces should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         end_surface : :class:`.Surface` | str | int | {"all"}
             The last surface of the lens group to be included in the shaded model visualization export.
@@ -363,13 +363,13 @@ class ShadedModelVisualizationExportTool(Tool):
                 - an integer surface number (0-based indexing)
                 - the string "all" to indicate all surfaces should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         object_number : int | str | {"all"}
             The object index to include in the output triangles. Use the string "all" to indicate all
             objects should be used.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -410,7 +410,7 @@ class ShadedModelVisualizationExportTool(Tool):
                 - an integer surface number (0-based indexing)
                 - the string "all" to indicate all surfaces should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         end_surface : :class:`.Surface` | str | int | {"all"}
             The last surface of the lens group to be included in the shaded model visualization export.
@@ -421,13 +421,13 @@ class ShadedModelVisualizationExportTool(Tool):
                 - an integer surface number (0-based indexing)
                 - the string "all" to indicate all surfaces should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         object_number : int | str | {"all"}
             The object index to include in the output triangles. Use the string "all" to indicate all
             objects should be used.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

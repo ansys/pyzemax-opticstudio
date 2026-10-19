@@ -404,53 +404,53 @@ class ExportToSpeosLensSystemTool(Tool):
             Output .OPTDistortion file path. If set to "default", the current lens file name/path is used
             with an .OPTDistortion extension.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sensor_width : :class:`pint.Quantity` | float | int | str | "auto"
             Sensor width. If set to "auto", the value is computed as :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sensor_height : :class:`pint.Quantity` | float | int | str | "auto"
             Sensor height. If set to "auto", the value is computed as :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         skip_system_reversal : bool
             If True, skip automatic system reversal before export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         assume_radial_symmetry : bool
             If True, use radial sensor sampling for axially symmetric systems.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sample_points : int
             Number of radial sample points (R Sensor Sampling).
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         x_sampling : int
             Number of sample points along X at the sensor.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         y_sampling : int
             Number of sample points along Y at the sensor.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sample_size : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048",
         "4096x4096", "8192x8192", "16384x16384"}
             Ray sampling grid used to compute transferred parameters.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         configuration : int
             Configuration index used by the tool. ``0`` selects current configuration.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -500,53 +500,53 @@ class ExportToSpeosLensSystemTool(Tool):
             Output .OPTDistortion file path. If set to "default", the current lens file name/path is used
             with an .OPTDistortion extension.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sensor_width : :class:`pint.Quantity` | float | int | str | "auto"
             Sensor width. If set to "auto", the value is computed as :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sensor_height : :class:`pint.Quantity` | float | int | str | "auto"
             Sensor height. If set to "auto", the value is computed as :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         skip_system_reversal : bool
             If True, skip automatic system reversal before export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         assume_radial_symmetry : bool
             If True, use radial sensor sampling for axially symmetric systems.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sample_points : int
             Number of radial sample points (R Sensor Sampling).
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         x_sampling : int
             Number of sample points along X at the sensor.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         y_sampling : int
             Number of sample points along Y at the sensor.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sample_size : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048",
         "4096x4096", "8192x8192", "16384x16384"}
             Ray sampling grid used to compute transferred parameters.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         configuration : int
             Configuration index used by the tool. ``0`` selects current configuration.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

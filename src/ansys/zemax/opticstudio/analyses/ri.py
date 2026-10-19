@@ -299,33 +299,33 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scan_type : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
             Direction of field scan. For theodolite angle field types, use
             {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_density : int
             Number of rays traced per field point. Must be an integer in the range [5, 99].
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field_density : int
             Number of field points sampled along the scan direction. Must be an integer in the range [5, 100].
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_vignetting : bool
             Whether to remove the vignetting factor from the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -374,33 +374,33 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scan_type : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
             Direction of field scan. For theodolite angle field types, use
             {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_density : int
             Number of rays traced per field point. Must be an integer in the range [5, 99].
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field_density : int
             Number of field points sampled along the scan direction. Must be an integer in the range [5, 100].
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_vignetting : bool
             Whether to remove the vignetting factor from the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

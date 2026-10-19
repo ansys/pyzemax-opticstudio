@@ -192,7 +192,7 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
         If false, the wavefront aberration is referenced to the sphere for the wavelength
         being used (i.e., :attr:`.WavefrontMapAnalysis.wave`).
 
-        Otherwise, the primary wavelength reference sphere will be used instead.
+        Otherwise, the primary wavelength reference sphere is used instead.
         """
         return self.settings_view.ref_to_primary
 
@@ -420,7 +420,7 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field : :class:`.Field` | str | int
             The field to use for the analysis.
@@ -430,7 +430,7 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int
             The wavelength to use for the analysis.
@@ -440,47 +440,47 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         polarization : {"ex", "ey", "ez"}
             Type of polarization to consider in the calculations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ref_to_primary : bool
             Whether to use the primary wavelength reference sphere.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_exit_pupil : bool
             Whether to distort the shape of the pupil to show approximate shape of exit pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_tilt : bool
             Whether to remove linear x and y tilt from the data.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         subaper_x : float
             The x value of a sub-aperture origin.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         subaper_y : float
             The y value of a sub-aperture origin.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         subaper_r : float
             The normalized radius value of a sub-aperture origin.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -539,7 +539,7 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field : :class:`.Field` | str | int
             The field to use for the analysis.
@@ -549,7 +549,7 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int
             The wavelength to use for the analysis.
@@ -559,47 +559,47 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         polarization : {"ex", "ey", "ez"}
             Type of polarization to consider in the calculations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ref_to_primary : bool
             Whether to use the primary wavelength reference sphere.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_exit_pupil : bool
             Whether to distort the shape of the pupil to show approximate shape of exit pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_tilt : bool
             Whether to remove linear x and y tilt from the data.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         subaper_x : float
             The x value of a sub-aperture origin.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         subaper_y : float
             The y value of a sub-aperture origin.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         subaper_r : float
             The normalized radius value of a sub-aperture origin.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

@@ -218,22 +218,22 @@ class NscGeometricMtfAnalysis(Analysis[NscGeometricMtfOutput]):
                 - a string representing the object name (for example, "Sensor")
                 - an integer object number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         zrd_file : str | pathlib.Path
             ZRD ray database file to use.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_filter : str
             Ray filter to apply when reading the `zrd_file`.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         max_freq : :class:`pint.Quantity` | float | int | str
             Maximum frequency for the analysis.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -278,22 +278,22 @@ class NscGeometricMtfAnalysis(Analysis[NscGeometricMtfOutput]):
                 - a string representing the object name (for example, "Sensor")
                 - an integer object number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         zrd_file : str | pathlib.Path
             ZRD ray database file to use.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_filter : str
             Ray filter to apply when reading the `zrd_file`.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         max_freq : :class:`pint.Quantity` | float | int | str
             Maximum frequency for the analysis.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

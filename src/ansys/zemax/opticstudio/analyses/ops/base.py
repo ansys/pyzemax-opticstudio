@@ -135,11 +135,10 @@ class Analyses:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to check. If not given then this will default to the
-            primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to check. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name or index.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -155,11 +154,10 @@ class Analyses:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to close analyses on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to close analyses on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name or index.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -187,7 +185,7 @@ class Analyses:
 
             This is a generic, catch-all method for opening any analysis type; returning
             a base :class:`.Analysis` instance. If a specific method exists for the analysis
-            type you need, then you should prefer to use that as you will then get a more
+            type you need, then you should prefer to use that as this provides a more
             tailored API for that analysis. For example, to open a FFT-MTF analysis you
             should call :meth:`.SeqAnalyses.open_fft_mtf` instead of calling this method
             with the corresponding type specified.
@@ -198,11 +196,10 @@ class Analyses:
             The type of analysis to open.
 
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -239,8 +236,8 @@ class Analyses:
         .. note::
 
             This is a generic, catch-all method for running any analysis type. If a specific method
-            exists for the analysis type you need, then you should prefer to use that as you will then
-            get a more tailored API for that analysis. For example, to run a FFT-MTF analysis you
+            exists for the analysis type you need, then you should prefer to use that as this provides
+            a more tailored API for that analysis. For example, to run a FFT-MTF analysis you
             should call :meth:`.SeqAnalyses.run_fft_mtf` instead of calling this method with the
             corresponding type specified.
 
@@ -250,11 +247,10 @@ class Analyses:
             The type of analysis to open.
 
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         kwargs : Keyword Arguments
             Settings to pass to the analysis before execution.
@@ -316,7 +312,7 @@ class SystemAnalyses(Generic[T_SystemType]):
 
             This is a generic, catch-all method for opening any analysis type; returning
             a base :class:`.Analysis` instance. If a specific method exists for the analysis
-            type you need, then you should prefer to use that as you will then get a more
+            type you need, then you should prefer to use that as this provides a more
             tailored API for that analysis. For example, to open a FFT-MTF analysis you
             should call :meth:`.SeqSystemAnalyses.open_fft_mtf` instead of calling this method
             with the corresponding type specified.
@@ -339,8 +335,8 @@ class SystemAnalyses(Generic[T_SystemType]):
         .. note::
 
             This is a generic, catch-all method for running any analysis type. If a specific method
-            exists for the analysis type you need, then you should prefer to use that as you will then
-            get a more tailored API for that analysis. For example, to run a FFT-MTF analysis you
+            exists for the analysis type you need, then you should prefer to use that as this provides
+            a more tailored API for that analysis. For example, to run a FFT-MTF analysis you
             should call :meth:`.SeqSystemAnalyses.run_fft_mtf` instead of calling this method with the
             corresponding type specified.
 

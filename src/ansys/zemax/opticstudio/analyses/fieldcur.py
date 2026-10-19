@@ -319,7 +319,7 @@ class FieldCurvatureAndDistortionAnalysis(Analysis):
             Default: None, such that the current value of this setting is used.
 
         use_relative_distortion : bool
-            Whether to report distortion as a percentage of the field height. If False, distortion will be
+            Whether to report distortion as a percentage of the field height. If False, distortion is
             reported in the same units as the field curvature.
 
             Default: None, such that the current value of this setting is used.
@@ -412,29 +412,29 @@ class FieldCurvatureAndDistortionAnalysis(Analysis):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         orientation : {"-x", "+x", "-y", "+y"}
             Direction of field to analyze. "-x" and "+x" correspond to the horizontal direction, while
             "-y" and "+y" correspond to the vertical direction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         distortion_type : {"ftan-theta", "ftheta", "calibrated-ftan-theta", "calibrated-ftheta", "smia-tv"}
             Type of distortion to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_relative_distortion : bool
-            Whether to report distortion as a percentage of the field height. If False, distortion will be
+            Whether to report distortion as a percentage of the field height. If False, distortion is
             reported in the same units as the field curvature.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ignore_vignetting : bool
             Whether to ignore vignetted rays in the analysis.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         reference_field : :class:`.Field` | str | int | None
             The reference field to use for SMIA-TV distortion analysis.
@@ -446,14 +446,14 @@ class FieldCurvatureAndDistortionAnalysis(Analysis):
 
             This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field_aspect_ratio : float
             The aspect ratio of the field of view, defined as the ratio of the field height to the field width.
 
             This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -505,29 +505,29 @@ class FieldCurvatureAndDistortionAnalysis(Analysis):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         orientation : {"-x", "+x", "-y", "+y"}
             Direction of field to analyze. "-x" and "+x" correspond to the horizontal direction, while
             "-y" and "+y" correspond to the vertical direction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         distortion_type : {"ftan-theta", "ftheta", "calibrated-ftan-theta", "calibrated-ftheta", "smia-tv"}
             Type of distortion to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_relative_distortion : bool
-            Whether to report distortion as a percentage of the field height. If False, distortion will be
+            Whether to report distortion as a percentage of the field height. If False, distortion is
             reported in the same units as the field curvature.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ignore_vignetting : bool
             Whether to ignore vignetted rays in the analysis.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         reference_field : :class:`.Field` | str | int | None
             The reference field to use for SMIA-TV distortion analysis.
@@ -539,14 +539,14 @@ class FieldCurvatureAndDistortionAnalysis(Analysis):
 
             This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field_aspect_ratio : float
             The aspect ratio of the field of view, defined as the ratio of the field height to the field width.
 
             This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

@@ -334,7 +334,7 @@ class NscQuickFocusTool(Tool):
 
         snap_to_sequence : :class:`.NscSequence` | str | int
             Which sequence within the selected group (if a group is selected) to snap the detector rotation to. If a
-            single sequence is selected, then this will automatically snap to that sequence.
+            single sequence is selected, then this automatically snaps to that sequence.
 
             Default: None, which uses the currently selected snap to sequence within the group.
 
@@ -453,23 +453,23 @@ class NscQuickFocusTool(Tool):
                 - a string representing the object name (for example, "Sensor")
                 - an integer object number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sequence : :class:`.NscSequence` | :class:`.NscSequenceGroup` | str | int
             The sequence, or sequence group, to use for the quick focus.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         snap_to_sequence : :class:`.NscSequence` | str | int
             Which sequence within the selected group (if a group is selected) to snap the detector rotation to. If a
-            single sequence is selected, then this will automatically snap to that sequence.
+            single sequence is selected, then this automatically snaps to that sequence.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         enable_first_ray_snapping : bool
             Whether to enable first ray snapping during the quick focus.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         criterion : {"spot", "xspot", "yspot"}
             The optimization criterion.
@@ -480,7 +480,7 @@ class NscQuickFocusTool(Tool):
             - "xspot": Spot size X only
             - "yspot": Spot size Y only
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wavelength : :class:`Wavelength` | str | int | {"all"}
             The wavelength to use for the quick focus. Use "all" to indicate all wavelengths.
@@ -491,14 +491,14 @@ class NscQuickFocusTool(Tool):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : int | str
             The sampling to use for the quick focus.
 
             Can be any of: 257, 513, 1025, 2049, 4097, 8193, 16385, 32769, 65537, 131073.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -546,23 +546,23 @@ class NscQuickFocusTool(Tool):
                 - a string representing the object name (for example, "Sensor")
                 - an integer object number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sequence : :class:`.NscSequence` | :class:`.NscSequenceGroup` | str | int
             The sequence, or sequence group, to use for the quick focus.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         snap_to_sequence : :class:`.NscSequence` | str | int
             Which sequence within the selected group (if a group is selected) to snap the detector rotation to. If a
-            single sequence is selected, then this will automatically snap to that sequence.
+            single sequence is selected, then this automatically snaps to that sequence.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         enable_first_ray_snapping : bool
             Whether to enable first ray snapping during the quick focus.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         criterion : {"spot", "xspot", "yspot"}
             The optimization criterion.
@@ -573,7 +573,7 @@ class NscQuickFocusTool(Tool):
             - "xspot": Spot size X only
             - "yspot": Spot size Y only
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wavelength : :class:`Wavelength` | str | int | {"all"}
             The wavelength to use for the quick focus. Use "all" to indicate all wavelengths.
@@ -584,14 +584,14 @@ class NscQuickFocusTool(Tool):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : int | str
             The sampling to use for the quick focus.
 
             Can be any of: 257, 513, 1025, 2049, 4097, 8193, 16385, 32769, 65537, 131073.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

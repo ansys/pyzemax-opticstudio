@@ -94,14 +94,14 @@ class Tools:
 
         Use :meth:`.Tool.close` to close the returned tool object once you
         are finished with it. Alternatively, and the recommended way, call this method
-        using a context manager (i.e. the ``with`` statement), which will ensure that the tool is
+        using a context manager (i.e. the ``with`` statement), which ensures that the tool is
         properly closed after use, even if exceptions are raised while using the tool.
 
         .. note::
 
             This is a generic, catch-all method for opening any tool type; returning
             a base :class:`.Tool` instance. If a specific method exists for the tool
-            type you need, then you may prefer to use that as you will then get a more
+            type you need, then you may prefer to use that as this provides a more
             tailored API for that tool. For example, to open a NSC Ray Trace tool you
             should use :meth:`.NscTools.open_nsc_ray_trace` instead of calling this
             method with the corresponding type specified.
@@ -112,11 +112,10 @@ class Tools:
             The type of tool to open.
 
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -151,8 +150,8 @@ class Tools:
         .. note::
 
             This is a generic, catch-all method for running any tool type. If a specific method
-            exists for the tool type you need, then you may prefer to use that as you will then
-            get a more tailored API for that tool. For example, to run a NSC Ray Trace tool you
+            exists for the tool type you need, then you may prefer to use that as this provides a more
+            tailored API for that tool. For example, to run a NSC Ray Trace tool you
             should call :meth:`.NscTools.run_nsc_ray_trace` instead of calling this method with
             the corresponding type specified.
 
@@ -162,11 +161,10 @@ class Tools:
             The type of tool to open.
 
         opsys : :class:`.SeqSystem` | :class:`.NscSystem`
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         kwargs : Keyword Arguments
             Settings to pass to the tool before execution.
@@ -181,11 +179,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -245,11 +242,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -262,7 +258,7 @@ class Tools:
             Default: False
 
         output_file : pathlib.Path | str
-            The path of the exported CAD file. If set to ``"default"``, the output file will be based on the
+            The path of the exported CAD file. If set to ``"default"``, the output file is based on the
             current system file path. If no file extension is specified, the extension is determined from
             ``file_type``.
 
@@ -455,11 +451,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -482,11 +477,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -499,7 +493,7 @@ class Tools:
             Default: False
 
         output_file : pathlib.Path | str
-            Output file path for the exported Whitebox model. If set to ``"default"``, the output file will be set to
+            Output file path for the exported Whitebox model. If set to ``"default"``, the output file is set to
             the current system file path with a ``.ODX`` extension.
 
             Default: "default"
@@ -523,11 +517,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -550,11 +543,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str | None
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name for the output.
@@ -590,11 +582,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -618,11 +609,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str | None
             Name for the output.
@@ -664,11 +654,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -693,11 +682,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str | None
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -745,11 +733,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -775,11 +762,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name for the output.
@@ -833,11 +819,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -862,11 +847,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name for the output.
@@ -914,11 +898,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -943,11 +926,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name for the output.
@@ -965,7 +947,7 @@ class Tools:
             Default: None
 
         output_folder : str | pathlib.Path
-            The output folder where the files will be restored.
+            The output folder where the files are restored.
 
             Default: None
 
@@ -997,11 +979,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1032,11 +1013,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str | None
             Optional name to assign to the output object.
@@ -1097,11 +1077,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1158,11 +1137,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str | None
             Optional name to assign to the output object.
@@ -1187,9 +1165,9 @@ class Tools:
         duration : :class:`pint.Quantity` | float | int | str
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time. Only one of ``cycles`` or ``duration`` may be specified; if both
-            are given, then ``cycles`` will be ignored.
+            are given, then ``cycles`` is ignored.
 
-            If a value is specified without units, it will be assumed to be in seconds.
+            If a value is specified without units, it is assumed to be in seconds.
 
             Default: None
 
@@ -1220,11 +1198,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1254,11 +1231,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str | None
             Optional name to assign to the output object.
@@ -1284,7 +1260,7 @@ class Tools:
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time.
 
-            If a value is specified without units, it will be assumed to be in seconds.
+            If a value is specified without units, it is assumed to be in seconds.
 
             Default: "10 s"
 
@@ -1305,11 +1281,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1343,11 +1318,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str | None
             Optional name to assign to the output object.
@@ -1382,13 +1356,13 @@ class Tools:
         output_path : pathlib.Path | str
             The folder to save the generated designs to.
 
-            Default: "default", such that the designs will be saved to the same folder as the lens file.
+            Default: "default", such that the designs are saved to the same folder as the lens file.
 
         duration : :class:`pint.Quantity` | float | int | str
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time.
 
-            If a value is specified without units, it will be assumed to be in seconds.
+            If a value is specified without units, it is assumed to be in seconds.
 
             Default: "1 min"
 
@@ -1454,14 +1428,14 @@ class SystemTools(Generic[T_SystemType]):
 
         Use :meth:`.Tool.close` to close the returned tool object once you
         are finished with it. Alternatively, and the recommended way, call this method
-        using a context manager (i.e. the ``with`` statement), which will ensure that the tool is
+        using a context manager (i.e. the ``with`` statement), which ensures that the tool is
         properly closed after use, even if exceptions are raised while using the tool.
 
         .. note::
 
             This is a generic, catch-all method for opening any tool type; returning
             a base :class:`.Tool` instance. If a specific method exists for the tool
-            type you need, then you may prefer to use that as you will then get a more
+            type you need, then you may prefer to use that as this provides a more
             tailored API for that tool. For example, to open a NSC Ray Trace tool you
             should use :meth:`.NscSystemTools.open_nsc_ray_trace` instead of calling this
             method with the corresponding type specified.
@@ -1484,8 +1458,8 @@ class SystemTools(Generic[T_SystemType]):
         .. note::
 
             This is a generic, catch-all method for running any tool type. If a specific method
-            exists for the tool type you need, then you may prefer to use that as you will then
-            get a more tailored API for that tool. For example, to run a NSC Ray Trace tool you
+            exists for the tool type you need, then you may prefer to use that as this provides a more
+            tailored API for that tool. For example, to run a NSC Ray Trace tool you
             should call :meth:`.NscSystemTools.run_nsc_ray_trace` instead of calling this method
             with the corresponding type specified.
 
@@ -1562,7 +1536,7 @@ class SystemTools(Generic[T_SystemType]):
             Default: False
 
         output_file : pathlib.Path | str
-            The path of the exported CAD file. If set to ``"default"``, the output file will be based on the
+            The path of the exported CAD file. If set to ``"default"``, the output file is based on the
             current system file path. If no file extension is specified, the extension is determined from
             ``file_type``.
 
@@ -1774,7 +1748,7 @@ class SystemTools(Generic[T_SystemType]):
             Default: False
 
         output_file : pathlib.Path | str
-            Output file path for the exported Whitebox model. If set to ``"default"``, the output file will be set to
+            Output file path for the exported Whitebox model. If set to ``"default"``, the output file is set to
             the current system file path with a ``.ODX`` extension.
 
             Default: "default"
@@ -2122,7 +2096,7 @@ class SystemTools(Generic[T_SystemType]):
             Default: None
 
         output_folder : str | pathlib.Path
-            The output folder where the files will be restored.
+            The output folder where the files are restored.
 
             Default: None
 
@@ -2294,9 +2268,9 @@ class SystemTools(Generic[T_SystemType]):
         duration : :class:`pint.Quantity` | float | int | str
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time. Only one of ``cycles`` or ``duration`` may be specified; if both
-            are given, then ``cycles`` will be ignored.
+            are given, then ``cycles`` is ignored.
 
-            If a value is specified without units, it will be assumed to be in seconds.
+            If a value is specified without units, it is assumed to be in seconds.
 
             Default: None
 
@@ -2371,7 +2345,7 @@ class SystemTools(Generic[T_SystemType]):
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time.
 
-            If a value is specified without units, it will be assumed to be in seconds.
+            If a value is specified without units, it is assumed to be in seconds.
 
             Default: "10 s"
 
@@ -2454,13 +2428,13 @@ class SystemTools(Generic[T_SystemType]):
         output_path : pathlib.Path | str
             The folder to save the generated designs to.
 
-            Default: "default", such that the designs will be saved to the same folder as the lens file.
+            Default: "default", such that the designs are saved to the same folder as the lens file.
 
         duration : :class:`pint.Quantity` | float | int | str
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time.
 
-            If a value is specified without units, it will be assumed to be in seconds.
+            If a value is specified without units, it is assumed to be in seconds.
 
             Default: "1 min"
 

@@ -840,7 +840,7 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
 
     @property
     def num_analysis_rays(self) -> NumRaysParameter:
-        """Number of analysis rays that the source will produce."""
+        """Number of analysis rays that the source produces."""
         return self._num_analysis_rays
 
     @num_analysis_rays.setter
@@ -849,7 +849,7 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
 
     @property
     def num_layout_rays(self) -> NumRaysParameter:
-        """Number of layout rays that the source will produce."""
+        """Number of layout rays that the source produces."""
         return self._num_layout_rays
 
     @num_layout_rays.setter
@@ -888,7 +888,7 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
 
     @property
     def wave_number(self) -> WavenumberParameter:
-        """Number of the wave source will produce (or zero for randomized polychromatic)."""
+        """Number of the wave source produces (or zero for randomized polychromatic)."""
         return self._wave_number
 
     @wave_number.setter

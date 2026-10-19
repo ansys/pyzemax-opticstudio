@@ -168,11 +168,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -201,11 +200,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -234,7 +232,7 @@ class SeqAnalyses(Analyses):
             Default: "primary", such that the primary wavelength is used.
 
         use_global : bool
-            Whether ray coordinates will be given in global (vs local) coordinates.
+            Whether ray coordinates are given in global (vs local) coordinates.
 
             Default: False
 
@@ -284,11 +282,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -310,11 +307,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -348,11 +344,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -382,11 +377,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -451,7 +445,7 @@ class SeqAnalyses(Analyses):
             Default: False
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays are statistically scattered where appropriate.
 
             Default: False
 
@@ -483,11 +477,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -514,11 +507,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -563,7 +555,7 @@ class SeqAnalyses(Analyses):
             Default: 20, such that the pupil axis size is 41.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
             Default: True
 
@@ -595,11 +587,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -625,11 +616,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -664,7 +654,7 @@ class SeqAnalyses(Analyses):
             Default: 20, such that the pupil axis size is 41.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
             Default: True
 
@@ -695,8 +685,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
+
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -730,8 +722,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
+
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -843,11 +837,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -876,11 +869,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -925,7 +917,7 @@ class SeqAnalyses(Analyses):
             Default: 20, such that the pupil axis size is 41.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
             Default: True
 
@@ -973,11 +965,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1005,11 +996,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -1039,7 +1029,7 @@ class SeqAnalyses(Analyses):
             Default: "ftan-theta"
 
         use_relative_distortion : bool
-            Whether to report distortion as a percentage of the field height. If False, distortion will be
+            Whether to report distortion as a percentage of the field height. If False, distortion is
             reported in the same units as the field curvature.
 
             Default: True
@@ -1092,11 +1082,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1114,11 +1103,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -1140,11 +1128,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1168,11 +1155,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -1182,7 +1168,7 @@ class SeqAnalyses(Analyses):
         all_waves : bool
             Whether to compute lateral color for all wavelengths.
 
-            If False, then the difference between the shortest and longest wavelength rays will be used.
+            If False, then the difference between the shortest and longest wavelength rays is used.
 
             Default: False
 
@@ -1216,11 +1202,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1243,11 +1228,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -1264,7 +1248,7 @@ class SeqAnalyses(Analyses):
                 - a value that converts to a :class:`pint.Quantity` representing a wavelength override, if no
                   units are specified then microns are assumed.
 
-            Default: None, meaning the current primary wavelength value will be used.
+            Default: None, meaning the current primary wavelength value is used.
 
         pupil_zone : float
             The normalized radius of the pupil zone to consider for the analysis. Must be in the range [0, 1].
@@ -1292,11 +1276,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1325,11 +1308,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -1389,8 +1371,8 @@ class SeqAnalyses(Analyses):
             Default: False
 
         max_freq : :class:`pint.Quantity` | float | int | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: None, such that this is determined automatically.
@@ -1420,11 +1402,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1453,11 +1434,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -1508,8 +1488,8 @@ class SeqAnalyses(Analyses):
             Default: 0.1
 
         freq : :class:`pint.Quantity` | float | int | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: 20.0
@@ -1547,11 +1527,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1584,11 +1563,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -1633,37 +1611,37 @@ class SeqAnalyses(Analyses):
             Default: 10
 
         freq_1 : :class:`pint.Quantity` | float | int | str
-            The first frequency to analyze. Value will be automatically converted to the
+            The first frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 10.0
 
         freq_2 : :class:`pint.Quantity` | float | int | str
-            The second frequency to analyze. Value will be automatically converted to the
+            The second frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 20.0
 
         freq_3 : :class:`pint.Quantity` | float | int | str
-            The third frequency to analyze. Value will be automatically converted to the
+            The third frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 30.0
 
         freq_4 : :class:`pint.Quantity` | float | int | str
-            The fourth frequency to analyze. Value will be automatically converted to the
+            The fourth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 40.0
 
         freq_5 : :class:`pint.Quantity` | float | int | str
-            The fifth frequency to analyze. Value will be automatically converted to the
+            The fifth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 50.0
 
         freq_6 : :class:`pint.Quantity` | float | int | str
-            The sixth frequency to analyze. Value will be automatically converted to the
+            The sixth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 60.0
@@ -1697,11 +1675,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1729,11 +1706,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -1786,8 +1762,8 @@ class SeqAnalyses(Analyses):
             Default: False
 
         max_freq : :class:`pint.Quantity` | float | int | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: None, such that this is determined automatically.
@@ -1816,11 +1792,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1850,11 +1825,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -1913,8 +1887,8 @@ class SeqAnalyses(Analyses):
             Default: 0.1
 
         freq : :class:`pint.Quantity` | float | int | str
-            The frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: 20.0
@@ -1953,11 +1927,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1991,11 +1964,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -2048,37 +2020,37 @@ class SeqAnalyses(Analyses):
             Default: 10
 
         freq_1 : :class:`pint.Quantity` | float | int | str
-            The first frequency to analyze. Value will be automatically converted to the
+            The first frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 10.0
 
         freq_2 : :class:`pint.Quantity` | float | int | str
-            The second frequency to analyze. Value will be automatically converted to the
+            The second frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 20.0
 
         freq_3 : :class:`pint.Quantity` | float | int | str
-            The third frequency to analyze. Value will be automatically converted to the
+            The third frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 30.0
 
         freq_4 : :class:`pint.Quantity` | float | int | str
-            The fourth frequency to analyze. Value will be automatically converted to the
+            The fourth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 40.0
 
         freq_5 : :class:`pint.Quantity` | float | int | str
-            The fifth frequency to analyze. Value will be automatically converted to the
+            The fifth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 50.0
 
         freq_6 : :class:`pint.Quantity` | float | int | str
-            The sixth frequency to analyze. Value will be automatically converted to the
+            The sixth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 60.0
@@ -2113,11 +2085,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -2145,11 +2116,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -2184,7 +2154,7 @@ class SeqAnalyses(Analyses):
             Default: "128x128"
 
         multiply_by_diff_lim : bool
-            Whether MTF data will be scaled by diffraction-limited MTF.
+            Whether MTF data is scaled by diffraction-limited MTF.
 
             Default: True
 
@@ -2194,13 +2164,13 @@ class SeqAnalyses(Analyses):
             Default: False
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays is statistically scattered where appropriate.
 
             Default: False
 
         max_freq : :class:`pint.Quantity` | float | int | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: None, such that this is determined automatically.
@@ -2229,11 +2199,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -2263,11 +2232,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -2302,7 +2270,7 @@ class SeqAnalyses(Analyses):
             Default: "128x128"
 
         multiply_by_diff_lim : bool
-            Whether MTF data will be scaled by diffraction-limited MTF.
+            Whether MTF data is scaled by diffraction-limited MTF.
 
             Default: True
 
@@ -2312,7 +2280,7 @@ class SeqAnalyses(Analyses):
             Default: False
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays is statistically scattered where appropriate.
 
             Default: False
 
@@ -2323,8 +2291,8 @@ class SeqAnalyses(Analyses):
             Default: 0.1
 
         freq : :class:`pint.Quantity` | float | int | str
-            The frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the
+            The frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 20.0
@@ -2363,11 +2331,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -2402,11 +2369,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -2461,37 +2427,37 @@ class SeqAnalyses(Analyses):
             Default: 10
 
         freq_1 : :class:`pint.Quantity` | float | int | str
-            The first frequency to analyze. Value will be automatically converted to the
+            The first frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 10.0
 
         freq_2 : :class:`pint.Quantity` | float | int | str
-            The second frequency to analyze. Value will be automatically converted to the
+            The second frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 20.0
 
         freq_3 : :class:`pint.Quantity` | float | int | str
-            The third frequency to analyze. Value will be automatically converted to the
+            The third frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 30.0
 
         freq_4 : :class:`pint.Quantity` | float | int | str
-            The fourth frequency to analyze. Value will be automatically converted to the
+            The fourth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 40.0
 
         freq_5 : :class:`pint.Quantity` | float | int | str
-            The fifth frequency to analyze. Value will be automatically converted to the
+            The fifth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 50.0
 
         freq_6 : :class:`pint.Quantity` | float | int | str
-            The sixth frequency to analyze. Value will be automatically converted to the
+            The sixth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 60.0
@@ -2529,11 +2495,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -2563,11 +2528,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -2629,7 +2593,7 @@ class SeqAnalyses(Analyses):
             Default: False
 
         normalize : bool
-            Whether peak intensity will be normalized to unity.
+            Whether peak intensity is normalized to unity.
 
             Default: False
 
@@ -2659,11 +2623,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -2691,11 +2654,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -2830,11 +2792,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -2865,11 +2826,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -2926,7 +2886,7 @@ class SeqAnalyses(Analyses):
             Default: False
 
         normalize : bool
-            Whether peak intensity will be normalized to unity.
+            Whether peak intensity is normalized to unity.
 
             Default: False
 
@@ -2964,11 +2924,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -2999,11 +2958,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -3024,7 +2982,7 @@ class SeqAnalyses(Analyses):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
@@ -3059,7 +3017,7 @@ class SeqAnalyses(Analyses):
             Default: "gauss_quad"
 
         orientation : {"-x", "+x", "-y", "+y"}
-            Field direction. Note the data will only be computed to the limits of the defined system fields
+            Field direction. Note the data is only computed to the limits of the defined system fields
             in the selected direction.
 
             Default: "+x"
@@ -3106,11 +3064,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -3141,11 +3098,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -3166,7 +3122,7 @@ class SeqAnalyses(Analyses):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
@@ -3247,11 +3203,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -3280,11 +3235,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -3305,7 +3259,7 @@ class SeqAnalyses(Analyses):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
@@ -3375,11 +3329,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -3414,11 +3367,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -3444,7 +3396,7 @@ class SeqAnalyses(Analyses):
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
 
-            Default: 1, meaning the first field will be used as the reference.
+            Default: 1, meaning the first field is used as the reference.
 
         surf : :class:`.Surface` | str | int
             Surface at which the RMS metric is to be evaluated.
@@ -3454,12 +3406,12 @@ class SeqAnalyses(Analyses):
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
 
-            Default: "image", meaning the image surface will be used.
+            Default: "image", meaning the image surface is used.
 
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
@@ -3477,12 +3429,12 @@ class SeqAnalyses(Analyses):
         x_field_size : :class:`pint.Quantity` | float | int | str
             Half-width of the field in the X direction.
 
-            Default: "auto", meaning this setting will be automatically determined.
+            Default: "auto", meaning this setting is automatically determined.
 
         y_field_size : :class:`pint.Quantity` | float | int | str
             Half-width of the field in the Y direction.
 
-            Default: "auto", meaning this setting will be automatically determined.
+            Default: "auto", meaning this setting is automatically determined.
 
         x_field_sampling : int
             Number of field samples in the X direction.
@@ -3505,7 +3457,7 @@ class SeqAnalyses(Analyses):
         method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
-            Default: "gauss_quad", meaning Gaussian Quadrature will be used.
+            Default: "gauss_quad", meaning Gaussian Quadrature is used.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
@@ -3550,11 +3502,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -3586,11 +3537,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -3697,11 +3647,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -3728,11 +3677,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -3757,11 +3705,10 @@ class SeqAnalyses(Analyses):
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -3781,25 +3728,27 @@ class SeqAnalyses(Analyses):
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
             Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
             the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
             otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -3826,11 +3775,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -3858,11 +3806,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -3892,11 +3839,10 @@ class SeqAnalyses(Analyses):
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -3916,25 +3862,27 @@ class SeqAnalyses(Analyses):
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
             Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
             the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
             otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -3962,11 +3910,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -3994,11 +3941,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -4029,11 +3975,10 @@ class SeqAnalyses(Analyses):
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -4053,25 +3998,27 @@ class SeqAnalyses(Analyses):
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
             Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
             the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
             otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -4099,11 +4046,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -4132,11 +4078,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -4172,11 +4117,10 @@ class SeqAnalyses(Analyses):
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -4196,25 +4140,27 @@ class SeqAnalyses(Analyses):
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
             Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
             the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
             otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -4243,11 +4189,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -4275,11 +4220,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -4310,11 +4254,10 @@ class SeqAnalyses(Analyses):
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -4334,25 +4277,27 @@ class SeqAnalyses(Analyses):
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
             Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
             the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
             otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -4380,11 +4325,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -4413,11 +4357,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -4453,11 +4396,10 @@ class SeqAnalyses(Analyses):
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -4477,25 +4419,27 @@ class SeqAnalyses(Analyses):
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
             Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
             the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
             otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -4524,11 +4468,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -4555,11 +4498,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -4624,11 +4566,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -4656,11 +4597,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -4731,11 +4671,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -4763,11 +4702,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -4838,11 +4776,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -4871,11 +4808,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -4952,11 +4888,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -4983,11 +4918,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -5054,8 +4988,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
+
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -5100,10 +5036,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will default to the primary system as
-            given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            Default: None.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -5111,11 +5047,11 @@ class SeqAnalyses(Analyses):
             Default: None
 
         cache_image_data : bool
-            Whether to cache the image data in memory. If False, the image data will not be cached and will be read
+            Whether to cache the image data in memory. If False, the image data is not cached and is read
             from the output file each time it is accessed.
 
-            If output_file is set to "temp", then this will be automatically set to True as the temporary file will
-            be deleted after the analysis is complete.
+            If output_file is set to "temp", then this is automatically set to True as the temporary file is
+            deleted after the analysis is complete.
 
         input_file : str | pathlib.Path
             Input image file name or path. A file name is resolved by OpticStudio against its image file locations.
@@ -5227,12 +5163,12 @@ class SeqAnalyses(Analyses):
         xpixels : int
             Number of pixels in the x direction.
 
-            Default: 0, which will fallback to the number of x pixels in the input image file.
+            Default: 0, which defaults to the number of x pixels in the input image file.
 
         ypixels : int
             Number of pixels in the y direction.
 
-            Default: 0, which will fallback to the number of y pixels in the input image file.
+            Default: 0, which defaults to the number of y pixels in the input image file.
 
         suppress_frame : bool
             Whether to suppress the image frame.
@@ -5245,7 +5181,7 @@ class SeqAnalyses(Analyses):
             Use:
 
             - ``"default"`` to save the image to the default output file path based on current project file name.
-            - ``"temp"`` to save the image to a temporary file, which will be deleted when the output object
+            - ``"temp"`` to save the image to a temporary file, which is deleted when the output object
             is deleted.
 
             Default: ``"temp"``.
@@ -5348,7 +5284,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: "primary", such that the primary wavelength is used.
 
         use_global : bool
-            Whether ray coordinates will be given in global (vs local) coordinates.
+            Whether ray coordinates are given in global (vs local) coordinates.
 
             Default: False
 
@@ -5524,7 +5460,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: False
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays are statistically scattered where appropriate.
 
             Default: False
 
@@ -5617,7 +5553,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: 20, such that the pupil axis size is 41.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
             Default: True
 
@@ -5699,7 +5635,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: 20, such that the pupil axis size is 41.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
             Default: True
 
@@ -5928,7 +5864,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: 20, such that the pupil axis size is 41.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
             Default: True
 
@@ -6021,7 +5957,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: "ftan-theta"
 
         use_relative_distortion : bool
-            Whether to report distortion as a percentage of the field height. If False, distortion will be
+            Whether to report distortion as a percentage of the field height. If False, distortion is
             reported in the same units as the field curvature.
 
             Default: True
@@ -6124,7 +6060,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         all_waves : bool
             Whether to compute lateral color for all wavelengths.
 
-            If False, then the difference between the shortest and longest wavelength rays will be used.
+            If False, then the difference between the shortest and longest wavelength rays is used.
 
             Default: False
 
@@ -6187,7 +6123,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
                 - a value that converts to a :class:`pint.Quantity` representing a wavelength override, if no
                   units are specified then microns are assumed.
 
-            Default: None, meaning the current primary wavelength value will be used.
+            Default: None, meaning the current primary wavelength value is used.
 
         pupil_zone : float
             The normalized radius of the pupil zone to consider for the analysis. Must be in the range [0, 1].
@@ -6293,8 +6229,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: False
 
         max_freq : :class:`pint.Quantity` | float | int | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: None, such that this is determined automatically.
@@ -6393,8 +6329,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: 0.1
 
         freq : :class:`pint.Quantity` | float | int | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: 20.0
@@ -6499,37 +6435,37 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: 10
 
         freq_1 : :class:`pint.Quantity` | float | int | str
-            The first frequency to analyze. Value will be automatically converted to the
+            The first frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 10.0
 
         freq_2 : :class:`pint.Quantity` | float | int | str
-            The second frequency to analyze. Value will be automatically converted to the
+            The second frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 20.0
 
         freq_3 : :class:`pint.Quantity` | float | int | str
-            The third frequency to analyze. Value will be automatically converted to the
+            The third frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 30.0
 
         freq_4 : :class:`pint.Quantity` | float | int | str
-            The fourth frequency to analyze. Value will be automatically converted to the
+            The fourth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 40.0
 
         freq_5 : :class:`pint.Quantity` | float | int | str
-            The fifth frequency to analyze. Value will be automatically converted to the
+            The fifth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 50.0
 
         freq_6 : :class:`pint.Quantity` | float | int | str
-            The sixth frequency to analyze. Value will be automatically converted to the
+            The sixth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 60.0
@@ -6633,8 +6569,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: False
 
         max_freq : :class:`pint.Quantity` | float | int | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: None, such that this is determined automatically.
@@ -6741,8 +6677,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: 0.1
 
         freq : :class:`pint.Quantity` | float | int | str
-            The frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: 20.0
@@ -6857,37 +6793,37 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: 10
 
         freq_1 : :class:`pint.Quantity` | float | int | str
-            The first frequency to analyze. Value will be automatically converted to the
+            The first frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 10.0
 
         freq_2 : :class:`pint.Quantity` | float | int | str
-            The second frequency to analyze. Value will be automatically converted to the
+            The second frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 20.0
 
         freq_3 : :class:`pint.Quantity` | float | int | str
-            The third frequency to analyze. Value will be automatically converted to the
+            The third frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 30.0
 
         freq_4 : :class:`pint.Quantity` | float | int | str
-            The fourth frequency to analyze. Value will be automatically converted to the
+            The fourth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 40.0
 
         freq_5 : :class:`pint.Quantity` | float | int | str
-            The fifth frequency to analyze. Value will be automatically converted to the
+            The fifth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 50.0
 
         freq_6 : :class:`pint.Quantity` | float | int | str
-            The sixth frequency to analyze. Value will be automatically converted to the
+            The sixth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 60.0
@@ -6974,7 +6910,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: "128x128"
 
         multiply_by_diff_lim : bool
-            Whether MTF data will be scaled by diffraction-limited MTF.
+            Whether MTF data is scaled by diffraction-limited MTF.
 
             Default: True
 
@@ -6984,13 +6920,13 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: False
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays is statistically scattered where appropriate.
 
             Default: False
 
         max_freq : :class:`pint.Quantity` | float | int | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: None, such that this is determined automatically.
@@ -7073,7 +7009,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: "128x128"
 
         multiply_by_diff_lim : bool
-            Whether MTF data will be scaled by diffraction-limited MTF.
+            Whether MTF data is scaled by diffraction-limited MTF.
 
             Default: True
 
@@ -7083,7 +7019,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: False
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays is statistically scattered where appropriate.
 
             Default: False
 
@@ -7094,8 +7030,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: 0.1
 
         freq : :class:`pint.Quantity` | float | int | str
-            The frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the
+            The frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 20.0
@@ -7213,37 +7149,37 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: 10
 
         freq_1 : :class:`pint.Quantity` | float | int | str
-            The first frequency to analyze. Value will be automatically converted to the
+            The first frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 10.0
 
         freq_2 : :class:`pint.Quantity` | float | int | str
-            The second frequency to analyze. Value will be automatically converted to the
+            The second frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 20.0
 
         freq_3 : :class:`pint.Quantity` | float | int | str
-            The third frequency to analyze. Value will be automatically converted to the
+            The third frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 30.0
 
         freq_4 : :class:`pint.Quantity` | float | int | str
-            The fourth frequency to analyze. Value will be automatically converted to the
+            The fourth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 40.0
 
         freq_5 : :class:`pint.Quantity` | float | int | str
-            The fifth frequency to analyze. Value will be automatically converted to the
+            The fifth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 50.0
 
         freq_6 : :class:`pint.Quantity` | float | int | str
-            The sixth frequency to analyze. Value will be automatically converted to the
+            The sixth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 60.0
@@ -7362,7 +7298,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: False
 
         normalize : bool
-            Whether peak intensity will be normalized to unity.
+            Whether peak intensity is normalized to unity.
 
             Default: False
 
@@ -7615,7 +7551,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: False
 
         normalize : bool
-            Whether peak intensity will be normalized to unity.
+            Whether peak intensity is normalized to unity.
 
             Default: False
 
@@ -7694,7 +7630,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
@@ -7729,7 +7665,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: "gauss_quad"
 
         orientation : {"-x", "+x", "-y", "+y"}
-            Field direction. Note the data will only be computed to the limits of the defined system fields
+            Field direction. Note the data is only computed to the limits of the defined system fields
             in the selected direction.
 
             Default: "+x"
@@ -7817,7 +7753,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
@@ -7937,7 +7873,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
@@ -8057,7 +7993,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
 
-            Default: 1, meaning the first field will be used as the reference.
+            Default: 1, meaning the first field is used as the reference.
 
         surf : :class:`.Surface` | str | int
             Surface at which the RMS metric is to be evaluated.
@@ -8067,12 +8003,12 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
 
-            Default: "image", meaning the image surface will be used.
+            Default: "image", meaning the image surface is used.
 
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
@@ -8090,12 +8026,12 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         x_field_size : :class:`pint.Quantity` | float | int | str
             Half-width of the field in the X direction.
 
-            Default: "auto", meaning this setting will be automatically determined.
+            Default: "auto", meaning this setting is automatically determined.
 
         y_field_size : :class:`pint.Quantity` | float | int | str
             Half-width of the field in the Y direction.
 
-            Default: "auto", meaning this setting will be automatically determined.
+            Default: "auto", meaning this setting is automatically determined.
 
         x_field_sampling : int
             Number of field samples in the X direction.
@@ -8118,7 +8054,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
-            Default: "gauss_quad", meaning Gaussian Quadrature will be used.
+            Default: "gauss_quad", meaning Gaussian Quadrature is used.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
@@ -8332,11 +8268,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -8356,25 +8291,27 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
             Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
             the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
             otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -8448,11 +8385,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -8472,25 +8408,27 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
             Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
             the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
             otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -8566,11 +8504,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -8590,25 +8527,27 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
             Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
             the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
             otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -8690,11 +8629,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -8714,25 +8652,27 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
             Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
             the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
             otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -8809,11 +8749,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -8833,25 +8772,27 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
             Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
             the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
             otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -8933,11 +8874,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -8957,25 +8897,27 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
             Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
             the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
             otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -9481,11 +9423,11 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: None
 
         cache_image_data : bool
-            Whether to cache the image data in memory. If False, the image data will not be cached and will be read
+            Whether to cache the image data in memory. If False, the image data is not cached and is read
             from the output file each time it is accessed.
 
-            If output_file is set to "temp", then this will be automatically set to True as the temporary file will
-            be deleted after the analysis is complete.
+            If output_file is set to "temp", then this is automatically set to True as the temporary file is
+            deleted after the analysis is complete.
 
         input_file : str | pathlib.Path
             Input image file name or path. A file name is resolved by OpticStudio against its image file locations.
@@ -9597,12 +9539,12 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         xpixels : int
             Number of pixels in the x direction.
 
-            Default: 0, which will fallback to the number of x pixels in the input image file.
+            Default: 0, which defaults to the number of x pixels in the input image file.
 
         ypixels : int
             Number of pixels in the y direction.
 
-            Default: 0, which will fallback to the number of y pixels in the input image file.
+            Default: 0, which defaults to the number of y pixels in the input image file.
 
         suppress_frame : bool
             Whether to suppress the image frame.
@@ -9615,7 +9557,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Use:
 
             - ``"default"`` to save the image to the default output file path based on current project file name.
-            - ``"temp"`` to save the image to a temporary file, which will be deleted when the output object
+            - ``"temp"`` to save the image to a temporary file, which is deleted when the output object
             is deleted.
 
             Default: ``"temp"``.

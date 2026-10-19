@@ -144,7 +144,7 @@ class TiltedSurface(Surface[TiltedSurfaceData]):
             LDE corresponding to x angle. Instead, :attr:`.Parameter.TheCell` property
             of this parameter is the same as for the :attr:`.TiltedSurface.x_tangent` (i.e.,
             the tangent x angle cell). The :attr:`.AngleFromTangentAuxParameter.value` property
-            will apply the tan operation to the value of the underlying cell to get / set the
+            applies the tan operation to the value of the underlying cell to get / set the
             angle from the tangent.
 
             In short, this parameter exists as a convenient way for you to work with
@@ -166,7 +166,7 @@ class TiltedSurface(Surface[TiltedSurfaceData]):
             LDE corresponding to y angle. Instead, :attr:`.Parameter.TheCell` property
             of this parameter is the same as for the :attr:`.TiltedSurface.y_tangent` (i.e.,
             the tangent y angle cell). The :attr:`.AngleFromTangentAuxParameter.value` property
-            will apply the tan operation to the value of the underlying cell to get / set the
+            applies the tan operation to the value of the underlying cell to get / set the
             angle from the tangent.
 
             In short, this parameter exists as a convenient way for you to work with

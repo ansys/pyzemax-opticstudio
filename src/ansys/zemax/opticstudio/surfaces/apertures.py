@@ -1070,7 +1070,7 @@ class BaseUserDefinedApertureSettings(DecenterableApertureSettings[T_UDAData]):
         ----------
         filepath : pathlib.Path | str | None
             The path to the UDA file to read. If not provided, the current file path,
-            as given by :attr:`.BaseUserDefinedApertureSettings.filepath`, will be used.
+            as given by :attr:`.BaseUserDefinedApertureSettings.filepath`, is used.
 
             Default: None
 

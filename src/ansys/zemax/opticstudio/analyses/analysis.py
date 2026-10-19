@@ -244,7 +244,7 @@ class Analysis(Task, Generic[T_Out]):
     def run(self, name: str | None = None, *, show_progress: bool = False, **kwargs) -> T_Out:
         """Execute the analysis using settings specified via keyword arguments.
 
-        Any settings specified here will be reset to their values prior to this method call
+        Any settings specified here are reset to their values prior to this method call
         on completion.
 
         Parameters

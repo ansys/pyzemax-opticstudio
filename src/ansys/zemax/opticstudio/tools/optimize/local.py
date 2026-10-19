@@ -293,17 +293,17 @@ class LocalOptimizationTool(Tool):
         algorithm : {"damped least squares", "dls", "orthogonal descent", "od"}
             The optimization algorithm to use.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         cycles : {"auto", "1", "5", "10", "50", "inf", "infinite"} | int
             The number of optimization cycles to perform.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         num_cores : int | "auto"
             The number of CPU cores to use for optimization.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -334,17 +334,17 @@ class LocalOptimizationTool(Tool):
         algorithm : {"damped least squares", "dls", "orthogonal descent", "od"}
             The optimization algorithm to use.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         cycles : {"auto", "1", "5", "10", "50", "inf", "infinite"} | int
             The number of optimization cycles to perform.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         num_cores : int | "auto"
             The number of CPU cores to use for optimization.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

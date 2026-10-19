@@ -257,8 +257,8 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
         ----------
         filename : str | pathlib.Path
             Name, optionally including path, of file to save to. The extension
-            of this filename will be used to determine the format in which the
-            output will be saved (see above).
+            of this filename is used to determine the format in which the
+            output is saved (see above).
 
         kwargs : Keyword Arguments
             Arguments to forward to the relevant serialization function. The underlying
@@ -292,7 +292,7 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
         """Save the resulting figure from a :meth:`.Output.plot` call to `filename`.
 
         If the output does not have plotting functionality defined, then this method
-        will log an error and do nothing else.
+        logs an error and does nothing else.
 
         Parameters
         ----------
@@ -355,14 +355,13 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
 
         .. warning::
 
-            Calling this method will only issue a log error, stating that no plotting functionality
+            Calling this method only logs an error, stating that no plotting functionality
             has been defined for the output, if the method has not been overridden in a sub-class.
 
         Parameters
         ----------
         fig : :class:`matplotlib.figure.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -378,8 +377,8 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
@@ -405,14 +404,13 @@ def export_json_outputs(
     ----------
     filename : str | pathlib.Path
         Name, optionally including path, of file to save to. If the filename
-        does not have the extension ".json", then this will automatically be
-        added to it.
+        does not have the extension ".json", then this is automatically added to it.
 
     outputs : Iterable[:class:`.Output`] | dict[str, :class:`.Output`]
         A sequence of output objects to serialize to JSON format. If a dict
-        is given, then the keys will be the names of each output entry in
+        is given, then the keys are the names of each output entry in
         the resulting JSON file; otherwise, the :attr:`.Output.name` of each
-        output object will be used for these.
+        output object is used for these.
 
     kwargs : Keyword Arguments
         Arguments to forward to :func:`json.dump`.
@@ -437,9 +435,9 @@ def export_json_outputs(
 def import_json_outputs(filename: str | Path) -> list[Output]:
     """Load a JSON file potentially containing multiple output objects.
 
-    All objects loaded from `filename` which are of type :class:`.Output` will
-    be present in the list returned from this function. Any other data in the
-    file will be effectively ignored.
+    All objects loaded from `filename` which are of type :class:`.Output` are
+    present in the list returned from this function. Any other data in the
+    file is effectively ignored.
 
     .. hint::
 
@@ -451,8 +449,7 @@ def import_json_outputs(filename: str | Path) -> list[Output]:
     ----------
     filename : str | pathlib.Path
         Name, optionally including path, of file to load from. If the filename
-        does not have the extension ".json", then this will automatically be
-        added to it.
+        does not have the extension ".json", then this is automatically added to it.
 
     Returns
     -------

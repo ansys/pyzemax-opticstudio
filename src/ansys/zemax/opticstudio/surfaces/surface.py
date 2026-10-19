@@ -472,7 +472,7 @@ class Surface(Component[T_SurfData], abc.ABC):
             This is an "auxiliary" parameter, as there is no underlying cell in the
             LDE corresponding to curvature. Instead, :attr:`.Parameter.TheCell` property
             of this parameter is the same as for the :attr:`.Surface.radius` (i.e., the
-            radius cell). The :attr:`.CurvatureAuxParameter.value` property will apply the
+            radius cell). The :attr:`.CurvatureAuxParameter.value` property applies the
             reciprocal to the value of the underlying cell to get / set the radius from
             the curvature.
 
@@ -492,7 +492,7 @@ class Surface(Component[T_SurfData], abc.ABC):
 
     @property
     def default_import_directory(self) -> Path:
-        """The default directory from which import files will be listed for this surface."""
+        """The default directory from which import files are listed for this surface."""
         return Path(str(self.TheLDERow.ImportData.DefaultImportDirectory))
 
     @property
@@ -825,8 +825,8 @@ class Surface(Component[T_SurfData], abc.ABC):
         surface itself with no modifications or any other operations. It primarily exists as a convenience method
         for type hinting purposes. For example, if you have a surface object that you know is actually a
         :class:`.EvenAsphere` but is currently typed as a :class:`.Surface`, you can call
-        ``surf.infer_as(zmx.SurfaceType.EvenAspheric)`` to get an object of type :class:`.EvenAsphere` which will
-        have the appropriate type hints for aspheric-specific parameters and methods.
+        ``surf.infer_as(zmx.SurfaceType.EvenAspheric)`` to get an object of type :class:`.EvenAsphere` which
+        has the appropriate type hints for aspheric-specific parameters and methods.
 
         Parameters
         ----------
@@ -912,10 +912,10 @@ class Surface(Component[T_SurfData], abc.ABC):
 
         .. note::
 
-            This will dynamically change the class of the instance to the type corresponding
+            This dynamically changes the class of the instance to the type corresponding
             to the new surface type. For example, if ``surf`` is a :class:`.Standard` instance,
-            and you call ``surf.change_type(zmx.SurfaceType.EvenAspheric)`` then ``surf`` will
-            become a :class:`.EvenAsphere` instance on completion of the call.
+            and you call ``surf.change_type(zmx.SurfaceType.EvenAspheric)`` then ``surf``
+            becomes a :class:`.EvenAsphere` instance on completion of the call.
 
         Parameters
         ----------
@@ -1163,14 +1163,14 @@ class Surface(Component[T_SurfData], abc.ABC):
         ----------
         new_type : :class:`.SurfaceApertureType` | str | None
             The new aperture type to apply to this surface. If ``None`` or ``"None"``, any existing aperture on the
-            surface will be removed.
+            surface is removed.
 
         kwargs : Keyword Arguments
             Additional keyword arguments to set on the aperture settings after changing the aperture type. The
-            available keyword arguments will depend on the aperture type being applied. For example, if applying a
-            circular aperture type, the available keyword arguments will be ``min_radius``, ``max_radius``,
+            available keyword arguments depend on the aperture type being applied. For example, if applying a
+            circular aperture type, the available keyword arguments are ``min_radius``, ``max_radius``,
             ``decenter_x``, and ``decenter_y``. If a provided keyword argument is not applicable to the aperture type
-            being applied, it will be ignored with a warning.
+            being applied, it is ignored with a warning.
 
         Returns
         -------
@@ -1265,13 +1265,13 @@ class Surface(Component[T_SurfData], abc.ABC):
         ----------
         directory : pathlib.Path | None
             An optional directory to filter the available import files by. If provided, only available
-            import files within this directory will be yielded. If ``None``, then the default import
-            file directory for this surface type will be used.
+            import files within this directory are yielded. If ``None``, then the default import
+            file directory for this surface type is used.
 
         Yields
         ------
         filename : pathlib.Path
-            The path to an available import file for this surface. The specific files available will depend
+            The path to an available import file for this surface. The specific files available depend
             on the surface type.
         """
         ImportData = self.TheLDERow.ImportData
@@ -1287,14 +1287,14 @@ class Surface(Component[T_SurfData], abc.ABC):
     def import_data_file(self, filename: Path | str):
         """Import surface data from a file.
 
-        The specific file formats supported will depend on the surface type. Use
+        The specific file formats supported depend on the surface type. Use
         :meth:`.Surface.get_available_import_files` to query the available import files for this surface.
 
         Parameters
         ----------
         filename : pathlib.Path | str
             The path to the file to import. If a string is provided that does not contain any path components, it
-            will be treated as a filename within the :attr:`.Surface.default_import_directory`.
+            is treated as a filename within the :attr:`.Surface.default_import_directory`.
 
         Raises
         ------
@@ -1434,7 +1434,7 @@ class Surface(Component[T_SurfData], abc.ABC):
         ----------
         plotter : :class:`pyvista.Plotter` | None
             An existing PyVista plotter to add the mesh to. If ``None``, a new plotter
-            will be created.
+            is created.
 
             Default: None
 
@@ -1537,12 +1537,10 @@ class Surface(Component[T_SurfData], abc.ABC):
         Parameters
         ----------
         x : :class:`pint.Quantity` | float | :class:`numpy.ndarray`
-            X coordinate to compute sag at. This can be a :class:`numpy.ndarray`, which will result in an
-            array of returned sag values.
+            X coordinate(s) to compute sag at.
 
         y : :class:`pint.Quantity` | float | :class:`numpy.ndarray`
-            Y coordinate to compute sag at. This can be a :class:`numpy.ndarray`, which will result in an
-            array of returned sag values.
+            Y coordinate(s) to compute sag at.
 
         Returns
         -------
@@ -1676,7 +1674,7 @@ class ProxySurface(Surface[ProxySurfaceData]):
     """A proxy surface class for surfaces that are not yet implemented.
 
     This allows for the creation of surface objects for all surface types, even if a specific surface class has not
-    yet been implemented for a given surface type. The proxy surface will have limited functionality, but can be
+    yet been implemented for a given surface type. The proxy surface has limited functionality, but can be
     used for basic operations such as changing surface types and accessing common properties.
     """
 

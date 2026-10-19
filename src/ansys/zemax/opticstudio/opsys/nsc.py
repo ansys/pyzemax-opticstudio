@@ -129,11 +129,11 @@ class NscDrawRayTraceOptions(BaseFrozenData):
     num_rays_per_source: int | dict[str, int] | None = None
     """Number of rays to trace per source.
 
-    If specified as an integer, all sources will trace that number of rays.
+    If specified as an integer, all sources trace that number of rays.
 
     If specified as a dictionary, the keys should be source names and the values the number of rays for
     each source. Include a wildcard key, "*", to specify the number of rays for all other sources not
-    explicitly listed in this dictionary. If the wildcard is not included, those excluded sources will
+    explicitly listed in this dictionary. If the wildcard is not included, those excluded sources
     trace the number of rays given by their :attr:`.SourceObject.num_layout_rays` attribute.
 
     If set to ``None``, the default behavior is to use the :attr:`.SourceObject.num_layout_rays`
@@ -471,7 +471,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         """Append a new NSC object at the end of the optical system.
 
         If neither `obj_type` nor `data` are specified, then the object type of the added
-        NSC object will default to a :class:`.NullObject`.
+        NSC object defaults to a :class:`.NullObject`.
 
         Parameters
         ----------
@@ -479,10 +479,10 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
             Optional type of object to add. Use this alongside the relevant `kwargs` to
             add a specific object type.
 
-            Default: None, which will result in a :class:`.NullObject` being added if `data` is also None.
+            Default: None, which results in a :class:`.NullObject` being added if `data` is also None.
 
         data : :class:`.NscObjectData` | None
-            Optional object specific data. Specifying this will change the added object
+            Optional object specific data. Specifying this changes the added object
             type to correspond to the type associated with the object data. This is an
             alternative to giving `obj_type` and `kwargs`.
 
@@ -934,7 +934,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         """Insert a new NSC object at the specified index of the optical system.
 
         If neither `obj_type` nor `data` are specified, then the object type of the inserted
-        object will default to a :class:`.NullObject`.
+        object defaults to a :class:`.NullObject`.
 
         Parameters
         ----------
@@ -945,10 +945,10 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
             Optional type of object to add. Use this alongside the relevant `kwargs` to
             add a specific object.
 
-            Default: None, which will result in a :class:`.NullObject` being added if `data` is also None.
+            Default: None, which results in a :class:`.NullObject` being added if `data` is also None.
 
         data : :class:`.NscObjectData` | None
-            Optional object specific data. Specifying this will change the inserted object
+            Optional object specific data. Specifying this changes the inserted object
             type to correspond to the type associated with the object data.
 
             Default: None
@@ -1010,7 +1010,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
 
         This updates the :attr:`.NscObject.ref_object` attribute for all objects in the range from `first` to `last`
         (inclusive) to point to the specified `reference` object. The position and rotation of each of these objects
-        will be modified to retain their current position and orientation relative to the new reference object.
+        are modified to retain their current position and orientation relative to the new reference object.
 
         Parameters
         ----------
@@ -1039,7 +1039,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
                 - an integer object number (1-based indexing)
                 - 0, representing the global coordinate system
 
-            Default: 0, such that the objects will be referenced to the global coordinate system.
+            Default: 0, such that the objects are referenced to the global coordinate system.
 
         Raises
         ------
@@ -1193,7 +1193,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         Parameters
         ----------
         plotter : :class:`pyvista.Plotter` | None
-            The plotter instance to use for visualization. If None, a new plotter will be created.
+            The plotter instance to use for visualization. If None, a new plotter is created.
 
             Default: None
 
@@ -1539,7 +1539,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         Parameters
         ----------
         fig : :class:`matplotlib.figure.Figure` | None
-            The figure in which to plot the layout. If ``None``, a new figure will be created.
+            The figure in which to plot the layout. If ``None``, a new figure is created.
 
             Default: None
 
@@ -1614,21 +1614,21 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
             Default: -30
 
         invert : bool | "auto"
-            Whether to automatically invert the layout image colors. If "auto", the image will
-            be inverted if the plotting mode is set to "dark" in matplotlib.
+            Whether to automatically invert the layout image colors. If "auto", the image is
+            inverted if the plotting mode is set to "dark" in matplotlib.
 
             Default: "auto"
 
         save_path : Path | str, optional
             Optional path at which to save the generated layout image. If ``None``, the
-            image will not be saved to disk.
+            image is not saved to disk.
 
             Default: None
 
         show : bool
             Whether to display the generated plot immediately. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 

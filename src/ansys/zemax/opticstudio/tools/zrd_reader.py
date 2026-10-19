@@ -113,7 +113,7 @@ class RayDatabaseReaderTool(Tool):
             Default: False
 
         zrd_file : str | pathlib.Path
-            The ZRD file to read rays from. Setting this to "default" will result in an attempt
+            The ZRD file to read rays from. Setting this to "default" results in an attempt
             to read from a ZRD file with the same name as the lens file in the same directory.
 
             Default: None, such that the current value of this setting is used.
@@ -160,12 +160,12 @@ class RayDatabaseReaderTool(Tool):
         zrd_file : str | pathlib.Path
             The ZRD file to read rays from.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_filter : str
             Optional filter to apply to the read ray trees.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -192,12 +192,12 @@ class RayDatabaseReaderTool(Tool):
         zrd_file : str | pathlib.Path
             The ZRD file to read rays from.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_filter : str
             Optional filter to apply to the read ray trees.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

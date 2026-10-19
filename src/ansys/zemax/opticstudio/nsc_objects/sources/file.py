@@ -93,7 +93,7 @@ class _FileBackedSourceObjectData(SourceObjectData):
         filepath : pathlib.Path | str | None
             Path to the source file.
 
-            If a value is specified as a string, it will be converted to a :class:`pathlib.Path` object.
+            If a value is specified as a string, it is converted to a :class:`pathlib.Path` object.
 
             Default: None.
 
@@ -281,7 +281,7 @@ class SourceImportedObjectData(_FileBackedSourceObjectData):
         filepath : pathlib.Path | str | None
             Path to the source file.
 
-            If a value is specified as a string, it will be converted to a :class:`pathlib.Path` object.
+            If a value is specified as a string, it is converted to a :class:`pathlib.Path` object.
 
             Default: None.
 

@@ -492,11 +492,10 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -516,23 +515,25 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
             Default: None, such that the current value of this setting is used.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: None, such that the current value of this setting is used.
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: None, such that the current value of this setting is used.
 
@@ -594,21 +595,20 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -623,30 +623,32 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -695,21 +697,20 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -724,30 +725,32 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -832,11 +835,10 @@ class SurfaceSagCrossAnalysis(
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -856,23 +858,25 @@ class SurfaceSagCrossAnalysis(
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
             Default: None, such that the current value of this setting is used.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: None, such that the current value of this setting is used.
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: None, such that the current value of this setting is used.
 
@@ -937,26 +941,25 @@ class SurfaceSagCrossAnalysis(
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33", "65", "129","257", "513", "1025", "2049", "4097", "8193", "16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -971,30 +974,32 @@ class SurfaceSagCrossAnalysis(
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -1045,26 +1050,25 @@ class SurfaceSagCrossAnalysis(
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33", "65", "129","257", "513", "1025", "2049", "4097", "8193", "16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -1079,30 +1083,32 @@ class SurfaceSagCrossAnalysis(
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -1197,11 +1203,10 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -1221,23 +1226,25 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
             Default: None, such that the current value of this setting is used.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: None, such that the current value of this setting is used.
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: None, such that the current value of this setting is used.
 
@@ -1302,27 +1309,26 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the slope vector.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -1337,30 +1343,32 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -1411,27 +1419,26 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the slope vector.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -1446,30 +1453,32 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -1570,11 +1579,10 @@ class SurfaceSlopeCrossAnalysis(
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -1594,23 +1602,25 @@ class SurfaceSlopeCrossAnalysis(
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
             Default: None, such that the current value of this setting is used.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: None, such that the current value of this setting is used.
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: None, such that the current value of this setting is used.
 
@@ -1678,32 +1688,31 @@ class SurfaceSlopeCrossAnalysis(
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33", "65", "129","257", "513", "1025", "2049", "4097", "8193", "16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the slope vector.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -1718,30 +1727,32 @@ class SurfaceSlopeCrossAnalysis(
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -1794,32 +1805,31 @@ class SurfaceSlopeCrossAnalysis(
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33", "65", "129","257", "513", "1025", "2049", "4097", "8193", "16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the slope vector.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -1834,30 +1844,32 @@ class SurfaceSlopeCrossAnalysis(
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -1955,11 +1967,10 @@ class SurfaceCurvatureAnalysis(
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -1979,23 +1990,25 @@ class SurfaceCurvatureAnalysis(
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
             Default: None, such that the current value of this setting is used.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: None, such that the current value of this setting is used.
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: None, such that the current value of this setting is used.
 
@@ -2060,27 +2073,26 @@ class SurfaceCurvatureAnalysis(
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the curvature vector.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -2095,30 +2107,32 @@ class SurfaceCurvatureAnalysis(
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -2169,27 +2183,26 @@ class SurfaceCurvatureAnalysis(
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the curvature vector.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -2204,30 +2217,32 @@ class SurfaceCurvatureAnalysis(
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -2330,11 +2345,10 @@ class SurfaceCurvatureCrossAnalysis(
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -2354,23 +2368,25 @@ class SurfaceCurvatureCrossAnalysis(
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
             Default: None, such that the current value of this setting is used.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: None, such that the current value of this setting is used.
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: None, such that the current value of this setting is used.
 
@@ -2438,32 +2454,31 @@ class SurfaceCurvatureCrossAnalysis(
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33", "65", "129","257", "513", "1025", "2049", "4097", "8193", "16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the curvature vector.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -2478,30 +2493,32 @@ class SurfaceCurvatureCrossAnalysis(
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -2554,32 +2571,31 @@ class SurfaceCurvatureCrossAnalysis(
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the curvature vector.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -2594,30 +2610,32 @@ class SurfaceCurvatureCrossAnalysis(
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
             radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
-            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
-            be subtracted from the surface.
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -2771,32 +2789,32 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis[SurfacePhaseOutput], BaseSurfaceP
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_piston : bool
             Remove the Piston, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_tilt_x : bool
             Remove the Tilt X, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_tilt_y : bool
             Remove the Tilt Y, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_power : bool
             Remove the Power, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -2845,32 +2863,32 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis[SurfacePhaseOutput], BaseSurfaceP
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_piston : bool
             Remove the Piston, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_tilt_x : bool
             Remove the Tilt X, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_tilt_y : bool
             Remove the Tilt Y, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_power : bool
             Remove the Power, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -3037,37 +3055,37 @@ class SurfacePhaseCrossAnalysis(
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         angle: :class:`pint.Quantity` | float
             The direction of the cross section
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_piston : bool
             Remove the Piston, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_tilt_x : bool
             Remove the Tilt X, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_tilt_y : bool
             Remove the Tilt Y, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_power : bool
             Remove the Power, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -3118,37 +3136,37 @@ class SurfacePhaseCrossAnalysis(
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         angle: :class:`pint.Quantity` | float
             The direction of the cross section
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_piston : bool
             Remove the Piston, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_tilt_x : bool
             Remove the Tilt X, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_tilt_y : bool
             Remove the Tilt Y, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_power : bool
             Remove the Power, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -3326,37 +3344,37 @@ class SurfacePhaseSlopeAnalysis(
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         data : {"tangential", "sagittal", "x", "y", "modulus"}
             The data of the surface phase slope.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_piston : bool
             Remove the Piston, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_tilt_x : bool
             Remove the Tilt X, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_tilt_y : bool
             Remove the Tilt Y, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_power : bool
             Remove the Power, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -3407,37 +3425,37 @@ class SurfacePhaseSlopeAnalysis(
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         data : {"tangential", "sagittal", "x", "y", "modulus"}
             The data of the surface phase slope.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_piston : bool
             Remove the Piston, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_tilt_x : bool
             Remove the Tilt X, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_tilt_y : bool
             Remove the Tilt Y, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_power : bool
             Remove the Power, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -3625,42 +3643,42 @@ class SurfacePhaseSlopeCrossAnalysis(
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         data : {"tangential", "sagittal", "x", "y", "modulus"}
             The data of the surface phase slope.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_piston : bool
             Remove the Piston, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_tilt_x : bool
             Remove the Tilt X, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_tilt_y : bool
             Remove the Tilt Y, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_power : bool
             Remove the Power, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -3713,42 +3731,42 @@ class SurfacePhaseSlopeCrossAnalysis(
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         data : {"tangential", "sagittal", "x", "y", "modulus"}
             The data of the surface phase slope.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_piston : bool
             Remove the Piston, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_tilt_x : bool
             Remove the Tilt X, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_tilt_y : bool
             Remove the Tilt Y, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_power : bool
             Remove the Power, which is calculated using a Zernike decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

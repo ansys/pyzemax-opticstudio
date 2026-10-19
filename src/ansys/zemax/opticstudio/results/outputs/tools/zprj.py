@@ -79,7 +79,7 @@ class RestoreProjectArchiveExecMetadata(BaseExecMetadata):
     zprj_file: Path
     """The Zemax Project Archive file which is being restored."""
     output_folder: Path
-    """The folder where the restored files will be placed."""
+    """The folder where the restored files are placed."""
     files_in_use: list[FileWithOverwrite]
     """The list of files in the project archive that are currently in use along with their overwrite status."""
     additional_files: list[FileWithOverwrite]

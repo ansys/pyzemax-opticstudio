@@ -588,7 +588,7 @@ class FftMtfAnalysis(BaseFftAnalysis[FftMtfOutput], BaseMtfAnalysis[FftMtfOutput
 
     @property
     def show_diff_lim(self) -> bool:
-        """Whether diffraction limited data will be computed."""
+        """Whether diffraction limited data is computed."""
         return self.settings_view.show_diff_lim
 
     @show_diff_lim.setter
@@ -673,8 +673,8 @@ class FftMtfAnalysis(BaseFftAnalysis[FftMtfOutput], BaseMtfAnalysis[FftMtfOutput
             Default: None, such that the current value of this setting is used.
 
         max_freq : :class:`pint.Quantity` | float | int | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: None, such that the current value of this setting is used.
@@ -754,7 +754,7 @@ class FftMtfAnalysis(BaseFftAnalysis[FftMtfOutput], BaseMtfAnalysis[FftMtfOutput
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field : :class:`.Field` | str | int | {"all"}
             The field to use for the analysis.
@@ -765,7 +765,7 @@ class FftMtfAnalysis(BaseFftAnalysis[FftMtfOutput], BaseMtfAnalysis[FftMtfOutput
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the analysis.
@@ -776,34 +776,34 @@ class FftMtfAnalysis(BaseFftAnalysis[FftMtfOutput], BaseMtfAnalysis[FftMtfOutput
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         mtf_type : {"modulation", "real", "imag", "phase", "square"}
             Type of response.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         show_diff_lim : bool
             Whether to also compute the diffraction-limited MTF data.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         max_freq : :class:`pint.Quantity` | float | int | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -856,7 +856,7 @@ class FftMtfAnalysis(BaseFftAnalysis[FftMtfOutput], BaseMtfAnalysis[FftMtfOutput
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field : :class:`.Field` | str | int | {"all"}
             The field to use for the analysis.
@@ -867,7 +867,7 @@ class FftMtfAnalysis(BaseFftAnalysis[FftMtfOutput], BaseMtfAnalysis[FftMtfOutput
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the analysis.
@@ -878,34 +878,34 @@ class FftMtfAnalysis(BaseFftAnalysis[FftMtfOutput], BaseMtfAnalysis[FftMtfOutput
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         mtf_type : {"modulation", "real", "imag", "phase", "square"}
             Type of response.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         show_diff_lim : bool
             Whether to also compute the diffraction-limited MTF data.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         max_freq : :class:`pint.Quantity` | float | int | str
-            The maximum frequency. If not given then this will be determined automatically.  If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The maximum frequency. If not given then this is determined automatically.  If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -1011,8 +1011,8 @@ class FftThroughFocusMtfAnalysis(
             Default: None, such that the current value of this setting is used.
 
         freq : :class:`pint.Quantity` | float | int | str
-            The frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: None, such that the current value of this setting is used.
@@ -1103,7 +1103,7 @@ class FftThroughFocusMtfAnalysis(
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the analysis.
@@ -1114,35 +1114,35 @@ class FftThroughFocusMtfAnalysis(
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         mtf_type : {"modulation", "real", "imag", "phase", "square"}
             Type of response.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         delta_focus: :class:`pint.Quantity` | float | int | str
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq : :class:`pint.Quantity` | float | int | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         num_of_steps : int | str
             The number of focal planes at which the data is computed. A smooth curve is drawn through the
@@ -1150,7 +1150,7 @@ class FftThroughFocusMtfAnalysis(
             output, the 101 points at each selected field point are sampled from the smooth spline curve
             based on the "# Steps" calculated data points.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -1204,7 +1204,7 @@ class FftThroughFocusMtfAnalysis(
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the analysis.
@@ -1215,41 +1215,41 @@ class FftThroughFocusMtfAnalysis(
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         mtf_type : {"modulation", "real", "imag", "phase", "square"}
             Type of response.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         show_diff_lim : bool
             Whether to also compute the diffraction-limited MTF data.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         delta_focus: :class:`pint.Quantity` | float | int | str
 
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq : :class:`pint.Quantity` | float | int | str
-            The frequency. If not given then this will be determined automatically.  If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The frequency. If not given then this is determined automatically.  If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         num_of_steps : int | str
             The number of focal planes at which the data is computed. A smooth curve is drawn through the
@@ -1257,7 +1257,7 @@ class FftThroughFocusMtfAnalysis(
             output, the 101 points at each selected field point are sampled from the smooth spline curve
             based on the "# Steps" calculated data points.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -1358,37 +1358,37 @@ class FftMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             Default: None, such that the current value of this setting is used.
 
         freq_1 : :class:`pint.Quantity` | float | int | str
-            The first frequency to analyze. Value will be automatically converted to the
+            The first frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
         freq_2 : :class:`pint.Quantity` | float | int | str
-            The second frequency to analyze. Value will be automatically converted to the
+            The second frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
         freq_3 : :class:`pint.Quantity` | float | int | str
-            The third frequency to analyze. Value will be automatically converted to the
+            The third frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
         freq_4 : :class:`pint.Quantity` | float | int | str
-            The fourth frequency to analyze. Value will be automatically converted to the
+            The fourth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
         freq_5 : :class:`pint.Quantity` | float | int | str
-            The fifth frequency to analyze. Value will be automatically converted to the
+            The fifth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
         freq_6 : :class:`pint.Quantity` | float | int | str
-            The sixth frequency to analyze. Value will be automatically converted to the
+            The sixth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
@@ -1500,63 +1500,63 @@ class FftMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scan_type : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
             The scan type to use. Can be "+y", "+x", "-y", "-x" for standard systems, or
             "+Elevation", "+Azimuth", "-Elevation", "-Azimuth" for theodolite systems.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_vignetting : bool
             Whether vignetting is removed in the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field_density : int
             The field density.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_1 : :class:`pint.Quantity` | float | int | str
             The first frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_2 : :class:`pint.Quantity` | float | int | str
             The second frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_3 : :class:`pint.Quantity` | float | int | str
             The third frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_4 : :class:`pint.Quantity` | float | int | str
             The fourth frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_5 : :class:`pint.Quantity` | float | int | str
             The fifth frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_6 : :class:`pint.Quantity` | float | int | str
             The sixth frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -1618,63 +1618,63 @@ class FftMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scan_type : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
             The scan type to use. Can be "+y", "+x", "-y", "-x" for standard systems, or
             "+Elevation", "+Azimuth", "-Elevation", "-Azimuth" for theodolite systems.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_vignetting : bool
             Whether vignetting is removed in the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field_density : int
             The field density.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_1 : :class:`pint.Quantity` | float | int | str
             The first frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_2 : :class:`pint.Quantity` | float | int | str
             The second frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_3 : :class:`pint.Quantity` | float | int | str
             The third frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_4 : :class:`pint.Quantity` | float | int | str
             The fourth frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_5 : :class:`pint.Quantity` | float | int | str
             The fifth frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_6 : :class:`pint.Quantity` | float | int | str
             The sixth frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -1722,7 +1722,7 @@ class BaseHuygensAnalysis(Analysis[T_Out]):
 
     @property
     def pupil_sampling(self) -> _TY_SAMPLING:
-        """Resolution of grid on which diffraction image intensity will be computed."""
+        """Resolution of grid on which diffraction image intensity is computed."""
         return self.settings_view.pupil_sampling
 
     @pupil_sampling.setter
@@ -1835,8 +1835,8 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis[HuygensMtfOutput], BaseMtfAnalysis[
             Default: None, such that the current value of this setting is used.
 
         max_freq : :class:`pint.Quantity` | float | int | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: None, such that the current value of this setting is used.
@@ -1911,7 +1911,7 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis[HuygensMtfOutput], BaseMtfAnalysis[
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the analysis.
@@ -1922,17 +1922,17 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis[HuygensMtfOutput], BaseMtfAnalysis[
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the grid on which diffraction image intensity is computed.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
@@ -1940,19 +1940,19 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis[HuygensMtfOutput], BaseMtfAnalysis[
             If zero, a default spacing is used. If negative, the image delta is set to the
             maximum allowed value and the full sampling grid is used.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         max_freq : :class:`pint.Quantity` | float | int | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -2004,7 +2004,7 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis[HuygensMtfOutput], BaseMtfAnalysis[
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the analysis.
@@ -2015,17 +2015,17 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis[HuygensMtfOutput], BaseMtfAnalysis[
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the grid on which diffraction image intensity is computed.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
@@ -2033,19 +2033,19 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis[HuygensMtfOutput], BaseMtfAnalysis[
             If zero, a default spacing is used. If negative, the image delta is set to the
             maximum allowed value and the full sampling grid is used.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         max_freq : :class:`pint.Quantity` | float | int | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -2169,8 +2169,8 @@ class HuygensThroughFocusAnalysis(
             Default: None, such that the current value of this setting is used.
 
         freq : :class:`pint.Quantity` | float | int | str
-            The frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: None, such that the current value of this setting is used.
@@ -2261,7 +2261,7 @@ class HuygensThroughFocusAnalysis(
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the analysis.
@@ -2272,17 +2272,17 @@ class HuygensThroughFocusAnalysis(
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the grid on which diffraction image intensity is computed.
 
-            Default: None, meaning this setting will be not updated.
+            Default: None, meaning this setting is not updated.
 
         pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will be not updated.
+            Default: None, meaning this setting is not updated.
 
         image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
@@ -2290,25 +2290,25 @@ class HuygensThroughFocusAnalysis(
             If zero, a default spacing is used. If negative, the image delta is set to the
             maximum allowed value and the full sampling grid is used.
 
-            Default: None, meaning this setting will be not updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will be not updated.
+            Default: None, meaning this setting is not updated.
 
         delta_focus: :class:`pint.Quantity` | float | int | str
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
-            Default: None, meaning this setting will be not updated.
+            Default: None, meaning this setting is not updated.
 
         freq : :class:`pint.Quantity` | float | int | str
-            The frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
-            Default: None, meaning this setting will be not updated.
+            Default: None, meaning this setting is not updated.
 
         num_of_steps : int | str
             The number of focal planes at which the data is computed. A smooth curve is drawn through the
@@ -2316,7 +2316,7 @@ class HuygensThroughFocusAnalysis(
             output, the 101 points at each selected field point are sampled from the smooth spline curve
             based on the "# Steps" calculated data points.
 
-            Default: None, meaning this setting will be not updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -2372,7 +2372,7 @@ class HuygensThroughFocusAnalysis(
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the analysis.
@@ -2383,17 +2383,17 @@ class HuygensThroughFocusAnalysis(
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the grid on which diffraction image intensity is computed.
 
-            Default: None, meaning this setting will be not updated.
+            Default: None, meaning this setting is not updated.
 
         pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will be not updated.
+            Default: None, meaning this setting is not updated.
 
         image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
@@ -2401,25 +2401,25 @@ class HuygensThroughFocusAnalysis(
             If zero, a default spacing is used. If negative, the image delta is set to the
             maximum allowed value and the full sampling grid is used.
 
-            Default: None, meaning this setting will be not updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will be not updated.
+            Default: None, meaning this setting is not updated.
 
         delta_focus: :class:`pint.Quantity` | float | int | str
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
-            Default: None, meaning this setting will be not updated.
+            Default: None, meaning this setting is not updated.
 
         freq : :class:`pint.Quantity` | float | int | str
-            The frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
-            Default: None, meaning this setting will be not updated.
+            Default: None, meaning this setting is not updated.
 
         num_of_steps : int | str
             The number of focal planes at which the data is computed. A smooth curve is drawn through the
@@ -2427,7 +2427,7 @@ class HuygensThroughFocusAnalysis(
             output, the 101 points at each selected field point are sampled from the smooth spline curve
             based on the "# Steps" calculated data points.
 
-            Default: None, meaning this setting will be not updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -2548,37 +2548,37 @@ class HuygensMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             Default: None, such that the current value of this setting is used.
 
         freq_1 : :class:`pint.Quantity` | float | int | str
-            The first frequency to analyze. Value will be automatically converted to the
+            The first frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
         freq_2 : :class:`pint.Quantity` | float | int | str
-            The second frequency to analyze. Value will be automatically converted to the
+            The second frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
         freq_3 : :class:`pint.Quantity` | float | int | str
-            The third frequency to analyze. Value will be automatically converted to the
+            The third frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
         freq_4 : :class:`pint.Quantity` | float | int | str
-            The fourth frequency to analyze. Value will be automatically converted to the
+            The fourth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
         freq_5 : :class:`pint.Quantity` | float | int | str
-            The fifth frequency to analyze. Value will be automatically converted to the
+            The fifth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
         freq_6 : :class:`pint.Quantity` | float | int | str
-            The sixth frequency to analyze. Value will be automatically converted to the
+            The sixth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
@@ -2691,68 +2691,68 @@ class HuygensMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scan_type : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
             The scan type to use. Can be "+y", "+x", "-y", "-x" for standard systems, or
             "+Elevation", "+Azimuth", "-Elevation", "-Azimuth" for theodolite systems.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_vignetting : bool
             Whether vignetting is removed in the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field_density : int
             The field density.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_1 : :class:`pint.Quantity` | float | int | str
             The first frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_2 : :class:`pint.Quantity` | float | int | str
             The second frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_3 : :class:`pint.Quantity` | float | int | str
             The third frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_4 : :class:`pint.Quantity` | float | int | str
             The fourth frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_5 : :class:`pint.Quantity` | float | int | str
             The fifth frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_6 : :class:`pint.Quantity` | float | int | str
             The sixth frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -2819,68 +2819,68 @@ class HuygensMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scan_type : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
             The scan type to use. Can be "+y", "+x", "-y", "-x" for standard systems, or
             "+Elevation", "+Azimuth", "-Elevation", "-Azimuth" for theodolite systems.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_vignetting : bool
             Whether vignetting is removed in the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field_density : int
             The field density.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_1 : :class:`pint.Quantity` | float | int | str
             The first frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_2 : :class:`pint.Quantity` | float | int | str
             The second frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_3 : :class:`pint.Quantity` | float | int | str
             The third frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_4 : :class:`pint.Quantity` | float | int | str
             The fourth frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_5 : :class:`pint.Quantity` | float | int | str
             The fifth frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_6 : :class:`pint.Quantity` | float | int | str
             The sixth frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -2931,7 +2931,7 @@ class BaseGeometricAnalysis(Analysis[T_Out]):
 
     @property
     def multiply_by_diff_lim(self) -> bool:
-        """Whether MTF data will be scaled by diffraction-limited MTF."""
+        """Whether MTF data is scaled by diffraction-limited MTF."""
         return self.settings_view.multiply_by_diff_lim
 
     @multiply_by_diff_lim.setter
@@ -2940,7 +2940,7 @@ class BaseGeometricAnalysis(Analysis[T_Out]):
 
     @property
     def scatter_rays(self) -> bool:
-        """Whether rays will be statistically scattered where appropriate."""
+        """Whether rays is statistically scattered where appropriate."""
         return self.settings_view.scatter_rays
 
     @scatter_rays.setter
@@ -3012,7 +3012,7 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis[GeometricMtfOutput], BaseMtfAna
             Default: None, such that the current value of this setting is used.
 
         multiply_by_diff_lim : bool
-            Whether MTF data will be scaled by diffraction-limited MTF.
+            Whether MTF data is scaled by diffraction-limited MTF.
 
             Default: None, such that the current value of this setting is used.
 
@@ -3022,13 +3022,13 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis[GeometricMtfOutput], BaseMtfAna
             Default: None, such that the current value of this setting is used.
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays is statistically scattered where appropriate.
 
             Default: None, such that the current value of this setting is used.
 
         max_freq : :class:`pint.Quantity` | float | int | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: None, such that the current value of this setting is used.
@@ -3105,7 +3105,7 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis[GeometricMtfOutput], BaseMtfAna
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the analysis.
@@ -3116,34 +3116,34 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis[GeometricMtfOutput], BaseMtfAna
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         multiply_by_diff_lim : bool
-            Whether MTF data will be scaled by diffraction-limited MTF.
+            Whether MTF data is scaled by diffraction-limited MTF.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays is statistically scattered where appropriate.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         max_freq : :class:`pint.Quantity` | float | int | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -3195,7 +3195,7 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis[GeometricMtfOutput], BaseMtfAna
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the analysis.
@@ -3206,34 +3206,34 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis[GeometricMtfOutput], BaseMtfAna
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         multiply_by_diff_lim : bool
-            Whether MTF data will be scaled by diffraction-limited MTF.
+            Whether MTF data is scaled by diffraction-limited MTF.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays is statistically scattered where appropriate.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         max_freq : :class:`pint.Quantity` | float | int | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -3270,7 +3270,7 @@ class GeometricMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
 
     @property
     def multiply_by_diff_lim(self) -> bool:
-        """Whether MTF data will be scaled by diffraction-limited MTF."""
+        """Whether MTF data is scaled by diffraction-limited MTF."""
         return self.settings_view.multiply_by_diff_lim
 
     @multiply_by_diff_lim.setter
@@ -3279,7 +3279,7 @@ class GeometricMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
 
     @property
     def scatter_rays(self) -> bool:
-        """Whether rays will be statistically scattered where appropriate."""
+        """Whether rays is statistically scattered where appropriate."""
         return self.settings_view.scatter_rays
 
     @scatter_rays.setter
@@ -3365,37 +3365,37 @@ class GeometricMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             Default: None, such that the current value of this setting is used.
 
         freq_1 : :class:`pint.Quantity` | float | int | str
-            The first frequency to analyze. Value will be automatically converted to the
+            The first frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
         freq_2 : :class:`pint.Quantity` | float | int | str
-            The second frequency to analyze. Value will be automatically converted to the
+            The second frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
         freq_3 : :class:`pint.Quantity` | float | int | str
-            The third frequency to analyze. Value will be automatically converted to the
+            The third frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
         freq_4 : :class:`pint.Quantity` | float | int | str
-            The fourth frequency to analyze. Value will be automatically converted to the
+            The fourth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
         freq_5 : :class:`pint.Quantity` | float | int | str
-            The fifth frequency to analyze. Value will be automatically converted to the
+            The fifth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
         freq_6 : :class:`pint.Quantity` | float | int | str
-            The sixth frequency to analyze. Value will be automatically converted to the
+            The sixth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
@@ -3512,73 +3512,73 @@ class GeometricMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         multiply_by_diff_lim : bool
             Whether to multiply the MTF by the diffraction limit.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scatter_rays : bool
             Whether to scatter rays in the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scan_type : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
             The scan type to use. Can be "+y", "+x", "-y", "-x" for standard systems, or
             "+Elevation", "+Azimuth", "-Elevation", "-Azimuth" for theodolite systems.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_vignetting : bool
             Whether vignetting is removed in the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field_density : int
             The field density.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_1 : :class:`pint.Quantity` | float | int | str
             The first frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_2 : :class:`pint.Quantity` | float | int | str
             The second frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_3 : :class:`pint.Quantity` | float | int | str
             The third frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_4 : :class:`pint.Quantity` | float | int | str
             The fourth frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_5 : :class:`pint.Quantity` | float | int | str
             The fifth frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_6 : :class:`pint.Quantity` | float | int | str
             The sixth frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -3647,73 +3647,73 @@ class GeometricMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         multiply_by_diff_lim : bool
             Whether to multiply the MTF by the diffraction limit.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scatter_rays : bool
             Whether to scatter rays in the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scan_type : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
             The scan type to use. Can be "+y", "+x", "-y", "-x" for standard systems, or
             "+Elevation", "+Azimuth", "-Elevation", "-Azimuth" for theodolite systems.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove_vignetting : bool
             Whether vignetting is removed in the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field_density : int
             The field density.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_1 : :class:`pint.Quantity` | float | int | str
             The first frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_2 : :class:`pint.Quantity` | float | int | str
             The second frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_3 : :class:`pint.Quantity` | float | int | str
             The third frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_4 : :class:`pint.Quantity` | float | int | str
             The fourth frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_5 : :class:`pint.Quantity` | float | int | str
             The fifth frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         freq_6 : :class:`pint.Quantity` | float | int | str
             The sixth frequency to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -3808,7 +3808,7 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
             Default: None, such that the current value of this setting is used.
 
         multiply_by_diff_lim : bool
-            Whether MTF data will be scaled by diffraction-limited MTF.
+            Whether MTF data is scaled by diffraction-limited MTF.
 
             Default: None, such that the current value of this setting is used.
 
@@ -3818,7 +3818,7 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
             Default: None, such that the current value of this setting is used.
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays is statistically scattered where appropriate.
 
             Default: None, such that the current value of this setting is used.
 
@@ -3829,8 +3829,8 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
             Default: None, such that the current value of this setting is used.
 
         freq : :class:`pint.Quantity` | float | int | str
-            The frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the
+            The frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
@@ -3923,7 +3923,7 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the analysis.
@@ -3934,40 +3934,40 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         multiply_by_diff_lim : bool
-            Whether MTF data will be scaled by diffraction-limited MTF.
+            Whether MTF data is scaled by diffraction-limited MTF.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays is statistically scattered where appropriate.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         delta_focus: :class:`pint.Quantity` | float | int | str
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
-            Default: None, meaning this setting will be not updated.
+            Default: None, meaning this setting is not updated.
 
         freq : :class:`pint.Quantity` | float | int | str
-            The frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
-            Default: None, meaning this setting will be not updated.
+            Default: None, meaning this setting is not updated.
 
         num_of_steps : int | str
             The number of focal planes at which the data is computed. A smooth curve is drawn through the
@@ -3975,7 +3975,7 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
             output, the 101 points at each selected field point are sampled from the smooth spline curve
             based on the "# Steps" calculated data points.
 
-            Default: None, meaning this setting will be not updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -4031,7 +4031,7 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the analysis.
@@ -4042,40 +4042,40 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         multiply_by_diff_lim : bool
-            Whether MTF data will be scaled by diffraction-limited MTF.
+            Whether MTF data is scaled by diffraction-limited MTF.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays is statistically scattered where appropriate.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         delta_focus: :class:`pint.Quantity` | float
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
-            Default: None, meaning this setting will be not updated.
+            Default: None, meaning this setting is not updated.
 
         freq : :class:`pint.Quantity` | float
-            The frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            The frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
-            Default: None, meaning this setting will be not updated.
+            Default: None, meaning this setting is not updated.
 
         num_of_steps : int | str
             The number of focal planes at which the data is computed. A smooth curve is drawn through the
@@ -4083,7 +4083,7 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
             output, the 101 points at each selected field point are sampled from the smooth spline curve
             based on the "# Steps" calculated data points.
 
-            Default: None, meaning this setting will be not updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

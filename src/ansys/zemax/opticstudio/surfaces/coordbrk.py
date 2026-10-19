@@ -251,7 +251,9 @@ class CoordinateBreak(Surface[CoordinateBreakData]):
         self._ztilt.value = value
 
     def sag(self, x: RealFlexTy | str, y: RealFlexTy | str) -> RealQuantityMaybeArrayTy:
-        """Sag of the coordinate break, will always return zero(es).
+        """Sag of the coordinate break.
+
+        This method always returns zero, as the coordinate break does not introduce any sag.
 
         See :meth:`.Surface.sag` for parameter and return object details.
         """

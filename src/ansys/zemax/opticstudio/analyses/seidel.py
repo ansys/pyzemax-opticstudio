@@ -114,7 +114,7 @@ class SeidelCoefficientsAnalysis(Analysis):
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -145,7 +145,7 @@ class SeidelCoefficientsAnalysis(Analysis):
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

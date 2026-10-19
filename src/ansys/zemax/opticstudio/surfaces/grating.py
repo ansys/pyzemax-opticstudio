@@ -187,8 +187,8 @@ class DiffractionGratingSurface(Surface[DiffractionGratingData]):
             This is an "auxiliary" parameter, as there is no underlying cell in the
             LDE corresponding to grating spacing. Instead, :attr:`.Parameter.TheCell` property
             of this parameter is the same as for the :attr:`.DiffractionGratingSurface.frequency`
-            (i.e., the lines per micron cell). The :attr:`.GratingSpacingAuxParameter.value` property will
-            apply the reciprocal to the value of the underlying cell to get / set the spacing from
+            (i.e., the lines per micron cell). The :attr:`.GratingSpacingAuxParameter.value` property
+            applies the reciprocal to the value of the underlying cell to get / set the spacing from
             the density.
 
             In short, this parameter exists as a convenient way for you to work with

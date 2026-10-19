@@ -644,13 +644,13 @@ class SystemFields(PrintableBase):
         """Get a field by its alias, number, or by a unary predicate.
 
         This is an alternative to using the ``[]`` operator, where (like a dict) this method
-        will return ``None`` if `key` is invalid rather than raising an exception.
+        returns ``None`` if `key` is invalid rather than raising an exception.
 
         Parameters
         ----------
         key : str | int | Callable[[:class:`.Field`], bool]
             The alias name, field number, or a unary predicate. If the latter is used, the
-            function call will be equivalent to :meth:`.SystemFields.find`.
+            function call is equivalent to :meth:`.SystemFields.find`.
 
         Returns
         -------

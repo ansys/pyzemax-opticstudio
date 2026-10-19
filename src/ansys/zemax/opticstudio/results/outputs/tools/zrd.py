@@ -667,7 +667,7 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
 
         .. note::
 
-            The group list will be cleared after the data are concatenated.
+            The group list is cleared after the data are concatenated.
 
         Parameters
         ----------
@@ -737,15 +737,15 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
         There are two possible modes of this method:
 
         1. Maximum rays: when `block_size` is specified as an integer, this
-           method will read at most `block_size` rays from the file. If there
-           are less than `block_size` rays remaining then only those rays will
-           be read, and a log message will notify of this.
+           method reads at most `block_size` rays from the file. If there
+           are less than `block_size` rays remaining then only those rays are
+           read, and a log message notifies of this.
 
         2. Approx. maximum bytes: when `block_size` is a :class:`pint.Quantity`
-           with units of memory size, this method will read approximately at
+           with units of memory size, this method reads approximately at
            most `block_size` bytes from the file. This is approximate as there
-           is currently no way of telling how many segments a ray has until we
-           read it, so there may be a slight overflow of this limit.
+           is currently no way of telling how many segments a ray has until it is
+           read, so there may be a slight overflow of this limit.
 
         .. hint::
 
@@ -989,7 +989,7 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
 
         .. warning::
 
-            This will attempt to read *all* the rays into memory at once. If the ZRD file is very
+            This attempts to read *all* the rays into memory at once. If the ZRD file is very
             large then this may fail or result in a degradation in system performance.
 
             Consider using :meth:`.ZRDResultsReader.read` instead for very large files, where you

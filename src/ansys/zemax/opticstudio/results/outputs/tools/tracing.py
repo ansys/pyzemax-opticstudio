@@ -79,7 +79,7 @@ class RaySegmentCommon(BaseFrozenData):
         ----------
         quantity_as_float : bool
             If set to True then any fields which are of type :class:`.Quantity`
-            will be interpreted as having type ``float`` instead of ``object``.
+            is interpreted as having type ``float`` instead of ``object``.
 
             Default: False
 
@@ -458,9 +458,9 @@ class StructuredMultiRayCollection(Generic[T_SegmentArray, T_Segment]):
 
         .. note::
 
-            This method will *copy* the underlying segment data to the new data block. If memory constraints
+            This method copies the underlying segment data to the new data block. If memory constraints
             are a concern, then you can instead use :meth:`.StructuredMultiRayCollection.each_ray_where` to yield
-            each ray via a generator expression; each yielded ray object will then be a view of the underlying
+            each ray via a generator expression; each yielded ray object is then a view of the underlying
             data in this block, instead of a copy.
 
         Parameters

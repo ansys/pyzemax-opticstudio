@@ -81,7 +81,7 @@ class Nsc3DViewExportTool(NscLayoutExportToolBase):
 
         output_file : pathlib.Path | str
             The output file path for the exported 3D view image. Can be an absolute or relative path. If a string
-            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            is provided and is "default" (case-insensitive), the output file is set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
             Default: None, such that the current value of this setting is used.
@@ -224,80 +224,80 @@ class Nsc3DViewExportTool(NscLayoutExportToolBase):
 
         output_file : pathlib.Path | str
             The output file path for the exported cross section image. Can be an absolute or relative path. If a string
-            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            is provided and is "default" (case-insensitive), the output file is set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         xpixels : int
             The number of pixels in the x-direction for the exported image.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ypixels : int
             The number of pixels in the y-direction for the exported image.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         zrd_file : pathlib.Path | str
             The ZRD file to use for the 3D view export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_filter : str
             The setting for the ray filter in the 3D view export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_polarization : bool
             Whether to use polarization in the 3D view export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         fletch_rays : bool
             Whether to fletch rays in the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
             The surface line thickness for the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
             The ray line thickness for the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         color_rays_by : {"fields", "wavelength"}
             The setting for coloring rays by fields or wavelength in the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         split_nsc_rays : bool
             Whether to split non-sequential component rays in the 3D view export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scatter_nsc_rays : bool
             Whether to scatter non-sequential component rays in the 3D view export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         camera_elev : :class:`pint.Quantity` | float | int | str
             The camera elevation angle in degrees for the 3D view export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         camera_azim : :class:`pint.Quantity` | float | int | str
             The camera azimuth angle in degrees for the 3D view export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         camera_roll : :class:`pint.Quantity` | float | int | str
             The camera roll angle in degrees for the 3D view export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -355,80 +355,80 @@ class Nsc3DViewExportTool(NscLayoutExportToolBase):
 
         output_file : pathlib.Path | str
             The output file path for the exported cross section image. Can be an absolute or relative path. If a string
-            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            is provided and is "default" (case-insensitive), the output file is set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         xpixels : int
             The number of pixels in the x-direction for the exported image.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ypixels : int
             The number of pixels in the y-direction for the exported image.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         zrd_file : pathlib.Path | str
             The ZRD file to use for the 3D view export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_filter : str
             The setting for the ray filter in the 3D view export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_polarization : bool
             Whether to use polarization in the 3D view export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         fletch_rays : bool
             Whether to fletch rays in the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
             The surface line thickness for the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
             The ray line thickness for the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         color_rays_by : {"fields", "wavelength"}
             The setting for coloring rays by fields or wavelength in the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         split_nsc_rays : bool
             Whether to split non-sequential component rays in the 3D view export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scatter_nsc_rays : bool
             Whether to scatter non-sequential component rays in the 3D view export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         camera_elev : :class:`pint.Quantity` | float | int | str
             The camera elevation angle in degrees for the 3D view export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         camera_azim : :class:`pint.Quantity` | float | int | str
             The camera azimuth angle in degrees for the 3D view export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         camera_roll : :class:`pint.Quantity` | float | int | str
             The camera roll angle in degrees for the 3D view export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

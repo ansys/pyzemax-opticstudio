@@ -75,11 +75,10 @@ class NscTools(Tools):
         Parameters
         ----------
         opsys : :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -116,11 +115,10 @@ class NscTools(Tools):
         Parameters
         ----------
         opsys : :class:`.NscSystem` | str | None
-            The optical system to run the tool on. If not given then this will default to the primary system as given
-            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
-            :meth:`.ZOS.get_system`.
+            Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            Default: None
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -134,7 +132,7 @@ class NscTools(Tools):
 
         output_file : pathlib.Path | str
             The output file path for the exported 3D view image. Can be an absolute or relative path. If a string
-            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            is provided and is "default" (case-insensitive), the output file is set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
             Default: "default"
@@ -243,11 +241,10 @@ class NscTools(Tools):
         Parameters
         ----------
         opsys : :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -286,11 +283,10 @@ class NscTools(Tools):
         Parameters
         ----------
         opsys : :class:`.NscSystem` | str | None
-            The optical system to run the tool on. If not given then this will default to the primary system as given
-            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
-            :meth:`.ZOS.get_system`.
+            Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            Default: None
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -304,7 +300,7 @@ class NscTools(Tools):
 
         output_file : pathlib.Path | str
             The output file path for the exported shaded model image. Can be an absolute or relative path. If a string
-            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            is provided and is "default" (case-insensitive), the output file is set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
             Default: "default"
@@ -425,11 +421,10 @@ class NscTools(Tools):
         Parameters
         ----------
         opsys : :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -592,11 +587,10 @@ class NscTools(Tools):
         Parameters
         ----------
         opsys : :class:`.NscSystem` | str | None
-            The optical system to run the tool on. If not given then this will default to the primary system as given
-            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
-            :meth:`.ZOS.get_system`.
+            Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            Default: None
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -605,7 +599,7 @@ class NscTools(Tools):
 
         show_progress : bool | "auto"
             Whether to display a progress bar of the NSC Ray Trace progress. If set to "auto",
-            then a progress bar will be displayed if the total number of rays to trace is
+            then a progress bar is displayed if the total number of rays to trace is
             equal to or above the threshold of 1E6 rays, or if ray splitting and / or scattering is enabled.
 
             Default: "auto"
@@ -619,12 +613,12 @@ class NscTools(Tools):
             Optional override for the number of rays to use per source object defined in the system. If given
             as an integer, all sources with launch this many rays. If specified as a mapping (for example as a
             dict) then this is interpreted as the source name to number of rays for each source - any sources
-            left out from the mapping will default to using their currently defined
-            :attr:`.SourceObject.num_analysis_rays`. Including the wildcard, ``"*"``, key in the mapping will
-            result in any sources (excluded from the mapping) taking on the corresponding number of rays instead.
+            left out from the mapping default to using their currently defined
+            :attr:`.SourceObject.num_analysis_rays`. Including the wildcard, ``"*"``, key in the mapping results
+            in any sources (excluded from the mapping) taking on the corresponding number of rays instead.
 
-            Note that if `explicit_rays` is provided, then this argument will default to 0, such that all other
-            sources are switched off by default and only the explicitly provided rays will be traced.
+            Note that if `explicit_rays` is provided, then this argument defaults to 0, such that all other
+            sources are switched off by default and only the explicitly provided rays are traced.
 
             Default: None, such that each source uses its currently defined :attr:`.SourceObject.num_analysis_rays`.
 
@@ -635,7 +629,7 @@ class NscTools(Tools):
 
                 Use of this argument is recommended only for investigating a few specific rays, rather than for
                 tracing a large number of rays. This is because each explicit ray is traced from its own temporary
-                source ray object which is created for the purpose of the ray trace, and so performance will be
+                source ray object which is created for the purpose of the ray trace, and so performance is
                 significantly worse than using the standard source objects defined in the system.
 
                 If you need to trace a regular pattern of rays, you can add a :class:`.SourceRayObject` to the system
@@ -645,7 +639,7 @@ class NscTools(Tools):
 
         generate_sequences : bool | "auto-grouped"
             Whether to automatically run the sequence generator tool after ray tracing to generate sequences based on
-            the ray trace results. If set to "auto-grouped", then generated sequences will be automatically grouped.
+            the ray trace results. If set to "auto-grouped", then generated sequences are automatically grouped.
 
             Default: False
 
@@ -655,7 +649,7 @@ class NscTools(Tools):
             Default: "auto", such that it is set using ``os.cpu_count()``.
 
         use_pol : bool
-            Whether to enable polarization calculations. This will automatically be set
+            Whether to enable polarization calculations. This is automatically set
             to True if `split_rays` is switched on.
 
             Default: False
@@ -666,20 +660,20 @@ class NscTools(Tools):
             Default: True
 
         split_rays : bool
-            Whether rays will split according to the interface properties.
+            Whether rays are split according to the interface properties.
 
             Default: False
 
         scatter_rays : bool
-            Whether rays will scatter according to the scatter properties of the interface.
+            Whether rays are scattered according to the scatter properties of the interface.
 
             Default: False
 
         rayfile : str | bool | :class:`.ZRDFileOption` | :class:`.SourceFileOption`
             Optional filename to which to save rays. This can be of a few different types as shown in the signature
-            above. If set to ``False``, then saving rays will be switched off. If set to ``True`` then rays will be
+            above. If set to ``False``, then saving rays is switched off. If set to ``True`` then rays are
             saved to a ZRD file with name equivalent to the lens file, by default; note that this is equivalent to
-            setting this arg to a default-constructed :class:`.ZRDFileOption` instance.
+            setting this argument to a default-constructed :class:`.ZRDFileOption` instance.
 
             If you need to change the ZRD format type of the generated ZRD file (if saving to a ZRD), use the
             :class:`.ZRDFileOption` as that class has a ``format_type`` field for this purpose.
@@ -693,8 +687,8 @@ class NscTools(Tools):
             Default: False
 
         ray_filter : str
-            Optional filter to apply to ray trees when saving rays. This gets applied to each ray tree traced, and
-            then only if the tree passes the given filter will it get saved to the :attr:`NscRayTraceTool.rayfile`.
+            Optional filter to apply to ray trees when saving rays. This gets applied to each ray tree traced, only
+            saving the tree to the rayfile if it passes the filter.
 
             Default: None
 
@@ -783,11 +777,10 @@ class NscTools(Tools):
         Parameters
         ----------
         opsys : :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -819,11 +812,10 @@ class NscTools(Tools):
         Parameters
         ----------
         opsys : :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         mode : {"straight-through-paths", "via-ray-database"}
             The mode for the sequence generator tool to open, which determines the method by which sequences are
@@ -912,11 +904,10 @@ class NscTools(Tools):
         Parameters
         ----------
         opsys : :class:`.NscSystem` | str | None
-            The optical system to run the tool on. If not given then this will default to the primary system as given
-            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
-            :meth:`.ZOS.get_system`.
+            Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            Default: None
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -946,10 +937,10 @@ class NscTools(Tools):
 
         add_to_group : str | None
             The name of an existing group to add generated sequences to. If the specified group does not
-            exist, a new group with the specified name will be created and the generated sequences will be
+            exist, a new group with the specified name is created and the generated sequences are
             added to it.
 
-            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting will be ignored.
+            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting is ignored.
 
             Default: None
 
@@ -1006,8 +997,10 @@ class NscTools(Tools):
         Parameters
         ----------
         opsys : :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will default to the primary system as
-            given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
+
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1036,11 +1029,10 @@ class NscTools(Tools):
         Parameters
         ----------
         opsys : :class:`.NscSystem` | str | None
-            The optical system to run the tool on. If not given then this will default to the primary system as given
-            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
-            :meth:`.ZOS.get_system`.
+            Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            Default: None
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -1070,7 +1062,7 @@ class NscTools(Tools):
 
         snap_to_sequence : :class:`.NscSequence` | str | int | None
             Which sequence within the selected group (if a group is selected) to snap the detector rotation to. If a
-            single sequence is selected, then this will automatically snap to that sequence.
+            single sequence is selected, then this automatically snaps to that sequence.
 
             Default: None, such that the tool automatically selects the appropriate sequence within the group.
 
@@ -1099,7 +1091,7 @@ class NscTools(Tools):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: "all", indicating all wavelengths will be used.
+            Default: "all", indicating all wavelengths are used.
 
         sampling : int | str
             The sampling to use for the quick focus.
@@ -1181,7 +1173,7 @@ class NscSystemTools(SystemTools[NscSystem]):
 
         output_file : pathlib.Path | str
             The output file path for the exported 3D view image. Can be an absolute or relative path. If a string
-            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            is provided and is "default" (case-insensitive), the output file is set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
             Default: "default"
@@ -1332,7 +1324,7 @@ class NscSystemTools(SystemTools[NscSystem]):
 
         output_file : pathlib.Path | str
             The output file path for the exported shaded model image. Can be an absolute or relative path. If a string
-            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            is provided and is "default" (case-insensitive), the output file is set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
             Default: "default"
@@ -1602,7 +1594,7 @@ class NscSystemTools(SystemTools[NscSystem]):
 
         show_progress : bool | "auto"
             Whether to display a progress bar of the NSC Ray Trace progress. If set to "auto",
-            then a progress bar will be displayed if the total number of rays to trace is
+            then a progress bar is displayed if the total number of rays to trace is
             equal to or above the threshold of 1E6 rays, or if ray splitting and / or scattering is enabled.
 
             Default: "auto"
@@ -1616,12 +1608,12 @@ class NscSystemTools(SystemTools[NscSystem]):
             Optional override for the number of rays to use per source object defined in the system. If given
             as an integer, all sources with launch this many rays. If specified as a mapping (for example as a
             dict) then this is interpreted as the source name to number of rays for each source - any sources
-            left out from the mapping will default to using their currently defined
-            :attr:`.SourceObject.num_analysis_rays`. Including the wildcard, ``"*"``, key in the mapping will
-            result in any sources (excluded from the mapping) taking on the corresponding number of rays instead.
+            left out from the mapping default to using their currently defined
+            :attr:`.SourceObject.num_analysis_rays`. Including the wildcard, ``"*"``, key in the mapping results
+            in any sources (excluded from the mapping) taking on the corresponding number of rays instead.
 
-            Note that if `explicit_rays` is provided, then this argument will default to 0, such that all other
-            sources are switched off by default and only the explicitly provided rays will be traced.
+            Note that if `explicit_rays` is provided, then this argument defaults to 0, such that all other
+            sources are switched off by default and only the explicitly provided rays are traced.
 
             Default: None, such that each source uses its currently defined :attr:`.SourceObject.num_analysis_rays`.
 
@@ -1632,7 +1624,7 @@ class NscSystemTools(SystemTools[NscSystem]):
 
                 Use of this argument is recommended only for investigating a few specific rays, rather than for
                 tracing a large number of rays. This is because each explicit ray is traced from its own temporary
-                source ray object which is created for the purpose of the ray trace, and so performance will be
+                source ray object which is created for the purpose of the ray trace, and so performance is
                 significantly worse than using the standard source objects defined in the system.
 
                 If you need to trace a regular pattern of rays, you can add a :class:`.SourceRayObject` to the system
@@ -1642,7 +1634,7 @@ class NscSystemTools(SystemTools[NscSystem]):
 
         generate_sequences : bool | "auto-grouped"
             Whether to automatically run the sequence generator tool after ray tracing to generate sequences based on
-            the ray trace results. If set to "auto-grouped", then generated sequences will be automatically grouped.
+            the ray trace results. If set to "auto-grouped", then generated sequences are automatically grouped.
 
             Default: False
 
@@ -1652,7 +1644,7 @@ class NscSystemTools(SystemTools[NscSystem]):
             Default: "auto", such that it is set using ``os.cpu_count()``.
 
         use_pol : bool
-            Whether to enable polarization calculations. This will automatically be set
+            Whether to enable polarization calculations. This is automatically set
             to True if `split_rays` is switched on.
 
             Default: False
@@ -1663,20 +1655,20 @@ class NscSystemTools(SystemTools[NscSystem]):
             Default: True
 
         split_rays : bool
-            Whether rays will split according to the interface properties.
+            Whether rays are split according to the interface properties.
 
             Default: False
 
         scatter_rays : bool
-            Whether rays will scatter according to the scatter properties of the interface.
+            Whether rays are scattered according to the scatter properties of the interface.
 
             Default: False
 
         rayfile : str | bool | :class:`.ZRDFileOption` | :class:`.SourceFileOption`
             Optional filename to which to save rays. This can be of a few different types as shown in the signature
-            above. If set to ``False``, then saving rays will be switched off. If set to ``True`` then rays will be
+            above. If set to ``False``, then saving rays is switched off. If set to ``True`` then rays are
             saved to a ZRD file with name equivalent to the lens file, by default; note that this is equivalent to
-            setting this arg to a default-constructed :class:`.ZRDFileOption` instance.
+            setting this argument to a default-constructed :class:`.ZRDFileOption` instance.
 
             If you need to change the ZRD format type of the generated ZRD file (if saving to a ZRD), use the
             :class:`.ZRDFileOption` as that class has a ``format_type`` field for this purpose.
@@ -1690,8 +1682,8 @@ class NscSystemTools(SystemTools[NscSystem]):
             Default: False
 
         ray_filter : str
-            Optional filter to apply to ray trees when saving rays. This gets applied to each ray tree traced, and
-            then only if the tree passes the given filter will it get saved to the :attr:`NscRayTraceTool.rayfile`.
+            Optional filter to apply to ray trees when saving rays. This gets applied to each ray tree traced, only
+            saving the tree to the rayfile if it passes the filter.
 
             Default: None
 
@@ -1847,10 +1839,10 @@ class NscSystemTools(SystemTools[NscSystem]):
 
         add_to_group : str | None
             The name of an existing group to add generated sequences to. If the specified group does not
-            exist, a new group with the specified name will be created and the generated sequences will be
+            exist, a new group with the specified name is created and the generated sequences are
             added to it.
 
-            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting will be ignored.
+            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting is ignored.
 
             Default: None
 
@@ -1931,7 +1923,7 @@ class NscSystemTools(SystemTools[NscSystem]):
 
         snap_to_sequence : :class:`.NscSequence` | str | int | None
             Which sequence within the selected group (if a group is selected) to snap the detector rotation to. If a
-            single sequence is selected, then this will automatically snap to that sequence.
+            single sequence is selected, then this automatically snaps to that sequence.
 
             Default: None, such that the tool automatically selects the appropriate sequence within the group.
 
@@ -1960,7 +1952,7 @@ class NscSystemTools(SystemTools[NscSystem]):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: "all", indicating all wavelengths will be used.
+            Default: "all", indicating all wavelengths are used.
 
         sampling : int | str
             The sampling to use for the quick focus.

@@ -71,10 +71,10 @@ def cycle_param(
 
     The given `param` is set to each value in `values` in-turn, with the unary function `func`
     being called on each iteration. This must be a function which takes a single argument (see
-    parameters block below for the type this should be) - this argument will be the value of
+    parameters block below for the type this should be) - this argument is the value of
     the parameter at each step.
 
-    The initial value for `param` will be restored on completion, including if an exception
+    The initial value for `param` is restored on completion, including if an exception
     is thrown during the scan.
 
     Parameters
@@ -173,10 +173,10 @@ def cycle_param_analysis(
         This function is more intended for parameters such as :class:`.MaterialParameter`,
         whereby you can then cycle through a sequence of materials.
 
-    At each step, the ``run`` method of the given `analysis` object will be called (with optional
+    At each step, the ``run`` method of the given `analysis` object is called (with optional
     keyword arguments forwarded to this method call).
 
-    The initial value for `param` will be restored on completion, including if an exception
+    The initial value for `param` is restored on completion, including if an exception
     is thrown during the scan.
 
     Parameters
@@ -342,10 +342,10 @@ def scan_param(
     The given `param` is varied from ``[a, b]``, in `num` steps.
 
     At each step, the unary function `func` is called. This must be a function which takes a single
-    :class:`pint.Quantity` as an argument - this quantity will be the value of the parameter at each
+    :class:`pint.Quantity` as an argument - this quantity is the value of the parameter at each
     step.
 
-    The initial value for `param` will be restored on completion, including if an exception is thrown
+    The initial value for `param` is restored on completion, including if an exception is thrown
     during the scan.
 
     Parameters
@@ -489,10 +489,10 @@ def scan_param_analysis(
 
     The given `param` is varied from ``[a, b]``, in `num` steps.
 
-    At each step, the ``run`` method of the given `analysis` object will be called (with optional
+    At each step, the ``run`` method of the given `analysis` object is called (with optional
     keyword arguments forwarded to this method call).
 
-    The initial value for `param` will be restored on completion, including if an exception is thrown
+    The initial value for `param` is restored on completion, including if an exception is thrown
     during the scan.
 
     Parameters
@@ -569,14 +569,14 @@ def scan_param_delta(
     """Scan the specified parameter, deviated from its current value, calling `func` at each step.
 
     The given `param` is varied from ``[x - a, x + b]``, in `num` steps, where ``x`` is the current
-    value of `param`. If `b` is not specified this will be automatically set to `a`, such that a
+    value of `param`. If `b` is not specified this is automatically set to `a`, such that a
     symmetric scan around ``x`` is performed.
 
     At each step, the unary function `func` is called. This must be a function which takes a single
-    :class:`pint.Quantity` as an argument - this quantity will be the value of the parameter at each
+    :class:`pint.Quantity` as an argument - this quantity is the value of the parameter at each
     step.
 
-    The initial value for `param` will be restored on completion, including if an exception is thrown
+    The initial value for `param` is restored on completion, including if an exception is thrown
     during the scan.
 
     Parameters
@@ -592,7 +592,7 @@ def scan_param_delta(
 
     b : :class:`pint.Quantity` | float | int | str | None
         Optional value added to the initial `param` value to give the maximum scan value. If not
-        given this will default to `a`, such that a symmetric scan is performed.
+        given this defaults to `a`, such that a symmetric scan is performed.
 
         Default: None, such that a symmetric scan (``[x - a, x + a]``) is performed.
 
@@ -663,13 +663,13 @@ def scan_param_delta_analysis(
     """Scan the specified parameter, deviated, calling :meth:`.Analysis.run` on `analysis` at each step.
 
     The given `param` is varied from ``[x - a, x + b]``, in `num` steps, where ``x`` is the current
-    value of `param`. If `b` is not specified this will be automatically set to `a`, such that a
+    value of `param`. If `b` is not specified this is automatically set to `a`, such that a
     symmetric scan around ``x`` is performed.
 
-    At each step, the ``run`` method of the given `analysis` object will be called (with optional
+    At each step, the ``run`` method of the given `analysis` object is called (with optional
     keyword arguments forwarded to this method call).
 
-    The initial value for `param` will be restored on completion, including if an exception is thrown
+    The initial value for `param` is restored on completion, including if an exception is thrown
     during the scan.
 
     Parameters
@@ -685,7 +685,7 @@ def scan_param_delta_analysis(
 
     b : :class:`pint.Quantity` | float | int | str | None
         Optional value added to the initial `param` value to give the maximum scan value. If not
-        given this will default to `a`, such that a symmetric scan is performed.
+        given this defaults to `a`, such that a symmetric scan is performed.
 
         Default: None, such that a symmetric scan (``[x - a, x + a]``) is performed.
 

@@ -119,7 +119,7 @@ class SourceFileOption:
 
             This can be given as:
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
-                - a string representing the object name (for example, "Front Lens"), this will be resolved
+                - a string representing the object name (for example, "Front Lens"), this is resolved
                   via :attr:`.ZOS.primary_system` lookup
                 - an integer object number (1-based indexing)
         """
@@ -192,7 +192,7 @@ class ExplicitNscRays:
     """Wavelength number (corresponding to the :class:`.SystemWavelengths`) of each ray.
 
     Values of zero result in randomized wavelength selection from the system wavelengths. Any negative
-    values will translate to the :attr:`.SystemWavelengths.primary` wavelength of the system.
+    values translate to the :attr:`.SystemWavelengths.primary` wavelength of the system.
     """
     power: RealArrayQuantityTy
     """Power of each ray."""

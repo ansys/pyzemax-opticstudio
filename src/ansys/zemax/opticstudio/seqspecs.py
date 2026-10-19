@@ -82,11 +82,11 @@ class BaseCementedLensElementSpec(BaseFrozenData):
 
         inner_materials : tuple[str, ...] | str
             The materials for the inner surfaces between the specified surfaces. If a single
-            string is provided, it will be applied to all inner surfaces.
+            string is provided, it is applied to all inner surfaces.
 
         inner_thicknesses : tuple[pint.Quantity | float | int | str, ...] | pint.Quantity | float | int | str
             The thicknesses of the inner surfaces between the specified surfaces. If a single
-            value is provided, it will be applied to all inner surfaces.
+            value is provided, it is applied to all inner surfaces.
 
         stop_surface : int | None, optional
             The index of the stop surface, if any.

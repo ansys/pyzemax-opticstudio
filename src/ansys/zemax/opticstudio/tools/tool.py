@@ -311,7 +311,7 @@ class Tool(Task):
     def run(self, name: str | None = None, *, show_progress: bool = False, **kwargs):
         """Execute the tool, and wait for completion, using settings specified via keyword arguments.
 
-        Any settings specified here will be reset to their values prior to this method call on
+        Any settings specified here are reset to their values prior to this method call on
         completion. To keep setting values, use the :meth:`.Tool.settings` method, or the
         corresponding properties of the tool class you instantiated.
 

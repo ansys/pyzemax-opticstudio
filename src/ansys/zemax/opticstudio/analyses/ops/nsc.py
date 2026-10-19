@@ -51,11 +51,10 @@ class NscAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -80,11 +79,10 @@ class NscAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -100,7 +98,7 @@ class NscAnalyses(Analyses):
                 - an integer object number (1-based indexing)
                 - the string "auto" to let the analysis automatically select the appropriate detector
 
-            Default: "auto", such that the analysis will automatically select the appropriate detector.
+            Default: "auto", such that the analysis automatically selects the appropriate detector.
 
         zrd_file : str | pathlib.Path | None
             ZRD ray database file to use.
@@ -138,11 +136,10 @@ class NscAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -174,11 +171,10 @@ class NscAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -193,7 +189,7 @@ class NscAnalyses(Analyses):
                 - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
                 - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
 
-            Default: "auto", such that the analysis will automatically select a suitable face.
+            Default: "auto", such that the analysis automatically selects a suitable face.
 
         group : :class:`.NscSequenceGroup` | str | int | {"all"}
             The sequence group to use for the analysis.
@@ -203,9 +199,9 @@ class NscAnalyses(Analyses):
                 - a string representing the group name (for example, "Direct")
                 - an integer group number (1-based indexing)
 
-            If specified as "all" then all sequences in the system will be used, regardless of their group membership.
+            If specified as "all" then all sequences in the system are used, regardless of their group membership.
 
-            Default: 1, such that the first sequence group (which will typically be the group with the highest
+            Default: 1, such that the first sequence group (which is typically the group with the highest
             average flux if automatic grouping was applied) in the system is used.
 
         sequence : :class:`.NscSequence` | str | int | {"all"}
@@ -261,7 +257,7 @@ class NscAnalyses(Analyses):
 
         split_rays : bool | {"auto"}
             Whether to split rays for the analysis. If "auto" is specified, then splitting
-            will be automatically enabled if the selected sequence(s) requires splitting.
+            is automatically enabled if the selected sequence(s) requires splitting.
 
             Default: "auto"
 
@@ -292,12 +288,11 @@ class NscAnalyses(Analyses):
 
         Parameters
         ----------
-        opsys : :class:`.NscSystem`
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+        opsys : :class:`.NscSystem` | str
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -333,11 +328,10 @@ class NscAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -376,9 +370,9 @@ class NscAnalyses(Analyses):
 
             .. hint::
 
-                When a string is given, the face will be looked-up on the object using a regular expression search
+                When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` will match this face.
+                `face="front"` matches this face.
 
             Default: None
 
@@ -388,30 +382,30 @@ class NscAnalyses(Analyses):
             Default: "129x129"
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value will be converted to lens units.
+            Offset to apply to all sag data values. Given value is converted to lens units.
 
             Default: 0.0
 
         width : :class:`pint.Quantity` | float | int | str
-            Width of the sampling grid. This will typically be determined automatically from the selected object face.
-            Given value will be converted to lens units.
+            Width of the sampling grid. This is typically determined automatically from the selected object face.
+            Given value is converted to lens units.
 
             Default: 0.0
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to degrees.
+            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to degrees.
 
             Default: 0.0
 
         xdec : :class:`pint.Quantity` | float | int | str
-            Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value will be converted to lens units.
+            Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
+            selected object face. Given value is converted to lens units.
 
             Default: 0.0
 
         ydec : :class:`pint.Quantity` | float | int | str
-            Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value will be converted to lens units.
+            Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
+            selected object face. Given value is converted to lens units.
 
             Default: 0.0
 
@@ -483,9 +477,11 @@ class NscAnalyses(Analyses):
 
         Parameters
         ----------
-        opsys : :class:`.NscSystem`
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+        opsys : :class:`.NscSystem` | str
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
+
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -522,11 +518,10 @@ class NscAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -565,9 +560,9 @@ class NscAnalyses(Analyses):
 
             .. hint::
 
-                When a string is given, the face will be looked-up on the object using a regular expression search
+                When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` will match this face.
+                `face="front"` matches this face.
 
             Default: None
 
@@ -582,30 +577,30 @@ class NscAnalyses(Analyses):
             Default: "x"
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value will be converted to lens units.
+            Offset to apply to all sag data values. Given value is converted to lens units.
 
             Default: 0.0
 
         width : :class:`pint.Quantity` | float | int | str
-            Width of the sampling grid. This will typically be determined automatically from the selected object face.
-            Given value will be converted to lens units.
+            Width of the sampling grid. This is typically determined automatically from the selected object face.
+            Given value is converted to lens units.
 
             Default: 0.0
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to degrees.
+            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to degrees.
 
             Default: 0.0
 
         xdec : :class:`pint.Quantity` | float | int | str
-            Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value will be converted to lens units.
+            Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
+            selected object face. Given value is converted to lens units.
 
             Default: 0.0
 
         ydec : :class:`pint.Quantity` | float | int | str
-            Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value will be converted to lens units.
+            Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
+            selected object face. Given value is converted to lens units.
 
             Default: 0.0
 
@@ -723,7 +718,7 @@ class NscSystemAnalyses(SystemAnalyses):
                 - an integer object number (1-based indexing)
                 - the string "auto" to let the analysis automatically select the appropriate detector
 
-            Default: "auto", such that the analysis will automatically select the appropriate detector.
+            Default: "auto", such that the analysis automatically selects the appropriate detector.
 
         zrd_file : str | pathlib.Path | None
             ZRD ray database file to use.
@@ -797,7 +792,7 @@ class NscSystemAnalyses(SystemAnalyses):
                 - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
                 - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
 
-            Default: "auto", such that the analysis will automatically select a suitable face.
+            Default: "auto", such that the analysis automatically selects a suitable face.
 
         group : :class:`.NscSequenceGroup` | str | int | {"all"}
             The sequence group to use for the analysis.
@@ -807,9 +802,9 @@ class NscSystemAnalyses(SystemAnalyses):
                 - a string representing the group name (for example, "Direct")
                 - an integer group number (1-based indexing)
 
-            If specified as "all" then all sequences in the system will be used, regardless of their group membership.
+            If specified as "all" then all sequences in the system are used, regardless of their group membership.
 
-            Default: 1, such that the first sequence group (which will typically be the group with the highest
+            Default: 1, such that the first sequence group (which is typically the group with the highest
             average flux if automatic grouping was applied) in the system is used.
 
         sequence : :class:`.NscSequence` | str | int | {"all"}
@@ -865,7 +860,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
         split_rays : bool | {"auto"}
             Whether to split rays for the analysis. If "auto" is specified, then splitting
-            will be automatically enabled if the selected sequence(s) requires splitting.
+            is automatically enabled if the selected sequence(s) requires splitting.
 
             Default: "auto"
 
@@ -961,9 +956,9 @@ class NscSystemAnalyses(SystemAnalyses):
 
             .. hint::
 
-                When a string is given, the face will be looked-up on the object using a regular expression search
+                When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` will match this face.
+                `face="front"` matches this face.
 
             Default: None
 
@@ -973,30 +968,30 @@ class NscSystemAnalyses(SystemAnalyses):
             Default: "129x129"
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value will be converted to lens units.
+            Offset to apply to all sag data values. Given value is converted to lens units.
 
             Default: 0.0
 
         width : :class:`pint.Quantity` | float | int | str
-            Width of the sampling grid. This will typically be determined automatically from the selected object face.
-            Given value will be converted to lens units.
+            Width of the sampling grid. This is typically determined automatically from the selected object face.
+            Given value is converted to lens units.
 
             Default: 0.0
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to degrees.
+            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to degrees.
 
             Default: 0.0
 
         xdec : :class:`pint.Quantity` | float | int | str
-            Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value will be converted to lens units.
+            Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
+            selected object face. Given value is converted to lens units.
 
             Default: 0.0
 
         ydec : :class:`pint.Quantity` | float | int | str
-            Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value will be converted to lens units.
+            Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
+            selected object face. Given value is converted to lens units.
 
             Default: 0.0
 
@@ -1134,9 +1129,9 @@ class NscSystemAnalyses(SystemAnalyses):
 
             .. hint::
 
-                When a string is given, the face will be looked-up on the object using a regular expression search
+                When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` will match this face.
+                `face="front"` matches this face.
 
             Default: None
 
@@ -1151,30 +1146,30 @@ class NscSystemAnalyses(SystemAnalyses):
             Default: "x"
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value will be converted to lens units.
+            Offset to apply to all sag data values. Given value is converted to lens units.
 
             Default: 0.0
 
         width : :class:`pint.Quantity` | float | int | str
-            Width of the sampling grid. This will typically be determined automatically from the selected object face.
-            Given value will be converted to lens units.
+            Width of the sampling grid. This is typically determined automatically from the selected object face.
+            Given value is converted to lens units.
 
             Default: 0.0
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to degrees.
+            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to degrees.
 
             Default: 0.0
 
         xdec : :class:`pint.Quantity` | float | int | str
-            Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value will be converted to lens units.
+            Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
+            selected object face. Given value is converted to lens units.
 
             Default: 0.0
 
         ydec : :class:`pint.Quantity` | float | int | str
-            Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value will be converted to lens units.
+            Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
+            selected object face. Given value is converted to lens units.
 
             Default: 0.0
 

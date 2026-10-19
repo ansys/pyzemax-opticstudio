@@ -187,7 +187,7 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
 
     @property
     def scatter_rays(self) -> bool:
-        """Whether rays will be statistically scattered where appropriate."""
+        """Whether rays are statistically scattered where appropriate."""
         return self.settings_view.scatter_rays
 
     @scatter_rays.setter
@@ -278,7 +278,7 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
             Default: None, such that the current value of this setting is used.
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays are statistically scattered where appropriate.
 
             Default: None, such that the current value of this setting is used.
 
@@ -407,7 +407,7 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field : :class:`.Field` | str | int | {"all"}
             The field to use for the analysis.
@@ -418,7 +418,7 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the analysis.
@@ -429,37 +429,37 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_density : int
             Density / sampling of the ray grid.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         pattern : {"square", "hexapolar", "dithered"}
             The pattern of rays as they appear in a pupil plane.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         refer_to : {"chief", "centroid", "middle", "vertex"}
             The reference point for the calculations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_direction_cosines : bool
             Whether to compute ray direction cosines instead of spatial coordinates.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays are statistically scattered where appropriate.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -514,7 +514,7 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field : :class:`.Field` | str | int | {"all"}
             The field to use for the analysis.
@@ -525,7 +525,7 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the analysis.
@@ -536,37 +536,37 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_density : int
             Density / sampling of the ray grid.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         pattern : {"square", "hexapolar", "dithered"}
             The pattern of rays as they appear in a pupil plane.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         refer_to : {"chief", "centroid", "middle", "vertex"}
             The reference point for the calculations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_direction_cosines : bool
             Whether to compute ray direction cosines instead of spatial coordinates.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays are statistically scattered where appropriate.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
         """
         with super().temp_settings(
             lock=lock,

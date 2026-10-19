@@ -197,7 +197,7 @@ class ParaxialSurface(Surface[ParaxialData]):
                 logdetail(
                     logger,
                     "Set OPD Mode of %s to %d: computation will assume that the lens is used at infinite conjugates "
-                    "regardless of the actual conjugates. This option will return incorrect results if the incoming "
+                    "regardless of the actual conjugates. This option returns incorrect results if the incoming "
                     "beam is not reasonably collimated.",
                     self.name,
                     value.value,

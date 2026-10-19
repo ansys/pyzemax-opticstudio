@@ -26,7 +26,7 @@ from .units import get_lens_units, lens_quantity, to_quantity
 def curv_from_radius(radius: ConvertableToRealScalarQuantityTy | str, opsys=None) -> RealQuantityTy:
     """Compute the curvature from a radius value.
 
-    This will return an infinite-valued quantity if `radius` is zero.
+    This returns an infinite-valued quantity if `radius` is zero.
 
     Parameters
     ----------
@@ -34,8 +34,9 @@ def curv_from_radius(radius: ConvertableToRealScalarQuantityTy | str, opsys=None
         The radius value to compute the curvature from.
 
     opsys : :class:`.SeqSystem` | :class:`.NscSystem`
-        The optical system to open the analysis on. If not given then this will default
-        to the primary system as given by :attr:`.ZOS.primary_system`.
+        Optical system to use for retrieving lens units.
+
+        Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
     Returns
     -------
@@ -49,7 +50,7 @@ def curv_from_radius(radius: ConvertableToRealScalarQuantityTy | str, opsys=None
 def radius_from_curv(curv: ConvertableToRealScalarQuantityTy | str, opsys=None) -> RealQuantityTy:
     """Compute the radius from a curvature value.
 
-    This will return an infinite-valued quantity if `curv` is zero.
+    This returns an infinite-valued quantity if `curv` is zero.
 
     Parameters
     ----------
@@ -57,8 +58,9 @@ def radius_from_curv(curv: ConvertableToRealScalarQuantityTy | str, opsys=None) 
         The curvature value to compute the radius from.
 
     opsys : :class:`.SeqSystem` | :class:`.NscSystem`
-        The optical system to open the analysis on. If not given then this will default
-        to the primary system as given by :attr:`.ZOS.primary_system`.
+        Optical system to use for retrieving lens units.
+
+        Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
     Returns
     -------

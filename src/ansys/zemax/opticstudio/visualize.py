@@ -62,7 +62,7 @@ def draw_design_files(
 
     .. note::
 
-        This function will typically be much slower than :func:`static_draw_design_files`, as it will render
+        This function is typically much slower than :func:`static_draw_design_files`, as it renders
         the full 3D layout of each design using PyVista - providing fully interactive 3D visualizations at the
         cost of performance. If you only need quick static images of the designs, consider using
         :func:`static_draw_design_files` instead.
@@ -78,7 +78,7 @@ def draw_design_files(
         Default: "*.zmx"
 
     max_designs : int | None
-        The maximum number of designs to draw. If None, all matching designs will be drawn.
+        The maximum number of designs to draw. If None, all matching designs are drawn.
 
         If this argument is not provided, or is set to a large number, and the directory contains a large number of
         design files, then this function may take a long time to complete, and may consume a large amount of memory.
@@ -202,7 +202,7 @@ def static_draw_design_files(
 
     .. note::
 
-        This function will typically be much faster than :func:`draw_design_files`, as it will render static images
+        This function is typically much faster than :func:`draw_design_files`, as it renders static images
         of each design using Matplotlib - providing quick visualizations at the cost of interactivity. If you need
         fully interactive 3D visualizations of the designs, consider using :func:`draw_design_files` instead.
 
@@ -214,8 +214,8 @@ def static_draw_design_files(
     mode : {"cross-section", "3d layout", "shaded model"}
         The mode in which to export the design file images.
 
-        Note that if "cross-section" is specified, and any design files are non-sequential, the function will
-        automatically switch to "3d layout" mode for those designs, as cross-section images are not supported for
+        Note that if "cross-section" is specified, and any design files are non-sequential, the function
+        automatically switches to "3d layout" mode for those designs, as cross-section images are not supported for
         non-sequential systems.
 
     file_pattern : str
@@ -224,7 +224,7 @@ def static_draw_design_files(
         Default: "*.zmx"
 
     max_designs : int | None
-        The maximum number of designs to draw. If None, all matching designs will be drawn.
+        The maximum number of designs to draw. If None, all matching designs are drawn.
 
         Default: None
 

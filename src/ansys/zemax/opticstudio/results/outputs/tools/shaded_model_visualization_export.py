@@ -239,7 +239,7 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
         Parameters
         ----------
         plotter : :class:`pyvista.Plotter`, optional
-            The plotter instance to use for visualization. If None, a new plotter will be created.
+            The plotter instance to use for visualization. If None, a new plotter is created.
 
             Default: None
 

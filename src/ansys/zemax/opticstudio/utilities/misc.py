@@ -168,7 +168,7 @@ def get_key(d: dict, value: Any | Callable[[Any], bool], default=None):
     """Retrieve the key of a dict corresponding to a `value`.
 
     The `value` can also be a unary predicate, taking in the value type and returning
-    a bool. In any case, this function will return the first key for which `value`
+    a bool. In any case, this function returns the first key for which `value`
     matches an entry in ``d.values()``; or `default` if there are no matches.
 
     Parameters

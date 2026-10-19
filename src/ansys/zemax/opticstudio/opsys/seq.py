@@ -938,7 +938,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         """Append a new surface at the end of the optical system.
 
         If neither `surf_type` nor `data` are specified, then the surface type of the added
-        surface will default to a :class:`.Standard` surface.
+        surface defaults to a :class:`.Standard` surface.
 
         Parameters
         ----------
@@ -946,10 +946,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Optional type of surface to add. Use this alongside the relevant `kwargs` to
             add a specific surface.
 
-            Default: None, which will result in a :class:`.Standard` surface being added if `data` is also None.
+            Default: None, which results in a :class:`.Standard` surface being added if `data` is also None.
 
         data : :class:`.SurfaceData` | None
-            Optional surface specific data. Specifying this will change the added surface
+            Optional surface specific data. Specifying this changes the added surface
             type to correspond to the type associated with the surface data. This is an
             alternative to giving `surf_type` and `kwargs`.
 
@@ -1142,7 +1142,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         coating_name : str | None
             The name of the coating to apply. Must be one of the coatings returned by
             :attr:`.available_coatings`. If ``None`` or empty string is given, then any
-            existing coatings will be removed.
+            existing coatings are removed.
 
         Returns
         -------
@@ -1579,7 +1579,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         """Insert a new surface at the specified index of the optical system.
 
         If neither `surf_type` nor `data` are specified, then the surface type of the inserted
-        surface will default to a :class:`.Standard` surface.
+        surface defaults to a :class:`.Standard` surface.
 
         Parameters
         ----------
@@ -1590,10 +1590,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Optional type of surface to add. Use this alongside the relevant `kwargs` to
             add a specific surface.
 
-            Default: None, which will result in a :class:`.Standard` surface being added if `data` is also None.
+            Default: None, which results in a :class:`.Standard` surface being added if `data` is also None.
 
         data : :class:`.SurfaceData` | None
-            Optional surface specific data. Specifying this will change the inserted surface
+            Optional surface specific data. Specifying this changes the inserted surface
             type to correspond to the type associated with the surface data.
 
             Default: None
@@ -1800,7 +1800,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Valid value types include:
                 - :class:`.SurfaceData`: inserts a single surface.
                 - Subclass of :class:`.BaseCementedLensElementSpec`: inserts a multi-surface lens element.
-                - :class:`.FlatStopElement`: inserts a flat standard surface which will be set as the stop.
+                - :class:`.FlatStopElement`: inserts a flat standard surface which is set as the stop.
                 - :class:`.GapSpec`: updates the thickness of the previously existing or newly created surface.
                 - :class:`pint.Quantity` | float | int | str: interpreted as a gap thickness and updates the
                   previously existing or newly created surface.
@@ -1824,7 +1824,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Valid value types include:
                 - :class:`.SurfaceData`: inserts a single surface.
                 - Subclass of :class:`.BaseCementedLensElementSpec`: inserts a multi-surface lens element.
-                - :class:`.FlatStopElement`: inserts a flat standard surface which will be set as the stop.
+                - :class:`.FlatStopElement`: inserts a flat standard surface which is set as the stop.
                 - :class:`.GapSpec`: updates the thickness of the previously existing or newly created surface.
                 - :class:`pint.Quantity` | float | int | str: interpreted as a gap thickness and updates the
                   previously existing or newly created surface.
@@ -1892,9 +1892,9 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         .. note::
 
-            This method will remove all surfaces between the Object and Image surfaces before
-            constructing the new stack, effectively replacing the existing optical system. The
-            Object and Image surfaces will remain unchanged.
+            This method removes all surfaces between the Object and Image surfaces before
+            constructing the new stack, effectively replacing the existing optical system.
+            The Object and Image surfaces remain unchanged.
 
             If you want to construct a stack without removing existing surfaces, use :meth:`insert_many`
             or :meth:`append_many` instead.
@@ -1908,19 +1908,19 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Valid value types include:
                 - :class:`.SurfaceData`: inserts a single surface.
                 - Subclass of :class:`.BaseCementedLensElementSpec`: inserts a multi-surface lens element.
-                - :class:`.FlatStopElement`: inserts a flat standard surface which will be set as the stop.
+                - :class:`.FlatStopElement`: inserts a flat standard surface which is set as the stop.
                 - :class:`.GapSpec`: updates the thickness of the previously existing or newly created surface.
                 - :class:`pint.Quantity` | float | int | str: interpreted as a gap thickness and updates the
                   previously existing or newly created surface.
 
         global_ref : str | int | None
             Optional reference for the global coordinate system. If ``"auto"``, the global
-            coordinate system will be set to the first surface of the stack if the system has
+            coordinate system is set to the first surface of the stack if the system has
             an infinite conjugate, or to the Object surface otherwise. If an integer is provided,
-            it will be interpreted as an index into the newly created surfaces. If a string is
-            provided, it will be interpreted as a key for one of the newly created surfaces.
+            it is interpreted as an index into the newly created surfaces. If a string is
+            provided, it is interpreted as a key for one of the newly created surfaces.
 
-            If ``None``, the global coordinate system will not be changed.
+            If ``None``, the global coordinate system is not changed.
 
             Default: ``"auto"``
 
@@ -2015,14 +2015,14 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         .. note::
 
-            This method will dynamically convert this :class:`.SeqSystem` object to a :class:`.NscSystem` object, as
-            the underlying system will be in non-sequential mode.
+            This method dynamically converts this :class:`.SeqSystem` object to a :class:`.NscSystem` object, as
+            the underlying system is in non-sequential mode.
 
         Parameters
         ----------
         save_before_convert : bool | "auto"
             Whether to save the system before converting. If ``"auto"``, the system
-            will be saved if it has unsaved changes.
+            is saved if it has unsaved changes.
 
             Default: "auto"
 
@@ -2120,19 +2120,19 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         Parameters
         ----------
         fig : :class:`matplotlib.figure.Figure` | None
-            Figure in which to plot the apodization map. If ``None``, a new figure will be created.
+            Figure in which to plot the apodization map. If ``None``, a new figure is created.
 
             Default: None
 
         header : str | bool
-            Header text to display above the plot. If ``True``, a default header will be used.
-            If ``False``, no header will be displayed.
+            Header text to display above the plot. If ``True``, a default header is used.
+            If ``False``, no header is displayed.
 
             Default: ``True``
 
         title : str | bool
-            Title for the plot. If ``True``, a default title will be used.
-            If ``False``, no title will be displayed.
+            Title for the plot. If ``True``, a default title is used.
+            If ``False``, no title is displayed.
 
             Default: ``True``
 
@@ -2158,8 +2158,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         show : bool
             Whether to display the figure immediately. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: ``True``
 
@@ -2650,7 +2650,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         Parameters
         ----------
         plotter : :class:`pyvista.Plotter` | None
-            The plotter instance to use for visualization. If None, a new plotter will be created.
+            The plotter instance to use for visualization. If None, a new plotter is created.
 
             Default: None
 
@@ -2690,7 +2690,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             - A single :class:`StructuredMultiRayCollection` or :class:`StructuredRaySegmentArray`.
             - A sequence of :class:`StructuredMultiRayCollection` or :class:`StructuredRaySegmentArray` objects, for
               visualizing multiple ray sets in the same plot.
-            - A subclass instance of :class:`SeqDrawRayTraceOptionsBase`, which will be used to generate rays via
+            - A subclass instance of :class:`SeqDrawRayTraceOptionsBase`, which is used to generate rays via
               an automatic ray trace of the system using the specified options.
             - Or ``None``, to only visualize the system geometry without any rays.
 
@@ -2978,7 +2978,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         Parameters
         ----------
         fig : :class:`matplotlib.figure.Figure` | None
-            The figure in which to plot the layout. If ``None``, a new figure will be created.
+            The figure in which to plot the layout. If ``None``, a new figure is created.
 
             Default: None
 
@@ -3040,14 +3040,14 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Default: "fields"
 
         invert : bool | "auto"
-            Whether to automatically invert the layout image colors. If "auto", the image will
-            be inverted if the plotting mode is set to "dark" in matplotlib.
+            Whether to automatically invert the layout image colors. If "auto", the image is
+            inverted if the plotting mode is set to "dark" in matplotlib.
 
             Default: "auto"
 
         save_path : pathlib.Path | str
             Optional path at which to save the generated layout image. If ``None``, the
-            image will not be saved to disk.
+            image is not saved to disk.
 
             Default: None
 
@@ -3058,8 +3058,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         show : bool
             Whether to display the generated plot immediately. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
@@ -3184,7 +3184,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             A function which takes a :class:`.Surface` instance and returns a string
             representing the style to apply to the corresponding row in each table.
 
-            If ``None``, a default styling scheme will be used, where the Object,
+            If ``None``, a default styling scheme is used, where the Object,
             Image, and Stop surfaces are highlighted.
 
             Default: None

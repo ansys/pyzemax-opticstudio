@@ -280,7 +280,7 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
         -------
         out : pint.Quantity
             The array containing the relevant data, as outlined above. If the output does
-            not hold data corresponding to `key`, then `None` will be returned instead.
+            not hold data corresponding to `key`, then `None` is returned instead.
         """
         try:
             return self[key]
@@ -352,8 +352,7 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
         Parameters
         ----------
         fig : :class:`matplotlib.figure.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -369,13 +368,13 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
+            Name of a colormap, or a colormap object itself. This is sampled from
             to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
@@ -603,7 +602,7 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
         -------
         out : pint.Quantity
             The array containing the relevant data, as outlined above. If the output does
-            not hold data corresponding to `key`, then `None` will be returned instead.
+            not hold data corresponding to `key`, then `None` is returned instead.
         """
         try:
             return self[key]
@@ -668,8 +667,7 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
         Parameters
         ----------
         fig : :class:`matplotlib.figure.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -685,13 +683,13 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
+            Name of a colormap, or a colormap object itself. This is sampled from
             to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
@@ -1100,8 +1098,7 @@ class RmsFieldMapOutput(AnalysisOutput[RmsFieldMapExecMetadata]):
         Parameters
         ----------
         fig : :class:`matplotlib.figure.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -1117,8 +1114,8 @@ class RmsFieldMapOutput(AnalysisOutput[RmsFieldMapExecMetadata]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
@@ -1182,7 +1179,7 @@ class RmsFieldMapOutput(AnalysisOutput[RmsFieldMapExecMetadata]):
         ----------
         plotter : :class:`pyvista.Plotter` | None
             An existing PyVista plotter to add the mesh to. If ``None``, a new plotter
-            will be created.
+            is created.
 
             Default: None
 

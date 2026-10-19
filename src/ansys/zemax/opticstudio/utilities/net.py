@@ -304,7 +304,7 @@ def make_dotnet_list(*args, dtype: type | None = None):
 
     dtype : type
         The inner type of the elements in the created container. All items in
-        `args` will be converted to this type before being added to the container.
+        `args` is converted to this type before being added to the container.
 
         Default: None, such that the type of the first item in `args` is used.
 

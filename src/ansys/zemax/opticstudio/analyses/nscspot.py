@@ -213,7 +213,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
 
     @property
     def scatter_rays(self) -> bool:
-        """Whether rays will be statistically scattered where appropriate."""
+        """Whether rays are statistically scattered where appropriate."""
         return self.settings_view.scatter_rays
 
     @scatter_rays.setter
@@ -307,7 +307,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
                 - a string representing the group name (for example, "Direct")
                 - an integer group number (1-based indexing)
 
-            If specified as "all" then all sequences in the system will be used, regardless of their group membership.
+            If specified as "all" then all sequences in the system are used, regardless of their group membership.
 
             Default: None, such that the current value of this setting is used.
 
@@ -363,7 +363,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
 
         split_rays : bool | {"auto"}
             Whether to split rays for the analysis. If "auto" is specified, then splitting
-            will be automatically enabled if the selected sequence(s) requires splitting.
+            is automatically enabled if the selected sequence(s) requires splitting.
 
             Default: None, such that the current value of this setting is used.
 
@@ -477,7 +477,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
                 - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
                 - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         group : :class:`.NscSequenceGroup` | str | int | {"all"}
             The sequence group to use for the analysis.
@@ -487,9 +487,9 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
                 - a string representing the group name (for example, "Direct")
                 - an integer group number (1-based indexing)
 
-            If specified as "all" then all sequences in the system will be used, regardless of their group membership.
+            If specified as "all" then all sequences in the system are used, regardless of their group membership.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sequence : :class:`.NscSequence` | str | int | {"all"}
             The sequence to use for the analysis.
@@ -499,7 +499,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
                 - a string representing the sequence name (for example, "SEQ1")
                 - an integer sequence number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wavelength : :class:`.Wavelength` | str | int | {"all", "source"}
             The wavelength to use for the analysis.
@@ -509,43 +509,43 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_density : int
             The number of rays to trace per source for the analysis.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         pattern : {"dithered"}
             The ray pattern to use for the analysis.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         refer_to : {"centroid", "middle", "vertex"}
             The reference point to use for the analysis.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_direction_cosines : bool
             Whether to use direction cosines for the analysis.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization for the analysis.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scatter_rays : bool
             Whether to scatter rays for the analysis.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         split_rays : bool | {"auto"}
             Whether to split rays for the analysis. If "auto" is specified, then splitting
-            will be automatically enabled if the selected sequence(s) requires splitting.
+            is automatically enabled if the selected sequence(s) requires splitting.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -604,7 +604,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
                 - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
                 - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         group : :class:`.NscSequenceGroup` | str | int | {"all"}
             The sequence group to use for the analysis.
@@ -614,9 +614,9 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
                 - a string representing the group name (for example, "Direct")
                 - an integer group number (1-based indexing)
 
-            If specified as "all" then all sequences in the system will be used, regardless of their group membership.
+            If specified as "all" then all sequences in the system are used, regardless of their group membership.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sequence : :class:`.NscSequence` | str | int | {"all"}
             The sequence to use for the analysis.
@@ -626,7 +626,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
                 - a string representing the sequence name (for example, "SEQ1")
                 - an integer sequence number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wavelength : :class:`.Wavelength` | str | int | {"all", "source"}
             The wavelength to use for the analysis.
@@ -636,43 +636,43 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_density : int
             The number of rays to trace per source for the analysis.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         pattern : {"dithered"}
             The ray pattern to use for the analysis.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         refer_to : {"centroid", "middle", "vertex"}
             The reference point to use for the analysis.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_direction_cosines : bool
             Whether to use direction cosines for the analysis.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization for the analysis.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scatter_rays : bool
             Whether to scatter rays for the analysis.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         split_rays : bool | {"auto"}
             Whether to split rays for the analysis. If "auto" is specified, then splitting
-            will be automatically enabled if the selected sequence(s) requires splitting.
+            is automatically enabled if the selected sequence(s) requires splitting.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

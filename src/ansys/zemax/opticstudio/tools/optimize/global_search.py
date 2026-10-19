@@ -176,7 +176,7 @@ class GlobalSearchOptimizationTool(Tool):
 
     @property
     def output_path(self) -> Path:
-        """The folder where the generated candidate designs will be saved."""
+        """The folder where the generated candidate designs are saved."""
         return self.settings_view.output_path
 
     @output_path.setter
@@ -288,7 +288,7 @@ class GlobalSearchOptimizationTool(Tool):
             Default: None, such that the current value of this setting is used.
 
         output_path : pathlib.Path | str
-            The folder where the generated candidate designs will be saved.
+            The folder where the generated candidate designs are saved.
 
             Default: None, such that the current value of this setting is used.
 
@@ -388,28 +388,28 @@ class GlobalSearchOptimizationTool(Tool):
         algorithm : {"damped least squares", "dls", "orthogonal descent", "od"}
             The optimization algorithm to use.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         num_cores : int | "auto"
             The number of CPU cores to use for optimization.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         num_designs : int
             The number of designs to save during the global search optimization. Must be a multiple of
             10 between 10 and 100.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         filtering : {"off", "low", "medium", "high", "very high"}
             The filtering level used to filter out similar designs during the global search optimization.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         output_path : pathlib.Path | str
-            The folder where the generated candidate designs will be saved.
+            The folder where the generated candidate designs are saved.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -448,28 +448,28 @@ class GlobalSearchOptimizationTool(Tool):
         algorithm : {"damped least squares", "dls", "orthogonal descent", "od"}
             The optimization algorithm to use.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         num_cores : int | "auto"
             The number of CPU cores to use for optimization.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         num_designs : int
             The number of designs to save during the global search optimization. Must be a multiple of
             10 between 10 and 100.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         filtering : {"off", "low", "medium", "high", "very high"}
             The filtering level used to filter out similar designs during the global search optimization.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         output_path : pathlib.Path | str
-            The folder where the generated candidate designs will be saved.
+            The folder where the generated candidate designs are saved.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

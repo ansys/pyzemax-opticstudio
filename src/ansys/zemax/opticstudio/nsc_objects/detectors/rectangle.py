@@ -703,8 +703,7 @@ class DetectorColorObject(BaseDetectorRectangleObject[DetectorColorObjectData]):
         Parameters
         ----------
         fig : :class:`matplotlib.figure.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -743,8 +742,8 @@ class DetectorColorObject(BaseDetectorRectangleObject[DetectorColorObjectData]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 

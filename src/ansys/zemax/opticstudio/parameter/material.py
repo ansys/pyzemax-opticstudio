@@ -112,7 +112,7 @@ class MaterialParameter(StringParameter[MaterialParameterSolver]):
     def get_available(self) -> tuple[str, ...]:
         """Get all the available material name options that can be chosen.
 
-        This will consist of all the material names from the currently active material
+        This consists of all the material names from the currently active material
         catalogs. See :attr:`.MaterialCatalogs.active` for a dict mapping active catalog
         names to their materials. The material catalog data can be retrieved via the
         :attr:`.SystemData.material_catalogs` property which, in-turn, is accessed from

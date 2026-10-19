@@ -1192,12 +1192,12 @@ class ExportToCADTool(Tool):
 
             If no file extension is specified, the extension is determined from ``file_type``.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         file_type : {'step', 'iges', 'sat', 'stl'}
             The output CAD file type.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         first_comp : :class:`.Surface` | :class:`.NscObject` | str | int | {'auto'}
             The first component to export.
@@ -1205,7 +1205,7 @@ class ExportToCADTool(Tool):
             For sequential systems this corresponds to ``first_surface``. For non-sequential systems this corresponds
             to ``first_object``.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         last_comp : :class:`.Surface` | :class:`.NscObject` | str | int | {'auto'}
             The last component to export.
@@ -1213,72 +1213,72 @@ class ExportToCADTool(Tool):
             For sequential systems this corresponds to ``last_surface``. For non-sequential systems this corresponds
             to ``last_object``.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         first_surface : :class:`.Surface` | str | int
             Compatibility alias for ``first_comp`` in sequential mode.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         last_surface : :class:`.Surface` | str | int
             Compatibility alias for ``last_comp`` in sequential mode.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         first_object : int
             Compatibility alias for ``first_comp`` in non-sequential mode.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         last_object : int
             Compatibility alias for ``last_comp`` in non-sequential mode.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         num_rays : int
             The number of rays to export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wavelength : int | {'all'}
             The wavelength to export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field : int | {'all'}
             The field to export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_pattern : {'xy-fan', 'x-fan', 'y-fan', 'ring', 'list', 'random', 'grid', 'solid-ring', 'solid-beam'}
             The ray pattern to export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_layer : int
             Layer of the output file to place rays.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         lens_layer : int
             Layer of the output file to place lenses.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         delete_vignetted : bool
             Whether to delete vignetted rays.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         surfaces_as_solids : bool
             Whether to export sequential surfaces as solids.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         export_dummy_surfaces : bool
             Whether to export dummy surfaces.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         dummy_thickness : :class:`pint.Quantity` | float | int | str
             The thickness of dummy surfaces to export.
@@ -1286,12 +1286,12 @@ class ExportToCADTool(Tool):
             If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
             of the system associated with this tool instance.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         spline_segments : int | str
             The number of segments to use when exporting spline entities.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         tolerance : :class:`pint.Quantity` | float | int | str
             The approximate accuracy of the exported objects in lens units.
@@ -1299,57 +1299,57 @@ class ExportToCADTool(Tool):
             If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
             of the system associated with this tool instance.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         angular_tolerance : {'low', 'medium', 'high', 'presentation'}
             The approximate angular accuracy of the exported objects.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         split_nsc_rays : bool
             Whether to split non-sequential rays.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scatter_nsc_rays : bool
             Whether to scatter non-sequential rays.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_polarization : bool
             Whether to use polarization.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_filter : str
             The non-sequential ray filter to apply.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         auto_name_faces : bool
             Whether to automatically name faces.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         file_version : str
             The file version to use for the exported CAD file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         export_ray_footprint : bool
             Whether to export the ray footprint.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_footprint_layer : int
             The layer of the output file to place the ray footprint.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         export_chief_ray : bool
             Whether to export the chief ray.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -1445,12 +1445,12 @@ class ExportToCADTool(Tool):
 
             If no file extension is specified, the extension is determined from ``file_type``.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         file_type : {'step', 'iges', 'sat', 'stl'}
             The output CAD file type.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         first_comp : :class:`.Surface` | :class:`.NscObject` | str | int | {'auto'}
             The first component to export.
@@ -1458,7 +1458,7 @@ class ExportToCADTool(Tool):
             For sequential systems this corresponds to ``first_surface``. For non-sequential systems this corresponds
             to ``first_object``.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         last_comp : :class:`.Surface` | :class:`.NscObject` | str | int | {'auto'}
             The last component to export.
@@ -1466,72 +1466,72 @@ class ExportToCADTool(Tool):
             For sequential systems this corresponds to ``last_surface``. For non-sequential systems this corresponds
             to ``last_object``.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         first_surface : :class:`.Surface` | str | int
             Compatibility alias for ``first_comp`` in sequential mode.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         last_surface : :class:`.Surface` | str | int
             Compatibility alias for ``last_comp`` in sequential mode.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         first_object : int
             Compatibility alias for ``first_comp`` in non-sequential mode.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         last_object : int
             Compatibility alias for ``last_comp`` in non-sequential mode.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         num_rays : int
             The number of rays to export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wavelength : int | {'all'}
             The wavelength to export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field : int | {'all'}
             The field to export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_pattern : {'xy-fan', 'x-fan', 'y-fan', 'ring', 'list', 'random', 'grid', 'solid-ring', 'solid-beam'}
             The ray pattern to export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_layer : int
             Layer of the output file to place rays.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         lens_layer : int
             Layer of the output file to place lenses.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         delete_vignetted : bool
             Whether to delete vignetted rays.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         surfaces_as_solids : bool
             Whether to export sequential surfaces as solids.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         export_dummy_surfaces : bool
             Whether to export dummy surfaces.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         dummy_thickness : :class:`pint.Quantity` | float | int | str
             The thickness of dummy surfaces to export.
@@ -1539,12 +1539,12 @@ class ExportToCADTool(Tool):
             If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
             of the system associated with this tool instance.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         spline_segments : int | str
             The number of segments to use when exporting spline entities.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         tolerance : :class:`pint.Quantity` | float | int | str
             The approximate accuracy of the exported objects in lens units.
@@ -1552,57 +1552,57 @@ class ExportToCADTool(Tool):
             If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
             of the system associated with this tool instance.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         angular_tolerance : {'low', 'medium', 'high', 'presentation'}
             The approximate angular accuracy of the exported objects.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         split_nsc_rays : bool
             Whether to split non-sequential rays.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         scatter_nsc_rays : bool
             Whether to scatter non-sequential rays.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_polarization : bool
             Whether to use polarization.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_filter : str
             The non-sequential ray filter to apply.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         auto_name_faces : bool
             Whether to automatically name faces.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         file_version : str
             The file version to use for the exported CAD file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         export_ray_footprint : bool
             Whether to export the ray footprint.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_footprint_layer : int
             The layer of the output file to place the ray footprint.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         export_chief_ray : bool
             Whether to export the chief ray.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

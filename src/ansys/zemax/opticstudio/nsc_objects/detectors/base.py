@@ -150,7 +150,7 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
         -------
         out : :class:`numpy.ndarray` | pint.Quantity
             A 2D numpy array containing the requested coherent data from the detector. If `data_type` is one of
-            "amplitude", "power", or "phase", the array will be wrapped as a :class:`pint.Quantity`.
+            "amplitude", "power", or "phase", the array is wrapped as a :class:`pint.Quantity`.
         """
 
         def func():
@@ -260,8 +260,7 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
         Parameters
         ----------
         fig : :class:`matplotlib.figure.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -299,8 +298,8 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
@@ -374,8 +373,7 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
         Parameters
         ----------
         fig : :class:`matplotlib.figure.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -414,8 +412,8 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
@@ -483,8 +481,8 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
             The path to the file containing the detector data to load.
 
         append : bool
-            If True, the data from the file will be appended to the existing detector data. If
-            False (the default), the existing detector data will be cleared before loading the new data.
+            If True, the data from the file is appended to the existing detector data. If
+            False (the default), the existing detector data is cleared before loading the new data.
 
             Default: False
 
@@ -531,8 +529,8 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
             The path to the file containing the detector data to load.
 
         append : bool
-            If True, the data from the file will be appended to the existing detector data. If
-            False (the default), the existing detector data will be cleared before loading the new data.
+            If True, the data from the file is appended to the existing detector data. If
+            False (the default), the existing detector data is cleared before loading the new data.
 
             Default: False
 
@@ -591,13 +589,13 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
         filename : str | pathlib.Path | None
             The path to the file where the detector data should be saved.
 
-            Default: None, such that the data will be saved to a file in the lens file directory
+            Default: None, such that the data is saved to a file in the lens file directory
             with an automatically generated name.
 
         on_overwrite : {"pass", "warn", "raise"}
-            The behavior when the specified filename already exists. If "pass", the existing file will be
-            silently overwritten. If "warn", a warning will be logged and the file will be overwritten. If
-            "raise", a FileExistsError will be raised.
+            The behavior when the specified filename already exists. If "pass", the existing file is
+            silently overwritten. If "warn", a warning is logged and the file is overwritten. If
+            "raise", a FileExistsError is raised.
 
             Default: "warn"
 

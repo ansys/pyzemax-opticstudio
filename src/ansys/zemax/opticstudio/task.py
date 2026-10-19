@@ -796,12 +796,12 @@ class SettingsView(PrintableBase):
     def lock(self, *args):
         """Lock the specified settings.
 
-        Settings which are locked will be read-only until they are explicitly unlocked.
+        Settings which are locked are read-only until they are explicitly unlocked.
 
         Parameters
         ----------
         args : tuple[str]
-            The names of the settings to lock. If not given then all of the settings will be locked.
+            The names of the settings to lock. If not given then all of the settings are locked.
         """
         if not args:
             self.__locked.update(self.names)
@@ -828,7 +828,7 @@ class SettingsView(PrintableBase):
     def temp(self, lock: bool | str | Iterable[str] = False, **kwargs):
         """Use temporary settings in a context managed scope.
 
-        This will set values for the specified settings, and then re-set all
+        This sets values for the specified settings, and then resets all
         settings to their previous values on exit from a context managed block.
 
         Parameters
@@ -836,10 +836,10 @@ class SettingsView(PrintableBase):
         lock : bool | str | Iterable[str]
             Flag, setting name, or sequence of setting names to lock. If this
             is set to True, then all the settings specified via keyword args
-            will be locked.
+            are locked.
 
-            Any settings locked here, or further within the context block, will
-            be unlocked on exit from the block.
+            Any settings locked here, or further within the context block, are
+            unlocked on exit from the block.
 
             Default: False
 
@@ -887,7 +887,7 @@ class SettingsView(PrintableBase):
         Parameters
         ----------
         args : tuple[str]
-            The names of the settings to unlock. If not given then all of the settings will be unlocked.
+            The names of the settings to unlock. If not given then all of the settings are unlocked.
         """
         if not args:
             self.__locked.clear()
@@ -907,7 +907,7 @@ class SettingsView(PrintableBase):
         lock : bool | str | Iterable[str]
             Flag, setting name, or sequence of setting names to lock. If this
             is set to True, then all the settings specified via keyword args
-            will be locked.
+            are locked.
 
             Default: False
 
@@ -987,22 +987,22 @@ class ConfigSettingsView(SettingsView):
     ):
         """Use temporary settings in a context managed scope.
 
-        This will set values for the specified settings, and then re-set all
+        This sets values for the specified settings, and then resets all
         settings to their previous values on exit from a context managed block.
 
         If `cfg_file` is given, then the settings are loaded from this file first. Then
         any settings specified via keyword arguments are used. Note that any settings in
-        `kwargs` will override the corresponding settings in `cfg_file`.
+        `kwargs` override the corresponding settings in `cfg_file`.
 
         Parameters
         ----------
         lock : bool | str | Iterable[str]
             Flag, setting name, or sequence of setting names to lock. If this
             is set to True, then all the settings specified via keyword args
-            will be locked.
+            are locked.
 
-            Any settings locked here, or further within the context block, will
-            be unlocked on exit from the block.
+            Any settings locked here, or further within the context block, are
+            unlocked on exit from the block.
 
             Default: False
 
@@ -1029,14 +1029,14 @@ class ConfigSettingsView(SettingsView):
 
         If `cfg_file` is given, then the settings are loaded from this file first. Then
         any settings specified via keyword arguments are used. Note that any settings in
-        `kwargs` will override the corresponding settings in `cfg_file`.
+        `kwargs` override the corresponding settings in `cfg_file`.
 
         Parameters
         ----------
         lock : bool | str | Iterable[str]
             Flag, setting name, or sequence of setting names to lock. If this
             is set to True, then all the settings specified via keyword args
-            will be locked.
+            are locked.
 
             Default: False
 
@@ -1155,7 +1155,7 @@ class Task(abc.ABC):
         """The :class:`.Solution` object associated with the task.
 
         If not ``None``, then any calls to :meth:`.Task.run` on this task
-        will result in the returned output being appended to the solution.
+        result in the returned output being appended to the solution.
         """
         return self.__solution
 
@@ -1201,7 +1201,7 @@ class Task(abc.ABC):
             The name to assign to the solution object if a new one is created. If a solution object is
             passed, this argument is ignored.
 
-            Default: None, such that the solution object will be named after the task if a new one is created.
+            Default: None, such that the solution object is named after the task if a new one is created.
 
         Returns
         -------
@@ -1292,7 +1292,7 @@ class Task(abc.ABC):
 
         .. note::
 
-            Any setting specified here will be reset to their values prior to this method call
+            Any settings specified here are reset to their values prior to this method call
             on completion. To keep setting values, use the :meth:`.Task.settings` method, or
             set corresponding attributes of the :attr:`.Task.settings_view`.
 
@@ -1326,7 +1326,7 @@ class Task(abc.ABC):
         lock : bool | str | Iterable[str]
             Flag, setting name, or sequence of setting names to lock. If this
             is set to True, then all the settings specified via keyword args
-            will be locked.
+            are locked.
 
             Default: False
 
@@ -1345,7 +1345,7 @@ class Task(abc.ABC):
     def temp_settings(self, lock: bool | str | Iterable[str] = False, **kwargs):
         """Use temporary settings in a context managed scope.
 
-        This will set values for the specified settings, and then re-set all
+        This sets values for the specified settings, and then resets all
         settings to their previous values on exit from a context managed block.
 
         Parameters
@@ -1353,10 +1353,10 @@ class Task(abc.ABC):
         lock : bool | str | Iterable[str]
             Flag, setting name, or sequence of setting names to lock. If this
             is set to True, then all the settings specified via keyword args
-            will be locked.
+            are locked.
 
-            Any settings locked here, or further within the context block, will
-            be unlocked on exit from the block.
+            Any settings locked here, or further within the context block, are
+            unlocked on exit from the block.
 
             Default: False
 

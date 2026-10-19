@@ -141,7 +141,7 @@ class FileManager(Tool):
         Parameters
         ----------
         file : :class:`.File` | pathlib.Path
-            The file to add. If a Path is provided, it will be converted to a :class:`.File` with the project source.
+            The file to add. If a Path is provided, it is converted to a :class:`.File` with the project source.
         """
         if isinstance(file, Path):
             try:
@@ -170,7 +170,7 @@ class FileManager(Tool):
         Parameters
         ----------
         file : :class:`.File` | int
-            The file or file id to remove. If an integer is provided, it will be treated
+            The file or file id to remove. If an integer is provided, it is treated
             as the file id. The file id can be found in the :attr:`.additional_files` property.
         """
         if isinstance(file, int):
@@ -506,7 +506,7 @@ class FileManager(Tool):
         all_to : {'project', 'root'}
             Whether to set all files to the project or root source.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -533,7 +533,7 @@ class FileManager(Tool):
         all_to : {'project', 'root'}
             Whether to set all files to the project or root source.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -747,12 +747,12 @@ class ProjectToFileConverter(Tool):
         output_folder : str | pathlib.Path
             The output folder for the converted files.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         overwrite : {'all', 'none'}
             Whether to overwrite existing files during conversion.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -786,12 +786,12 @@ class ProjectToFileConverter(Tool):
         output_folder : str | pathlib.Path
             The output folder for the converted files.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         overwrite : {'all', 'none'}
             Whether to overwrite existing files during conversion.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

@@ -520,7 +520,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
         for type hinting purposes. For example, if you have a NSC object that you know is actually a
         :class:`.StopEllipticalObject` but is currently typed as a :class:`.NscObject`, you can call
         ``obj.infer_as(zmx.NscObjectType.StopElliptical)`` to get an object of type :class:`.StopEllipticalObject`
-        which will have the appropriate type hints for stop-elliptical-specific parameters and methods.
+        which has the appropriate type hints for stop-elliptical-specific parameters and methods.
 
         Parameters
         ----------
@@ -610,10 +610,10 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
         .. note::
 
-            This will dynamically change the class of the instance to the type corresponding
+            This dynamically changes the class of the instance to the type corresponding
             to the new object type. For example, if ``obj`` is a :class:`.NullObject` instance,
-            and you call ``obj.change_type(zmx.NscObjectType.StandardLens)`` then ``obj`` will
-            become a :class:`.StandardLensObject` instance on completion of the call.
+            and you call ``obj.change_type(zmx.NscObjectType.StandardLens)`` then ``obj``
+            becomes a :class:`.StandardLensObject` instance on completion of the call.
 
         Parameters
         ----------
@@ -796,7 +796,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
         .. note::
 
             This is intended as a "one-off" operation to quickly set the position and orientation
-            of an object to match another. If the other object is moved later, this object will not
+            of an object to match another. If the other object is moved later, this object does not
             follow. To have this object follow another, set the :attr:`.ref_object` property
             instead.
 
@@ -912,7 +912,7 @@ class ProxyNscObject(NscObject[ProxyNscObjectData]):
     """A proxy NSC object class for objects that are not yet implemented.
 
     This allows for the creation of NSC objects for all object types, even if a specific object class has not
-    yet been implemented for a given NSC object type. The proxy NSC object will have limited functionality, but
+    yet been implemented for a given NSC object type. The proxy NSC object has limited functionality, but
     can be used for basic operations such as changing object types and accessing common properties.
     """
 

@@ -209,7 +209,7 @@ class BaseParameterSolver(Generic[T_ParValueType]):
         """Apply a solve to the parameter, but do not keep the solve type on the parameter after applying it.
 
         This is a convenience method that uses the :meth:`.temp_solve` context manager to apply the solve only
-        temporarily, so that the parameter's original solve type will be restored after applying the solve, even
+        temporarily, so that the parameter's original solve type is restored after applying the solve, even
         if an error occurs.
 
         Parameters
@@ -265,10 +265,10 @@ class BaseParameterSolver(Generic[T_ParValueType]):
     ) -> Generator["ParameterSolveResults", None, None]:
         """Context manager to temporarily apply a solve to the parameter.
 
-        The given solve will apply only within the context, and the parameter will be reset to its
+        The given solve applies only within the context, and the parameter is reset to its
         original solve after exiting the context, even if an error occurs within the context. Or, if
-        `reset_value` is True, the parameter value will be reset to its original value after exiting
-        the context and the solve will be cleared from the parameter.
+        `reset_value` is True, the parameter value is reset to its original value after exiting
+        the context and the solve is cleared from the parameter.
 
         Parameters
         ----------
@@ -278,7 +278,7 @@ class BaseParameterSolver(Generic[T_ParValueType]):
 
         reset_value : bool, optional
             Whether to reset the parameter value to its original value after exiting the context. This
-            will also clear the solve from the parameter, rather than restoring the original solve type.
+            also clears the solve from the parameter, rather than restoring the original solve type.
 
             Default: False
 

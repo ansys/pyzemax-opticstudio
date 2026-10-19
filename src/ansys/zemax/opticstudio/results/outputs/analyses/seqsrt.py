@@ -335,7 +335,7 @@ class SingleRayTraceExecMetadata(BaseExecMetadata):
     field: FieldData | None
     """The field used for the analysis.
 
-    This will be ``None`` if an arbitrary field point was selected via hx, hy when running the analysis."""
+    This is ``None`` if an arbitrary field point was selected via hx, hy when running the analysis."""
     wavelength: WavelengthData
     """The wavelength used for the analysis."""
     in_global_coords: bool
@@ -630,8 +630,7 @@ class SingleRayTraceOutput(AnalysisOutput[SingleRayTraceExecMetadata]):
         Parameters
         ----------
         fig : :class:`matplotlib.figure.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -647,21 +646,21 @@ class SingleRayTraceOutput(AnalysisOutput[SingleRayTraceExecMetadata]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
+            Name of a colormap, or a colormap object itself. This is sampled from
             to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         plot_type : "ray" | tuple[str, str]
             The type of plot to generate. If "ray", a 3D plot of both the real (solid) and paraxial (dashed)
-            ray paths will be generated. Otherwise, if a tuple of field names, a 2D plot of the specified fields
-            against each other will be generated (first element of the tuple is x-axis, second element is y-axis).
+            ray paths is generated. Otherwise, if a tuple of field names, a 2D plot of the specified fields
+            against each other is generated (first element of the tuple is x-axis, second element is y-axis).
 
         Returns
         -------

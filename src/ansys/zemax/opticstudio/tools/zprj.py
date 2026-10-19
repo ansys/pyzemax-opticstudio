@@ -201,17 +201,17 @@ class CreateZPRJTool(Tool):
         zprj_file : str | pathlib.Path
             The Zemax Project Archive file path.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_data_compression : bool
             Whether to use data compression in the Zemax Project Archive file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         overwrite : bool
             Whether to overwrite the existing Zemax Project Archive file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -243,17 +243,17 @@ class CreateZPRJTool(Tool):
         zprj_file : str | pathlib.Path
             The Zemax Project Archive file path.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_data_compression : bool
             Whether to use data compression in the Zemax Project Archive file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         overwrite : bool
             Whether to overwrite the existing Zemax Project Archive file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -340,8 +340,8 @@ class RestoreZPRJTool(Tool):
     def zprj_file(self, value: str | Path | None):
         """ZPRJ file setter.
 
-        Note that setting the zprj file will automatically update the file information in the tool.
-        It will set all the file to be not overwritten by default, which can be changed by setting
+        Note that setting the zprj file automatically updates the file information in the tool.
+        It sets all the file to be not overwritten by default, which can be changed by setting
         the overwrite property or using the set_file_overwrite or set_group_overwrite methods.
 
         Parameters
@@ -379,7 +379,7 @@ class RestoreZPRJTool(Tool):
 
     @property
     def output_folder(self) -> Path | None:
-        """The output folder where the files will be restored."""
+        """The output folder where the files are restored."""
         return self.__output_folder
 
     @output_folder.setter
@@ -624,7 +624,7 @@ class RestoreZPRJTool(Tool):
             Default: None, such that the current value of this setting is used.
 
         output_folder : str | pathlib.Path
-            The output folder where the files will be restored.
+            The output folder where the files are restored.
 
             Default: None, such that the current value of this setting is used.
 
@@ -675,17 +675,17 @@ class RestoreZPRJTool(Tool):
         zprj_file : str | pathlib.Path
             The Zemax Project Archive file path.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         output_folder : str | pathlib.Path
-            The output folder where the files will be restored.
+            The output folder where the files are restored.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         overwrite : {"all", "none"}
             Whether to overwrite existing files during extraction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -717,17 +717,17 @@ class RestoreZPRJTool(Tool):
         zprj_file : str | pathlib.Path
             The Zemax Project Archive file path.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         output_folder : str | pathlib.Path
-            The output folder where the files will be restored.
+            The output folder where the files are restored.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         overwrite : {"all", "none"}
             Whether to overwrite existing files during extraction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

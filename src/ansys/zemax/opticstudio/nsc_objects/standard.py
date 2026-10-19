@@ -237,8 +237,8 @@ class StandardSurfaceObject(NscObject[StandardSurfaceObjectData]):
             This is an "auxiliary" parameter, as there is no underlying cell in the
             NCE corresponding to curvature. Instead, :attr:`.Parameter.TheCell` property
             of this parameter is the same as for the :attr:`.StandardSurfaceObject.radius`
-            (i.e., the radius cell). The :attr:`.NscCurvatureAuxParameter.value` property will
-            apply the reciprocal to the value of the underlying cell to get / set the radius
+            (i.e., the radius cell). The :attr:`.NscCurvatureAuxParameter.value` property
+            applies the reciprocal to the value of the underlying cell to get / set the radius
             from the curvature.
 
             In short, this parameter exists as a convenient way for you to work with
@@ -625,8 +625,8 @@ class StandardLensObject(NscObject[StandardLensObjectData]):
             This is an "auxiliary" parameter, as there is no underlying cell in the
             NCE corresponding to curvature. Instead, :attr:`.Parameter.TheCell` property
             of this parameter is the same as for the :attr:`.StandardSurfaceObject.front_radius`
-            (i.e., the radius cell). The :attr:`.NscCurvatureAuxParameter.value` property will
-            apply the reciprocal to the value of the underlying cell to get / set the radius
+            (i.e., the radius cell). The :attr:`.NscCurvatureAuxParameter.value` property applies
+            the reciprocal to the value of the underlying cell to get / set the radius
             from the curvature.
 
             In short, this parameter exists as a convenient way for you to work with
@@ -647,8 +647,8 @@ class StandardLensObject(NscObject[StandardLensObjectData]):
             This is an "auxiliary" parameter, as there is no underlying cell in the
             NCE corresponding to curvature. Instead, :attr:`.Parameter.TheCell` property
             of this parameter is the same as for the :attr:`.StandardSurfaceObject.back_radius`
-            (i.e., the radius cell). The :attr:`.NscCurvatureAuxParameter.value` property will
-            apply the reciprocal to the value of the underlying cell to get / set the radius
+            (i.e., the radius cell). The :attr:`.NscCurvatureAuxParameter.value` property applies
+            the reciprocal to the value of the underlying cell to get / set the radius
             from the curvature.
 
             In short, this parameter exists as a convenient way for you to work with

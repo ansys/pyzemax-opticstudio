@@ -390,7 +390,7 @@ class GlobalSearchDesignCandidatesViewer:
             The index of the design to load. Must be between 1 and the number of designs saved.
 
         name : str | None
-            The name of the new system. If not provided, a default name will be generated.
+            The name of the new system. If not provided, a default name is generated.
 
             Default: None
 
@@ -421,8 +421,8 @@ class GlobalSearchDesignCandidatesViewer:
         mode : {"cross-section", "3d layout", "shaded model"}
             The mode in which to export the design file images.
 
-            Note that if "cross-section" is specified, and any design files are non-sequential, the function will
-            automatically switch to "3d layout" mode for those designs, as cross-section images are not supported for
+            Note that if "cross-section" is specified, and any design files are non-sequential, the function
+            automatically switches to "3d layout" mode for those designs, as cross-section images are not supported for
             non-sequential systems.
 
         max_designs : int
@@ -490,7 +490,7 @@ class GlobalSearchDesignCandidatesViewer:
 
         .. note::
 
-            This function will typically be much slower than :meth:`.compare_design_images`, as it will render
+            This function is typically much slower than :meth:`.compare_design_images`, as it renders
             the full 3D layout of each design using PyVista - providing fully interactive 3D visualizations at the
             cost of performance. If you only need quick static images of the designs, consider using
             :meth:`.compare_design_images` instead.

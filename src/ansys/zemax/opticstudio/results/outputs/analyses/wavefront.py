@@ -298,8 +298,7 @@ class WavefrontMapOutput(AnalysisOutput[WavefrontMapExecMetadata]):
         Parameters
         ----------
         fig : :class:`matplotlib.figure.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -315,8 +314,8 @@ class WavefrontMapOutput(AnalysisOutput[WavefrontMapExecMetadata]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
@@ -380,7 +379,7 @@ class WavefrontMapOutput(AnalysisOutput[WavefrontMapExecMetadata]):
         ----------
         plotter : :class:`pyvista.Plotter` | None
             An existing PyVista plotter to add the mesh to. If ``None``, a new plotter
-            will be created.
+            is created.
 
             Default: None
 

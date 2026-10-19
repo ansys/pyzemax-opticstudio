@@ -408,9 +408,9 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
 
             .. hint::
 
-                When a string is given, the face will be looked-up on the object using a regular expression search
+                When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` will match this face.
+                `face="front"` matches this face.
 
             Default: None, such that the current value of this setting is used.
 
@@ -420,30 +420,30 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             Default: None, such that the current value of this setting is used.
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value will be converted to lens units.
+            Offset to apply to all sag data values. Given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
         width : :class:`pint.Quantity` | float | int | str
-            Width of the sampling grid. This will typically be determined automatically from the selected object face.
-            Given value will be converted to lens units.
+            Width of the sampling grid. This is typically determined automatically from the selected object face.
+            Given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to degrees.
+            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to degrees.
 
             Default: None, such that the current value of this setting is used.
 
         xdec : :class:`pint.Quantity` | float | int | str
-            Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value will be converted to lens units.
+            Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
+            selected object face. Given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
         ydec : :class:`pint.Quantity` | float | int | str
-            Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value will be converted to lens units.
+            Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
+            selected object face. Given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
@@ -563,7 +563,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         face : :class:`.NscObjectFace` | str | int
             Face number, or name, of the object to analyze.
@@ -575,50 +575,50 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
 
             .. hint::
 
-                When a string is given, the face will be looked-up on the object using a regular expression search
+                When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` will match this face.
+                `face="front"` matches this face.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193"}
             Size of the ray grid used to sample the surface sag.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value will be converted to lens units.
+            Offset to apply to all sag data values. Given value is converted to lens units.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         width : :class:`pint.Quantity` | float | int | str
-            Width of the sampling grid. This will typically be determined automatically from the selected object face.
-            Given value will be converted to lens units.
+            Width of the sampling grid. This is typically determined automatically from the selected object face.
+            Given value is converted to lens units.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to degrees.
+            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to degrees.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         xdec : :class:`pint.Quantity` | float | int | str
-            Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value will be converted to lens units.
+            Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
+            selected object face. Given value is converted to lens units.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ydec : :class:`pint.Quantity` | float | int | str
-            Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value will be converted to lens units.
+            Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
+            selected object face. Given value is converted to lens units.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         keep_tilt : bool
             Whether to preserve the object's original x and y tilts. When unchecked (default behavior), the probe
             ray is in the same orientation as the object.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove : str | bool
             Option for removing some type of value from the sag data. This can be any of:
@@ -630,7 +630,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
             - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         bfs_option : str
             Criterion for BFS fitting, only used when `remove == "bfs"`. This can be any of:
@@ -639,18 +639,18 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             - "rms": minimum rms best-fit-sphere removal.
             - "rms + offset": minimum rms with variable offset best-fit-sphere removal.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         bfs_reverse : bool
             Whether to flip the sign on the radius of the best fit sphere when doing minimum volume removal.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         keep_zrd : bool
             Whether to keep the ZRD file generated when tracing the probe rays. The default behavior is for this to
             be switched off, such that this file gets auto-deleted on completion of the analysis execution.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -715,7 +715,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         face : :class:`.NscObjectFace` | str | int
             Face number, or name, of the object to analyze.
@@ -727,50 +727,50 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
 
             .. hint::
 
-                When a string is given, the face will be looked-up on the object using a regular expression search
+                When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` will match this face.
+                `face="front"` matches this face.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193"}
             Size of the ray grid used to sample the surface sag.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value will be converted to lens units.
+            Offset to apply to all sag data values. Given value is converted to lens units.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         width : :class:`pint.Quantity` | float | int | str
-            Width of the sampling grid. This will typically be determined automatically from the selected object face.
-            Given value will be converted to lens units.
+            Width of the sampling grid. This is typically determined automatically from the selected object face.
+            Given value is converted to lens units.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to lens units.
+            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to lens units.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         xdec : :class:`pint.Quantity` | float | int | str
-            Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value will be converted to lens units.
+            Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
+            selected object face. Given value is converted to lens units.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ydec : :class:`pint.Quantity` | float | int | str
-            Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value will be converted to lens units.
+            Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
+            selected object face. Given value is converted to lens units.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         keep_tilt : bool
             Whether to preserve the object's original x and y tilts. When unchecked (default behavior), the probe
             ray is in the same orientation as the object.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove : str | bool
             Option for removing some type of value from the sag data. This can be any of:
@@ -782,7 +782,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
             - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         bfs_option : str
             Criterion for BFS fitting, only used when `remove == "bfs"`. This can be any of:
@@ -791,18 +791,18 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             - "rms": minimum rms best-fit-sphere removal.
             - "rms + offset": minimum rms with variable offset best-fit-sphere removal.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         bfs_reverse : bool
             Whether to flip the sign on the radius of the best fit sphere when doing minimum volume removal.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         keep_zrd : bool
             Whether to keep the ZRD file generated when tracing the probe rays. The default behavior is for this to
             be switched off, such that this file gets auto-deleted on completion of the analysis execution.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -935,9 +935,9 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
 
             .. hint::
 
-                When a string is given, the face will be looked-up on the object using a regular expression search
+                When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` will match this face.
+                `face="front"` matches this face.
 
             Default: None, such that the current value of this setting is used.
 
@@ -952,30 +952,30 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             Default: None, such that the current value of this setting is used.
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value will be converted to lens units.
+            Offset to apply to all sag data values. Given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
         width : :class:`pint.Quantity` | float | int | str
-            Width of the sampling grid. This will typically be determined automatically from the selected object face.
-            Given value will be converted to lens units.
+            Width of the sampling grid. This is typically determined automatically from the selected object face.
+            Given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to degrees.
+            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to degrees.
 
             Default: None, such that the current value of this setting is used.
 
         xdec : :class:`pint.Quantity` | float | int | str
-            Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value will be converted to lens units.
+            Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
+            selected object face. Given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
         ydec : :class:`pint.Quantity` | float | int | str
-            Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value will be converted to lens units.
+            Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
+            selected object face. Given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
@@ -1099,7 +1099,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         face : :class:`.NscObjectFace` | str | int
             Face number, or name, of the object to analyze.
@@ -1111,55 +1111,55 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
 
             .. hint::
 
-                When a string is given, the face will be looked-up on the object using a regular expression search
+                When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` will match this face.
+                `face="front"` matches this face.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193"}
             Size of the ray grid used to sample the surface sag.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         mode : {"x", "y"}
             Mode of computation, can be: "x" for X cross-section, "y" for Y cross-section.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value will be converted to lens units.
+            Offset to apply to all sag data values. Given value is converted to lens units.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         width : :class:`pint.Quantity` | float | int | str
-            Width of the sampling grid. This will typically be determined automatically from the selected object face.
-            Given value will be converted to lens units.
+            Width of the sampling grid. This is typically determined automatically from the selected object face.
+            Given value is converted to lens units.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to degrees.
+            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to degrees.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         xdec : :class:`pint.Quantity` | float | int | str
-            Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value will be converted to lens units.
+            Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
+            selected object face. Given value is converted to lens units.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ydec : :class:`pint.Quantity` | float | int | str
-            Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value will be converted to lens units.
+            Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
+            selected object face. Given value is converted to lens units.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         keep_tilt : bool
             Whether to preserve the object's original x and y tilts. When unchecked (default behavior), the probe
             ray is in the same orientation as the object.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove : str | bool
             Option for removing some type of value from the sag data. This can be any of:
@@ -1171,7 +1171,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
             - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         bfs_option : str
             Criterion for BFS fitting, only used when `remove == "bfs"`. This can be any of:
@@ -1180,18 +1180,18 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             - "rms": minimum rms best-fit-sphere removal.
             - "rms + offset": minimum rms with variable offset best-fit-sphere removal.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         bfs_reverse : bool
             Whether to flip the sign on the radius of the best fit sphere when doing minimum volume removal.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         keep_zrd : bool
             Whether to keep the ZRD file generated when tracing the probe rays. The default behavior is for this to
             be switched off, such that this file gets auto-deleted on completion of the analysis execution.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -1258,7 +1258,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         face : :class:`.NscObjectFace` | str | int
             Face number, or name, of the object to analyze.
@@ -1270,55 +1270,55 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
 
             .. hint::
 
-                When a string is given, the face will be looked-up on the object using a regular expression search
+                When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` will match this face.
+                `face="front"` matches this face.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193"}
             Size of the ray grid used to sample the surface sag.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         mode : {"x", "y"}
             Mode of computation, can be: "x" for X cross-section, "y" for Y cross-section.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value will be converted to lens units.
+            Offset to apply to all sag data values. Given value is converted to lens units.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         width : :class:`pint.Quantity` | float | int | str
-            Width of the sampling grid. This will typically be determined automatically from the selected object face.
-            Given value will be converted to lens units.
+            Width of the sampling grid. This is typically determined automatically from the selected object face.
+            Given value is converted to lens units.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to lens units.
+            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to lens units.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         xdec : :class:`pint.Quantity` | float | int | str
-            Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value will be converted to lens units.
+            Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
+            selected object face. Given value is converted to lens units.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ydec : :class:`pint.Quantity` | float | int | str
-            Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value will be converted to lens units.
+            Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
+            selected object face. Given value is converted to lens units.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         keep_tilt : bool
             Whether to preserve the object's original x and y tilts. When unchecked (default behavior), the probe
             ray is in the same orientation as the object.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         remove : str | bool
             Option for removing some type of value from the sag data. This can be any of:
@@ -1330,7 +1330,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
             - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         bfs_option : str
             Criterion for BFS fitting, only used when `remove == "bfs"`. This can be any of:
@@ -1339,18 +1339,18 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             - "rms": minimum rms best-fit-sphere removal.
             - "rms + offset": minimum rms with variable offset best-fit-sphere removal.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         bfs_reverse : bool
             Whether to flip the sign on the radius of the best fit sphere when doing minimum volume removal.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         keep_zrd : bool
             Whether to keep the ZRD file generated when tracing the probe rays. The default behavior is for this to
             be switched off, such that this file gets auto-deleted on completion of the analysis execution.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

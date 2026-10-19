@@ -450,9 +450,9 @@ class NscObjectFaces(PrintableBase):
 
             .. hint::
 
-                When a string is given, the face will be looked-up on the object using a regular expression search
+                When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` will match this face.
+                `face="front"` matches this face.
 
         default : Any
             The value to return if the face is not found.
@@ -484,9 +484,9 @@ class NscObjectFaces(PrintableBase):
 
             .. hint::
 
-                When a string is given, the face will be looked-up on the object using a regular expression search
+                When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` will match this face.
+                `face="front"` matches this face.
 
         Returns
         -------
@@ -535,9 +535,9 @@ class NscObjectFaces(PrintableBase):
 
             .. hint::
 
-                When a string is given, the face will be looked-up on the object using a regular expression search
+                When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` will match this face.
+                `face="front"` matches this face.
         """
         face = self[from_face] if not isinstance(from_face, NscObjectFace) else from_face
         self.TheCoatScatterData.CopySettingsToAllFaces(face.TheFaceData)

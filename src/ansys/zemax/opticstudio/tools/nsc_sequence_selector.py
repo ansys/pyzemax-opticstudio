@@ -112,10 +112,10 @@ class NscSequenceGeneratorToolBase(Tool):
 
         add_to_group : str
             The name of an existing group to add generated sequences to. If the specified group does not
-            exist, a new group with the specified name will be created and the generated sequences will be
+            exist, a new group with the specified name is created and the generated sequences are
             added to it.
 
-            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting will be ignored.
+            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting is ignored.
 
             Default: None, such that the current value of this setting is used.
 
@@ -265,10 +265,10 @@ class NscSequenceGeneratorStraightThroughPathsTool(NscSequenceGeneratorToolBase)
 
         add_to_group : str
             The name of an existing group to add generated sequences to. If the specified group does not
-            exist, a new group with the specified name will be created and the generated sequences will be
+            exist, a new group with the specified name is created and the generated sequences are
             added to it.
 
-            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting will be ignored.
+            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting is ignored.
 
             Default: None, such that the current value of this setting is used.
 
@@ -309,21 +309,21 @@ class NscSequenceGeneratorStraightThroughPathsTool(NscSequenceGeneratorToolBase)
         enable_auto_grouping : bool
             Whether to automatically group the generated sequences.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         add_to_group : str
             The name of an existing group to add generated sequences to. If the specified group does not
-            exist, a new group with the specified name will be created and the generated sequences will be
+            exist, a new group with the specified name is created and the generated sequences are
             added to it.
 
-            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting will be ignored.
+            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting is ignored.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         end_with_detector : bool
             Whether to only generate sequences that end with a detector.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -358,21 +358,21 @@ class NscSequenceGeneratorStraightThroughPathsTool(NscSequenceGeneratorToolBase)
         enable_auto_grouping : bool
             Whether to automatically group the generated sequences.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         add_to_group : str
             The name of an existing group to add generated sequences to. If the specified group does not
-            exist, a new group with the specified name will be created and the generated sequences will be
+            exist, a new group with the specified name is created and the generated sequences are
             added to it.
 
-            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting will be ignored.
+            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting is ignored.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         end_with_detector : bool
             Whether to only generate sequences that end with a detector.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -520,15 +520,15 @@ class NscSequenceGeneratorViaRayDatabaseTool(NscSequenceGeneratorToolBase):
 
         add_to_group : str
             The name of an existing group to add generated sequences to. If the specified group does not
-            exist, a new group with the specified name will be created and the generated sequences will be
+            exist, a new group with the specified name is created and the generated sequences are
             added to it.
 
-            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting will be ignored.
+            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting is ignored.
 
             Default: None, such that the current value of this setting is used.
 
         zrd_file : str | pathlib.Path
-            The ZRD file to use for generation. Setting this to "default" will result in an attempt to use a
+            The ZRD file to use for generation. Setting this to "default" results in an attempt to use a
             ZRD file with the same name as the lens file in the same directory.
 
             Default: None, such that the current value of this setting is used.
@@ -588,39 +588,39 @@ class NscSequenceGeneratorViaRayDatabaseTool(NscSequenceGeneratorToolBase):
         enable_auto_grouping : bool
             Whether to automatically group the generated sequences.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         add_to_group : str
             The name of an existing group to add generated sequences to. If the specified group does not
-            exist, a new group with the specified name will be created and the generated sequences will be
+            exist, a new group with the specified name is created and the generated sequences are
             added to it.
 
-            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting will be ignored.
+            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting is ignored.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         zrd_file : str | pathlib.Path
-            The ZRD file to use for generation. Setting this to "default" will result in an attempt to use a
+            The ZRD file to use for generation. Setting this to "default" results in an attempt to use a
             ZRD file with the same name as the lens file in the same directory.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_filter : str
             The ray filter string to apply when reading the ZRD file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         relative_min_flux : float
             The relative minimum flux threshold to apply when reading the ZRD file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sort_by : {"TotalEndingFlux", "NumberOfObjectsStruck", "NumberOfBranches", "LastObjectStruck",
             "NumberOfUniqueObjectsStruct", "AverageOpticalPathLength", "NumberOfDiffractionEvents"}
 
             The metric by which to sort sequences generated when reading the ZRD file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -661,39 +661,39 @@ class NscSequenceGeneratorViaRayDatabaseTool(NscSequenceGeneratorToolBase):
         enable_auto_grouping : bool
             Whether to automatically group the generated sequences.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         add_to_group : str
             The name of an existing group to add generated sequences to. If the specified group does not
-            exist, a new group with the specified name will be created and the generated sequences will be
+            exist, a new group with the specified name is created and the generated sequences are
             added to it.
 
-            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting will be ignored.
+            If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting is ignored.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         zrd_file : str | pathlib.Path
-            The ZRD file to use for generation. Setting this to "default" will result in an attempt to use a
+            The ZRD file to use for generation. Setting this to "default" results in an attempt to use a
             ZRD file with the same name as the lens file in the same directory.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_filter : str
             The ray filter string to apply when reading the ZRD file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         relative_min_flux : float
             The relative minimum flux threshold to apply when reading the ZRD file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sort_by : {"TotalEndingFlux", "NumberOfObjectsStruck", "NumberOfBranches", "LastObjectStruck",
             "NumberOfUniqueObjectsStruct", "AverageOpticalPathLength", "NumberOfDiffractionEvents"}
 
             The metric by which to sort sequences generated when reading the ZRD file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

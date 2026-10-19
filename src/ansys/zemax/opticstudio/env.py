@@ -308,8 +308,8 @@ def auto_configure(
         If this is set to ``True``, then:
 
         - if the current environment is IPython (such as a Jupyter Notebook) or a shell, the log-file
-          will be "messages.pyzemax.log" in the current working directory.
-        - otherwise, the log-file will have a path and name equal to the file from which this function
+          is named as "messages.pyzemax.log" in the current working directory.
+        - otherwise, the log-file is given a path and name equal to the file from which this function
           was called, and with a ".pyzemax.log" extension.
 
         Default: False, such that no file-based logging is set up.
@@ -403,8 +403,8 @@ def configure(
 ):
     """Configure PyZemax run-time environment settings.
 
-    Calling this function with no arguments is effectively a no-op, as nothing will
-    be configured in the default case.
+    Calling this function with no arguments is effectively a no-op, as nothing is
+    configured in the default case.
 
     .. hint::
 
@@ -433,8 +433,8 @@ def configure(
         If this is set to ``True``, then:
 
         - if the current environment is IPython (such as a Jupyter Notebook) or a shell, the log-file
-          will be "messages.pyzemax.log" in the current working directory.
-        - otherwise, the log-file will have a path and name equal to the file from which this function
+          is named as "messages.pyzemax.log" in the current working directory.
+        - otherwise, the log-file is given a path and name equal to the file from which this function
           was called, and with a ".pyzemax.log" extension.
 
         Default: False, such that no file-based logging is set up.
@@ -658,7 +658,7 @@ def action_system_status_log_verbosity(value: _Ty_SysStatVerbosity | None = None
     Parameters
     ----------
     value : :class:`.enums.logs.ActionSystemStatusLogVerbosity` | None
-        New verbosity level for action system status logging. If set to None, the verbosity level will not be changed.
+        New verbosity level for action system status logging. If set to None, the verbosity level is not changed.
 
         Default: None
 
@@ -711,7 +711,7 @@ def temp_log_level(level: int | _TY_LOG_LEVELS, logger_name: str | None = "packa
     logger_name : str | None
         Name of the logger to change.
 
-        If set to `None`, then the root logger will be used.
+        If set to ``None``, then the root logger is used.
 
         Default: "package", such that the root PyZemax package logger is used.
     """
@@ -743,7 +743,7 @@ def tighten_log_level(level: int | _TY_LOG_LEVELS, logger_name: str | None = "pa
     logger_name : str | None
         Name of the logger to change.
 
-        If set to `None`, then the root logger will be used.
+        If set to ``None``, then the root logger is used.
 
         Default: "package", such that the root PyZemax package logger is used.
     """
@@ -773,7 +773,7 @@ def suppress_logs(logger_name: str | None = "package"):
     logger_name : str | None
         Name of the logger to suppress.
 
-        If set to `None`, then the root logger will be used.
+        If set to ``None``, then the root logger is used.
 
         Default: "package", such that the root PyZemax package logger is used.
     """

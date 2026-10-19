@@ -66,7 +66,7 @@ def view_global_search_design_candidates(
     instance_id : int | None
         The instance ID of the global search optimization execution.
 
-        Default: None, such that the instance ID of the currently connected OpticStudio session will be used.
+        Default: None, such that the instance ID of the currently connected OpticStudio session is used.
 
     filtering_level : {"off", "low", "medium", "high", "very high"} | None
         The filtering level of the designs to be included in the viewer.
@@ -76,12 +76,12 @@ def view_global_search_design_candidates(
     min_design : int
         The minimum design number to include in the viewer.
 
-        Default: 1, such that all designs starting from the first design will be included.
+        Default: 1, such that all designs starting from the first design are included.
 
     max_design : int | None
         The maximum design number to include in the viewer.
 
-        Default: None, such that all designs up to and including the last design will be included.
+        Default: None, such that all designs up to and including the last design are included.
 
     Returns
     -------

@@ -86,7 +86,7 @@ class BatchRayInterceptDataBasic(BaseFrozenData):
         ----------
         quantity_as_float : bool
             If set to True then any fields which are of type :class:`.Quantity`
-            will be interpreted as having type ``float`` instead of ``object``.
+            is interpreted as having type ``float`` instead of ``object``.
 
             Default: False
 
@@ -522,7 +522,7 @@ class BatchRayTraceResults(Generic[T_Intercept], ToolOutput[BatchRayTraceExecMet
         key : :class:`.Wavelength` | str
             The wavelength to get the ray trace data for. Can be specified as a :class:`.Wavelength` object
             or as a string matching one of the wavelength names. If the key is "*", then the data for the
-            first wavelength in the results will be returned.
+            first wavelength in the results is returned.
 
         Returns
         -------
@@ -560,7 +560,7 @@ class BatchRayTraceResults(Generic[T_Intercept], ToolOutput[BatchRayTraceExecMet
         key : :class:`.Wavelength` | str
             The wavelength to get the ray trace data for. Can be specified as a :class:`.Wavelength` object
             or as a string matching one of the wavelength names. If the key is "*", then the data for the
-            first wavelength in the results will be returned.
+            first wavelength in the results is returned.
 
         Returns
         -------

@@ -254,7 +254,7 @@ class SeqQuickAdjustTool(Tool):
         parameter : :class:`.SeqRadiusOfCurvParameter` | :class:`.ThicknessParameter`
             The parameter to be adjusted.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         criterion : {'spot', 'xspot', 'yspot', 'angular', 'xangular', 'yangular'}
             The optimization criterion.
@@ -267,7 +267,7 @@ class SeqQuickAdjustTool(Tool):
               - "xangular": Angular size X only
               - "yangular": Angular size Y only
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         evaluation_surface : :class:`.Surface` | str | int
             The evaluation surface for the quick adjust calculation.
@@ -277,7 +277,7 @@ class SeqQuickAdjustTool(Tool):
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -312,7 +312,7 @@ class SeqQuickAdjustTool(Tool):
         parameter : :class:`.SeqRadiusOfCurvParameter` | :class:`.ThicknessParameter`
             The parameter to be adjusted.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         criterion : {'spot', 'xspot', 'yspot', 'angular', 'xangular', 'yangular'}
             The optimization criterion.
@@ -325,7 +325,7 @@ class SeqQuickAdjustTool(Tool):
               - "xangular": Angular size X only
               - "yangular": Angular size Y only
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         evaluation_surface : :class:`.Surface` | str | int
             The evaluation surface for the quick adjust calculation.
@@ -335,7 +335,7 @@ class SeqQuickAdjustTool(Tool):
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

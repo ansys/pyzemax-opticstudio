@@ -89,11 +89,10 @@ class SeqTools(Tools):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -134,11 +133,10 @@ class SeqTools(Tools):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str | None
-            The optical system to run the tool on. If not given then this will default to the primary system as given
-            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
-            :meth:`.ZOS.get_system`.
+            Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            Default: None
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -152,7 +150,7 @@ class SeqTools(Tools):
 
         output_file : pathlib.Path | str
             The output file path for the exported cross section image. Can be an absolute or relative path. If a string
-            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            is provided and is "default" (case-insensitive), the output file is set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
             Default: "default"
@@ -277,11 +275,10 @@ class SeqTools(Tools):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -333,11 +330,10 @@ class SeqTools(Tools):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str | None
-            The optical system to run the tool on. If not given then this will default to the primary system as given
-            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
-            :meth:`.ZOS.get_system`.
+            Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            Default: None
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -351,7 +347,7 @@ class SeqTools(Tools):
 
         output_file : pathlib.Path | str
             The output file path for the exported 3D view image. Can be an absolute or relative path. If a string
-            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            is provided and is "default" (case-insensitive), the output file is set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
             Default: "default"
@@ -542,11 +538,10 @@ class SeqTools(Tools):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -597,11 +592,10 @@ class SeqTools(Tools):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str | None
-            The optical system to run the tool on. If not given then this will default to the primary system as given
-            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
-            :meth:`.ZOS.get_system`.
+            Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            Default: None
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -615,7 +609,7 @@ class SeqTools(Tools):
 
         output_file : pathlib.Path | str
             The output file path for the exported shaded model image. Can be an absolute or relative path. If a string
-            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            is provided and is "default" (case-insensitive), the output file is set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
             Default: "default"
@@ -800,11 +794,10 @@ class SeqTools(Tools):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -835,11 +828,10 @@ class SeqTools(Tools):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str | None
-            The optical system to run the tool on. If not given then this will default to the primary system as given
-            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
-            :meth:`.ZOS.get_system`.
+            Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            Default: None
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -895,9 +887,9 @@ class SeqTools(Tools):
             If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
             of the system associated with this tool instance.
 
-            If set to "auto", the mechanical half-width will be determined automatically by the tool.
+            If set to "auto", the mechanical half-width is determined automatically by the tool.
 
-            If set to "none", the STOP will not be converted to a NSC stop aperture.
+            If set to "none", the STOP is not converted to a NSC stop aperture.
 
             Default: "auto", which sets the stop mechanical half-width to 1.1x the
             current stop diameter of the sequential system.
@@ -943,11 +935,10 @@ class SeqTools(Tools):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -979,11 +970,10 @@ class SeqTools(Tools):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str | None
-            The optical system to run the tool on. If not given then this will default to the primary system as given
-            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
-            :meth:`.ZOS.get_system`.
+            Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            Default: None
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -1075,11 +1065,10 @@ class SeqTools(Tools):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1106,11 +1095,10 @@ class SeqTools(Tools):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str | None
-            The optical system to run the tool on. If not given then this will default to the primary system as given
-            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
-            :meth:`.ZOS.get_system`.
+            Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            Default: None
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -1175,11 +1163,10 @@ class SeqTools(Tools):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1203,11 +1190,10 @@ class SeqTools(Tools):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str | None
-            The optical system to run the tool on. If not given then this will default to the primary system as given
-            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
-            :meth:`.ZOS.get_system`.
+            Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            Default: None
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -1299,11 +1285,10 @@ class SeqTools(Tools):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         pupil : bool
             Whether to perform the batch ray trace using normalized pupil coordinates (True)
@@ -1450,11 +1435,10 @@ class SeqTools(Tools):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str | None
-            The optical system to run the tool on. If not given then this will default to the primary system as given
-            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
-            :meth:`.ZOS.get_system`.
+            Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            Default: None
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -1612,11 +1596,10 @@ class SeqTools(Tools):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str | None
-            The optical system to run the tool on. If not given then this will default to the primary system as given
-            by :attr:`.ZOS.primary_system`. If a string is given, then the system will be looked-up via the method
-            :meth:`.ZOS.get_system`.
+            Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            Default: None
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
@@ -1778,7 +1761,7 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
         output_file : pathlib.Path | str
             The output file path for the exported cross section image. Can be an absolute or relative path. If a string
-            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            is provided and is "default" (case-insensitive), the output file is set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
             Default: "default"
@@ -1958,7 +1941,7 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
         output_file : pathlib.Path | str
             The output file path for the exported 3D view image. Can be an absolute or relative path. If a string
-            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            is provided and is "default" (case-insensitive), the output file is set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
             Default: "default"
@@ -2203,7 +2186,7 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
         output_file : pathlib.Path | str
             The output file path for the exported shaded model image. Can be an absolute or relative path. If a string
-            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            is provided and is "default" (case-insensitive), the output file is set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
             Default: "default"
@@ -2464,9 +2447,9 @@ class SeqSystemTools(SystemTools[SeqSystem]):
             If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
             of the system associated with this tool instance.
 
-            If set to "auto", the mechanical half-width will be determined automatically by the tool.
+            If set to "auto", the mechanical half-width is determined automatically by the tool.
 
-            If set to "none", the STOP will not be converted to a NSC stop aperture.
+            If set to "none", the STOP is not converted to a NSC stop aperture.
 
             Default: "auto", which sets the stop mechanical half-width to 1.1x the
             current stop diameter of the sequential system.

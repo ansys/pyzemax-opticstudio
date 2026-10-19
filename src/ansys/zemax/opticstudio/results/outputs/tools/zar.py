@@ -93,7 +93,7 @@ class RestoreArchiveExecMetadata(BaseExecMetadata):
     zar_file: Path
     """The Zemax Archive file which is being restored."""
     output_folder: Path
-    """The folder where the restored files will be placed."""
+    """The folder where the restored files are placed."""
     file_status: list[ArchivedFileOverwriteStatus]
     """The list of files in the archive along with their overwrite status."""
     to_project_directory: bool

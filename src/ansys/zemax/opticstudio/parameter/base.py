@@ -270,11 +270,11 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
     def is_enabled(self) -> bool:
         """Whether the parameter is enabled.
 
-        This will be false for a parameter of a surface which is not used, such
+        This is false for a parameter of a surface which is not used, such
         as the radius parameter of a :class:`.CoordinateBreak` type surface.
 
-        Disabled parameters will always store ``NaN`` in the value magnitude, and
-        attempting to set the parameter value will result in a warning with no
+        Disabled parameters always store ``NaN`` in the value magnitude, and
+        attempting to set the parameter value results in a warning with no
         other side-effects.
         """
         return self.__enabled
@@ -288,7 +288,7 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
     def is_read_only(self) -> bool:
         """Whether the parameter is read-only.
 
-        Attempting to set the value of a read-only parameter will raise a warning.
+        Attempting to set the value of a read-only parameter raises a warning.
         """
         return self.__is_read_only
 
@@ -519,7 +519,7 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
     ) -> Generator["Parameter", None, None]:
         """Use temporary values for the parameter in a context-managed scope.
 
-        Any changes to the parameter inside the context block will be reversed (to its initial
+        Any changes to the parameter inside the context block are reversed (to its initial
         value) on exit from the scope. Use :meth:`.OpticalSystem.temp_params` for temporarily
         modifying multiple parameters of a system in a context-managed block.
 
@@ -557,8 +557,8 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
             with front.thickness.temp_value(2.0) as fr_thick:
                 # Do some calculations...
 
-                # Can also further modify this parameter in the block, it will still
-                # get reset to its initial value on exit from the scope
+                # Can also further modify this parameter in the block, it still
+                # gets reset to its initial value on exit from the scope
                 fr_thick.value = "3 inch"
 
             # Value of front.thickness reset now
@@ -589,7 +589,7 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
             expected parameter value type. It is recommended only for use cases where faster setting of the parameter
             value is desired and the caller can guarantee the correctness of the value being set.
 
-            Use of this method will also not trigger any of the usual logging messages, regardless of the logging
+            Use of this method also does not trigger any of the usual logging messages, regardless of the logging
             level configured for the current session.
 
         Parameters

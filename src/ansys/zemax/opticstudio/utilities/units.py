@@ -97,7 +97,7 @@ def dimensionless_quantity(value: RealArrayTy | RealArrayQuantityTy) -> RealArra
 def dimensionless_quantity(value):
     """Make a :class:`pint.Quantity` instance with no units.
 
-    This will raise a ``ValueError`` if the value passed in is a non-dimensionless
+    This raises a ``ValueError`` if the value passed in is a non-dimensionless
     quantity, or converts to a non-dimensionless quantity.
 
     Parameters
@@ -127,8 +127,9 @@ def get_lens_units(opsys: Optional["OpticalSystem"] = None) -> PlainUnit:
     Parameters
     ----------
     opsys : :class:`.SeqSystem` | :class:`.NscSystem`
-        The optical system to open the analysis on. If not given then this will default
-        to the primary system as given by :attr:`.ZOS.primary_system`.
+        Optical system to use for retrieving lens units.
+
+        Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
     Returns
     -------
@@ -160,8 +161,9 @@ def lens_quantity(value, opsys: Optional["OpticalSystem"] = None):
         The value to convert to a quantity with lens units.
 
     opsys : :class:`.SeqSystem` | :class:`.NscSystem`
-        The optical system to open the analysis on. If not given then this will default
-        to the primary system as given by :attr:`.ZOS.primary_system`.
+        Optical system to use for retrieving lens units.
+
+        Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
     Returns
     -------
@@ -180,8 +182,9 @@ def array_lens_quantity(value: RealFlexTy, opsys: Optional["OpticalSystem"] = No
         The value to convert to a quantity with lens units.
 
     opsys : :class:`.SeqSystem` | :class:`.NscSystem`
-        The optical system to open the analysis on. If not given then this will default
-        to the primary system as given by :attr:`.ZOS.primary_system`.
+        Optical system to use for retrieving lens units.
+
+        Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
     Returns
     -------

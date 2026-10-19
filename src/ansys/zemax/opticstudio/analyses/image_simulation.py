@@ -896,7 +896,7 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
         input_file : str | pathlib.Path
             Input image file name or path.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wavelength : :class:`.Wavelength` | str | int
             The wavelength to use for the analysis.
@@ -907,7 +907,7 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
                 - an integer wavelength number (1-based indexing)
                 - a string representing a wavelength group (for example, "rgb" or "123")
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field : :class:`.Field` | str | int
             The field to use for the analysis.
@@ -917,110 +917,110 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field_height : :class:`pint.Quantity` | float | int | str
             Field height for the source image, interpreted in the system field units when no units are supplied.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         flip_source : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
             How to flip the source image.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         rotation_source : {0, 90, 180, 270}
             Source image rotation in degrees.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         oversampling : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
             Source image oversampling factor.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         guard_band : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
             Source image guard-band factor.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096",
         "8192x8192", "16384x16384"}
             Resolution of ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096",
         "8192x8192", "16384x16384"}
             Resolution used to sample the image.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         aberrations : {"none", "geometric", "diffraction"}
             Aberration model used in the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         psf_x_points : int
             Number of PSF points in the x direction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         psf_y_points : int
             Number of PSF points in the y direction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_polarization : bool
             Whether polarization is considered in the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         apply_fixed_apertures : bool
             Whether fixed apertures are applied in the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_relative_illumination : bool
             Whether relative illumination is applied in the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         reference : {"chief_ray", "vertex", "primary_chief", "centroid"}
             Reference point for the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         flip_image : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
             How to flip the simulated image.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         pixel_size : :class:`pint.Quantity` | float | int | str
             Image pixel size.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         xpixels : int
             Number of pixels in the x direction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ypixels : int
             Number of pixels in the y direction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         suppress_frame : bool
             Whether to suppress the image frame.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         output_file : pathlib.Path | str
             Final output image file path. Use ``"default"`` to write to a temporary PNG in the OpticStudio image
             files folder.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -1100,7 +1100,7 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
         input_file : str | pathlib.Path
             Input image file name or path.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wavelength : :class:`.Wavelength` | str | int
             The wavelength to use for the analysis.
@@ -1111,7 +1111,7 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
                 - an integer wavelength number (1-based indexing)
                 - a string representing a wavelength group (for example, "rgb" or "123")
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field : :class:`.Field` | str | int
             The field to use for the analysis.
@@ -1121,110 +1121,110 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field_height : :class:`pint.Quantity` | float | int | str
             Field height for the source image, interpreted in the system field units when no units are supplied.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         flip_source : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
             How to flip the source image.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         rotation_source : {0, 90, 180, 270}
             Source image rotation in degrees.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         oversampling : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
             Source image oversampling factor.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         guard_band : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
             Source image guard-band factor.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096",
         "8192x8192", "16384x16384"}
             Resolution of ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096",
         "8192x8192", "16384x16384"}
             Resolution used to sample the image.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         aberrations : {"none", "geometric", "diffraction"}
             Aberration model used in the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         psf_x_points : int
             Number of PSF points in the x direction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         psf_y_points : int
             Number of PSF points in the y direction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_polarization : bool
             Whether polarization is considered in the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         apply_fixed_apertures : bool
             Whether fixed apertures are applied in the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_relative_illumination : bool
             Whether relative illumination is applied in the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         reference : {"chief_ray", "vertex", "primary_chief", "centroid"}
             Reference point for the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         flip_image : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
             How to flip the simulated image.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         pixel_size : :class:`pint.Quantity` | float | int | str
             Image pixel size.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         xpixels : int
             Number of pixels in the x direction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ypixels : int
             Number of pixels in the y direction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         suppress_frame : bool
             Whether to suppress the image frame.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         output_file : pathlib.Path | str
             Final output image file path. Use ``"default"`` to write to a temporary PNG in the OpticStudio image
             files folder.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

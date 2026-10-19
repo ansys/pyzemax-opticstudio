@@ -196,12 +196,12 @@ class SeqQuickFocusTool(Tool):
             - "yspot": Spot size Y only
             - "wavefront": RMS wavefront
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_centroid : bool
             Whether to use centroid in spot size calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -238,12 +238,12 @@ class SeqQuickFocusTool(Tool):
             - "yspot": Spot size Y only
             - "wavefront": RMS wavefront
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_centroid : bool
             Whether to use centroid in spot size calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

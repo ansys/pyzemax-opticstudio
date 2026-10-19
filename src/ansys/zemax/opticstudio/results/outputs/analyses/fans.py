@@ -149,7 +149,7 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
         -------
         data : pint.Quantity
             The requested data array(s) with appropriate units. If the key is a :class:`.Field` or :class:`.Wavelength`
-            object then then returned array will be a structured array containing all data columns for the given field
+            object then then returned array is a structured array containing all data columns for the given field
             or wavelength, respectively.
 
         Raises
@@ -276,7 +276,7 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
         -------
         data : pint.Quantity | None
             The requested data array(s) with appropriate units. If the key is a :class:`.Field` or :class:`.Wavelength`
-            object then then returned array will be a structured array containing all data columns for the given field
+            object then then returned array is a structured array containing all data columns for the given field
             or wavelength, respectively.
 
             If the specified key does not correspond to any existing data in the output, then None is returned.
@@ -441,8 +441,7 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
         Parameters
         ----------
         fig : :class:`matplotlib.figure.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -458,13 +457,13 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
+            Name of a colormap, or a colormap object itself. This is sampled from
             to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
@@ -1022,8 +1021,7 @@ class FullFieldAberrationOutput(AnalysisOutput[FullFieldAberrationExecMetadata])
         Parameters
         ----------
         fig : :class:`matplotlib.figure.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -1039,8 +1037,8 @@ class FullFieldAberrationOutput(AnalysisOutput[FullFieldAberrationExecMetadata])
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
@@ -1119,7 +1117,7 @@ class FullFieldAberrationOutput(AnalysisOutput[FullFieldAberrationExecMetadata])
         ----------
         plotter : :class:`pyvista.Plotter` | None
             An existing PyVista plotter to add the mesh to. If ``None``, a new plotter
-            will be created.
+            is created.
 
             Default: None
 

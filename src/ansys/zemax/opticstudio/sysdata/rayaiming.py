@@ -368,8 +368,8 @@ class SystemRayAimingSettings(PrintableBase):
         Parameters
         ----------
         to_mode : {"paraxial", "real"} | None
-            The mode to switch to. If None, the mode will not be changed; unless ray aiming
-            is currently switched off in which case it will be set to "paraxial".
+            The mode to switch to. If None, the mode is not changed; unless ray aiming
+            is currently switched off in which case it is set to "paraxial".
 
             Default: None
 
@@ -420,8 +420,8 @@ class SystemRayAimingSettings(PrintableBase):
         Parameters
         ----------
         to_mode : {"paraxial", "real"} | None
-            The mode to switch to. If None, the mode will not be changed; unless ray aiming
-            is currently switched off in which case it will be set to "paraxial".
+            The mode to switch to. If None, the mode is not changed; unless ray aiming
+            is currently switched off in which case it is set to "paraxial".
 
         pupil_shift_x, pupil_shift_y, pupil_shift_z : :class:`pint.Quantity` | float | int | str | None
             The pupil shift in the X, Y, and Z directions, respectively.

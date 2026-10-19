@@ -97,7 +97,7 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
 
         output_file : pathlib.Path | str
             The output file path for the exported cross section image. Can be an absolute or relative path. If a string
-            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            is provided and is "default" (case-insensitive), the output file is set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
             Default: None, such that the current value of this setting is used.
@@ -267,20 +267,20 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
 
         output_file : pathlib.Path | str
             The output file path for the exported cross section image. Can be an absolute or relative path. If a string
-            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            is provided and is "default" (case-insensitive), the output file is set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         xpixels : int
             The number of pixels in the x-direction for the exported image.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ypixels : int
             The number of pixels in the y-direction for the exported image.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         start_surf : :class:`.Surface` | str | int
             The first surface of the lens group to be included in the cross section export.
@@ -290,7 +290,7 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
                 - a string representing the surface name (for example, "front")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         end_surf : :class:`.Surface` | str | int
             The last surface of the lens group to be included in the cross section export.
@@ -300,12 +300,12 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
                 - a string representing the surface name (for example, "back")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         num_rays : int
             The number of rays, per field and wavelength, to use for the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength(s) to use for the export.
@@ -316,7 +316,7 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field : :class:`.Field` | str | int | {"all"}
             The field(s) to use for the export.
@@ -327,37 +327,37 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         fletch_rays : bool
             Whether to fletch rays in the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         delete_vignetted : bool
             Whether to delete vignetted rays in the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         only_marginal_chief : bool
             Whether to include only marginal and chief rays in the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
             The surface line thickness for the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
             The ray line thickness for the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         color_rays_by : {"fields", "wavelength"}
             The setting for coloring rays by fields or wavelength in the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -413,20 +413,20 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
 
         output_file : pathlib.Path | str
             The output file path for the exported cross section image. Can be an absolute or relative path. If a string
-            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            is provided and is "default" (case-insensitive), the output file is set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         xpixels : int
             The number of pixels in the x-direction for the exported image.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ypixels : int
             The number of pixels in the y-direction for the exported image.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         start_surf : :class:`.Surface` | str | int
             The first surface of the lens group to be included in the cross section export.
@@ -436,7 +436,7 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
                 - a string representing the surface name (for example, "front")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         end_surf : :class:`.Surface` | str | int
             The last surface of the lens group to be included in the cross section export.
@@ -446,12 +446,12 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
                 - a string representing the surface name (for example, "back")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         num_rays : int
             The number of rays, per field and wavelength, to use for the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength(s) to use for the export.
@@ -462,7 +462,7 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field : :class:`.Field` | str | int | {"all"}
             The field(s) to use for the export.
@@ -473,37 +473,37 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         fletch_rays : bool
             Whether to fletch rays in the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         delete_vignetted : bool
             Whether to delete vignetted rays in the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         only_marginal_chief : bool
             Whether to include only marginal and chief rays in the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
             The surface line thickness for the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
             The ray line thickness for the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         color_rays_by : {"fields", "wavelength"}
             The setting for coloring rays by fields or wavelength in the cross section export.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

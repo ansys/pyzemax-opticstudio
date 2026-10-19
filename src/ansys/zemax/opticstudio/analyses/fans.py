@@ -212,7 +212,7 @@ class BaseFanAnalysis(Analysis[T_Out]):
 
     @property
     def vignette_pupil(self) -> bool:
-        """Whether the pupil data will be scaled to the unvignetted pupil."""
+        """Whether the pupil data is scaled to the unvignetted pupil."""
         return self.settings_view.vignette_pupil
 
     @vignette_pupil.setter
@@ -314,7 +314,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
             Default: None, such that the current value of this setting is used.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
             Default: None, such that the current value of this setting is used.
 
@@ -390,7 +390,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field : :class:`.Field` | str | int | {"all"}
             The field to use for the analysis.
@@ -401,7 +401,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the analysis.
@@ -412,22 +412,22 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         num_rays : int
             Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         check_aper : bool
             Whether to check if rays pass all surface apertures.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -476,7 +476,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field : :class:`.Field` | str | int | {"all"}
             The field to use for the analysis.
@@ -487,7 +487,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the analysis.
@@ -498,22 +498,22 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         num_rays : int
             Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         check_aper : bool
             Whether to check if rays pass all surface apertures.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -594,7 +594,7 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis[PupilAberrationFanOutput]):
             Default: None, such that the current value of this setting is used.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
             Default: None, such that the current value of this setting is used.
 
@@ -667,7 +667,7 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis[PupilAberrationFanOutput]):
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the analysis.
@@ -678,22 +678,22 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis[PupilAberrationFanOutput]):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         num_rays : int
             Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         check_aper : bool
             Whether to check if rays pass all surface apertures.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -741,7 +741,7 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis[PupilAberrationFanOutput]):
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the analysis.
@@ -752,22 +752,22 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis[PupilAberrationFanOutput]):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         num_rays : int
             Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         check_aper : bool
             Whether to check if rays pass all surface apertures.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -917,7 +917,7 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
             Default: None, such that the current value of this setting is used.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
             Default: None, such that the current value of this setting is used.
 
@@ -1009,7 +1009,7 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field : :class:`.Field` | str | int | {"all"}
             The field to use for the analysis.
@@ -1020,7 +1020,7 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the analysis.
@@ -1031,32 +1031,32 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         num_rays : int
             Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         check_aper : bool
             Whether to check if rays pass all surface apertures.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         tangential : {"x", "y"}
             Tangential fan aberration component.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sagittal : {"x", "y"}
             Sagittal fan aberration component.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -1109,7 +1109,7 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field : :class:`.Field` | str | int | {"all"}
             The field to use for the analysis.
@@ -1120,7 +1120,7 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
                 - an integer field number (1-based indexing)
                 - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the analysis.
@@ -1131,32 +1131,32 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
                 - an integer wavelength number (1-based indexing)
                 - the string "all" to indicate all wavelengths should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         num_rays : int
             Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         check_aper : bool
             Whether to check if rays pass all surface apertures.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         tangential : {"x", "y"}
             Tangential fan aberration component.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         sagittal : {"x", "y"}
             Sagittal fan aberration component.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
@@ -1535,7 +1535,7 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int
             The wavelength to use for the analysis.
@@ -1545,62 +1545,62 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field_shape : {"rectangular", "elliptical"}
             The shape of the sampled field region.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         x_field_width : :class:`pint.Quantity` | float | int | str
             The width of the sampled field region in the x direction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         y_field_width : :class:`pint.Quantity` | float | int | str
             The width of the sampled field region in the y direction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         x_field_sampling : int
             The number of samples in the x direction for the sampled field region.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         y_field_sampling : int
             The number of samples in the y direction for the sampled field region.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Resolution of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         display : {"absolute", "relative", "average"}
             Aberration display normalization type.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         decomposition : {"zernike_terms"}
             Aberration decomposition basis.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         maximum_term : int | None
             The maximum Zernike term to include in the decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         aberration_type : {"defocus", "primary_astigmatism", "primary_coma", "specified_term"}
             The type of aberration to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         aberration_number : int | None
             The specific aberration number to analyze when aberration_type is "specified_term".
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -1666,7 +1666,7 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         wave : :class:`.Wavelength` | str | int
             The wavelength to use for the analysis.
@@ -1676,62 +1676,62 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         field_shape : {"rectangular", "elliptical"}
             The shape of the sampled field region.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         x_field_width : :class:`pint.Quantity` | float | int | str
             The width of the sampled field region in the x direction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         y_field_width : :class:`pint.Quantity` | float | int | str
             The width of the sampled field region in the y direction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         x_field_sampling : int
             The number of samples in the x direction for the sampled field region.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         y_field_sampling : int
             The number of samples in the y direction for the sampled field region.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Resolution of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         display : {"absolute", "relative", "average"}
             Aberration display normalization type.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         decomposition : {"zernike_terms"}
             Aberration decomposition basis.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         maximum_term : int | None
             The maximum Zernike term to include in the decomposition.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         aberration_type : {"defocus", "primary_astigmatism", "primary_coma", "specified_term"}
             The type of aberration to analyze.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         aberration_number : int | None
             The specific aberration number to analyze when aberration_type is "specified_term".
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------

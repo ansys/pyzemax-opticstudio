@@ -159,7 +159,7 @@ class _ZOSSession:
     def zos(self) -> ZOS | None:
         """The :class:`.ZOS` object associated with the session.
 
-        This will be `None` if :attr:`._ZOSSession.active` is False.
+        This is `None` if :attr:`._ZOSSession.active` is False.
         """
         return self.__zos
 
