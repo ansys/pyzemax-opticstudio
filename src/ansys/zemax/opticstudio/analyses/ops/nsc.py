@@ -186,7 +186,7 @@ class NscAnalyses(Analyses):
             Default: None
 
         surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
-            Object face to analyse.
+            Object face to analyze.
 
             This can be given as:
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
@@ -345,7 +345,7 @@ class NscAnalyses(Analyses):
             Default: None
 
         surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
-            Object face to analyse.
+            Object face to analyze.
 
             This can be given as:
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
@@ -357,7 +357,7 @@ class NscAnalyses(Analyses):
             Default: None, such that the first valid object face in the system is used.
 
         obj : :class:`.NscObject` | str | int
-            The object to analyse.
+            The object to analyze.
 
             This can be given as:
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
@@ -367,7 +367,7 @@ class NscAnalyses(Analyses):
             Default: None
 
         face : :class:`.NscObjectFace` | str | int | None
-            Face number, or name, of the object to analyse.
+            Face number, or name, of the object to analyze.
 
             This can be given as:
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
@@ -534,7 +534,7 @@ class NscAnalyses(Analyses):
             Default: None
 
         surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
-            Object face to analyse.
+            Object face to analyze.
 
             This can be given as:
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
@@ -546,7 +546,7 @@ class NscAnalyses(Analyses):
             Default: None, such that the first valid object face in the system is used.
 
         obj : :class:`.NscObject` | str | int
-            The object to analyse.
+            The object to analyze.
 
             This can be given as:
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
@@ -556,7 +556,7 @@ class NscAnalyses(Analyses):
             Default: None
 
         face : :class:`.NscObjectFace` | str | int | None
-            Face number, or name, of the object to analyse.
+            Face number, or name, of the object to analyze.
 
             This can be given as:
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
@@ -790,7 +790,7 @@ class NscSystemAnalyses(SystemAnalyses):
             Default: None
 
         surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
-            Object face to analyse.
+            Object face to analyze.
 
             This can be given as:
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
@@ -930,7 +930,7 @@ class NscSystemAnalyses(SystemAnalyses):
             Default: None
 
         surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
-            Object face to analyse.
+            Object face to analyze.
 
             This can be given as:
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
@@ -942,7 +942,7 @@ class NscSystemAnalyses(SystemAnalyses):
             Default: None, such that the first valid object face in the system is used.
 
         obj : :class:`.NscObject` | str | int
-            The object to analyse.
+            The object to analyze.
 
             This can be given as:
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
@@ -952,7 +952,7 @@ class NscSystemAnalyses(SystemAnalyses):
             Default: None
 
         face : :class:`.NscObjectFace` | str | int | None
-            Face number, or name, of the object to analyse.
+            Face number, or name, of the object to analyze.
 
             This can be given as:
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
@@ -1103,7 +1103,7 @@ class NscSystemAnalyses(SystemAnalyses):
             Default: None
 
         surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
-            Object face to analyse.
+            Object face to analyze.
 
             This can be given as:
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
@@ -1115,7 +1115,7 @@ class NscSystemAnalyses(SystemAnalyses):
             Default: None, such that the first valid object face in the system is used.
 
         obj : :class:`.NscObject` | str | int
-            The object to analyse.
+            The object to analyze.
 
             This can be given as:
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
@@ -1125,7 +1125,7 @@ class NscSystemAnalyses(SystemAnalyses):
             Default: None
 
         face : :class:`.NscObjectFace` | str | int | None
-            Face number, or name, of the object to analyse.
+            Face number, or name, of the object to analyze.
 
             This can be given as:
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)

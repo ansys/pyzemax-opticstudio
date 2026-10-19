@@ -115,7 +115,7 @@ class SourceFileOption:
             Name of the source file (not including the path).
 
         object_num : :class:`.NscObject` | str | int
-            The object to analyse.
+            The object to analyze.
 
             This can be given as:
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)

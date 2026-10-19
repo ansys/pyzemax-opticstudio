@@ -290,7 +290,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
             Default: None
 
         surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
-            Object face to analyse.
+            Object face to analyze.
 
             This can be given as:
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
@@ -470,7 +470,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
             See :meth:`.Task.settings`.
 
         surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
-            Object face to analyse.
+            Object face to analyze.
 
             This can be given as:
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
@@ -597,7 +597,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
             See :meth:`.Task.settings`.
 
         surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
-            Object face to analyse.
+            Object face to analyze.
 
             This can be given as:
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)

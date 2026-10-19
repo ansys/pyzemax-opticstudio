@@ -379,7 +379,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             Default: None
 
         surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
-            Object face to analyse.
+            Object face to analyze.
 
             This can be given as:
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
@@ -389,7 +389,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             Default: None, such that the current value of this setting is used.
 
         obj : :class:`.NscObject` | str | int
-            The object to analyse.
+            The object to analyze.
 
             This can be given as:
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
@@ -399,7 +399,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             Default: None, such that the current value of this setting is used.
 
         face : :class:`.NscObjectFace` | str | int
-            Face number, or name, of the object to analyse.
+            Face number, or name, of the object to analyze.
 
             This can be given as:
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
@@ -556,7 +556,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             See :meth:`.Task.temp_settings`.
 
         obj : :class:`.NscObject` | str | int
-            The object to analyse.
+            The object to analyze.
 
             This can be given as:
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
@@ -566,7 +566,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             Default: None, meaning this setting will not be updated.
 
         face : :class:`.NscObjectFace` | str | int
-            Face number, or name, of the object to analyse.
+            Face number, or name, of the object to analyze.
 
             This can be given as:
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
@@ -708,7 +708,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             See :meth:`.Task.temp_settings`.
 
         obj : :class:`.NscObject` | str | int
-            The object to analyse.
+            The object to analyze.
 
             This can be given as:
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
@@ -718,7 +718,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             Default: None, meaning this setting will not be updated.
 
         face : :class:`.NscObjectFace` | str | int
-            Face number, or name, of the object to analyse.
+            Face number, or name, of the object to analyze.
 
             This can be given as:
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
@@ -906,7 +906,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             Default: None
 
         surf : :class:`.NscObjectFace` | str | tuple[:class:`.NscObject` | str | int, int | str]
-            Object face to analyse.
+            Object face to analyze.
 
             This can be given as:
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
@@ -916,7 +916,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             Default: None, such that the current value of this setting is used.
 
         obj : :class:`.NscObject` | str | int
-            The object to analyse.
+            The object to analyze.
 
             This can be given as:
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
@@ -926,7 +926,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             Default: None, such that the current value of this setting is used.
 
         face : :class:`.NscObjectFace` | str | int
-            Face number, or name, of the object to analyse.
+            Face number, or name, of the object to analyze.
 
             This can be given as:
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
@@ -1092,7 +1092,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             See :meth:`.Task.temp_settings`.
 
         obj : :class:`.NscObject` | str | int
-            The object to analyse.
+            The object to analyze.
 
             This can be given as:
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
@@ -1102,7 +1102,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             Default: None, meaning this setting will not be updated.
 
         face : :class:`.NscObjectFace` | str | int
-            Face number, or name, of the object to analyse.
+            Face number, or name, of the object to analyze.
 
             This can be given as:
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
@@ -1251,7 +1251,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             See :meth:`.Task.temp_settings`.
 
         obj : :class:`.NscObject` | str | int
-            The object to analyse.
+            The object to analyze.
 
             This can be given as:
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
@@ -1261,7 +1261,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             Default: None, meaning this setting will not be updated.
 
         face : :class:`.NscObjectFace` | str | int
-            Face number, or name, of the object to analyse.
+            Face number, or name, of the object to analyze.
 
             This can be given as:
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
