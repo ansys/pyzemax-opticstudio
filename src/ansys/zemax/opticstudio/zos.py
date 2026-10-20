@@ -17,6 +17,7 @@
 """Wrappers around the OpticStudio instance."""
 
 from collections import defaultdict
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date
 from io import StringIO
@@ -37,7 +38,8 @@ from .tools import Tool
 from .tools.ops import ToolsInterface
 from .utilities.data import BaseFrozenData
 from .utilities.misc import PrintableBase, timed_op
-from .utilities.net import raise_if_disconnected, suppress_remoting_exception
+from .utilities.net import get_zosapi_symbol, raise_if_disconnected, suppress_remoting_exception
+from .utilities.reqs import requires_zos_version
 from .utilities.strings import indent, quoted
 from .versioning import AZOSVersion
 
@@ -111,6 +113,8 @@ class ZOS(PrintableBase):
         self._systems = {"Primary": _wrap_system(TheSystem, "Primary")}
         self._open_tasks: defaultdict[str, list[Task]] = defaultdict(list)
         self.__tasks_garbage_collector: list[Task] = []
+
+        self.__mode_before_unlock: int | None = None
 
     def _post_init(self):
         """Post-initialization method to perform any necessary setup after the main constructor."""
@@ -804,6 +808,84 @@ class ZOS(PrintableBase):
 
         opsys.reset(mode=mode)
         return opsys
+
+    @requires_zos_version("27R1")
+    def unlock_ui(self):
+        """Unlock the OpticStudio user interface.
+
+        .. note::
+
+            This method can only be called when OpticStudio is running in interactive mode.
+
+        Raises
+        ------
+        RuntimeError
+            If the method is called when OpticStudio is not running in interactive mode, or
+            if the attempt to unlock the UI fails.
+        """
+        if self.connection_type != ZOSConnectionType.Interactive:
+            raise RuntimeError("Cannot unlock UI when not in interactive mode.")
+
+        if bool(self.TheApplication.ExtensionTools.EndUITask()):
+            logger.info("OpticStudio UI unlocked, you can now interact with the application.")
+            self.__mode_before_unlock = int(self.primary_system.TheSystem.Mode)
+        else:
+            raise RuntimeError("Failed to unlock OpticStudio UI.")
+
+    @requires_zos_version("27R1")
+    def lock_ui(self):
+        """Lock the OpticStudio user interface.
+
+        .. note::
+
+            This method can only be called when OpticStudio is running in interactive mode.
+
+        Raises
+        ------
+        RuntimeError
+            If the method is called when OpticStudio is not running in interactive mode, or
+            if the attempt to lock the UI fails.
+        """
+        if self.connection_type != ZOSConnectionType.Interactive:
+            raise RuntimeError("Cannot lock UI when not in interactive mode.")
+
+        status = self.TheApplication.ExtensionTools.StartUITask()
+        if status is not None and status.ErrorCode != get_zosapi_symbol("Analysis.ErrorType.Success"):
+            raise RuntimeError(f"Failed to lock OpticStudio UI, message: {status.Text}")
+        else:
+            logger.info("OpticStudio UI locked, user access to the application is now restricted.")
+
+            opsys = self.primary_system
+            if int(opsys.TheSystem.Mode) != self.__mode_before_unlock:
+                opsys._switch_cls_type()
+            opsys._refresh_all_containers()
+            self.__tasks_garbage_collector.extend(self._open_tasks[opsys.name])
+            self._open_tasks[opsys.name].clear()
+            opsys._auto_check_status("FullSystemChanges")
+
+    @contextmanager
+    def ui_unlocked(self):
+        """Context manager to temporarily unlock the OpticStudio UI.
+
+        .. hint::
+
+            Use this context manager when you need to perform operations that require the UI to be unlocked,
+            and ensures that the UI is locked again after the operations are completed. This may be useful
+            for agentic workflows in which the agent(s) need to interact with the UI directly.
+
+            The following pattern can be used:
+
+            .. code-block:: python
+
+                with zos.ui_unlocked():
+                    # Execute python-based agentic workflow which drives the UI directly
+                    pass
+        """
+        self.unlock_ui()
+        try:
+            yield
+        finally:
+            self.lock_ui()
 
 
 def _wrap_system(TheSystem, name: str):
