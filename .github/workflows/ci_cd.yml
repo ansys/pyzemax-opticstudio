@@ -56,10 +56,14 @@ jobs:
       pull-requests: read
       checks: write
     steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: true
       - name: PyAnsys documentation style checks
         uses: ansys/actions/doc-style@7d55ff0b9f67c77dae50a286d711ee1ae27b0a25 # v10.2.12
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          checkout: false
 
   # Uncomment this once the repo is public
   # check-vulnerabilities:
