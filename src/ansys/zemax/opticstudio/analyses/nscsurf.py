@@ -423,30 +423,30 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             Default: None, such that the current value of this setting is used.
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value is converted to lens units.
+            Offset to apply to all sag data values. The given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
         width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This is typically determined automatically from the selected object face.
-            Given value is converted to lens units.
+            The given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to degrees.
+            Rotation angle about local z-axis to apply to probe ray grid. The given value is converted to degrees.
 
             Default: None, such that the current value of this setting is used.
 
         xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
         ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
@@ -592,30 +592,30 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             Default: None, meaning this setting is not updated.
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value is converted to lens units.
+            Offset to apply to all sag data values. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This is typically determined automatically from the selected object face.
-            Given value is converted to lens units.
+            The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to degrees.
+            Rotation angle about local z-axis to apply to probe ray grid. The given value is converted to degrees.
 
             Default: None, meaning this setting is not updated.
 
         xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
@@ -746,30 +746,30 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             Default: None, meaning this setting is not updated.
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value is converted to lens units.
+            Offset to apply to all sag data values. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This is typically determined automatically from the selected object face.
-            Given value is converted to lens units.
+            The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to lens units.
+            Rotation angle about local z-axis to apply to probe ray grid. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
@@ -962,30 +962,30 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             Default: None, such that the current value of this setting is used.
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value is converted to lens units.
+            Offset to apply to all sag data values. The given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
         width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This is typically determined automatically from the selected object face.
-            Given value is converted to lens units.
+            The given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to degrees.
+            Rotation angle about local z-axis to apply to probe ray grid. The given value is converted to degrees.
 
             Default: None, such that the current value of this setting is used.
 
         xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
         ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
@@ -1140,30 +1140,30 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             Default: None, meaning this setting is not updated.
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value is converted to lens units.
+            Offset to apply to all sag data values. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This is typically determined automatically from the selected object face.
-            Given value is converted to lens units.
+            The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to degrees.
+            Rotation angle about local z-axis to apply to probe ray grid. The given value is converted to degrees.
 
             Default: None, meaning this setting is not updated.
 
         xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
@@ -1301,30 +1301,30 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             Default: None, meaning this setting is not updated.
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value is converted to lens units.
+            Offset to apply to all sag data values. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This is typically determined automatically from the selected object face.
-            Given value is converted to lens units.
+            The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to lens units.
+            Rotation angle about local z-axis to apply to probe ray grid. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
