@@ -80,6 +80,36 @@ You can also use a context manager:
 The function returns an instance of the :class:`.ZOS` class in both modes. The only difference
 is whether you launch a new app or link to an existing one.
 
+.. hint::
+
+    If you are using Ansys Zemax OpticStudio 27R1 or later, you can take advantage of the :meth:`.ZOS.lock_ui`
+    and :meth:`.ZOS.unlock_ui` methods to control the user interface lock state. Unlocking the UI allows the
+    user (or an automated agent) to interact with the application while it is running. Locking the UI then
+    blocks user interaction, preventing any changes outside of the API connection.
+
+    Here is the general pattern of usage:
+
+    .. code:: python
+
+        zos = zmx.link_zos()
+
+        zos.unlock_ui()
+
+        # Perform tasks while the UI is unlocked
+
+        zos.lock_ui()
+
+    Context manager support is also provided, with the :meth:`.ZOS.ui_unlocked` method, which may be useful for
+    leveraging Python-based agentic AI workflows that require temporary unlocking of the UI:
+
+    .. code:: python
+
+        with zos.ui_unlocked():
+            # Perform tasks while the UI is unlocked
+            ...
+
+        # The UI is locked automatically here.
+
 Load an optical system file
 ---------------------------
 
