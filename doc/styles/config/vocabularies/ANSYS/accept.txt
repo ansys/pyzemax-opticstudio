@@ -27,6 +27,8 @@ PyZemax
 Seidel
 subclassing
 tolerancing
+Whitebox
 Zemax
+Zernike
 ZOS
 ZOS-API
