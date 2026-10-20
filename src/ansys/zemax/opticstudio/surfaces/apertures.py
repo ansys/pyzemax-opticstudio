@@ -138,7 +138,7 @@ class BaseApertureSettings(OpticalModelDependentBase[T_AperData, "Surface"]):
         Returns
         -------
         aper : :class:`.BaseApertureSettings`
-            This aperture settings object (`self`), but with the type hint of the specific aperture
+            This aperture settings object (``self``), but with the type hint of the specific aperture
             settings class corresponding to the given aperture type.
         """
         return self
@@ -1082,7 +1082,7 @@ class BaseUserDefinedApertureSettings(DecenterableApertureSettings[T_UDAData]):
         Raises
         ------
         FileNotFoundError
-            If the UDA file does not exist, or if `filepath` is not provided and there
+            If the UDA file does not exist, or if ``filepath`` is not provided and there
             is no current UDA file set.
         """
         filepath = Path(filepath) if filepath is not None else self.filepath

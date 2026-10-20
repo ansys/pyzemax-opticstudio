@@ -836,7 +836,7 @@ class Surface(Component[T_SurfData], abc.ABC):
         Returns
         -------
         surface : :class:`.Surface`
-            This surface object (`self`), but with type hints corresponding to the inferred surface type.
+            This surface object (``self``), but with type hints corresponding to the inferred surface type.
         """
         return self
 

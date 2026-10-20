@@ -227,7 +227,7 @@ class ZOS(PrintableBase):
 
     @property
     def TheSystem(self):
-        """A reference to the underlying `IOpticalSystem` instance of the :attr:`.ZOS.primary_system`.
+        """A reference to the underlying ``IOpticalSystem`` instance of the :attr:`.ZOS.primary_system`.
 
         Type: ``ZOSAPI.IOpticalSystem``
         """
@@ -235,7 +235,7 @@ class ZOS(PrintableBase):
 
     @property
     def ZOSAPI(self):
-        """A handle to the underlying `ZOSAPI` namespace / module.
+        """A handle to the underlying ``ZOSAPI`` namespace / module.
 
         Type: ``ZOSAPI``
         """
@@ -354,13 +354,13 @@ class ZOS(PrintableBase):
         Raises
         ------
         ex_t : TypeError
-            If `key` is not of integral or string type.
+            If ``key`` is not of integral or string type.
 
         ex_k : KeyError
-            If `key` is a string and no open system with corresponding name exists.
+            If ``key`` is a string and no open system with corresponding name exists.
 
         ex_v : ValueError
-            If `key` is not in range [0, :attr:`.ZOS.num_systems`).
+            If ``key`` is not in range [0, :attr:`.ZOS.num_systems`).
         """
         if isinstance(key, str):
             if key.casefold() == "primary":
@@ -382,7 +382,7 @@ class ZOS(PrintableBase):
         opsys: str | int | SeqSystem | NscSystem | None = None,
         no_analyses: bool = False,
     ) -> SeqSystem | NscSystem:
-        """Load a lens system file into `opsys` (defaults as :attr:`.ZOS.primary_system`).
+        """Load a lens system file into ``opsys`` (defaults as :attr:`.ZOS.primary_system`).
 
         Parameters
         ----------
@@ -404,7 +404,7 @@ class ZOS(PrintableBase):
         Returns
         -------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem`
-            The loaded optical system, which is the same object as the parameter `opsys`.
+            The loaded optical system, which is the same object as the parameter ``opsys``.
 
         Raises
         ------
@@ -486,7 +486,7 @@ class ZOS(PrintableBase):
         opsys: str | int | SeqSystem | NscSystem | None = None,
         **kwargs,
     ) -> SeqSystem | NscSystem:
-        """Load a lens system file from the Zemax/Samples directory into `opsys`.
+        """Load a lens system file from the Zemax/Samples directory into ``opsys``.
 
         Parameters
         ----------
@@ -505,7 +505,7 @@ class ZOS(PrintableBase):
         Returns
         -------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem`
-            The loaded optical system, which is the same object as the parameter `opsys`.
+            The loaded optical system, which is the same object as the parameter ``opsys``.
 
         Raises
         ------
@@ -534,7 +534,7 @@ class ZOS(PrintableBase):
         opsys: str | int | SeqSystem | None = None,
         **kwargs,
     ) -> SeqSystem:
-        """Load a sequential lens system file from the Zemax/Samples directory into `opsys`.
+        """Load a sequential lens system file from the Zemax/Samples directory into ``opsys``.
 
         Parameters
         ----------
@@ -553,7 +553,7 @@ class ZOS(PrintableBase):
         Returns
         -------
         opsys : :class:`.SeqSystem`
-            The loaded optical system, which is the same object as the parameter `opsys`.
+            The loaded optical system, which is the same object as the parameter ``opsys``.
 
         Raises
         ------
@@ -578,7 +578,7 @@ class ZOS(PrintableBase):
         opsys: str | int | NscSystem | None = None,
         **kwargs,
     ) -> NscSystem:
-        """Load a non-sequential lens system file from the Zemax/Samples directory into `opsys`.
+        """Load a non-sequential lens system file from the Zemax/Samples directory into ``opsys``.
 
         Parameters
         ----------
@@ -597,7 +597,7 @@ class ZOS(PrintableBase):
         Returns
         -------
         opsys : :class:`.NscSystem`
-            The loaded optical system, which is the same object as the parameter `opsys`.
+            The loaded optical system, which is the same object as the parameter ``opsys``.
 
         Raises
         ------
@@ -802,7 +802,7 @@ class ZOS(PrintableBase):
         mode : {"seq", "nsc"} | None
             The system type mode to reset to.
 
-            Default: None, such that current mode of `opsys` is used.
+            Default: None, such that current mode of ``opsys`` is used.
 
         Returns
         -------

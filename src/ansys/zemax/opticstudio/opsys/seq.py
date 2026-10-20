@@ -937,21 +937,21 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     ) -> Surface:
         """Append a new surface at the end of the optical system.
 
-        If neither `surf_type` nor `data` are specified, then the surface type of the added
+        If neither ``surf_type`` nor ``data`` are specified, then the surface type of the added
         surface defaults to a :class:`.Standard` surface.
 
         Parameters
         ----------
         surf_type : :class:`.SurfaceType` | str | None
-            Optional type of surface to add. Use this alongside the relevant `kwargs` to
+            Optional type of surface to add. Use this alongside the relevant ``kwargs`` to
             add a specific surface.
 
-            Default: None, which results in a :class:`.Standard` surface being added if `data` is also None.
+            Default: None, which results in a :class:`.Standard` surface being added if ``data`` is also None.
 
         data : :class:`.SurfaceData` | None
             Optional surface specific data. Specifying this changes the added surface
             type to correspond to the type associated with the surface data. This is an
-            alternative to giving `surf_type` and `kwargs`.
+            alternative to giving ``surf_type`` and ``kwargs``.
 
             Default: None
 
@@ -967,7 +967,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Default: None
 
         kwargs : Keyword Arguments
-            Keyword arguments to use alongside the specified `surf_type` for setting
+            Keyword arguments to use alongside the specified ``surf_type`` for setting
             surface specific data for the added surface.
 
         Returns
@@ -978,7 +978,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         Raises
         ------
         ValueError
-            If both `surf_type` and `data` are given as not-None arguments.
+            If both ``surf_type`` and ``data`` are given as not-None arguments.
 
         RuntimeError
             If the surface could not be added via the underlying ZOS-API.
@@ -1433,7 +1433,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         Returns
         -------
         field : :class:`.Field` | None
-            The field object, or ``None`` if `key` was invalid.
+            The field object, or ``None`` if ``key`` was invalid.
         """
         return self.system_data.fields.get(key)
 
@@ -1578,7 +1578,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     ) -> Surface:
         """Insert a new surface at the specified index of the optical system.
 
-        If neither `surf_type` nor `data` are specified, then the surface type of the inserted
+        If neither ``surf_type`` nor ``data`` are specified, then the surface type of the inserted
         surface defaults to a :class:`.Standard` surface.
 
         Parameters
@@ -1587,10 +1587,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Surface number at which to insert the new surface.
 
         surf_type : :class:`.SurfaceType` | str | None
-            Optional type of surface to add. Use this alongside the relevant `kwargs` to
+            Optional type of surface to add. Use this alongside the relevant ``kwargs`` to
             add a specific surface.
 
-            Default: None, which results in a :class:`.Standard` surface being added if `data` is also None.
+            Default: None, which results in a :class:`.Standard` surface being added if ``data`` is also None.
 
         data : :class:`.SurfaceData` | None
             Optional surface specific data. Specifying this changes the inserted surface
@@ -1604,7 +1604,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Default: None
 
         kwargs : Keyword Arguments
-            Keyword arguments to use alongside the specified `surf_type` for setting
+            Keyword arguments to use alongside the specified ``surf_type`` for setting
             surface specific data for the added surface.
 
         Returns
@@ -1615,9 +1615,9 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         Raises
         ------
         ValueError
-            If `index` is a number which is not in the expected range.
+            If ``index`` is a number which is not in the expected range.
 
-            If both `surf_type` and `data` are given as not-None arguments.
+            If both ``surf_type`` and ``data`` are given as not-None arguments.
 
         RuntimeError
             If the surface could not be inserted via the underlying ZOS-API.
@@ -2240,7 +2240,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         Raises
         ------
         ValueError
-            If `surface` is a number which is not in the expected range.
+            If ``surface`` is a number which is not in the expected range.
 
         RuntimeError
             If the surface could not be removed via the underlying ZOS-API.
@@ -2501,7 +2501,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Default: 0
 
         pivot_x : :class:`pint.Quantity` | float | int | str
-            Point of rotation x-coordinate (either local or global depending on `global_coords`).
+            Point of rotation x-coordinate (either local or global depending on ``global_coords``).
 
             If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
             of this optical system.
@@ -2509,7 +2509,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Default: 0
 
         pivot_y : :class:`pint.Quantity` | float | int | str
-            Point of rotation y-coordinate (either local or global depending on `global_coords`).
+            Point of rotation y-coordinate (either local or global depending on ``global_coords``).
 
             If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
             of this optical system.
@@ -2517,7 +2517,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Default: 0
 
         pivot_z : :class:`pint.Quantity` | float | int | str
-            Point of rotation z-coordinate (either local or global depending on `global_coords`).
+            Point of rotation z-coordinate (either local or global depending on ``global_coords``).
 
             If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
             of this optical system.
@@ -2527,7 +2527,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         Raises
         ------
         ValueError
-            If `order` is not one of the expected options.
+            If ``order`` is not one of the expected options.
 
         RuntimeError
             If the execution of the Tilt/Decenter Element tool failed.
@@ -2660,17 +2660,17 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Default: True
 
         color : str | None
-            The color to use for the surface meshes. Ignored if `color_by` is specified.
+            The color to use for the surface meshes. Ignored if ``color_by`` is specified.
 
             Default: "gray"
 
         color_by : {"surface", "object"} | None
             The attribute to color surface meshes by.
 
-            Default: None, which colors all meshes the same color specified by `color`.
+            Default: None, which colors all meshes the same color specified by ``color``.
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            The colormap to use for surface mesh coloring. Ignored if `color_by` is None. The default
+            The colormap to use for surface mesh coloring. Ignored if ``color_by`` is None. The default
             colormap is defined by the underlying plotting library.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
@@ -2702,9 +2702,9 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             :class:`SeqDrawHexapolarRayTraceOptions`.
 
         ray_color : str
-            The color of the rays. Ignored if `ray_color_by` is specified.
+            The color of the rays. Ignored if ``ray_color_by`` is specified.
 
-            Default: "gold", though this is ignored if `ray_color_by` is not changed from the default "segment".
+            Default: "gold", though this is ignored if ``ray_color_by`` is not changed from the default "segment".
 
         ray_color_by : {"segment", "wavelength", "field"} | None
             The attribute to color rays by.
@@ -2713,7 +2713,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             at each surface interaction.
 
         ray_cmap : str | :class:`matplotlib.colors.Colormap` | None
-            The colormap to use for rays. Ignored if `ray_color_by` is None. The default colormap is defined
+            The colormap to use for rays. Ignored if ``ray_color_by`` is None. The default colormap is defined
             by the underlying plotting library.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.

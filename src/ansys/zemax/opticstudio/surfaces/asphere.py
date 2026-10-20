@@ -175,7 +175,7 @@ class BaseAsphere(Surface[T_SurfData], Generic[T_Coeff, T_SurfData]):
         return int(getattr(self, "num_terms", self._static_num_terms))
 
     def alpha(self, n: int, value: ConvertableToRealScalarQuantityTy | None = None) -> T_Coeff:
-        """Get or set the aspheric coefficient parameter for the `n`-th term.
+        """Get or set the aspheric coefficient parameter for the ``n``-th term.
 
         Parameters
         ----------

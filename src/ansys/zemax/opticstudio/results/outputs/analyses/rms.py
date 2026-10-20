@@ -138,7 +138,7 @@ class BaseRmsOutput(AnalysisOutput[T_RmsExecMetaData]):
 
     @requires_package("scipy", opt_group="scientific")
     def make_spline(self, key, **kwargs):
-        """Construct an interpolating B-spline for the results corresponding to `key`.
+        """Construct an interpolating B-spline for the results corresponding to ``key``.
 
         Parameters
         ----------
@@ -229,7 +229,7 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
         Raises
         ------
         KeyError
-            If `key` is a string that does not correspond to any valid entry in the output.
+            If ``key`` is a string that does not correspond to any valid entry in the output.
         """
         if not isinstance(key, (Field, str)):
             raise TypeError("Expected key to be a Field object or a string.")
@@ -280,7 +280,7 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
         -------
         out : pint.Quantity
             The array containing the relevant data, as outlined above. If the output does
-            not hold data corresponding to `key`, then `None` is returned instead.
+            not hold data corresponding to ``key``, then ``None`` is returned instead.
         """
         try:
             return self[key]
@@ -380,7 +380,7 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 
@@ -493,9 +493,9 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
         Raises
         ------
         KeyError
-            If `key` is a string that does not correspond to any valid entry in the output.
+            If ``key`` is a string that does not correspond to any valid entry in the output.
         TypeError
-            If `key` is not a :class:`.Wavelength` object or a string.
+            If ``key`` is not a :class:`.Wavelength` object or a string.
         """
         if not isinstance(key, (Wavelength, str)):
             raise TypeError("Expected key to be a Wavelength object or a string.")
@@ -602,7 +602,7 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
         -------
         out : pint.Quantity
             The array containing the relevant data, as outlined above. If the output does
-            not hold data corresponding to `key`, then `None` is returned instead.
+            not hold data corresponding to ``key``, then ``None`` is returned instead.
         """
         try:
             return self[key]
@@ -632,7 +632,7 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
         return self.__y.m.dtype.names or ()
 
     def make_spline(self, key: Wavelength | str, **kwargs):
-        """Construct an interpolating B-spline for the results corresponding to `key`.
+        """Construct an interpolating B-spline for the results corresponding to ``key``.
 
         Parameters
         ----------
@@ -695,7 +695,7 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 

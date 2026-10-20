@@ -508,7 +508,7 @@ class NscSpotOutput(AnalysisOutput[NscSpotExecMetadata]):
             Default: 1.0
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 

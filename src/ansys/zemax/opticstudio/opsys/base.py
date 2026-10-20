@@ -483,7 +483,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
     @property
     @raise_if_disconnected
     def TheSystem(self):
-        """A reference to the underlying `IOpticalSystem` object.
+        """A reference to the underlying ``IOpticalSystem`` object.
 
         Type: ``ZOSAPI.IOpticalSystem``
         """
@@ -733,7 +733,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         )
 
     def find(self, predicate: Callable[[T_Component], bool]) -> T_Component | None:
-        """Find the first component for which the unary `predicate` returns true.
+        """Find the first component for which the unary ``predicate`` returns true.
 
         This is functionally equivalent to:
 
@@ -750,12 +750,12 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         Returns
         -------
         comp : :class:`.Component`
-            The component object, or ``None`` if `predicate` was false for all components.
+            The component object, or ``None`` if ``predicate`` was false for all components.
 
         Raises
         ------
         TypeError
-            If the given `predicate` is not a callable object.
+            If the given ``predicate`` is not a callable object.
 
         Examples
         --------
@@ -777,7 +777,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         """Get a component by its alias, number, comment, or by a unary predicate.
 
         This is an alternative to using the ``[]`` dict look-up, where (like a dict) this method
-        returns ``None`` if `key` is invalid rather than raising an exception.
+        returns ``None`` if ``key`` is invalid rather than raising an exception.
 
         Parameters
         ----------
@@ -788,7 +788,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         Returns
         -------
         comp : :class:`.Component`
-            The component object, or ``None`` if `key` was invalid.
+            The component object, or ``None`` if ``key`` was invalid.
         """
         if callable(key):
             return self.find(key)
@@ -917,7 +917,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         Returns
         -------
         wave : :class:`.Wavelength`
-            The wavelength object, or ``None`` if `key` was invalid.
+            The wavelength object, or ``None`` if ``key`` was invalid.
         """
         return self.system_data.wavelengths.get(key)
 
@@ -1256,7 +1256,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         ----------
         filename : str | pathlib.Path | None
             The name of the file (if in current working directory), or path to it, to save the system to. If any
-            of the parent directories of `filename` do not exist, they are created automatically.
+            of the parent directories of ``filename`` do not exist, they are created automatically.
 
             Default: None, such that the current :attr:`.OpticalSystem.filepath` is used.
 

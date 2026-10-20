@@ -30,7 +30,7 @@ class SystemNotes(PrintableBase):
     """Wrapper for system explorer notes data."""
 
     def __init__(self, TheNotes, owner: "SystemData"):
-        """Initialize from the underlying `SystemNotes`."""
+        """Initialize from the underlying ``SystemNotes``."""
         self.__TheNotes = TheNotes
         self.__owner = weakref.ref(owner)
 

@@ -342,7 +342,7 @@ class NscRayTraceTool(Tool):
 
         use_pol : bool
             Whether to enable polarization calculations. This is automatically set
-            to True if `split_rays` is switched on.
+            to True if ``split_rays`` is switched on.
 
             Default: None, such that the current value of this setting is used.
 
@@ -373,7 +373,7 @@ class NscRayTraceTool(Tool):
             Default: None, such that the current value of this setting is used.
 
         pathfile : str | bool
-            Optional filename to which to save ray paths. Similarly to `rayfile`, set this to ``False`` to switch
+            Optional filename to which to save ray paths. Similarly to ``rayfile``, set this to ``False`` to switch
             path file saving off.
 
             Default: None, such that the current value of this setting is used.
@@ -615,7 +615,7 @@ class NscRayTraceTool(Tool):
 
         use_pol : bool
             Whether to enable polarization calculations. This is automatically set
-            to True if `split_rays` is switched on.
+            to True if ``split_rays`` is switched on.
 
             Default: None, meaning this setting is not updated.
 
@@ -646,7 +646,7 @@ class NscRayTraceTool(Tool):
             Default: None, meaning this setting is not updated.
 
         pathfile : str | bool
-            Optional filename to which to save ray paths. Similarly to `rayfile`, set this to ``False`` to switch
+            Optional filename to which to save ray paths. Similarly to ``rayfile``, set this to ``False`` to switch
             path file saving off.
 
             Default: None, meaning this setting is not updated.
@@ -677,7 +677,7 @@ class NscRayTraceTool(Tool):
         )
 
     def set_random_seed(self, seed: int):
-        """Set a specific random `seed`, in order to trace a reproducible set of rays.
+        """Set a specific random ``seed``, in order to trace a reproducible set of rays.
 
         Parameters
         ----------
@@ -714,7 +714,7 @@ class NscRayTraceTool(Tool):
 
         use_pol : bool
             Whether to enable polarization calculations. This is automatically set
-            to True if `split_rays` is switched on.
+            to True if ``split_rays`` is switched on.
 
             Default: None, meaning this setting is not updated.
 
@@ -745,7 +745,7 @@ class NscRayTraceTool(Tool):
             Default: None, meaning this setting is not updated.
 
         pathfile : str | bool
-            Optional filename to which to save ray paths. Similarly to `rayfile`, set this to ``False`` to switch
+            Optional filename to which to save ray paths. Similarly to ``rayfile``, set this to ``False`` to switch
             path file saving off.
 
             Default: None, meaning this setting is not updated.

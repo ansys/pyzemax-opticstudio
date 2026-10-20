@@ -149,12 +149,12 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
         Raises
         ------
         KeyError
-            If `key` is a string that does not match any of the expected formats, or if it
+            If ``key`` is a string that does not match any of the expected formats, or if it
             is a field object whose name does not match any of the fields in this output.
         TypeError
-            If `key` is not a string or a field object.
+            If ``key`` is not a string or a field object.
         ValueError
-            If `key` is None. This likely indicates that the 'get_field' method was used with an invalid input.
+            If ``key`` is None. This likely indicates that the 'get_field' method was used with an invalid input.
         """
         if key is None:
             raise ValueError(
@@ -370,7 +370,7 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
 
     @requires_package("scipy", opt_group="scientific")
     def make_spline(self, key: Field | str, **kwargs):
-        """Construct an interpolating B-spline for the results corresponding to `key`.
+        """Construct an interpolating B-spline for the results corresponding to ``key``.
 
         Parameters
         ----------
@@ -466,7 +466,7 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 
@@ -636,10 +636,10 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
         Raises
         ------
         KeyError
-            If `key` is a string that does not match any of the expected formats, or if it
+            If ``key`` is a string that does not match any of the expected formats, or if it
             is a field object whose name does not match any of the fields in this output.
         TypeError
-            If `key` is not a string or a field object.
+            If ``key`` is not a string or a field object.
         """
         if not isinstance(key, (Field, str)):
             raise TypeError("Expected key to be a Field object or a string.")
@@ -840,7 +840,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
 
     @requires_package("scipy", opt_group="scientific")
     def make_spline(self, key: Field | str, **kwargs):
-        """Construct an interpolating B-spline for the results corresponding to `key`.
+        """Construct an interpolating B-spline for the results corresponding to ``key``.
 
         Parameters
         ----------
@@ -934,7 +934,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 
@@ -1351,7 +1351,7 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
         -------
         out : pint.Quantity | None
             The array(s) containing the relevant data, as outlined above. If the output does
-            not hold data corresponding to `key`, then `None` is returned instead.
+            not hold data corresponding to ``key``, then ``None`` is returned instead.
         """
         try:
             return self[key]
@@ -1364,7 +1364,7 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
 
     @requires_package("scipy", opt_group="scientific")
     def make_spline(self, key: str, **kwargs):
-        """Construct an interpolating B-spline for the results corresponding to `key`.
+        """Construct an interpolating B-spline for the results corresponding to ``key``.
 
         Parameters
         ----------
@@ -1460,7 +1460,7 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 
@@ -1596,12 +1596,12 @@ class FftMtfOutput(BaseMtfOutput[FftMtfExecMetadata]):
         Raises
         ------
         KeyError
-            If `key` is a string that does not match any of the expected formats, or if it
+            If ``key`` is a string that does not match any of the expected formats, or if it
             is a field object whose name does not match any of the fields in this output.
         TypeError
-            If `key` is not a string or a field object.
+            If ``key`` is not a string or a field object.
         ValueError
-            If `key` is None. This likely indicates that the 'get_field' method was used with an invalid input.
+            If ``key`` is None. This likely indicates that the 'get_field' method was used with an invalid input.
         """
         if isinstance(key, str) and key.casefold() == "diff_lim":
             if not self.has_diff_lim_data:

@@ -106,7 +106,7 @@ class NscAnalyses(Analyses):
             Default: None, which uses the current detector data cached from the last ray trace execution.
 
         ray_filter : str | None
-            Ray filter to apply when reading the `zrd_file`.
+            Ray filter to apply when reading the ``zrd_file``.
 
             Default: None
 
@@ -346,7 +346,7 @@ class NscAnalyses(Analyses):
                 - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
                 - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
 
-            If specified, `obj` and `face` are set automatically from this face and must not also be specified.
+            If specified, ``obj`` and ``face`` are set automatically from this face and must not also be specified.
 
             Default: None, such that the first valid object face in the system is used.
 
@@ -420,7 +420,7 @@ class NscAnalyses(Analyses):
 
             - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
             - "bfs": removes the sag values of a sphere fitted to the selected object face, using the criterion
-            identified via `bfs_option`.
+            identified via ``bfs_option``.
             - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
             - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
 
@@ -536,7 +536,7 @@ class NscAnalyses(Analyses):
                 - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
                 - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
 
-            If specified, `obj` and `face` are set automatically from this face and must not also be specified.
+            If specified, ``obj`` and ``face`` are set automatically from this face and must not also be specified.
 
             Default: None, such that the first valid object face in the system is used.
 
@@ -615,7 +615,7 @@ class NscAnalyses(Analyses):
 
             - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
             - "bfs": removes the sag values of a sphere fitted to the selected object face, using the criterion
-            identified via `bfs_option`.
+            identified via ``bfs_option``.
             - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
             - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
 
@@ -726,7 +726,7 @@ class NscSystemAnalyses(SystemAnalyses):
             Default: None, which uses the current detector data cached from the last ray trace execution.
 
         ray_filter : str | None
-            Ray filter to apply when reading the `zrd_file`.
+            Ray filter to apply when reading the ``zrd_file``.
 
             Default: None
 
@@ -932,7 +932,7 @@ class NscSystemAnalyses(SystemAnalyses):
                 - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
                 - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
 
-            If specified, `obj` and `face` are set automatically from this face and must not also be specified.
+            If specified, ``obj`` and ``face`` are set automatically from this face and must not also be specified.
 
             Default: None, such that the first valid object face in the system is used.
 
@@ -1006,7 +1006,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
             - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
             - "bfs": removes the sag values of a sphere fitted to the selected object face, using the criterion
-            identified via `bfs_option`.
+            identified via ``bfs_option``.
             - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
             - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
 
@@ -1105,7 +1105,7 @@ class NscSystemAnalyses(SystemAnalyses):
                 - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
                 - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
 
-            If specified, `obj` and `face` are set automatically from this face and must not also be specified.
+            If specified, ``obj`` and ``face`` are set automatically from this face and must not also be specified.
 
             Default: None, such that the first valid object face in the system is used.
 
@@ -1184,7 +1184,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
             - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
             - "bfs": removes the sag values of a sphere fitted to the selected object face, using the criterion
-            identified via `bfs_option`.
+            identified via ``bfs_option``.
             - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
             - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
 

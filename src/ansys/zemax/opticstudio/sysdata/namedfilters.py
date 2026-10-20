@@ -34,7 +34,7 @@ class SystemNamedFilters(PrintableBase):
     """
 
     def __init__(self, TheNamedFilters, owner: "NscSystemData"):
-        """Initialize from the underlying `ISDNamedFilters`."""
+        """Initialize from the underlying ``ISDNamedFilters``."""
         self.__TheNamedFilters = TheNamedFilters
         self.__owner = weakref.ref(owner)
 

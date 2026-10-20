@@ -47,9 +47,9 @@ def _get_owning_opsys_base(obj: Any):
 
 
 def get_owning_opsys(obj: Any) -> Union["SeqSystem", "NscSystem"]:
-    """Get the :class:`.OpticalSystem` which ultimately owns `obj`, recursively.
+    """Get the :class:`.OpticalSystem` which ultimately owns ``obj``, recursively.
 
-    This recursively processes the ``owner`` attribute of `obj` until an attribute
+    This recursively processes the ``owner`` attribute of ``obj`` until an attribute
     ``opsys`` (which must be of type :class:`.OpticalSystem`) is found. If there are
     no more owners and an ``opsys`` attribute hasn't been found, an ``AttributeError``
     is raised.
@@ -62,7 +62,7 @@ def get_owning_opsys(obj: Any) -> Union["SeqSystem", "NscSystem"]:
     Returns
     -------
     opsys : :class:`.SeqSystem` | :class:`.NscSystem`
-        The owning optical system of `obj`.
+        The owning optical system of ``obj``.
     """
     from ..opsys import NscSystem, SeqSystem
 

@@ -50,7 +50,7 @@ class SystemRayAimingSettings(PrintableBase):
     """Wrapper for system explorer ray aiming settings."""
 
     def __init__(self, TheRayAimingSettings, owner: "SeqSystemData"):
-        """Initialize from the underlying `ISDRayAimingData`."""
+        """Initialize from the underlying ``ISDRayAimingData``."""
         self.__TheRayAimingSettings = TheRayAimingSettings
         self.__owner = weakref.ref(owner)
 

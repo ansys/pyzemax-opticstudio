@@ -40,7 +40,7 @@ def get_zosapi_module(sub_pkg: str | None = None) -> ModuleType:
     Returns
     -------
     module : ModuleType
-        The ZOS-API module, or the requested sub-module if `sub_pkg` given.
+        The ZOS-API module, or the requested sub-module if ``sub_pkg`` given.
     """
     from .. import _SESSION
 
@@ -300,18 +300,18 @@ def make_dotnet_list(*args, dtype: type | None = None):
     ----------
     args : tuple
         A sequence of arguments to construct the List from. All arguments must
-        be convertible to `dtype` (see below) for this function to work.
+        be convertible to ``dtype`` (see below) for this function to work.
 
     dtype : type
         The inner type of the elements in the created container. All items in
-        `args` is converted to this type before being added to the container.
+        ``args`` is converted to this type before being added to the container.
 
-        Default: None, such that the type of the first item in `args` is used.
+        Default: None, such that the type of the first item in ``args`` is used.
 
     Returns
     -------
     net_list : System.Collections.Generic.List
-        A .NET List object containing the data from `args`.
+        A .NET List object containing the data from ``args``.
     """
     System = importlib.import_module("System")
 

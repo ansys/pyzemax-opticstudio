@@ -289,7 +289,7 @@ class BaseNscSurfaceSagAnalysis(Analysis[T_Out]):
         - ``False`` / "None": switches off removal option.
         - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
         - "bfs": removes the sag values of a sphere fitted to the selected object face, using the criterion identified
-        via `bfs_option`.
+        via ``bfs_option``.
         - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
         - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
         """
@@ -459,7 +459,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             - ``False`` / "None": switches off removal option.
             - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
             - "bfs": removes the sag values of a sphere fitted to the selected object face, using the criterion
-            identified via `bfs_option`.
+            identified via ``bfs_option``.
             - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
             - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
 
@@ -626,7 +626,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             - ``False`` / "None": switches off removal option.
             - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
             - "bfs": removes the sag values of a sphere fitted to the selected object face, using the criterion
-            identified via `bfs_option`.
+            identified via ``bfs_option``.
             - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
             - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
 
@@ -778,7 +778,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             - ``False`` / "None": switches off removal option.
             - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
             - "bfs": removes the sag values of a sphere fitted to the selected object face, using the criterion
-            identified via `bfs_option`.
+            identified via ``bfs_option``.
             - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
             - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
 
@@ -991,7 +991,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             - ``False`` / "None": switches off removal option.
             - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
             - "bfs": removes the sag values of a sphere fitted to the selected object face, using the criterion
-            identified via `bfs_option`.
+            identified via ``bfs_option``.
             - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
             - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
 
@@ -1167,7 +1167,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             - ``False`` / "None": switches off removal option.
             - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
             - "bfs": removes the sag values of a sphere fitted to the selected object face, using the criterion
-            identified via `bfs_option`.
+            identified via ``bfs_option``.
             - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
             - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
 
@@ -1326,7 +1326,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             - ``False`` / "None": switches off removal option.
             - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
             - "bfs": removes the sag values of a sphere fitted to the selected object face, using the criterion
-            identified via `bfs_option`.
+            identified via ``bfs_option``.
             - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
             - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
 

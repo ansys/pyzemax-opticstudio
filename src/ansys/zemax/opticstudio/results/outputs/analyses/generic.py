@@ -173,7 +173,7 @@ class AnalysisOutput(Output[T_ExecMetaData]):
                 "`opsys.analyses.run_fft_mtf()`, will automatically close the analysis after execution, "
                 "meaning that the underlying IAR_ result object will not be usable. To avoid this, you "
                 "could instead use, for example, the context manager open methods to keep the analysis "
-                "open within a `with` block."
+                "open within a ``with`` block."
             )
         if success:
             if name := self.name:
@@ -200,7 +200,7 @@ class MultiSeriesOutput(AnalysisOutput):
         return self.__series
 
     def get(self, index: int) -> DataSeries:
-        """Get the :class:`.DataSeries` for the given `index`.
+        """Get the :class:`.DataSeries` for the given ``index``.
 
         Parameters
         ----------
@@ -306,7 +306,7 @@ class MultiGridOutput(AnalysisOutput):
         return self.__grids
 
     def get(self, index: int) -> DataGrid:
-        """Get the :class:`.DataGrid` for the given `index`.
+        """Get the :class:`.DataGrid` for the given ``index``.
 
         Parameters
         ----------
@@ -413,7 +413,7 @@ class SingleGridOutput(MultiGridOutput):
 
 
 def _make_generic_output(TheResults, analysis_type: AnalysisType, *args, **kwargs):
-    """Construct the appropriate generic output specialization based on the data `TheResults` holds."""
+    """Construct the appropriate generic output specialization based on the data ``TheResults`` holds."""
     num_data = {
         "series": int(TheResults.NumberOfDataSeries),
         "grids": int(TheResults.NumberOfDataGrids),

@@ -212,7 +212,7 @@ class StructuredRaySegmentArray(  # pyright: ignore[reportGeneralTypeIssues]
 
     @property
     def num_segments(self) -> int:
-        """Number of segments held, equivalent to `size` attribute."""
+        """Number of segments held, equivalent to ``size`` attribute."""
         return self.size
 
     @property
@@ -374,7 +374,7 @@ class StructuredMultiRayCollection(Generic[T_SegmentArray, T_Segment]):
         func: _Ty_SegmentPredicate[T_SegmentArray] | Sequence[_Ty_SegmentPredicate[T_SegmentArray]],
         unique: bool = True,
     ) -> Int64ArrayTy:
-        """Retrieve unique indices of the rays for which `func` applied to the segments is true.
+        """Retrieve unique indices of the rays for which ``func`` applied to the segments is true.
 
         Parameters
         ----------
@@ -387,14 +387,14 @@ class StructuredMultiRayCollection(Generic[T_SegmentArray, T_Segment]):
 
         unique : bool
             Whether to return only unique ray indices, or all ray indices for which the segment
-            data satisfies `func`.
+            data satisfies ``func``.
 
             Default: True
 
         Returns
         -------
         indices : :class:`numpy.ndarray`
-            The indices of the rays which contain the segment data for which `func` is true.
+            The indices of the rays which contain the segment data for which ``func`` is true.
         """
         funcs: list[_Ty_SegmentPredicate] = []
         if not isinstance(func, Sequence):
@@ -429,7 +429,7 @@ class StructuredMultiRayCollection(Generic[T_SegmentArray, T_Segment]):
     def count_where(
         self, func: _Ty_SegmentPredicate[T_SegmentArray] | Sequence[_Ty_SegmentPredicate[T_SegmentArray]]
     ) -> int:
-        """Count the number of rays for which `func` applied to the segments is true.
+        """Count the number of rays for which ``func`` applied to the segments is true.
 
         .. note::
 
@@ -447,14 +447,14 @@ class StructuredMultiRayCollection(Generic[T_SegmentArray, T_Segment]):
         Returns
         -------
         size : int
-            Number of rays which contain the segment data for which `func` is true.
+            Number of rays which contain the segment data for which ``func`` is true.
         """
         return self.indices_where(func).size
 
     def rays_where(
         self, func: _Ty_SegmentPredicate[T_SegmentArray] | Sequence[_Ty_SegmentPredicate[T_SegmentArray]]
     ) -> "StructuredMultiRayCollection[T_SegmentArray, T_Segment]":
-        """Construct a new block consisting of rays for which `func` applied to the segments is true.
+        """Construct a new block consisting of rays for which ``func`` applied to the segments is true.
 
         .. note::
 
@@ -488,7 +488,7 @@ class StructuredMultiRayCollection(Generic[T_SegmentArray, T_Segment]):
     def each_ray_where(
         self, func: _Ty_SegmentPredicate[T_SegmentArray] | Sequence[_Ty_SegmentPredicate[T_SegmentArray]]
     ):
-        """Yield the unique ray segment blocks for which `func` applied to the segments is true.
+        """Yield the unique ray segment blocks for which ``func`` applied to the segments is true.
 
         Parameters
         ----------

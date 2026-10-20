@@ -36,7 +36,7 @@ class SystemFiles(PrintableBase):
     """Wrapper for system explorer files data."""
 
     def __init__(self, TheFiles, owner: "SystemData"):
-        """Initialize from the underlying `SystemFiles`."""
+        """Initialize from the underlying ``SystemFiles``."""
         self.__TheFiles = TheFiles
         self.__owner = weakref.ref(owner)
         self.reload_on_set = True
@@ -226,7 +226,7 @@ class SystemFiles(PrintableBase):
     @property
     @raise_if_disconnected
     def TheFiles(self):
-        """Get the underlying `SystemFiles`.
+        """Get the underlying ``SystemFiles``.
 
         Type: ``ZOSAPI.SystemData.ISDFiles``
         """

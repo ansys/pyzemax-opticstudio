@@ -316,7 +316,7 @@ class StructuredSingleRayTraceRayData(Generic[T_Segment], np.ndarray):  # pyrigh
         Returns
         -------
         out : :class:`pint.Unit` | None
-            The units of the specified field, or `None` if the field is not a physical quantity.
+            The units of the specified field, or ``None`` if the field is not a physical quantity.
         """
         return self._units_map.get(key)
 

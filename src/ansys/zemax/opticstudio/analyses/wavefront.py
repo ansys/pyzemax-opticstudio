@@ -168,7 +168,7 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
     def polarization(self) -> _TY_POLARIZATION | None:
         r"""Type of polarization to consider in the calculations.
 
-        If `None`, then polarization is ignored.
+        If ``None``, then polarization is ignored.
 
         If any of "ex", "ey" or "ez" are selected, then the phase due to polarization
         effects for the specific electric field component is added to the optical path

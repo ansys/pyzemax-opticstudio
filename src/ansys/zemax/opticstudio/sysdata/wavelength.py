@@ -206,16 +206,16 @@ class SystemWavelengths(PrintableBase):
         Returns
         -------
         wave : :class:`.Wavelength`
-            The wavelength object corresponding to `key`.
+            The wavelength object corresponding to ``key``.
 
         Raises
         ------
         KeyError
-            If `key` is a string which does not match any wavelength name, or the reserved alias "primary".
+            If ``key`` is a string which does not match any wavelength name, or the reserved alias "primary".
         ValueError
-            If `key` is an integer which is out of range of valid wavelength numbers.
+            If ``key`` is an integer which is out of range of valid wavelength numbers.
         TypeError
-            If `key` is not a string or integer.
+            If ``key`` is not a string or integer.
         """
         if isinstance(key, str):
             if key.casefold() == "primary":
@@ -295,7 +295,7 @@ class SystemWavelengths(PrintableBase):
     @property
     @raise_if_disconnected
     def TheWavelengths(self):
-        """A reference to the underlying `IWavelengths` object.
+        """A reference to the underlying ``IWavelengths`` object.
 
         Type: ``ZOSAPI.SystemData.IWavelengths``
         """
@@ -445,7 +445,7 @@ class SystemWavelengths(PrintableBase):
         return data
 
     def find(self, predicate: Callable[[Wavelength], bool]) -> Wavelength | None:
-        """Find the first wavelength for which the unary `predicate` returns true.
+        """Find the first wavelength for which the unary ``predicate`` returns true.
 
         This is functionally equivalent to:
 
@@ -463,7 +463,7 @@ class SystemWavelengths(PrintableBase):
         Returns
         -------
         wave : :class:`.Wavelength` | None
-            The wavelength object, or ``None`` if `predicate` was false for all wavelengths.
+            The wavelength object, or ``None`` if ``predicate`` was false for all wavelengths.
         """
         if not callable(predicate):
             raise TypeError("The predicate must be a unary function taking Wavelength and returning bool")
@@ -532,7 +532,7 @@ class SystemWavelengths(PrintableBase):
         """Get a wavelength by its alias, number, or by a unary predicate.
 
         This is an alternative to using the ``[]`` operator, where (like a dict) this method
-        returns ``None`` if `key` is invalid rather than raising an exception.
+        returns ``None`` if ``key`` is invalid rather than raising an exception.
 
         Parameters
         ----------
@@ -543,7 +543,7 @@ class SystemWavelengths(PrintableBase):
         Returns
         -------
         wave : :class:`.Wavelength` | None
-            The wavelength object, or ``None`` if `key` was invalid.
+            The wavelength object, or ``None`` if ``key`` was invalid.
         """
         if callable(key):
             return self.find(key)

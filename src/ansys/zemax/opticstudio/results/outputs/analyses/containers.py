@@ -189,7 +189,7 @@ class DataSeries:
             Default: None, such that the original labels are not modified.
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 

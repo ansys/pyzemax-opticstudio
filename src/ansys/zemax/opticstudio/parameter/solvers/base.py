@@ -267,7 +267,7 @@ class BaseParameterSolver(Generic[T_ParValueType]):
 
         The given solve applies only within the context, and the parameter is reset to its
         original solve after exiting the context, even if an error occurs within the context. Or, if
-        `reset_value` is True, the parameter value is reset to its original value after exiting
+        ``reset_value`` is True, the parameter value is reset to its original value after exiting
         the context and the solve is cleared from the parameter.
 
         Parameters

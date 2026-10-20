@@ -369,12 +369,12 @@ class ExtendedCubicSplineData(SurfaceData):
             Sag values at each sample point along the surface extent.
 
             If this argument is not specified, the sag values array is initialized to zeros with
-            a length equal to `number_of_steps`.
+            a length equal to ``number_of_steps``.
 
         number_of_steps : int | None
             Number of sag sample points along the surface extent.
 
-            Default: 4 if `sags` is not specified, otherwise it is inferred from the length of `sags`.
+            Default: 4 if ``sags`` is not specified, otherwise it is inferred from the length of ``sags``.
 
         step_size : :class:`pint.Quantity` | float | int | str
             Distance between adjacent sag sample points.

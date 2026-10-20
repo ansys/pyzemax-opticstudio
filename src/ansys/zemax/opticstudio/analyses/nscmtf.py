@@ -151,7 +151,7 @@ class NscGeometricMtfAnalysis(Analysis[NscGeometricMtfOutput]):
             Default: None, such that the current value of this setting is used.
 
         ray_filter : str
-            Ray filter to apply when reading the `zrd_file`.
+            Ray filter to apply when reading the ``zrd_file``.
 
             Default: None, such that the current value of this setting is used.
 
@@ -226,7 +226,7 @@ class NscGeometricMtfAnalysis(Analysis[NscGeometricMtfOutput]):
             Default: None, meaning this setting is not updated.
 
         ray_filter : str
-            Ray filter to apply when reading the `zrd_file`.
+            Ray filter to apply when reading the ``zrd_file``.
 
             Default: None, meaning this setting is not updated.
 
@@ -286,7 +286,7 @@ class NscGeometricMtfAnalysis(Analysis[NscGeometricMtfOutput]):
             Default: None, meaning this setting is not updated.
 
         ray_filter : str
-            Ray filter to apply when reading the `zrd_file`.
+            Ray filter to apply when reading the ``zrd_file``.
 
             Default: None, meaning this setting is not updated.
 

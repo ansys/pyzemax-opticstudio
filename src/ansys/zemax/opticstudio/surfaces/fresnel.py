@@ -497,7 +497,7 @@ class _FresnelFacetCoeffMixin:
     def facet_alpha(
         self, n: int, value: ConvertableToRealScalarQuantityTy | None = None
     ) -> SurfaceRadialPowerCoeffParameter:
-        """Get or set the facet coefficient parameter for the `n`-th term."""
+        """Get or set the facet coefficient parameter for the ``n``-th term."""
         if n < 1 or n > self.num_facet_terms.value:
             raise ValueError(f"Facet coefficient index must be between 1 and {self.num_facet_terms.value}.")
         coeff_param = getattr(self, f"_f{n}")
@@ -861,7 +861,7 @@ class ExtendedFresnelSurface(_BaseEvenAsphere[SurfaceRadialPowerCoeffParameter, 
     def facet_alpha(
         self, n: int, value: ConvertableToRealScalarQuantityTy | None = None
     ) -> SurfaceRadialPowerCoeffParameter:
-        """Get or set the facet coefficient parameter for the `n`-th term.
+        """Get or set the facet coefficient parameter for the ``n``-th term.
 
         Parameters
         ----------
@@ -876,7 +876,7 @@ class ExtendedFresnelSurface(_BaseEvenAsphere[SurfaceRadialPowerCoeffParameter, 
         Returns
         -------
         :class:`.SurfaceRadialPowerCoeffParameter`
-            The facet coefficient parameter for the `n`-th term.
+            The facet coefficient parameter for the ``n``-th term.
         """
         if n < 1 or n > self.num_facet_terms.value:
             raise ValueError(f"Facet coefficient index must be between 1 and {self.num_facet_terms.value}.")

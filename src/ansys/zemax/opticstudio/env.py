@@ -315,10 +315,10 @@ def auto_configure(
         Default: False, such that no file-based logging is set up.
 
     log_file_open_mode : {"w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"}
-        The mode for opening the log file if `log_to_file` evaluates to a true value. See
+        The mode for opening the log file if ``log_to_file`` evaluates to a true value. See
         the standard Python :func:`open` function docs for details on this argument.
 
-        This argument is ignored if `log_to_file` is False.
+        This argument is ignored if ``log_to_file`` is False.
 
         Default: "a", such that the specified log-file (or default log-file if `log_to_file == True`)
         is opened in append-mode. This retains any existing data in the log-file, appending messages
@@ -440,10 +440,10 @@ def configure(
         Default: False, such that no file-based logging is set up.
 
     log_file_open_mode : {"w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"}
-        The mode for opening the log file if `log_to_file` evaluates to a true value. See
+        The mode for opening the log file if ``log_to_file`` evaluates to a true value. See
         the standard Python :func:`open` function docs for details on this argument.
 
-        This argument is ignored if `log_to_file` is False.
+        This argument is ignored if ``log_to_file`` is False.
 
         Default: "a", such that the specified log-file (or default log-file if `log_to_file == True`)
         is opened in append-mode. This retains any existing data in the log-file, appending messages

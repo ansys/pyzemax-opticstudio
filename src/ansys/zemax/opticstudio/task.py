@@ -146,7 +146,7 @@ class SettingsView(PrintableBase):
         return s.strip()
 
     def __getattr__(self, name: str) -> Any:
-        """Get the setting value with given `name`."""
+        """Get the setting value with given ``name``."""
         task = self.owner
 
         if name in task._unreadable_settings:
@@ -215,7 +215,7 @@ class SettingsView(PrintableBase):
         return value
 
     def __setattr__(self, name: str, value):
-        """Set the setting `value` with given `name`."""
+        """Set the setting ``value`` with given ``name``."""
         if name.startswith("_"):
             return super().__setattr__(name, value)
 
@@ -754,7 +754,7 @@ class SettingsView(PrintableBase):
             )
 
     def get(self, name: str, default=None) -> Any | None:
-        """Retrieve the value of the setting with given `name`, or `default` if not found.
+        """Retrieve the value of the setting with given ``name``, or ``default`` if not found.
 
         Parameters
         ----------
@@ -762,7 +762,7 @@ class SettingsView(PrintableBase):
             Name of the setting to retrieve.
 
         default : Any
-            Default value to return if the setting `name` does not exist.
+            Default value to return if the setting ``name`` does not exist.
 
             Default: None
 
@@ -990,9 +990,9 @@ class ConfigSettingsView(SettingsView):
         This sets values for the specified settings, and then resets all
         settings to their previous values on exit from a context managed block.
 
-        If `cfg_file` is given, then the settings are loaded from this file first. Then
+        If ``cfg_file`` is given, then the settings are loaded from this file first. Then
         any settings specified via keyword arguments are used. Note that any settings in
-        `kwargs` override the corresponding settings in `cfg_file`.
+        ``kwargs`` override the corresponding settings in ``cfg_file``.
 
         Parameters
         ----------
@@ -1027,9 +1027,9 @@ class ConfigSettingsView(SettingsView):
     ):
         """Update the settings values as specified via keyword arguments.
 
-        If `cfg_file` is given, then the settings are loaded from this file first. Then
+        If ``cfg_file`` is given, then the settings are loaded from this file first. Then
         any settings specified via keyword arguments are used. Note that any settings in
-        `kwargs` override the corresponding settings in `cfg_file`.
+        ``kwargs`` override the corresponding settings in ``cfg_file``.
 
         Parameters
         ----------

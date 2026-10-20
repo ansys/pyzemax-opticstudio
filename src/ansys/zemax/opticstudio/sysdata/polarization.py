@@ -42,7 +42,7 @@ class BaseSystemPolarization(PrintableBase):
     """Base class for system explorer polarization data."""
 
     def __init__(self, ThePolarization, owner: "SystemData"):
-        """Initialize from the underlying `ISDPolarizationData`."""
+        """Initialize from the underlying ``ISDPolarizationData``."""
         self.__ThePolarization = ThePolarization
         self.__owner = weakref.ref(owner)
 

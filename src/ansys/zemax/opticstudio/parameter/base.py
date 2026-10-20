@@ -533,9 +533,9 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
             Default: None, such that no change is yet made to the parameter.
 
         fractional : bool
-            Whether to interpret the `value` as a fractional change to the current value.
+            Whether to interpret the ``value`` as a fractional change to the current value.
 
-            Default: False, meaning the `value` is an absolute value to set the parameter to.
+            Default: False, meaning the ``value`` is an absolute value to set the parameter to.
 
         Yields
         ------
@@ -545,7 +545,7 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
         Raises
         ------
         TypeError
-            If `fractional` is True and the parameter is not numeric.
+            If ``fractional`` is True and the parameter is not numeric.
 
         Examples
         --------

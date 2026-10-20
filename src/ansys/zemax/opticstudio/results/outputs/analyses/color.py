@@ -203,7 +203,7 @@ class LateralColorOutput(AnalysisOutput[LateralColorExecMetadata]):
         -------
         out : pint.Quantity | None
             The array containing the relevant data, as outlined above. If the output does
-            not hold data corresponding to `key`, then `None` is returned instead.
+            not hold data corresponding to ``key``, then ``None`` is returned instead.
         """
         try:
             return self[key]
@@ -305,7 +305,7 @@ class LateralColorOutput(AnalysisOutput[LateralColorExecMetadata]):
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 
@@ -513,7 +513,7 @@ class ChromaticFocalShiftOutput(AnalysisOutput[ChromaticFocalShiftExecMetadata])
             Default: True
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 

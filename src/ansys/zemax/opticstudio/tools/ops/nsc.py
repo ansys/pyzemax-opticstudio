@@ -617,7 +617,7 @@ class NscTools(Tools):
             :attr:`.SourceObject.num_analysis_rays`. Including the wildcard, ``"*"``, key in the mapping results
             in any sources (excluded from the mapping) taking on the corresponding number of rays instead.
 
-            Note that if `explicit_rays` is provided, then this argument defaults to 0, such that all other
+            Note that if ``explicit_rays`` is provided, then this argument defaults to 0, such that all other
             sources are switched off by default and only the explicitly provided rays are traced.
 
             Default: None, such that each source uses its currently defined :attr:`.SourceObject.num_analysis_rays`.
@@ -650,7 +650,7 @@ class NscTools(Tools):
 
         use_pol : bool
             Whether to enable polarization calculations. This is automatically set
-            to True if `split_rays` is switched on.
+            to True if ``split_rays`` is switched on.
 
             Default: False
 
@@ -681,7 +681,7 @@ class NscTools(Tools):
             Default: False
 
         pathfile : str | bool
-            Optional filename to which to save ray paths. Similarly to `rayfile`, set this to ``False`` to switch
+            Optional filename to which to save ray paths. Similarly to ``rayfile``, set this to ``False`` to switch
             path file saving off.
 
             Default: False
@@ -1612,7 +1612,7 @@ class NscSystemTools(SystemTools[NscSystem]):
             :attr:`.SourceObject.num_analysis_rays`. Including the wildcard, ``"*"``, key in the mapping results
             in any sources (excluded from the mapping) taking on the corresponding number of rays instead.
 
-            Note that if `explicit_rays` is provided, then this argument defaults to 0, such that all other
+            Note that if ``explicit_rays`` is provided, then this argument defaults to 0, such that all other
             sources are switched off by default and only the explicitly provided rays are traced.
 
             Default: None, such that each source uses its currently defined :attr:`.SourceObject.num_analysis_rays`.
@@ -1645,7 +1645,7 @@ class NscSystemTools(SystemTools[NscSystem]):
 
         use_pol : bool
             Whether to enable polarization calculations. This is automatically set
-            to True if `split_rays` is switched on.
+            to True if ``split_rays`` is switched on.
 
             Default: False
 
@@ -1676,7 +1676,7 @@ class NscSystemTools(SystemTools[NscSystem]):
             Default: False
 
         pathfile : str | bool
-            Optional filename to which to save ray paths. Similarly to `rayfile`, set this to ``False`` to switch
+            Optional filename to which to save ray paths. Similarly to ``rayfile``, set this to ``False`` to switch
             path file saving off.
 
             Default: False

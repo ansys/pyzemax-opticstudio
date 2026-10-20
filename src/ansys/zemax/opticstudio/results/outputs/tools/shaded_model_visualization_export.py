@@ -249,17 +249,17 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
             Default: True
 
         color : str | None
-            The color to use for the surface meshes. Ignored if `color_by` is specified.
+            The color to use for the surface meshes. Ignored if ``color_by`` is specified.
 
             Default: "gray"
 
         color_by : {"object"} | None
             The attribute to color surface meshes by.
 
-            Default: None, which colors all meshes the same color specified by `color`.
+            Default: None, which colors all meshes the same color specified by ``color``.
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            The colormap to use for surface mesh coloring. Ignored if `color_by` is None. The default
+            The colormap to use for surface mesh coloring. Ignored if ``color_by`` is None. The default
             colormap is defined by the underlying plotting library.
 
             Default: None
@@ -288,9 +288,9 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
             Default: True, which means to perform an automatic ray trace with default options.
 
         ray_color : str
-            The color of the rays. Ignored if `ray_color_by` is specified.
+            The color of the rays. Ignored if ``ray_color_by`` is specified.
 
-            Default: "gold", though this is ignored if `ray_color_by` is not changed from the default "segment".
+            Default: "gold", though this is ignored if ``ray_color_by`` is not changed from the default "segment".
 
         ray_color_by : {"segment", "wavelength", "source"} | None
             The attribute to color rays by.
@@ -299,7 +299,7 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
             at each surface interaction.
 
         ray_cmap : str | :class:`matplotlib.colors.Colormap` | None
-            The colormap to use for rays. Ignored if `ray_color_by` is None. The default colormap is defined
+            The colormap to use for rays. Ignored if ``ray_color_by`` is None. The default colormap is defined
             by the underlying plotting library.
 
             Default: None

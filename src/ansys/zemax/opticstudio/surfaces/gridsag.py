@@ -503,7 +503,7 @@ class GridSagSurface(ZernikeStandardSag):
             Required when any provided grid arrays are flat instead of 2D.
 
         on_overwrite : {"pass", "warn", "raise"}
-            Overwrite behavior when `filename` already exists.
+            Overwrite behavior when ``filename`` already exists.
 
             Default: "raise"
 
@@ -635,22 +635,22 @@ class GridSagSurface(ZernikeStandardSag):
     ) -> Path:
         """Write grid sag data to disk and import it via :meth:`.Surface.import_data_file`.
 
-        If `filename` is omitted, a temporary `.DAT` file is created and cleaned up after import by default.
+        If ``filename`` is omitted, a temporary `.DAT` file is created and cleaned up after import by default.
 
         Parameters
         ----------
         grid_data : :class:`.StructuredGridSagData` | numpy.ndarray | Mapping[str, numpy.ndarray] | None
-            Grid sag data to be written and imported. If `None`, the `filename` must be provided.
+            Grid sag data to be written and imported. If ``None``, the ``filename`` must be provided.
 
             Default: None
 
         filename : str | pathlib.Path | None
-            Path to the `.DAT` file to write. If `None`, a temporary file is created.
+            Path to the `.DAT` file to write. If ``None``, a temporary file is created.
 
             Default: None
 
         cleanup : bool | None
-            Whether to delete the temporary file after import. If `None`, defaults to `True` if a
+            Whether to delete the temporary file after import. If ``None``, defaults to ``True`` if a
             temporary file is generated.
 
             Default: None

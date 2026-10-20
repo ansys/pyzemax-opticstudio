@@ -328,7 +328,7 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
 
     @requires_package("scipy", opt_group="scientific")
     def make_spline(self, key: tuple[Field | str, Wavelength | str] | str, **kwargs):
-        """Construct an interpolating B-spline for the results corresponding to `key`.
+        """Construct an interpolating B-spline for the results corresponding to ``key``.
 
         Parameters
         ----------
@@ -469,7 +469,7 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 

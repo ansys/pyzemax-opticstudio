@@ -530,7 +530,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
         Returns
         -------
         object : :class:`.NscObject`
-            This NSC object (`self`), but with type hints corresponding to the inferred object type.
+            This NSC object (``self``), but with type hints corresponding to the inferred object type.
         """
         return self
 

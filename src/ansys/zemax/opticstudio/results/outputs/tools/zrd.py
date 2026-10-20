@@ -663,7 +663,7 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
         return num_segs
 
     def combine_gathered(self, group: str = "*"):
-        """Concatenate the gathered ZRD data in `group` into a single structured data container.
+        """Concatenate the gathered ZRD data in ``group`` into a single structured data container.
 
         .. note::
 
@@ -694,7 +694,7 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
         group: str = "*",
         copy: bool = True,
     ) -> int:
-        """Append the structured ZRD data block `arr` to an internal list of the given `group`.
+        """Append the structured ZRD data block ``arr`` to an internal list of the given ``group``.
 
         This should be used to collect segment data that you are interested in, for example after
         filtering and processing it, whilst reading a large ZRD file via the pattern described
@@ -712,7 +712,7 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
             Default: "*"
 
         copy : bool
-            Whether to append a copy of `arr`. It is recommended to keep this set to ``True`` for
+            Whether to append a copy of ``arr``. It is recommended to keep this set to ``True`` for
             technical reasons associated with the way Python handles garbage collection and the
             implications of this for ZRD reading loops.
 
@@ -721,7 +721,7 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
         Returns
         -------
         num : int
-            The number of gathered data blocks added so far to the group (including `arr`).
+            The number of gathered data blocks added so far to the group (including ``arr``).
         """
         if copy:
             arr = arr.copy()
@@ -732,18 +732,18 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
     def read(
         self, block_size: ConvertableToRealScalarQuantityTy, show_progress: bool = True
     ) -> _Ty_StructuredZRDRayData:
-        """Read at most `block_size` rays / bytes from the ZRD file.
+        """Read at most ``block_size`` rays / bytes from the ZRD file.
 
         There are two possible modes of this method:
 
-        1. Maximum rays: when `block_size` is specified as an integer, this
-           method reads at most `block_size` rays from the file. If there
-           are less than `block_size` rays remaining then only those rays are
+        1. Maximum rays: when ``block_size`` is specified as an integer, this
+           method reads at most ``block_size`` rays from the file. If there
+           are less than ``block_size`` rays remaining then only those rays are
            read, and a log message notifies of this.
 
-        2. Approx. maximum bytes: when `block_size` is a :class:`pint.Quantity`
+        2. Approx. maximum bytes: when ``block_size`` is a :class:`pint.Quantity`
            with units of memory size, this method reads approximately at
-           most `block_size` bytes from the file. This is approximate as there
+           most ``block_size`` bytes from the file. This is approximate as there
            is currently no way of telling how many segments a ray has until it is
            read, so there may be a slight overflow of this limit.
 

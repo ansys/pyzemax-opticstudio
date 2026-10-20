@@ -241,12 +241,12 @@ class SingleRayTraceAnalysis(Analysis[SingleRayTraceOutput]):
 
         hx, hy : float
             The normalized field point coordinates for an arbitrary field point specification. These are only
-            considered if `field` is set to "arbitrary" or None.
+            considered if ``field`` is set to "arbitrary" or None.
 
             Default: None, such that the current settings are used.
 
         px, py : float
-            The normalized pupil point coordinates. These are only considered if `ray_trace_type` is
+            The normalized pupil point coordinates. These are only considered if ``ray_trace_type`` is
             set to "DirectionCosines" or "TangentAngle".
 
             Default: None, such that the current settings are used.
@@ -341,12 +341,12 @@ class SingleRayTraceAnalysis(Analysis[SingleRayTraceOutput]):
 
         hx, hy : float
             The normalized field point coordinates for an arbitrary field point specification. These are only
-            considered if `field` is set to "arbitrary" or None.
+            considered if ``field`` is set to "arbitrary" or None.
 
             Default: None, meaning this setting is not updated.
 
         px, py : float
-            The normalized pupil point coordinates. These are only considered if `ray_trace_type` is
+            The normalized pupil point coordinates. These are only considered if ``ray_trace_type`` is
             set to "DirectionCosines" or "TangentAngle".
 
             Default: None, meaning this setting is not updated.
@@ -427,12 +427,12 @@ class SingleRayTraceAnalysis(Analysis[SingleRayTraceOutput]):
 
         hx, hy : float
             The normalized field point coordinates for an arbitrary field point specification. These are only
-            considered if `field` is set to "arbitrary" or None.
+            considered if ``field`` is set to "arbitrary" or None.
 
             Default: None, meaning this setting is not updated.
 
         px, py : float
-            The normalized pupil point coordinates. These are only considered if `ray_trace_type` is
+            The normalized pupil point coordinates. These are only considered if ``ray_trace_type`` is
             set to "DirectionCosines" or "TangentAngle".
 
             Default: None, meaning this setting is not updated.

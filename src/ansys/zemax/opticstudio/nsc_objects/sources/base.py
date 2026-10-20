@@ -263,7 +263,7 @@ class BaseSourceArraySettings(OpticalModelDependentBase[T_ArrayData, "SourceObje
         Returns
         -------
         arr : :class:`.BaseSourceArraySettings`
-            This source array settings object (`self`), but with the type hint of the specific source array
+            This source array settings object (``self``), but with the type hint of the specific source array
             settings class corresponding to the given source array type.
         """
         return self

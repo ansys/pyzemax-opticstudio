@@ -272,7 +272,7 @@ def get_supported_opticstudio_version_range() -> tuple[AZOSVersion, AZOSVersion]
 
 
 def is_supported_opticstudio_version(version: AZOSVersion) -> bool:
-    """Whether `version` lies within the supported OpticStudio version window.
+    """Whether ``version`` lies within the supported OpticStudio version window.
 
     Parameters
     ----------

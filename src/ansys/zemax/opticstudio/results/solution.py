@@ -62,7 +62,7 @@ class OutputSolution(Solution):
     """A wrapper around multiple :class:`.Output` (or output-like) objects.
 
     This provides a convenient interface through which results from several analysis
-    executions can be accessed, serialized, and plotted. If a `name` was provided to
+    executions can be accessed, serialized, and plotted. If a ``name`` was provided to
     an :class:`.Output` when performing the analysis run call, then the corresponding
     output can be obtained from the solution via ``solution[name]`` or ``solution.get(name)``.
 
@@ -120,7 +120,7 @@ class OutputSolution(Solution):
         return tuple(out.name for out in chain.from_iterable(self.__outputs.values()) if out.name)
 
     def append(self, output: Output):
-        """Add the specified `output` object to this solution.
+        """Add the specified ``output`` object to this solution.
 
         Parameters
         ----------
@@ -338,7 +338,7 @@ class AnalysisParamCycleSolution(ParamCycleSolution[T_ValueType, T_AnalysisResul
 
     @requires_package("matplotlib", opt_group="graphics")
     def save_plot(self, filename: str | Path, **kwargs):
-        """Save the resulting figure from a :meth:`.AnalysisParamCycleSolution.plot` call to `filename`.
+        """Save the resulting figure from a :meth:`.AnalysisParamCycleSolution.plot` call to ``filename``.
 
         Parameters
         ----------
@@ -509,7 +509,7 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
 
     @requires_package("matplotlib", opt_group="graphics")
     def save_plot(self, filename: str | Path, **kwargs):
-        """Save the resulting figure from a :meth:`.AnalysisParamScanSolution.plot` call to `filename`.
+        """Save the resulting figure from a :meth:`.AnalysisParamScanSolution.plot` call to ``filename``.
 
         Parameters
         ----------
@@ -650,7 +650,7 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
 
         This method produces a GIF where each frame corresponds to a step in the parameter
         scan, showing the evolution of the output mesh as the parameter is scanned. The
-        resulting GIF is saved to `filename`.
+        resulting GIF is saved to ``filename``.
 
         Parameters
         ----------

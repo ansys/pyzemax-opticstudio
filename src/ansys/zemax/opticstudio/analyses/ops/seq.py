@@ -243,12 +243,12 @@ class SeqAnalyses(Analyses):
 
         hx, hy : float
             The normalized field point coordinates for an arbitrary field point specification. These are only
-            considered if `field` is set to "arbitrary" or None.
+            considered if ``field`` is set to "arbitrary" or None.
 
             Default: 0.0, 0.0
 
         px, py : float
-            The normalized pupil point coordinates. These are only considered if `ray_trace_type` is
+            The normalized pupil point coordinates. These are only considered if ``ray_trace_type`` is
             set to "DirectionCosines" or "TangentAngle".
 
             Default: 0.0, 1.0
@@ -2982,7 +2982,7 @@ class SeqAnalyses(Analyses):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
@@ -2994,10 +2994,10 @@ class SeqAnalyses(Analyses):
             Default: 75
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -3122,7 +3122,7 @@ class SeqAnalyses(Analyses):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
@@ -3134,10 +3134,10 @@ class SeqAnalyses(Analyses):
             Default: 15
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -3259,7 +3259,7 @@ class SeqAnalyses(Analyses):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
@@ -3272,10 +3272,10 @@ class SeqAnalyses(Analyses):
             Default: 75
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -3411,16 +3411,16 @@ class SeqAnalyses(Analyses):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -5295,12 +5295,12 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         hx, hy : float
             The normalized field point coordinates for an arbitrary field point specification. These are only
-            considered if `field` is set to "arbitrary" or None.
+            considered if ``field`` is set to "arbitrary" or None.
 
             Default: 0.0, 0.0
 
         px, py : float
-            The normalized pupil point coordinates. These are only considered if `ray_trace_type` is
+            The normalized pupil point coordinates. These are only considered if ``ray_trace_type`` is
             set to "DirectionCosines" or "TangentAngle".
 
             Default: 0.0, 1.0
@@ -7630,7 +7630,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
@@ -7642,10 +7642,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: 75
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -7753,7 +7753,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
@@ -7765,10 +7765,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: 15
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -7873,7 +7873,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
@@ -7886,10 +7886,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: 75
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -8008,16 +8008,16 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 

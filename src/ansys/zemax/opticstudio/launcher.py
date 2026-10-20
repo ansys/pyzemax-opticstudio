@@ -78,7 +78,7 @@ def launch_zos(
     :func:`.link_zos` function instead.
 
     If you have multiple OpticStudio versions installed, then you can use the argument
-    `version` to specify which one to use. See parameters section below for details.
+    ``version`` to specify which one to use. See parameters section below for details.
 
     Use :func:`.close_zos`, after calling this, to close the application, the connection
     to the ZOS-API, and clean up the session cache. Alternatively, call this function in a
@@ -101,7 +101,7 @@ def launch_zos(
         version number.
 
         This should be formatted as ``"<YY>R<v>"``, or ``"<YY>R<v>.<nm>"``. A four-digit year,
-        e.g. 2025, is also accepted. If `n` and `m` are omitted (the patch / service pack
+        e.g. 2025, is also accepted. If ``n`` and ``m`` are omitted (the patch / service pack
         number), then the first OpticStudio version which matches the major version number
         is selected. One may also include optional alpha / beta specifiers via
         ``"<YY>R<v>.<nm> <ALPHA|BETA> <YYYY>-<MM>-<DD>"``. The special strings "stable" and
@@ -187,7 +187,7 @@ def link_zos(
     :func:`.launch_zos` function instead.
 
     If you have multiple OpticStudio versions installed, then you can use the argument
-    `version` to specify which one to use. See parameters section below for details.
+    ``version`` to specify which one to use. See parameters section below for details.
 
     Use :func:`.close_zos`, after calling this to close the connection to the ZOS-API, and
     clean up the session cache. Alternatively, call this function in a context-managed scope
@@ -211,7 +211,7 @@ def link_zos(
         version number.
 
         This should be formatted as ``"<YY>R<v>"``, or ``"<YY>R<v>.<nm>"``. A four-digit year,
-        e.g. 2025, is also accepted. If `n` and `m` are omitted (the patch / service pack
+        e.g. 2025, is also accepted. If ``n`` and ``m`` are omitted (the patch / service pack
         number), then the first OpticStudio version which matches the major version number
         is selected. One may also include optional alpha / beta specifiers via
         ``"<YY>R<v>.<nm> <ALPHA|BETA> <YYYY>-<MM>-<DD>"``. The special strings "stable" and

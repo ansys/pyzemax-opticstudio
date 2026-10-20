@@ -258,14 +258,14 @@ class SystemFields(PrintableBase):
         Returns
         -------
         field : :class:`.Field`
-            The field object corresponding to `key`.
+            The field object corresponding to ``key``.
 
         Raises
         ------
         KeyError
-            If `key` is not a valid field number or alias name.
+            If ``key`` is not a valid field number or alias name.
         TypeError
-            If `key` is not a string or integer.
+            If ``key`` is not a string or integer.
         """
         if isinstance(key, str):
             try:
@@ -394,7 +394,7 @@ class SystemFields(PrintableBase):
     @property
     @raise_if_disconnected
     def TheFields(self):
-        """A reference to the underlying `IFields` object.
+        """A reference to the underlying ``IFields`` object.
 
         Type: ``ZOSAPI.SystemData.IFields``
         """
@@ -615,7 +615,7 @@ class SystemFields(PrintableBase):
         self.TheFields.ClearVignetting()
 
     def find(self, predicate: Callable[[Field], bool]) -> Field | None:
-        """Find the first field for which the unary `predicate` returns true.
+        """Find the first field for which the unary ``predicate`` returns true.
 
         This is functionally equivalent to:
 
@@ -633,7 +633,7 @@ class SystemFields(PrintableBase):
         Returns
         -------
         field : :class:`.Field` | None
-            The field object, or ``None`` if `predicate` was false for all fields.
+            The field object, or ``None`` if ``predicate`` was false for all fields.
         """
         if not callable(predicate):
             raise TypeError("The predicate must be a unary function taking Field and returning bool")
@@ -644,7 +644,7 @@ class SystemFields(PrintableBase):
         """Get a field by its alias, number, or by a unary predicate.
 
         This is an alternative to using the ``[]`` operator, where (like a dict) this method
-        returns ``None`` if `key` is invalid rather than raising an exception.
+        returns ``None`` if ``key`` is invalid rather than raising an exception.
 
         Parameters
         ----------
@@ -655,7 +655,7 @@ class SystemFields(PrintableBase):
         Returns
         -------
         field : :class:`.Field` | None
-            The field object, or ``None`` if `key` was invalid.
+            The field object, or ``None`` if ``key`` was invalid.
         """
         if callable(key):
             return self.find(key)
@@ -678,7 +678,7 @@ class SystemFields(PrintableBase):
         tan: float = 0.0,
         key: str | None = None,
     ) -> Field:
-        """Insert a new field to the system data at the specified `index`.
+        """Insert a new field to the system data at the specified ``index``.
 
         Parameters
         ----------

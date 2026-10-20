@@ -41,7 +41,7 @@ class MaterialCatalog:
         self.__owner = weakref.ref(owner)
 
     def __getitem__(self, index: int) -> str:
-        """Get the material at the specified integral `index`.
+        """Get the material at the specified integral ``index``.
 
         Parameters
         ----------
@@ -63,7 +63,7 @@ class MaterialCatalog:
         return self.materials[index]
 
     def __contains__(self, material: str) -> bool:
-        """Check if this catalog contains the specified `material`."""
+        """Check if this catalog contains the specified ``material``."""
         return material in self.materials
 
     def __iter__(self) -> Generator[str, None, None]:
@@ -253,7 +253,7 @@ class MaterialCatalogs(PrintableBase):
         return self.__TheMaterialCatalogs
 
     def activate(self, name: str):
-        """Activate the catalog with the specified `name`.
+        """Activate the catalog with the specified ``name``.
 
         Equivalent to: ``catalogs[name].activate()``
 
@@ -265,7 +265,7 @@ class MaterialCatalogs(PrintableBase):
         self[name].activate()
 
     def deactivate(self, name: str):
-        """Deactivate the catalog with the specified `name`.
+        """Deactivate the catalog with the specified ``name``.
 
         Equivalent to: ``catalogs[name].deactivate()``
 
@@ -277,7 +277,7 @@ class MaterialCatalogs(PrintableBase):
         self[name].deactivate()
 
     def find_catalog(self, material: str, active_only: bool = False) -> MaterialCatalog | None:
-        """Find the first :class:`.MaterialCatalog` which contains `material`.
+        """Find the first :class:`.MaterialCatalog` which contains ``material``.
 
         Parameters
         ----------
@@ -292,13 +292,13 @@ class MaterialCatalogs(PrintableBase):
         Returns
         -------
         catalog : :class:`.MaterialCatalog` | None
-            The first catalog which contains the material, or `None` if none found.
+            The first catalog which contains the material, or ``None`` if none found.
         """
         catalogs = self.active if active_only else self.available
         return catalogs.get(get_key(catalogs, lambda cat: material in cat))  # pyright: ignore[reportArgumentType]
 
     def get(self, name: str, default=None) -> MaterialCatalog | None:
-        """Get the :class:`.MaterialCatalog` with the specified `name`.
+        """Get the :class:`.MaterialCatalog` with the specified ``name``.
 
         Parameters
         ----------
@@ -308,7 +308,7 @@ class MaterialCatalogs(PrintableBase):
         Returns
         -------
         catalog : :class:`.MaterialCatalog` | None
-            The catalog with the specified name, or `None` if not found.
+            The catalog with the specified name, or ``None`` if not found.
         """
         try:
             return self[name]
@@ -329,7 +329,7 @@ class MaterialCatalogs(PrintableBase):
         """Replace an active catalog with another catalog.
 
         This is functionally equivalent to calling :meth:`.MaterialCatalogs.activate` with
-        `new_catalog`, followed by calling :meth:`.MaterialCatalogs.deactivate` with `old_catalog`.
+        ``new_catalog``, followed by calling :meth:`.MaterialCatalogs.deactivate` with ``old_catalog``.
 
         Parameters
         ----------

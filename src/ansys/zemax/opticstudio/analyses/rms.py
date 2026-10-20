@@ -385,7 +385,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: None, such that the current value of this setting is used.
@@ -397,10 +397,10 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
             Default: None, such that the current value of this setting is used.
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -515,7 +515,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: None, meaning this setting is not updated.
@@ -527,10 +527,10 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
             Default: None, meaning this setting is not updated.
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -631,7 +631,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: None, meaning this setting is not updated.
@@ -643,10 +643,10 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
             Default: None, meaning this setting is not updated.
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -804,7 +804,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: None, such that the current value of this setting is used.
@@ -817,10 +817,10 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
             Default: None, such that the current value of this setting is used.
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -922,7 +922,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: None, meaning this setting is not updated.
@@ -935,10 +935,10 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
             Default: None, meaning this setting is not updated.
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -1024,7 +1024,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: None, meaning this setting is not updated.
@@ -1037,10 +1037,10 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
             Default: None, meaning this setting is not updated.
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -1223,7 +1223,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: None, such that the current value of this setting is used.
@@ -1235,10 +1235,10 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
             Default: None, such that the current value of this setting is used.
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -1356,7 +1356,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: None, meaning this setting is not updated.
@@ -1368,10 +1368,10 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
             Default: None, meaning this setting is not updated.
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -1471,7 +1471,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: None, meaning this setting is not updated.
@@ -1483,10 +1483,10 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
             Default: None, meaning this setting is not updated.
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -1715,16 +1715,16 @@ class RmsFieldMapAnalysis(BaseRmsAnalysis[RmsFieldMapOutput]):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: None, such that the current value of this setting is used.
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -1875,16 +1875,16 @@ class RmsFieldMapAnalysis(BaseRmsAnalysis[RmsFieldMapOutput]):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: None, meaning this setting is not updated.
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -2020,16 +2020,16 @@ class RmsFieldMapAnalysis(BaseRmsAnalysis[RmsFieldMapOutput]):
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` is automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: None, meaning this setting is not updated.
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 

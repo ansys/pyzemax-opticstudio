@@ -103,11 +103,11 @@ class LongitudinalAberrationOutput(AnalysisOutput[LongitudinalAberrationExecMeta
         Raises
         ------
         KeyError
-            If `key` is not a valid wavelength object or name corresponding to the data in this
+            If ``key`` is not a valid wavelength object or name corresponding to the data in this
             output.
 
         TypeError
-            If `key` is not a :class:`.Wavelength` or a string.
+            If ``key`` is not a :class:`.Wavelength` or a string.
         """
         if not isinstance(key, (Wavelength, str)):
             raise TypeError("Expected key to be a Wavelength object or a string.")
@@ -176,7 +176,7 @@ class LongitudinalAberrationOutput(AnalysisOutput[LongitudinalAberrationExecMeta
         -------
         out : :class:`numpy.ndarray` | None
             The array containing the relevant data, as outlined above. If the output does
-            not hold data corresponding to `key`, then `None` is returned instead.
+            not hold data corresponding to ``key``, then ``None`` is returned instead.
         """
         try:
             return self[key]
@@ -274,7 +274,7 @@ class LongitudinalAberrationOutput(AnalysisOutput[LongitudinalAberrationExecMeta
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 

@@ -364,18 +364,18 @@ class RestoreZARTool(Tool):
             status, or a string representing the filename in the archive.
 
         overwrite : bool
-            Whether to overwrite the file if it exists. Required when `file` is a string,
-            ignored when `file` is an ArchivedFileOverwriteStatus object.
+            Whether to overwrite the file if it exists. Required when ``file`` is a string,
+            ignored when ``file`` is an ArchivedFileOverwriteStatus object.
 
             Default: None
 
         Raises
         ------
         ValueError
-            If `file` is a string and `overwrite` is not specified.
+            If ``file`` is a string and ``overwrite`` is not specified.
 
         TypeError
-            If `file` is neither an ArchivedFileOverwriteStatus nor a string.
+            If ``file`` is neither an ArchivedFileOverwriteStatus nor a string.
 
         """
         if isinstance(file, ArchivedFileOverwriteStatus):

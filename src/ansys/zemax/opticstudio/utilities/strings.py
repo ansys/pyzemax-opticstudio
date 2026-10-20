@@ -31,13 +31,13 @@ def get_longest(items: Iterable[str]) -> str:
     Returns
     -------
     s : str
-        The string from `items` with the longest length.
+        The string from ``items`` with the longest length.
     """
     return max(items, key=lambda s: len(s), default="")
 
 
 def indent(s: str | Any, ind: str = "    ") -> str:
-    """Return a copy of `s` indented with the given `ind` character sequence.
+    """Return a copy of ``s`` indented with the given ``ind`` character sequence.
 
     Parameters
     ----------
@@ -52,13 +52,13 @@ def indent(s: str | Any, ind: str = "    ") -> str:
     Returns
     -------
     ind_s : str
-        A copy of `s` indented.
+        A copy of ``s`` indented.
     """
     return ind + str(s).replace("\n", "\n" + ind)
 
 
 def indent_spaces(s: str | Any, num: int = 4) -> str:
-    """Return a copy of `s` indented with the given `num` of spaces.
+    """Return a copy of ``s`` indented with the given ``num`` of spaces.
 
     This is equivalent to calling :func:`.indent` with ``ind=' ' * num``.
 
@@ -75,13 +75,13 @@ def indent_spaces(s: str | Any, num: int = 4) -> str:
     Returns
     -------
     ind_s : str
-        A copy of `s` indented.
+        A copy of ``s`` indented.
     """
     return indent(s, ind=" " * num)
 
 
 def indent_tab(s: str | Any) -> str:
-    r"""Return a copy of `s` indented with tab characters.
+    r"""Return a copy of ``s`` indented with tab characters.
 
     This is equivalent to calling :func:`.indent` with ``ind="\t"`.
 
@@ -93,13 +93,13 @@ def indent_tab(s: str | Any) -> str:
     Returns
     -------
     ind_s : str
-        A copy of `s` indented.
+        A copy of ``s`` indented.
     """
     return indent(s, ind="\t")
 
 
 def make_flag_str(flag: bool, true_word: str = "on", false_word: str = "off") -> str:
-    """Make a string with toggled true or false word depending on `flag`.
+    """Make a string with toggled true or false word depending on ``flag``.
 
     Parameters
     ----------
@@ -107,25 +107,25 @@ def make_flag_str(flag: bool, true_word: str = "on", false_word: str = "off") ->
         The boolean flag to evaluate.
 
     true_word : str
-        The word to use if `flag` is True.
+        The word to use if ``flag`` is True.
 
         Default: "on"
 
     false_word : str
-        The word to use if `flag` is False.
+        The word to use if ``flag`` is False.
 
         Default: "off"
 
     Returns
     -------
     s : str
-        The corresponding word based on the value of `flag`.
+        The corresponding word based on the value of ``flag``.
     """
     return true_word if flag else false_word
 
 
 def quoted(s: str | Any, q: str = "'") -> str:
-    """Return a copy of `s` wrapped in quotation marks.
+    """Return a copy of ``s`` wrapped in quotation marks.
 
     Parameters
     ----------
@@ -140,13 +140,13 @@ def quoted(s: str | Any, q: str = "'") -> str:
     Returns
     -------
     qs : str
-        Quoted copy of `s`.
+        Quoted copy of ``s``.
     """
     return q + str(s) + q
 
 
 def truncated(s: str | Any, max_len: int = 80, ellipsis: str = "...") -> str:
-    """Return a truncated copy of `s` if it exceeds `max_len`.
+    """Return a truncated copy of ``s`` if it exceeds ``max_len``.
 
     Parameters
     ----------
@@ -166,7 +166,7 @@ def truncated(s: str | Any, max_len: int = 80, ellipsis: str = "...") -> str:
     Returns
     -------
     ts : str
-        Truncated copy of `s` if it exceeds `max_len`, otherwise `s`.
+        Truncated copy of ``s`` if it exceeds ``max_len``, otherwise ``s``.
     """
     s = str(s)
     if len(s) > max_len:
@@ -175,7 +175,7 @@ def truncated(s: str | Any, max_len: int = 80, ellipsis: str = "...") -> str:
 
 
 def suggest_matches(s: str, options: Iterable[str], n: int = 3, cutoff: float = 0.4) -> str | None:
-    """Form a suggestion message for close matches to `s` from `options`.
+    """Form a suggestion message for close matches to ``s`` from ``options``.
 
     Parameters
     ----------
@@ -231,10 +231,10 @@ class _EvenPowerSuperscript(_PowerSuperscript):
 
 
 def power_superscript(n: int) -> str:
-    """Return the unicode superscript string for the given integer `n`."""
+    """Return the unicode superscript string for the given integer ``n``."""
     return _PowerSuperscript()[n]
 
 
 def even_power_superscript(n: int) -> str:
-    """Return the unicode superscript string for the given even integer `2n`."""
+    """Return the unicode superscript string for the given even integer ``2n``."""
     return _EvenPowerSuperscript()[n]

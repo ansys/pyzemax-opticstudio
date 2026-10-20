@@ -476,7 +476,7 @@ class ZernikeStandardSag(EvenAsphere):
     def zernike(
         self, n: int, value: ConvertableToRealScalarQuantityTy | None = None
     ) -> ZernikeStandardCoefficientParameter:
-        """Get or set the coefficient parameter for the `n`-th Zernike term.
+        """Get or set the coefficient parameter for the ``n``-th Zernike term.
 
         Parameters
         ----------
@@ -484,7 +484,7 @@ class ZernikeStandardSag(EvenAsphere):
             The index of the Zernike term (1-based).
 
         value : :class:`pint.Quantity` | float | int | str | None
-            The value to set for the `n`-th Zernike coefficient. If `None`, the current value is not changed.
+            The value to set for the ``n``-th Zernike coefficient. If ``None``, the current value is not changed.
 
             If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
             of the :attr:`.ZOS.primary_system`.
@@ -494,7 +494,7 @@ class ZernikeStandardSag(EvenAsphere):
         Returns
         -------
         :class:`.ZernikeStandardCoefficientParameter`
-            The coefficient parameter for the `n`-th Zernike term.
+            The coefficient parameter for the ``n``-th Zernike term.
         """
         if n < 1 or n > self.num_zernike_terms.value:
             raise ValueError(f"Zernike term index must be between 1 and {self.num_zernike_terms.value}.")

@@ -470,21 +470,21 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     ) -> NscObject:
         """Append a new NSC object at the end of the optical system.
 
-        If neither `obj_type` nor `data` are specified, then the object type of the added
+        If neither ``obj_type`` nor ``data`` are specified, then the object type of the added
         NSC object defaults to a :class:`.NullObject`.
 
         Parameters
         ----------
         obj_type : :class:`.NscObjectType` | str | None
-            Optional type of object to add. Use this alongside the relevant `kwargs` to
+            Optional type of object to add. Use this alongside the relevant ``kwargs`` to
             add a specific object type.
 
-            Default: None, which results in a :class:`.NullObject` being added if `data` is also None.
+            Default: None, which results in a :class:`.NullObject` being added if ``data`` is also None.
 
         data : :class:`.NscObjectData` | None
             Optional object specific data. Specifying this changes the added object
             type to correspond to the type associated with the object data. This is an
-            alternative to giving `obj_type` and `kwargs`.
+            alternative to giving ``obj_type`` and ``kwargs``.
 
             Default: None
 
@@ -494,7 +494,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
             Default: None
 
         kwargs : Keyword Arguments
-            Keyword arguments to use alongside the specified `obj_type` for setting
+            Keyword arguments to use alongside the specified ``obj_type`` for setting
             object specific data for the added object.
 
         Returns
@@ -505,7 +505,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         Raises
         ------
         ValueError
-            If both `obj_type` and `data` are given as not-None arguments.
+            If both ``obj_type`` and ``data`` are given as not-None arguments.
 
         RuntimeError
             If the object could not be added via the underlying ZOS-API.
@@ -933,7 +933,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     ) -> NscObject:
         """Insert a new NSC object at the specified index of the optical system.
 
-        If neither `obj_type` nor `data` are specified, then the object type of the inserted
+        If neither ``obj_type`` nor ``data`` are specified, then the object type of the inserted
         object defaults to a :class:`.NullObject`.
 
         Parameters
@@ -942,10 +942,10 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
             Object number at which to insert the new object.
 
         obj_type : :class:`.NscObjectType` | str | None
-            Optional type of object to add. Use this alongside the relevant `kwargs` to
+            Optional type of object to add. Use this alongside the relevant ``kwargs`` to
             add a specific object.
 
-            Default: None, which results in a :class:`.NullObject` being added if `data` is also None.
+            Default: None, which results in a :class:`.NullObject` being added if ``data`` is also None.
 
         data : :class:`.NscObjectData` | None
             Optional object specific data. Specifying this changes the inserted object
@@ -959,7 +959,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
             Default: None
 
         kwargs : Keyword Arguments
-            Keyword arguments to use alongside the specified `obj_type` for setting
+            Keyword arguments to use alongside the specified ``obj_type`` for setting
             object specific data for the added object.
 
         Returns
@@ -970,9 +970,9 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         Raises
         ------
         ValueError
-            If `obj` is a number which is not in the expected range.
+            If ``obj`` is a number which is not in the expected range.
 
-            If both `obj_type` and `data` are given as not-None arguments.
+            If both ``obj_type`` and ``data`` are given as not-None arguments.
 
         RuntimeError
             If the object could not be inserted via the underlying ZOS-API.
@@ -1008,8 +1008,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     ):
         """Modify the reference objects for a range of NSC objects in the system.
 
-        This updates the :attr:`.NscObject.ref_object` attribute for all objects in the range from `first` to `last`
-        (inclusive) to point to the specified `reference` object. The position and rotation of each of these objects
+        This updates the :attr:`.NscObject.ref_object` attribute for all objects in the range from ``first`` to ``last``
+        (inclusive) to point to the specified ``reference`` object. The position and rotation of each of these objects
         are modified to retain their current position and orientation relative to the new reference object.
 
         Parameters
@@ -1044,7 +1044,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         Raises
         ------
         ValueError
-            If `first` is greater than `last`, or if `reference` is greater than or equal to `first`.
+            If ``first`` is greater than ``last``, or if ``reference`` is greater than or equal to ``first``.
         RuntimeError
             If the reference objects could not be modified via the underlying ZOS-API.
         """
@@ -1125,7 +1125,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         Raises
         ------
         ValueError
-            If `obj` is a number which is not in the expected range.
+            If ``obj`` is a number which is not in the expected range.
 
         RuntimeError
             If the object could not be removed via the underlying ZOS-API.
@@ -1203,17 +1203,17 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
             Default: True
 
         color : str | None
-            The color to use for the surface meshes. Ignored if `color_by` is specified.
+            The color to use for the surface meshes. Ignored if ``color_by`` is specified.
 
             Default: "gray"
 
         color_by : {"object"} | None
             The attribute to color surface meshes by.
 
-            Default: None, which colors all meshes the same color specified by `color`.
+            Default: None, which colors all meshes the same color specified by ``color``.
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            The colormap to use for surface mesh coloring. Ignored if `color_by` is None. The default
+            The colormap to use for surface mesh coloring. Ignored if ``color_by`` is None. The default
             colormap is defined by the underlying plotting library.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
@@ -1247,9 +1247,9 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
             Default: True, which means to perform an automatic ray trace with default options.
 
         ray_color : str
-            The color of the rays. Ignored if `ray_color_by` is specified.
+            The color of the rays. Ignored if ``ray_color_by`` is specified.
 
-            Default: "gold", though this is ignored if `ray_color_by` is not changed from the default "segment".
+            Default: "gold", though this is ignored if ``ray_color_by`` is not changed from the default "segment".
 
         ray_color_by : {"segment", "wavelength", "source"} | None
             The attribute to color rays by.
@@ -1258,7 +1258,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
             at each surface interaction.
 
         ray_cmap : str | :class:`matplotlib.colors.Colormap` | None
-            The colormap to use for rays. Ignored if `ray_color_by` is None. The default colormap is defined
+            The colormap to use for rays. Ignored if ``ray_color_by`` is None. The default colormap is defined
             by the underlying plotting library.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
@@ -1305,7 +1305,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
 
         show_ray_read_progress : bool
             Whether to show a progress bar when reading rays from a ZRD file. This is only applicable when the
-            `rays` parameter is a string or Path to a ZRD file, or when `rays` is a :class:`NscDrawRayTraceOptions`
+            ``rays`` parameter is a string or Path to a ZRD file, or when ``rays`` is a :class:`NscDrawRayTraceOptions`
             object or ``True`` which performs an automatic ray trace to obtain rays for visualization.
 
             Default: True
@@ -2681,7 +2681,7 @@ class NscSequenceList:
         return deleted
 
     def delete_sequences_below_flux(self, min_flux: float) -> int:
-        """Delete sequences with flux values lower than `min_flux`."""
+        """Delete sequences with flux values lower than ``min_flux``."""
         with self._selector_context() as selector:
             deleted = int(selector.DeleteSequencesBelowFlux(min_flux))
 

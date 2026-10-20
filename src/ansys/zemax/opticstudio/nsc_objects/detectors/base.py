@@ -149,7 +149,7 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
         Returns
         -------
         out : :class:`numpy.ndarray` | pint.Quantity
-            A 2D numpy array containing the requested coherent data from the detector. If `data_type` is one of
+            A 2D numpy array containing the requested coherent data from the detector. If ``data_type`` is one of
             "amplitude", "power", or "phase", the array is wrapped as a :class:`pint.Quantity`.
         """
 

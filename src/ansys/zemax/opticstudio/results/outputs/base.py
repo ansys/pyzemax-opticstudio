@@ -245,9 +245,9 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
         return self.__name
 
     def save(self, filename: str | Path, **kwargs):
-        """Save the output to a file with a format selected based on `filename` extension.
+        """Save the output to a file with a format selected based on ``filename`` extension.
 
-        The mappings for the extension of `filename` to the serialization format
+        The mappings for the extension of ``filename`` to the serialization format
         used are given here:
 
         - ".json": output saved in JSON representation
@@ -262,7 +262,7 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
 
         kwargs : Keyword Arguments
             Arguments to forward to the relevant serialization function. The underlying
-            serialization function is dependent on the extension of `filename`:
+            serialization function is dependent on the extension of ``filename``:
 
             - ".json": :func:`json.dump`
             - ".pkl" | "": :func:`pickle.dump`
@@ -289,7 +289,7 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
 
     @requires_package("matplotlib", opt_group="graphics")
     def save_plot(self, filename: str | Path, **kwargs):
-        """Save the resulting figure from a :meth:`.Output.plot` call to `filename`.
+        """Save the resulting figure from a :meth:`.Output.plot` call to ``filename``.
 
         If the output does not have plotting functionality defined, then this method
         logs an error and does nothing else.
@@ -435,7 +435,7 @@ def export_json_outputs(
 def import_json_outputs(filename: str | Path) -> list[Output]:
     """Load a JSON file potentially containing multiple output objects.
 
-    All objects loaded from `filename` which are of type :class:`.Output` are
+    All objects loaded from ``filename`` which are of type :class:`.Output` are
     present in the list returned from this function. Any other data in the
     file is effectively ignored.
 
@@ -475,7 +475,7 @@ def import_json_outputs(filename: str | Path) -> list[Output]:
 def load_output(filename: str | Path, searchname: str | None = None) -> Output:
     """Load a file containing an output object.
 
-    The mappings for the extension of `filename` to the de-serialization format
+    The mappings for the extension of ``filename`` to the de-serialization format
     used are given here:
 
     - ".json": output loaded from JSON representation

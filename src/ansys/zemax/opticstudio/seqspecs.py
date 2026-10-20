@@ -331,7 +331,7 @@ class FlatStopElement(BaseFrozenData):
 
         mech_sdia : pint.Quantity | float | int | str | None
             The mechanical stop diameter of the flat stop element. If not provided, it defaults
-            to the value of `clear_sdia`.
+            to the value of ``clear_sdia``.
 
             Default: None
         """
