@@ -18,6 +18,7 @@ Jupyter
 lookups
 [Mm]atplotlib
 namespace
+namespaces
 param
 paraxial
 plot_type
@@ -26,6 +27,7 @@ Pythonic
 PyZemax
 Seidel
 subclassing
+subnamespaces
 tolerancing
 Whitebox
 Zemax

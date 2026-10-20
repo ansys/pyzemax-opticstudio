@@ -14,7 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Base enum types providing common functionality."""
+"""Base enum types providing common capabilities."""
 
 from enum import Enum
 from typing import Any, Mapping

@@ -14,7 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Functions for launching the application and creating necessary wrapper objects."""
+"""Functions for launching the app and creating necessary wrapper objects."""
 
 import logging
 from pathlib import Path
