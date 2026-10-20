@@ -561,6 +561,7 @@ class SystemWavelengths(PrintableBase):
             The wavelength, wavelength name, or number of the wavelength, to remove.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.minimum``)
                 - a string representing the wavelength name (for example, "custom wave name")
                 - an integer wavelength number (1-based indexing)

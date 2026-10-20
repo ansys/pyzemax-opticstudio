@@ -1331,6 +1331,7 @@ class Surface(Component[T_SurfData], abc.ABC):
             The surface to copy the import data settings from.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[4]``)
                 - a string representing the surface name (for example, "custom surf name")
                 - an integer surface number (0-based indexing)

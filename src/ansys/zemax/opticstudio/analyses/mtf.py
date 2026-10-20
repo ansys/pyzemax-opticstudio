@@ -624,6 +624,7 @@ class FftMtfAnalysis(BaseFftAnalysis[FftMtfOutput], BaseMtfAnalysis[FftMtfOutput
             Surface at which the MTF is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -634,6 +635,7 @@ class FftMtfAnalysis(BaseFftAnalysis[FftMtfOutput], BaseMtfAnalysis[FftMtfOutput
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -645,6 +647,7 @@ class FftMtfAnalysis(BaseFftAnalysis[FftMtfOutput], BaseMtfAnalysis[FftMtfOutput
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -750,6 +753,7 @@ class FftMtfAnalysis(BaseFftAnalysis[FftMtfOutput], BaseMtfAnalysis[FftMtfOutput
             Surface at which the MTF is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -760,6 +764,7 @@ class FftMtfAnalysis(BaseFftAnalysis[FftMtfOutput], BaseMtfAnalysis[FftMtfOutput
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -771,6 +776,7 @@ class FftMtfAnalysis(BaseFftAnalysis[FftMtfOutput], BaseMtfAnalysis[FftMtfOutput
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -852,6 +858,7 @@ class FftMtfAnalysis(BaseFftAnalysis[FftMtfOutput], BaseMtfAnalysis[FftMtfOutput
             Surface at which the MTF is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -862,6 +869,7 @@ class FftMtfAnalysis(BaseFftAnalysis[FftMtfOutput], BaseMtfAnalysis[FftMtfOutput
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -873,6 +881,7 @@ class FftMtfAnalysis(BaseFftAnalysis[FftMtfOutput], BaseMtfAnalysis[FftMtfOutput
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -971,6 +980,7 @@ class FftThroughFocusMtfAnalysis(
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -982,6 +992,7 @@ class FftThroughFocusMtfAnalysis(
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1098,6 +1109,7 @@ class FftThroughFocusMtfAnalysis(
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -1109,6 +1121,7 @@ class FftThroughFocusMtfAnalysis(
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1199,6 +1212,7 @@ class FftThroughFocusMtfAnalysis(
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -1210,6 +1224,7 @@ class FftThroughFocusMtfAnalysis(
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1324,6 +1339,7 @@ class FftMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1495,6 +1511,7 @@ class FftMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1613,6 +1630,7 @@ class FftMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1793,6 +1811,7 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis[HuygensMtfOutput], BaseMtfAnalysis[
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -1804,6 +1823,7 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis[HuygensMtfOutput], BaseMtfAnalysis[
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1906,6 +1926,7 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis[HuygensMtfOutput], BaseMtfAnalysis[
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -1917,6 +1938,7 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis[HuygensMtfOutput], BaseMtfAnalysis[
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1999,6 +2021,7 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis[HuygensMtfOutput], BaseMtfAnalysis[
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -2010,6 +2033,7 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis[HuygensMtfOutput], BaseMtfAnalysis[
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -2121,6 +2145,7 @@ class HuygensThroughFocusAnalysis(
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -2132,6 +2157,7 @@ class HuygensThroughFocusAnalysis(
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -2256,6 +2282,7 @@ class HuygensThroughFocusAnalysis(
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -2267,6 +2294,7 @@ class HuygensThroughFocusAnalysis(
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -2367,6 +2395,7 @@ class HuygensThroughFocusAnalysis(
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -2378,6 +2407,7 @@ class HuygensThroughFocusAnalysis(
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -2506,6 +2536,7 @@ class HuygensMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -2686,6 +2717,7 @@ class HuygensMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -2814,6 +2846,7 @@ class HuygensMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -2988,6 +3021,7 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis[GeometricMtfOutput], BaseMtfAna
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -2999,6 +3033,7 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis[GeometricMtfOutput], BaseMtfAna
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -3100,6 +3135,7 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis[GeometricMtfOutput], BaseMtfAna
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -3111,6 +3147,7 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis[GeometricMtfOutput], BaseMtfAna
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -3190,6 +3227,7 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis[GeometricMtfOutput], BaseMtfAna
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -3201,6 +3239,7 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis[GeometricMtfOutput], BaseMtfAna
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -3321,6 +3360,7 @@ class GeometricMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -3507,6 +3547,7 @@ class GeometricMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -3642,6 +3683,7 @@ class GeometricMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -3784,6 +3826,7 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -3795,6 +3838,7 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -3918,6 +3962,7 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -3929,6 +3974,7 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -4026,6 +4072,7 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -4037,6 +4084,7 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)

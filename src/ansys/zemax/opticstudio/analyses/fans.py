@@ -280,6 +280,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
             Surface at which the OPD is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -290,6 +291,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -301,6 +303,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -386,6 +389,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
             Surface at which the OPD is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -396,6 +400,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -407,6 +412,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -472,6 +478,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
             Surface at which the OPD is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -482,6 +489,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -493,6 +501,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -570,6 +579,7 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis[PupilAberrationFanOutput]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -581,6 +591,7 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis[PupilAberrationFanOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -662,6 +673,7 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis[PupilAberrationFanOutput]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -673,6 +685,7 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis[PupilAberrationFanOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -736,6 +749,7 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis[PupilAberrationFanOutput]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -747,6 +761,7 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis[PupilAberrationFanOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -883,6 +898,7 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
             Surface at which the Ray Aberration Fan is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -893,6 +909,7 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -904,6 +921,7 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1005,6 +1023,7 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
             Surface at which the Ray Aberration Fan is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -1015,6 +1034,7 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -1026,6 +1046,7 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1105,6 +1126,7 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
             Surface at which the Ray Aberration Fan is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -1115,6 +1137,7 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -1126,6 +1149,7 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1386,6 +1410,7 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -1396,6 +1421,7 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1531,6 +1557,7 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -1541,6 +1568,7 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1662,6 +1690,7 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -1672,6 +1701,7 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)

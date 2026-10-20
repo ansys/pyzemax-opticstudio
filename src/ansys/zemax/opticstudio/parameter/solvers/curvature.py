@@ -233,6 +233,7 @@ class SeqCurvatureParameterSolver(CommonParameterSolver[PlainQuantity[float]]):
             The reference surface to make concentric with.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -256,6 +257,7 @@ class SeqCurvatureParameterSolver(CommonParameterSolver[PlainQuantity[float]]):
             The reference surface to make concentric with at the specified radius.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)

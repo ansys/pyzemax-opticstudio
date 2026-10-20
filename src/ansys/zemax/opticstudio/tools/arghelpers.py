@@ -118,6 +118,7 @@ class SourceFileOption:
             The object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Front Lens"), this is resolved
                   via :attr:`.ZOS.primary_system` lookup

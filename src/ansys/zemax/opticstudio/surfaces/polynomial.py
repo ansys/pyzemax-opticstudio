@@ -589,6 +589,7 @@ class ExtendedPolynomialSurfaceData(SurfaceData):
             Polynomial coefficients for the lens surface.
 
             This can be given as:
+
                 - a dictionary with keys as (order_x, order_y) int tuple and values as the corresponding coefficients
                 - an array containing the coefficients in order
                 - a :class:`pint.Quantity` representing the coefficients as a single array

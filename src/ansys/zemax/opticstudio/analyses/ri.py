@@ -197,6 +197,7 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -295,6 +296,7 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -370,6 +372,7 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)

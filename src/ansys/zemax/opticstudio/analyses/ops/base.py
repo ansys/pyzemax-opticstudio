@@ -185,7 +185,7 @@ class Analyses:
 
             This is a generic, catch-all method for opening any analysis type; returning
             a base :class:`.Analysis` instance. If a specific method exists for the analysis
-            type you need, then you should prefer to use that as this provides a more
+            type you need, then you should use that as it provides a more
             tailored API for that analysis. For example, to open a FFT-MTF analysis you
             should call :meth:`.SeqAnalyses.open_fft_mtf` instead of calling this method
             with the corresponding type specified.
@@ -236,7 +236,7 @@ class Analyses:
         .. note::
 
             This is a generic, catch-all method for running any analysis type. If a specific method
-            exists for the analysis type you need, then you should prefer to use that as this provides
+            exists for the analysis type you need, then you should use that as it provides
             a more tailored API for that analysis. For example, to run a FFT-MTF analysis you
             should call :meth:`.SeqAnalyses.run_fft_mtf` instead of calling this method with the
             corresponding type specified.
@@ -312,7 +312,7 @@ class SystemAnalyses(Generic[T_SystemType]):
 
             This is a generic, catch-all method for opening any analysis type; returning
             a base :class:`.Analysis` instance. If a specific method exists for the analysis
-            type you need, then you should prefer to use that as this provides a more
+            type you need, then you should use that as it provides a more
             tailored API for that analysis. For example, to open a FFT-MTF analysis you
             should call :meth:`.SeqSystemAnalyses.open_fft_mtf` instead of calling this method
             with the corresponding type specified.
@@ -335,7 +335,7 @@ class SystemAnalyses(Generic[T_SystemType]):
         .. note::
 
             This is a generic, catch-all method for running any analysis type. If a specific method
-            exists for the analysis type you need, then you should prefer to use that as this provides
+            exists for the analysis type you need, then you should use that as it provides
             a more tailored API for that analysis. For example, to run a FFT-MTF analysis you
             should call :meth:`.SeqSystemAnalyses.run_fft_mtf` instead of calling this method with the
             corresponding type specified.

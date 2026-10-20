@@ -1018,6 +1018,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
             The first object in the range to modify.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)
@@ -1026,6 +1027,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
             The last object in the range to modify.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Back Lens")
                 - an integer object number (1-based indexing)
@@ -1034,6 +1036,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
             The reference object to set for the range of objects.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Coord Ref Obj")
                 - an integer object number (1-based indexing)

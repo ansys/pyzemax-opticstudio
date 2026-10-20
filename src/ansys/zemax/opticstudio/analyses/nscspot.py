@@ -293,6 +293,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
             Object face to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
                 - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
                 - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
@@ -303,6 +304,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
             The sequence group to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.NscSequenceGroup` instance directly (for example, ``opsys.sequences.get_group("Direct")``)
                 - a string representing the group name (for example, "Direct")
                 - an integer group number (1-based indexing)
@@ -315,6 +317,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
             The sequence to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.NscSequence` instance directly (for example, ``opsys.sequences[1]``)
                 - a string representing the sequence name (for example, "SEQ1")
                 - an integer sequence number (1-based indexing)
@@ -325,6 +328,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -473,6 +477,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
             Object face to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
                 - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
                 - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
@@ -483,6 +488,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
             The sequence group to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.NscSequenceGroup` instance directly (for example, ``opsys.sequences.get_group("Direct")``)
                 - a string representing the group name (for example, "Direct")
                 - an integer group number (1-based indexing)
@@ -495,6 +501,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
             The sequence to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.NscSequence` instance directly (for example, ``opsys.sequences[1]``)
                 - a string representing the sequence name (for example, "SEQ1")
                 - an integer sequence number (1-based indexing)
@@ -505,6 +512,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -600,6 +608,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
             Object face to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
                 - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
                 - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
@@ -610,6 +619,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
             The sequence group to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.NscSequenceGroup` instance directly (for example, ``opsys.sequences.get_group("Direct")``)
                 - a string representing the group name (for example, "Direct")
                 - an integer group number (1-based indexing)
@@ -622,6 +632,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
             The sequence to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.NscSequence` instance directly (for example, ``opsys.sequences[1]``)
                 - a string representing the sequence name (for example, "SEQ1")
                 - an integer sequence number (1-based indexing)
@@ -632,6 +643,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)

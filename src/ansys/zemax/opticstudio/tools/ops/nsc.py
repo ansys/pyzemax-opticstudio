@@ -1048,6 +1048,7 @@ class NscTools(Tools):
             Detector to use in the calculation.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Sensor")
                 - an integer object number (1-based indexing)
@@ -1086,6 +1087,7 @@ class NscTools(Tools):
             The wavelength to use for the quick focus. Use "all" to indicate all wavelengths.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1909,6 +1911,7 @@ class NscSystemTools(SystemTools[NscSystem]):
             Detector to use in the calculation.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Sensor")
                 - an integer object number (1-based indexing)
@@ -1947,6 +1950,7 @@ class NscSystemTools(SystemTools[NscSystem]):
             The wavelength to use for the quick focus. Use "all" to indicate all wavelengths.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)

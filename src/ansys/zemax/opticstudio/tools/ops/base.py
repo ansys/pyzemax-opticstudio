@@ -101,7 +101,7 @@ class Tools:
 
             This is a generic, catch-all method for opening any tool type; returning
             a base :class:`.Tool` instance. If a specific method exists for the tool
-            type you need, then you may prefer to use that as this provides a more
+            type you need, then you should use that as it provides a more
             tailored API for that tool. For example, to open a NSC Ray Trace tool you
             should use :meth:`.NscTools.open_nsc_ray_trace` instead of calling this
             method with the corresponding type specified.
@@ -150,7 +150,7 @@ class Tools:
         .. note::
 
             This is a generic, catch-all method for running any tool type. If a specific method
-            exists for the tool type you need, then you may prefer to use that as this provides a more
+            exists for the tool type you need, then you should use that as it provides a more
             tailored API for that tool. For example, to run a NSC Ray Trace tool you
             should call :meth:`.NscTools.run_nsc_ray_trace` instead of calling this method with
             the corresponding type specified.
@@ -1032,6 +1032,7 @@ class Tools:
             The first surface of the lens group to be included in the shaded model visualization export.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
                 - a string representing the surface name (for example, "front")
                 - an integer surface number (0-based indexing)
@@ -1043,6 +1044,7 @@ class Tools:
             The last surface of the lens group to be included in the shaded model visualization export.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
                 - a string representing the surface name (for example, "back")
                 - an integer surface number (0-based indexing)
@@ -1435,7 +1437,7 @@ class SystemTools(Generic[T_SystemType]):
 
             This is a generic, catch-all method for opening any tool type; returning
             a base :class:`.Tool` instance. If a specific method exists for the tool
-            type you need, then you may prefer to use that as this provides a more
+            type you need, then you should use that as it provides a more
             tailored API for that tool. For example, to open a NSC Ray Trace tool you
             should use :meth:`.NscSystemTools.open_nsc_ray_trace` instead of calling this
             method with the corresponding type specified.
@@ -1458,7 +1460,7 @@ class SystemTools(Generic[T_SystemType]):
         .. note::
 
             This is a generic, catch-all method for running any tool type. If a specific method
-            exists for the tool type you need, then you may prefer to use that as this provides a more
+            exists for the tool type you need, then you should use that as it provides a more
             tailored API for that tool. For example, to run a NSC Ray Trace tool you
             should call :meth:`.NscSystemTools.run_nsc_ray_trace` instead of calling this method
             with the corresponding type specified.
@@ -2156,6 +2158,7 @@ class SystemTools(Generic[T_SystemType]):
             The first surface of the lens group to be included in the shaded model visualization export.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
                 - a string representing the surface name (for example, "front")
                 - an integer surface number (0-based indexing)
@@ -2167,6 +2170,7 @@ class SystemTools(Generic[T_SystemType]):
             The last surface of the lens group to be included in the shaded model visualization export.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
                 - a string representing the surface name (for example, "back")
                 - an integer surface number (0-based indexing)

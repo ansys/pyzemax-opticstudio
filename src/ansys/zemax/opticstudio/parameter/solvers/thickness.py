@@ -255,6 +255,7 @@ class ThicknessParameterSolver(CommonParameterSolver[PlainQuantity[float]]):
             The reference surface from which to measure the distance.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -287,6 +288,7 @@ class ThicknessParameterSolver(CommonParameterSolver[PlainQuantity[float]]):
             The reference surface to which the sum of distances is measured.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -318,6 +320,7 @@ class ThicknessParameterSolver(CommonParameterSolver[PlainQuantity[float]]):
             The reference surface whose center of curvature the vertex should lie at.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)

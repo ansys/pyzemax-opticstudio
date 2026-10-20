@@ -382,6 +382,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             Object face to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
                 - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
                 - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
@@ -392,6 +393,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             The object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)
@@ -402,6 +404,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             Face number, or name, of the object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
                 - a string representing the face name (for example, "1, Front Face")
                 - an integer face number (0-based indexing)
@@ -410,7 +413,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
 
                 When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` matches this face.
+                ``face="front"`` matches this face.
 
             Default: None, such that the current value of this setting is used.
 
@@ -420,30 +423,30 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             Default: None, such that the current value of this setting is used.
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value is converted to lens units.
+            Offset to apply to all sag data values. The given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
         width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This is typically determined automatically from the selected object face.
-            Given value is converted to lens units.
+            The given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to degrees.
+            Rotation angle about local z-axis to apply to probe ray grid. The given value is converted to degrees.
 
             Default: None, such that the current value of this setting is used.
 
         xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
         ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
@@ -559,6 +562,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             The object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)
@@ -569,6 +573,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             Face number, or name, of the object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
                 - a string representing the face name (for example, "1, Front Face")
                 - an integer face number (0-based indexing)
@@ -577,7 +582,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
 
                 When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` matches this face.
+                ``face="front"`` matches this face.
 
             Default: None, meaning this setting is not updated.
 
@@ -587,30 +592,30 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             Default: None, meaning this setting is not updated.
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value is converted to lens units.
+            Offset to apply to all sag data values. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This is typically determined automatically from the selected object face.
-            Given value is converted to lens units.
+            The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to degrees.
+            Rotation angle about local z-axis to apply to probe ray grid. The given value is converted to degrees.
 
             Default: None, meaning this setting is not updated.
 
         xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
@@ -711,6 +716,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             The object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)
@@ -721,6 +727,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             Face number, or name, of the object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
                 - a string representing the face name (for example, "1, Front Face")
                 - an integer face number (0-based indexing)
@@ -729,7 +736,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
 
                 When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` matches this face.
+                ``face="front"`` matches this face.
 
             Default: None, meaning this setting is not updated.
 
@@ -739,30 +746,30 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             Default: None, meaning this setting is not updated.
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value is converted to lens units.
+            Offset to apply to all sag data values. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This is typically determined automatically from the selected object face.
-            Given value is converted to lens units.
+            The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to lens units.
+            Rotation angle about local z-axis to apply to probe ray grid. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
@@ -909,6 +916,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             Object face to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
                 - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
                 - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
@@ -919,6 +927,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             The object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)
@@ -929,6 +938,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             Face number, or name, of the object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
                 - a string representing the face name (for example, "1, Front Face")
                 - an integer face number (0-based indexing)
@@ -937,7 +947,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
 
                 When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` matches this face.
+                ``face="front"`` matches this face.
 
             Default: None, such that the current value of this setting is used.
 
@@ -952,30 +962,30 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             Default: None, such that the current value of this setting is used.
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value is converted to lens units.
+            Offset to apply to all sag data values. The given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
         width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This is typically determined automatically from the selected object face.
-            Given value is converted to lens units.
+            The given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to degrees.
+            Rotation angle about local z-axis to apply to probe ray grid. The given value is converted to degrees.
 
             Default: None, such that the current value of this setting is used.
 
         xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
         ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, such that the current value of this setting is used.
 
@@ -1095,6 +1105,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             The object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)
@@ -1105,6 +1116,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             Face number, or name, of the object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
                 - a string representing the face name (for example, "1, Front Face")
                 - an integer face number (0-based indexing)
@@ -1113,7 +1125,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
 
                 When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` matches this face.
+                ``face="front"`` matches this face.
 
             Default: None, meaning this setting is not updated.
 
@@ -1128,30 +1140,30 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             Default: None, meaning this setting is not updated.
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value is converted to lens units.
+            Offset to apply to all sag data values. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This is typically determined automatically from the selected object face.
-            Given value is converted to lens units.
+            The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to degrees.
+            Rotation angle about local z-axis to apply to probe ray grid. The given value is converted to degrees.
 
             Default: None, meaning this setting is not updated.
 
         xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
@@ -1254,6 +1266,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             The object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)
@@ -1264,6 +1277,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             Face number, or name, of the object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
                 - a string representing the face name (for example, "1, Front Face")
                 - an integer face number (0-based indexing)
@@ -1272,7 +1286,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
 
                 When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` matches this face.
+                ``face="front"`` matches this face.
 
             Default: None, meaning this setting is not updated.
 
@@ -1287,30 +1301,30 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             Default: None, meaning this setting is not updated.
 
         offset : :class:`pint.Quantity` | float | int | str
-            Offset to apply to all sag data values. Given value is converted to lens units.
+            Offset to apply to all sag data values. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This is typically determined automatically from the selected object face.
-            Given value is converted to lens units.
+            The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         rotation : :class:`pint.Quantity` | float | int | str
-            Rotation angle about local z-axis to apply to probe ray grid. Given value is converted to lens units.
+            Rotation angle about local z-axis to apply to probe ray grid. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
         ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
-            selected object face. Given value is converted to lens units.
+            selected object face. The given value is converted to lens units.
 
             Default: None, meaning this setting is not updated.
 
