@@ -323,6 +323,7 @@ class ConvertToNSCTool(Tool):
             The first surface of the lens group to be converted.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
                 - a string representing the surface name (for example, "front")
                 - an integer surface number (0-based indexing)
@@ -333,6 +334,7 @@ class ConvertToNSCTool(Tool):
             The last surface of the lens group to be converted.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
                 - a string representing the surface name (for example, "back")
                 - an integer surface number (0-based indexing)
@@ -495,6 +497,7 @@ class ConvertToNSCTool(Tool):
             The first surface of the lens group to be converted.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
                 - a string representing the surface name (for example, "front")
                 - an integer surface number (0-based indexing)
@@ -505,6 +508,7 @@ class ConvertToNSCTool(Tool):
             The last surface of the lens group to be converted.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
                 - a string representing the surface name (for example, "back")
                 - an integer surface number (0-based indexing)
@@ -599,6 +603,7 @@ class ConvertToNSCTool(Tool):
             The first surface of the lens group to be converted.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
                 - a string representing the surface name (for example, "front")
                 - an integer surface number (0-based indexing)
@@ -609,6 +614,7 @@ class ConvertToNSCTool(Tool):
             The last surface of the lens group to be converted.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
                 - a string representing the surface name (for example, "back")
                 - an integer surface number (0-based indexing)

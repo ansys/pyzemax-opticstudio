@@ -301,6 +301,7 @@ class GridSagData(SurfaceData):
             Zernike coefficients for the lens surface.
 
             This can be given as:
+
                 - a dictionary with keys as coefficient numbers and values as the corresponding coefficients
                 - an array containing the coefficients in order
                 - a :class:`pint.Quantity` representing the coefficients as a single array

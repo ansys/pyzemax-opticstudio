@@ -687,6 +687,7 @@ class ExtendedFresnelSurfaceData(SurfaceData):
             Even aspheric coefficients for the facets of the Fresnel surface.
 
             This can be given as:
+
                 - a dictionary with keys as coefficient numbers and values as the corresponding coefficients
                 - an array containing the coefficients in order
                 - a :class:`pint.Quantity` representing the coefficients as a single array
@@ -1121,6 +1122,7 @@ class CylinderFresnelSurfaceData(SurfaceData):
             Even aspheric coefficients for the facets of the Fresnel surface.
 
             This can be given as:
+
                 - a dictionary with keys as coefficient numbers and values as the corresponding coefficients
                 - an array containing the coefficients in order
                 - a :class:`pint.Quantity` representing the coefficients as a single array
@@ -1488,6 +1490,7 @@ class GeneralizedFresnelSurfaceData(SurfaceData):
             Polynomial coefficients for the lens surface.
 
             This can be given as:
+
                 - a dictionary with keys as (order_x, order_y) int tuple and values as the corresponding coefficients
                 - an array containing the coefficients in order
                 - a :class:`pint.Quantity` representing the coefficients as a single array

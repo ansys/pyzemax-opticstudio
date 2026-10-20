@@ -444,6 +444,7 @@ class NscObjectFaces(PrintableBase):
             The key identifying the face.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
                 - a string representing the face name (for example, "1, Front Face")
                 - an integer face number (0-based indexing)
@@ -478,6 +479,7 @@ class NscObjectFaces(PrintableBase):
             The key identifying the face.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
                 - a string representing the face name (for example, "1, Front Face")
                 - an integer face number (0-based indexing)
@@ -529,6 +531,7 @@ class NscObjectFaces(PrintableBase):
             The key identifying the face.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
                 - a string representing the face name (for example, "1, Front Face")
                 - an integer face number (0-based indexing)

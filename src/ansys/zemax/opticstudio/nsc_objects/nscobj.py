@@ -806,6 +806,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
             The other NSC object, or its name or number, to which to colocate this object.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)

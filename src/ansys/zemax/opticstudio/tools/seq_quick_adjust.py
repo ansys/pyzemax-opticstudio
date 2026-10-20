@@ -203,6 +203,7 @@ class SeqQuickAdjustTool(Tool):
             The evaluation surface for the quick adjust calculation.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -273,6 +274,7 @@ class SeqQuickAdjustTool(Tool):
             The evaluation surface for the quick adjust calculation.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -331,6 +333,7 @@ class SeqQuickAdjustTool(Tool):
             The evaluation surface for the quick adjust calculation.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)

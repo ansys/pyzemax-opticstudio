@@ -214,6 +214,7 @@ class SeqAnalyses(Analyses):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -225,6 +226,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -321,6 +323,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -391,6 +394,7 @@ class SeqAnalyses(Analyses):
             Surface at which the Spot analysis is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -401,6 +405,7 @@ class SeqAnalyses(Analyses):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -412,6 +417,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -521,6 +527,7 @@ class SeqAnalyses(Analyses):
             Surface at which the OPD is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -531,6 +538,7 @@ class SeqAnalyses(Analyses):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -542,6 +550,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -630,6 +639,7 @@ class SeqAnalyses(Analyses):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -641,6 +651,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -736,6 +747,7 @@ class SeqAnalyses(Analyses):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -746,6 +758,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -883,6 +896,7 @@ class SeqAnalyses(Analyses):
             Surface at which the Ray Aberration Fan is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -893,6 +907,7 @@ class SeqAnalyses(Analyses):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -904,6 +919,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1010,6 +1026,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1043,6 +1060,7 @@ class SeqAnalyses(Analyses):
             The reference field to use for SMIA-TV distortion analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -1242,6 +1260,7 @@ class SeqAnalyses(Analyses):
             The reference wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1322,6 +1341,7 @@ class SeqAnalyses(Analyses):
             Surface at which the MTF is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -1332,6 +1352,7 @@ class SeqAnalyses(Analyses):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -1343,6 +1364,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1448,6 +1470,7 @@ class SeqAnalyses(Analyses):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -1459,6 +1482,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1577,6 +1601,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1720,6 +1745,7 @@ class SeqAnalyses(Analyses):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -1731,6 +1757,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1839,6 +1866,7 @@ class SeqAnalyses(Analyses):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -1850,6 +1878,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1978,6 +2007,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -2130,6 +2160,7 @@ class SeqAnalyses(Analyses):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -2141,6 +2172,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -2246,6 +2278,7 @@ class SeqAnalyses(Analyses):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -2257,6 +2290,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -2383,6 +2417,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -2542,6 +2577,7 @@ class SeqAnalyses(Analyses):
             Surface at which the PSF is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -2552,6 +2588,7 @@ class SeqAnalyses(Analyses):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -2562,6 +2599,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -2668,6 +2706,7 @@ class SeqAnalyses(Analyses):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -2678,6 +2717,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -2840,6 +2880,7 @@ class SeqAnalyses(Analyses):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -2850,6 +2891,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -2972,6 +3014,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -3112,6 +3155,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -3249,6 +3293,7 @@ class SeqAnalyses(Analyses):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -3381,6 +3426,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -3392,6 +3438,7 @@ class SeqAnalyses(Analyses):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -3402,6 +3449,7 @@ class SeqAnalyses(Analyses):
             Surface at which the RMS metric is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -3551,6 +3599,7 @@ class SeqAnalyses(Analyses):
             Surface at which the wavefront is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -3561,6 +3610,7 @@ class SeqAnalyses(Analyses):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -3571,6 +3621,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -3691,6 +3742,7 @@ class SeqAnalyses(Analyses):
             Surface at which the surface sag is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
@@ -3820,6 +3872,7 @@ class SeqAnalyses(Analyses):
             Surface at which the surface sag is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
@@ -3955,6 +4008,7 @@ class SeqAnalyses(Analyses):
             Surface at which the surface slope is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
@@ -4092,6 +4146,7 @@ class SeqAnalyses(Analyses):
             Surface at which the surface sag is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
@@ -4234,6 +4289,7 @@ class SeqAnalyses(Analyses):
             Surface at which the surface sag is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
@@ -4371,6 +4427,7 @@ class SeqAnalyses(Analyses):
             Surface at which the surface sag is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
@@ -4512,6 +4569,7 @@ class SeqAnalyses(Analyses):
             Surface at which the surface sag is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
@@ -4611,6 +4669,7 @@ class SeqAnalyses(Analyses):
             Surface at which the surface sag is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
@@ -4716,6 +4775,7 @@ class SeqAnalyses(Analyses):
             Surface at which the surface sag is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
@@ -4822,6 +4882,7 @@ class SeqAnalyses(Analyses):
             Surface at which the surface sag is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
@@ -4932,6 +4993,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -5062,6 +5124,7 @@ class SeqAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -5073,6 +5136,7 @@ class SeqAnalyses(Analyses):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -5266,6 +5330,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -5277,6 +5342,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -5354,6 +5420,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -5406,6 +5473,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Surface at which the Spot analysis is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -5416,6 +5484,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -5427,6 +5496,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -5519,6 +5589,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Surface at which the OPD is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -5529,6 +5600,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -5540,6 +5612,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -5611,6 +5684,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -5622,6 +5696,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -5700,6 +5775,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -5710,6 +5786,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -5830,6 +5907,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Surface at which the Ray Aberration Fan is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -5840,6 +5918,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -5851,6 +5930,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -5938,6 +6018,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -5971,6 +6052,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The reference field to use for SMIA-TV distortion analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -6117,6 +6199,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The reference wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -6180,6 +6263,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Surface at which the MTF is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -6190,6 +6274,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -6201,6 +6286,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -6289,6 +6375,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -6300,6 +6387,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -6401,6 +6489,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -6527,6 +6616,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -6538,6 +6628,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -6629,6 +6720,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -6640,6 +6732,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -6751,6 +6844,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -6886,6 +6980,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -6897,6 +6992,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -6985,6 +7081,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -6996,6 +7093,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -7105,6 +7203,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -7247,6 +7346,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Surface at which the PSF is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -7257,6 +7357,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -7267,6 +7368,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -7356,6 +7458,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -7366,6 +7469,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -7505,6 +7609,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -7515,6 +7620,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -7620,6 +7726,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -7743,6 +7850,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -7863,6 +7971,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -7978,6 +8087,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -7989,6 +8099,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -7999,6 +8110,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Surface at which the RMS metric is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -8131,6 +8243,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Surface at which the wavefront is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -8141,6 +8254,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -8151,6 +8265,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -8254,6 +8369,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Surface at which the surface sag is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
@@ -8366,6 +8482,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Surface at which the surface sag is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
@@ -8484,6 +8601,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Surface at which the surface slope is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
@@ -8604,6 +8722,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Surface at which the surface sag is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
@@ -8729,6 +8848,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Surface at which the surface sag is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
@@ -8849,6 +8969,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Surface at which the surface sag is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
@@ -8973,6 +9094,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Surface at which the surface sag is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
@@ -9055,6 +9177,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Surface at which the surface sag is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
@@ -9143,6 +9266,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Surface at which the surface sag is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
@@ -9232,6 +9356,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Surface at which the surface sag is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
                 - a string representing the surface name (for example, "Front Surface")
                 - an integer surface number (0-based indexing)
@@ -9325,6 +9450,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -9438,6 +9564,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -9449,6 +9576,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)

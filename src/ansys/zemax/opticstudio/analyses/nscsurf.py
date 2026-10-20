@@ -382,6 +382,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             Object face to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
                 - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
                 - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
@@ -392,6 +393,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             The object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)
@@ -402,6 +404,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             Face number, or name, of the object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
                 - a string representing the face name (for example, "1, Front Face")
                 - an integer face number (0-based indexing)
@@ -559,6 +562,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             The object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)
@@ -569,6 +573,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             Face number, or name, of the object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
                 - a string representing the face name (for example, "1, Front Face")
                 - an integer face number (0-based indexing)
@@ -711,6 +716,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             The object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)
@@ -721,6 +727,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             Face number, or name, of the object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
                 - a string representing the face name (for example, "1, Front Face")
                 - an integer face number (0-based indexing)
@@ -909,6 +916,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             Object face to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
                 - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
                 - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
@@ -919,6 +927,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             The object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)
@@ -929,6 +938,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             Face number, or name, of the object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
                 - a string representing the face name (for example, "1, Front Face")
                 - an integer face number (0-based indexing)
@@ -1095,6 +1105,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             The object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)
@@ -1105,6 +1116,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             Face number, or name, of the object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
                 - a string representing the face name (for example, "1, Front Face")
                 - an integer face number (0-based indexing)
@@ -1254,6 +1266,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             The object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)
@@ -1264,6 +1277,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             Face number, or name, of the object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
                 - a string representing the face name (for example, "1, Front Face")
                 - an integer face number (0-based indexing)

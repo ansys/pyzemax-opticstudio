@@ -139,6 +139,7 @@ class NscGeometricMtfAnalysis(Analysis[NscGeometricMtfOutput]):
             Detector to use in the calculation.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Sensor")
                 - an integer object number (1-based indexing)
@@ -214,6 +215,7 @@ class NscGeometricMtfAnalysis(Analysis[NscGeometricMtfOutput]):
             Detector to use in the calculation.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Sensor")
                 - an integer object number (1-based indexing)
@@ -274,6 +276,7 @@ class NscGeometricMtfAnalysis(Analysis[NscGeometricMtfOutput]):
             Detector to use in the calculation.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Sensor")
                 - an integer object number (1-based indexing)

@@ -126,6 +126,7 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
         ----------
         key : :class:`.Field` | str
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - "tan" for tangential data for each field
@@ -320,6 +321,7 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
         ----------
         key : :class:`.Field` | str
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - "tan" for tangential data for each field
@@ -376,6 +378,7 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
         ----------
         key : :class:`.Field` | str
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - "tan" for tangential data for each field
@@ -613,6 +616,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
         ----------
         key : :class:`.Field` | str
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - "tan" for tangential data for each field
@@ -790,6 +794,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
         ----------
         key : :class:`.Field` | str
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - "tan" for tangential data for each field
@@ -846,6 +851,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
         ----------
         key : :class:`.Field` | str
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - "tan" for tangential data for each field
@@ -1572,6 +1578,7 @@ class FftMtfOutput(BaseMtfOutput[FftMtfExecMetadata]):
         ----------
         key : :class:`.Field` | str
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - "tan" for tangential data for each field

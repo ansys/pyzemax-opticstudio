@@ -1058,6 +1058,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             desired fold position in the system.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
                 - a string representing the surface name (for example, "dummy fold")
                 - an integer surface number (0-based indexing)
@@ -1110,6 +1111,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             The surface to remove the fold mirror from.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
                 - a string representing the surface name (for example, "dummy fold")
                 - an integer surface number (0-based indexing)
@@ -1951,6 +1953,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             The surface to place the mirror at.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
                 - a string representing the surface name (for example, "mirror surf")
                 - an integer surface number (0-based indexing)
@@ -2377,6 +2380,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             First surface in range to reverse.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
                 - a string representing the surface name (for example, "lens a")
                 - an integer surface number (0-based indexing)
@@ -2385,6 +2389,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Last surface in range to reverse.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
                 - a string representing the surface name (for example, "lens b")
                 - an integer surface number (0-based indexing)
@@ -2441,6 +2446,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             First surface in range to transform.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
                 - a string representing the surface name (for example, "lens a")
                 - an integer surface number (0-based indexing)
@@ -2449,6 +2455,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Last surface in range to transform.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
                 - a string representing the surface name (for example, "lens b")
                 - an integer surface number (0-based indexing)
@@ -2996,6 +3003,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -3007,6 +3015,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)

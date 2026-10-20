@@ -93,6 +93,7 @@ class NscAnalyses(Analyses):
             Detector to use in the calculation.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Sensor")
                 - an integer object number (1-based indexing)
@@ -185,6 +186,7 @@ class NscAnalyses(Analyses):
             Object face to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
                 - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
                 - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
@@ -195,6 +197,7 @@ class NscAnalyses(Analyses):
             The sequence group to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.NscSequenceGroup` instance directly (for example, ``opsys.sequences.get_group("Direct")``)
                 - a string representing the group name (for example, "Direct")
                 - an integer group number (1-based indexing)
@@ -208,6 +211,7 @@ class NscAnalyses(Analyses):
             The sequence to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.NscSequence` instance directly (for example, ``opsys.sequences[1]``)
                 - a string representing the sequence name (for example, "SEQ1")
                 - an integer sequence number (1-based indexing)
@@ -219,6 +223,7 @@ class NscAnalyses(Analyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -342,6 +347,7 @@ class NscAnalyses(Analyses):
             Object face to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
                 - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
                 - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
@@ -354,6 +360,7 @@ class NscAnalyses(Analyses):
             The object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)
@@ -364,6 +371,7 @@ class NscAnalyses(Analyses):
             Face number, or name, of the object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
                 - a string representing the face name (for example, "1, Front Face")
                 - an integer face number (0-based indexing)
@@ -532,6 +540,7 @@ class NscAnalyses(Analyses):
             Object face to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
                 - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
                 - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
@@ -544,6 +553,7 @@ class NscAnalyses(Analyses):
             The object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)
@@ -554,6 +564,7 @@ class NscAnalyses(Analyses):
             Face number, or name, of the object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
                 - a string representing the face name (for example, "1, Front Face")
                 - an integer face number (0-based indexing)
@@ -713,6 +724,7 @@ class NscSystemAnalyses(SystemAnalyses):
             Detector to use in the calculation.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Sensor")
                 - an integer object number (1-based indexing)
@@ -788,6 +800,7 @@ class NscSystemAnalyses(SystemAnalyses):
             Object face to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
                 - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
                 - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
@@ -798,6 +811,7 @@ class NscSystemAnalyses(SystemAnalyses):
             The sequence group to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.NscSequenceGroup` instance directly (for example, ``opsys.sequences.get_group("Direct")``)
                 - a string representing the group name (for example, "Direct")
                 - an integer group number (1-based indexing)
@@ -811,6 +825,7 @@ class NscSystemAnalyses(SystemAnalyses):
             The sequence to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.NscSequence` instance directly (for example, ``opsys.sequences[1]``)
                 - a string representing the sequence name (for example, "SEQ1")
                 - an integer sequence number (1-based indexing)
@@ -822,6 +837,7 @@ class NscSystemAnalyses(SystemAnalyses):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -928,6 +944,7 @@ class NscSystemAnalyses(SystemAnalyses):
             Object face to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
                 - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
                 - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
@@ -940,6 +957,7 @@ class NscSystemAnalyses(SystemAnalyses):
             The object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)
@@ -950,6 +968,7 @@ class NscSystemAnalyses(SystemAnalyses):
             Face number, or name, of the object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
                 - a string representing the face name (for example, "1, Front Face")
                 - an integer face number (0-based indexing)
@@ -1101,6 +1120,7 @@ class NscSystemAnalyses(SystemAnalyses):
             Object face to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
                 - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
                 - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
@@ -1113,6 +1133,7 @@ class NscSystemAnalyses(SystemAnalyses):
             The object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Front Lens")
                 - an integer object number (1-based indexing)
@@ -1123,6 +1144,7 @@ class NscSystemAnalyses(SystemAnalyses):
             Face number, or name, of the object to analyze.
 
             This can be given as:
+
                 - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
                 - a string representing the face name (for example, "1, Front Face")
                 - an integer face number (0-based indexing)

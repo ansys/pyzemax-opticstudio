@@ -116,6 +116,7 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
             The first surface of the lens group to be included in the cross section export.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
                 - a string representing the surface name (for example, "front")
                 - an integer surface number (0-based indexing)
@@ -126,6 +127,7 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
             The last surface of the lens group to be included in the cross section export.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
                 - a string representing the surface name (for example, "back")
                 - an integer surface number (0-based indexing)
@@ -141,6 +143,7 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
             The wavelength(s) to use for the export.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -152,6 +155,7 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
             The field(s) to use for the export.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -286,6 +290,7 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
             The first surface of the lens group to be included in the cross section export.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
                 - a string representing the surface name (for example, "front")
                 - an integer surface number (0-based indexing)
@@ -296,6 +301,7 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
             The last surface of the lens group to be included in the cross section export.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
                 - a string representing the surface name (for example, "back")
                 - an integer surface number (0-based indexing)
@@ -311,6 +317,7 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
             The wavelength(s) to use for the export.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -322,6 +329,7 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
             The field(s) to use for the export.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -432,6 +440,7 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
             The first surface of the lens group to be included in the cross section export.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
                 - a string representing the surface name (for example, "front")
                 - an integer surface number (0-based indexing)
@@ -442,6 +451,7 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
             The last surface of the lens group to be included in the cross section export.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
                 - a string representing the surface name (for example, "back")
                 - an integer surface number (0-based indexing)
@@ -457,6 +467,7 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
             The wavelength(s) to use for the export.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -468,6 +479,7 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
             The field(s) to use for the export.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)

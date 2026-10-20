@@ -798,6 +798,7 @@ class SystemFields(PrintableBase):
             The field, field name, or number of the field, to remove.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)

@@ -102,6 +102,7 @@ class SourceReferenceObjectData(SourceObjectData):
             The parent object used as the geometric reference from which rays are emitted, if any.
 
             This can be given as:
+
                 - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
                 - a string representing the object name (for example, "Source Geom Ref")
                 - an integer object number (1-based indexing)

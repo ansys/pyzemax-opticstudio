@@ -269,6 +269,7 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
             Surface at which the PSF is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -279,6 +280,7 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -289,6 +291,7 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -389,6 +392,7 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
             Surface at which the PSF is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -399,6 +403,7 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -409,6 +414,7 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -493,6 +499,7 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
             Surface at which the PSF is to be evaluated.
 
             This can be given as:
+
                 - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
                 - a string representing the surface name (for example, "image")
                 - an integer surface number (0-based indexing)
@@ -503,6 +510,7 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -513,6 +521,7 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -655,6 +664,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -665,6 +675,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -775,6 +786,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -785,6 +797,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -881,6 +894,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -891,6 +905,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1134,6 +1149,7 @@ class FftPsfLineEdgeSpreadAnalysis(Analysis[FftPsfLineEdgeSpreadOutput]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -1144,6 +1160,7 @@ class FftPsfLineEdgeSpreadAnalysis(Analysis[FftPsfLineEdgeSpreadOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1236,6 +1253,7 @@ class FftPsfLineEdgeSpreadAnalysis(Analysis[FftPsfLineEdgeSpreadOutput]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -1246,6 +1264,7 @@ class FftPsfLineEdgeSpreadAnalysis(Analysis[FftPsfLineEdgeSpreadOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
@@ -1323,6 +1342,7 @@ class FftPsfLineEdgeSpreadAnalysis(Analysis[FftPsfLineEdgeSpreadOutput]):
             The field to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
                 - a string representing the field name (for example, "custom field name")
                 - an integer field number (1-based indexing)
@@ -1333,6 +1353,7 @@ class FftPsfLineEdgeSpreadAnalysis(Analysis[FftPsfLineEdgeSpreadOutput]):
             The wavelength to use for the analysis.
 
             This can be given as:
+
                 - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
                 - a string representing the wavelength name (for example, "primary")
                 - an integer wavelength number (1-based indexing)
