@@ -413,7 +413,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
 
                 When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` matches this face.
+                ``face="front"`` matches this face.
 
             Default: None, such that the current value of this setting is used.
 
@@ -582,7 +582,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
 
                 When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` matches this face.
+                ``face="front"`` matches this face.
 
             Default: None, meaning this setting is not updated.
 
@@ -736,7 +736,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
 
                 When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` matches this face.
+                ``face="front"`` matches this face.
 
             Default: None, meaning this setting is not updated.
 
@@ -947,7 +947,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
 
                 When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` matches this face.
+                ``face="front"`` matches this face.
 
             Default: None, such that the current value of this setting is used.
 
@@ -1125,7 +1125,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
 
                 When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` matches this face.
+                ``face="front"`` matches this face.
 
             Default: None, meaning this setting is not updated.
 
@@ -1286,7 +1286,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
 
                 When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` matches this face.
+                ``face="front"`` matches this face.
 
             Default: None, meaning this setting is not updated.
 

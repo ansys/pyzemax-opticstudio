@@ -380,7 +380,7 @@ class NscAnalyses(Analyses):
 
                 When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` matches this face.
+                ``face="front"`` matches this face.
 
             Default: None
 
@@ -573,7 +573,7 @@ class NscAnalyses(Analyses):
 
                 When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` matches this face.
+                ``face="front"`` matches this face.
 
             Default: None
 
@@ -977,7 +977,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
                 When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` matches this face.
+                ``face="front"`` matches this face.
 
             Default: None
 
@@ -1153,7 +1153,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
                 When a string is given, the face is looked-up on the object using a regular expression search
                 with caseless matching - for example, if the object has a face named "1, Front Face" then
-                `face="front"` matches this face.
+                ``face="front"`` matches this face.
 
             Default: None
 
