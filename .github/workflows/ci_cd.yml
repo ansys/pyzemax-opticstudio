@@ -52,9 +52,9 @@ jobs:
     name: Documentation Style Check
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-      pull-requests: read
-      checks: write
+      contents: read # Add permission to read docs folder
+      pull-requests: read # Add permission for pull request events for reviewdog
+      checks: write # Add permission to write check runs for reviewdog
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
