@@ -34,13 +34,21 @@ class SourceRectangleObjectData(SourceObjectData):
     """Data associated with a non-sequential source rectangle object."""
 
     x_half_width: RealQuantityTy = Quantity(1.0, "mm")
+    """X-axis half-width of the source rectangle."""
     y_half_width: RealQuantityTy = Quantity(1.0, "mm")
+    """Y-axis half-width of the source rectangle."""
     distance: RealQuantityTy = Quantity(0.0, "mm")
+    """Distance along local z-axis from apparent source point to source object."""
     cosine_exp: float = 0.0
+    """Cosine exponent of the source rectangle."""
     gauss_x: float = 0.0
+    """Gaussian distribution parameter along the x-axis."""
     gauss_y: float = 0.0
+    """Gaussian distribution parameter along the y-axis."""
     source_x: RealQuantityTy = Quantity(0.0, "mm")
+    """X-coordinate of the apparent source point relative to the source rectangle."""
     source_y: RealQuantityTy = Quantity(0.0, "mm")
+    """Y-coordinate of the apparent source point relative to the source rectangle."""
 
     _obj_type = NscObjectType.SourceRectangle
 
@@ -52,12 +60,7 @@ class SourceRectangleObjectData(SourceObjectData):
 
     def __init__(
         self,
-        x: ConvertableToRealScalarQuantityTy = 0.0,
-        y: ConvertableToRealScalarQuantityTy = 0.0,
-        z: ConvertableToRealScalarQuantityTy = 0.0,
-        tx: ConvertableToRealScalarQuantityTy = 0.0,
-        ty: ConvertableToRealScalarQuantityTy = 0.0,
-        tz: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         num_analysis_rays: int = 0,
         num_layout_rays: int = 0,
         power: ConvertableToRealScalarQuantityTy = 1.0,
@@ -70,8 +73,142 @@ class SourceRectangleObjectData(SourceObjectData):
         gauss_y: float = 0.0,
         source_x: ConvertableToRealScalarQuantityTy = 0.0,
         source_y: ConvertableToRealScalarQuantityTy = 0.0,
+        x: ConvertableToRealScalarQuantityTy = 0.0,
+        y: ConvertableToRealScalarQuantityTy = 0.0,
+        z: ConvertableToRealScalarQuantityTy = 0.0,
+        tx: ConvertableToRealScalarQuantityTy = 0.0,
+        ty: ConvertableToRealScalarQuantityTy = 0.0,
+        tz: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the source rectangle data."""
+        """Initialize the source rectangle data.
+
+        Parameters
+        ----------
+        num_analysis_rays : int
+            Number of analysis rays for the source.
+
+            Default: 0.
+
+        num_layout_rays : int
+            Number of layout rays for the source.
+
+            Default: 0.
+
+        power : :class:`pint.Quantity` | float | int | str
+            Optical power of the source.
+
+            If a value is specified without units, it is assumed to be in watts.
+
+            Default: 1.0.
+
+        wave_number : int
+            Wavelength number of the source.
+
+            This corresponds to the number (1-based indexing) of the system wavelength. A value of 0
+            indicates randomized wavelength selection for each ray.
+
+            Default: 0.
+
+        x_half_width : :class:`pint.Quantity` | float | int | str
+            Half-width of the source rectangle in the x direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
+        y_half_width : :class:`pint.Quantity` | float | int | str
+            Half-width of the source rectangle in the y direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
+        distance : :class:`pint.Quantity` | float | int | str
+            Distance from the source rectangle to the observation plane.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        cosine_exp : float
+            Exponent of the cosine term in the source distribution.
+
+            Default: 0.0.
+
+        gauss_x : float
+            Gaussian distribution parameter in the x direction.
+
+            Default: 0.0.
+
+        gauss_y : float
+            Gaussian distribution parameter in the y direction.
+
+            Default: 0.0.
+
+        source_x : :class:`pint.Quantity` | float | int | str
+            X-coordinate of the source position.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        source_y : :class:`pint.Quantity` | float | int | str
+            Y-coordinate of the source position.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+        """
         super().__init__(
             x=x,
             y=y,
@@ -91,8 +228,8 @@ class SourceRectangleObjectData(SourceObjectData):
         object.__setattr__(self, "cosine_exp", cosine_exp)
         object.__setattr__(self, "gauss_x", gauss_x)
         object.__setattr__(self, "gauss_y", gauss_y)
-        object.__setattr__(self, "source_x", source_x)
-        object.__setattr__(self, "source_y", source_y)
+        object.__setattr__(self, "source_x", lens_quantity(source_x))
+        object.__setattr__(self, "source_y", lens_quantity(source_y))
 
 
 class SourceRectangleObject(SourceObject[SourceRectangleObjectData]):

@@ -126,7 +126,13 @@ class BaseAsphere(Surface[T_SurfData], Generic[T_Coeff, T_SurfData]):
 
     @property
     def coeffs(self) -> AnyArrayTy:
-        """A :class:`numpy.ndarray` of references to each aspheric term."""
+        """A :class:`numpy.ndarray` of references to each aspheric term.
+
+        When setting this property, the value can be given as:
+            - a dictionary with keys as coefficient numbers and values as the corresponding coefficients
+            - an array containing the coefficients in order
+            - a :class:`pint.Quantity` representing the coefficients as a single array
+        """
         start = self._start_index
         num_terms = self._get_num_terms()
         return np.array([getattr(self, f"_a{n}") for n in range(start, num_terms + start)])
@@ -169,21 +175,21 @@ class BaseAsphere(Surface[T_SurfData], Generic[T_Coeff, T_SurfData]):
         return int(getattr(self, "num_terms", self._static_num_terms))
 
     def alpha(self, n: int, value: ConvertableToRealScalarQuantityTy | None = None) -> T_Coeff:
-        """Get or set the aspheric coefficient parameter for the `n`-th term.
+        """Get or set the aspheric coefficient parameter for the ``n``-th term.
 
         Parameters
         ----------
         n : int
             The number of the aspheric term.
 
-        value : ConvertableToRealScalarQuantityTy
-            If provided, the new value for the specified coefficient parameter
+        value : :class:`pint.Quantity` | float | int | str | None
+            If provided, the new value for the specified coefficient parameter.
 
             Default: None, such that the coefficient is not changed.
 
         Returns
         -------
-        coeff_param : T_Coeff
+        coeff_param : :class:`.SurfaceRadialPowerCoeffParameter` | :class:`.NormalizedSurfaceRadialPowerCoeffParameter`
             The aspheric coefficient parameter for the specified term.
         """
         num_terms = self._get_num_terms()
@@ -209,14 +215,14 @@ class BaseAsphere(Surface[T_SurfData], Generic[T_Coeff, T_SurfData]):
         n : int
             The radial power, which must be an even integer if this is an even asphere.
 
-        value : ConvertableToRealScalarQuantityTy
+        value : :class:`pint.Quantity` | float | int | str | None
             If provided, the new value for the specified coefficient parameter.
 
             Default: None, such that the coefficient is not changed.
 
         Returns
         -------
-        coeff_param : T_Coeff
+        coeff_param : :class:`.SurfaceRadialPowerCoeffParameter` | :class:`.NormalizedSurfaceRadialPowerCoeffParameter`
             The aspheric coefficient parameter for the specified radial power.
         """
         if self._is_even and n % 2 != 0:
@@ -295,13 +301,21 @@ class EvenAsphereData(SurfaceData):
     """Data associated with a Even Aspheric lens surface."""
 
     a1: RealQuantityTy = Quantity(0.0, "mm**-1")
+    """First even aspheric coefficient (r² term)."""
     a2: RealQuantityTy = Quantity(0.0, "mm**-3")
+    """Second even aspheric coefficient (r⁴ term)."""
     a3: RealQuantityTy = Quantity(0.0, "mm**-5")
+    """Third even aspheric coefficient (r⁶ term)."""
     a4: RealQuantityTy = Quantity(0.0, "mm**-7")
+    """Fourth even aspheric coefficient (r⁸ term)."""
     a5: RealQuantityTy = Quantity(0.0, "mm**-9")
+    """Fifth even aspheric coefficient (r¹⁰ term)."""
     a6: RealQuantityTy = Quantity(0.0, "mm**-11")
+    """Sixth even aspheric coefficient (r¹² term)."""
     a7: RealQuantityTy = Quantity(0.0, "mm**-13")
+    """Seventh even aspheric coefficient (r¹⁴ term)."""
     a8: RealQuantityTy = Quantity(0.0, "mm**-15")
+    """Eighth even aspheric coefficient (r¹⁶ term)."""
 
     _surf_type = SurfaceType.EvenAspheric
 
@@ -319,15 +333,7 @@ class EvenAsphereData(SurfaceData):
 
     def __init__(
         self,
-        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        coating: str = "",
-        conic: RealValueOrQuantityTy = 0.0,
-        material: str = "",
-        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        radius: ConvertableToRealScalarQuantityTy = math.inf,
-        tce: ConvertableToRealScalarQuantityTy = 0.0,
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         a1: ConvertableToRealScalarQuantityTy = 0.0,
         a2: ConvertableToRealScalarQuantityTy = 0.0,
         a3: ConvertableToRealScalarQuantityTy = 0.0,
@@ -336,8 +342,146 @@ class EvenAsphereData(SurfaceData):
         a6: ConvertableToRealScalarQuantityTy = 0.0,
         a7: ConvertableToRealScalarQuantityTy = 0.0,
         a8: ConvertableToRealScalarQuantityTy = 0.0,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        conic: RealValueOrQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
+        coating: str = "",
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the even aspheric surface data."""
+        """Initialize the even aspheric surface data.
+
+        Parameters
+        ----------
+        a1 : :class:`pint.Quantity` | float | int | str
+            First even aspheric coefficient (r² term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a2 : :class:`pint.Quantity` | float | int | str
+            Second even aspheric coefficient (r⁴ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`³
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a3 : :class:`pint.Quantity` | float | int | str
+            Third even aspheric coefficient (r⁶ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁵
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a4 : :class:`pint.Quantity` | float | int | str
+            Fourth even aspheric coefficient (r⁸ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁷
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a5 : :class:`pint.Quantity` | float | int | str
+            Fifth even aspheric coefficient (r¹⁰ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁹
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a6 : :class:`pint.Quantity` | float | int | str
+            Sixth even aspheric coefficient (r¹² term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`¹¹
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a7 : :class:`pint.Quantity` | float | int | str
+            Seventh even aspheric coefficient (r¹⁴ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`¹³
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a8 : :class:`pint.Quantity` | float | int | str
+            Eighth even aspheric coefficient (r¹⁶ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`¹⁵
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        radius : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        conic : float
+            Conic constant of the surface.
+
+            Default: 0.0, meaning a spherical surface.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        mech_sdia : :class:`pint.Quantity` | float | int | str
+            Mechanical semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        chip_zone : :class:`pint.Quantity` | float | int | str
+            Chip zone semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tce : :class:`pint.Quantity` | float | int | str
+            Thermal coefficient of expansion of the surface.
+
+            If a value is specified without units, it is assumed to be in 1/MK.
+
+            Default: 0.0.
+        """
         super().__init__(
             chip_zone=chip_zone,
             clear_sdia=clear_sdia,
@@ -456,13 +600,21 @@ class AlternateEvenAsphereData(SurfaceData):
     """Data associated with an Alternate Even Aspheric lens surface."""
 
     a1: RealQuantityTy = Quantity(0.0, "mm**-1")
+    """First even aspheric coefficient (r² term)."""
     a2: RealQuantityTy = Quantity(0.0, "mm**-3")
+    """Second even aspheric coefficient (r⁴ term)."""
     a3: RealQuantityTy = Quantity(0.0, "mm**-5")
+    """Third even aspheric coefficient (r⁶ term)."""
     a4: RealQuantityTy = Quantity(0.0, "mm**-7")
+    """Fourth even aspheric coefficient (r⁸ term)."""
     a5: RealQuantityTy = Quantity(0.0, "mm**-9")
+    """Fifth even aspheric coefficient (r¹⁰ term)."""
     a6: RealQuantityTy = Quantity(0.0, "mm**-11")
+    """Sixth even aspheric coefficient (r¹² term)."""
     a7: RealQuantityTy = Quantity(0.0, "mm**-13")
+    """Seventh even aspheric coefficient (r¹⁴ term)."""
     a8: RealQuantityTy = Quantity(0.0, "mm**-15")
+    """Eighth even aspheric coefficient (r¹⁶ term)."""
 
     _surf_type = SurfaceType.AlternateEven
 
@@ -480,15 +632,7 @@ class AlternateEvenAsphereData(SurfaceData):
 
     def __init__(
         self,
-        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        coating: str = "",
-        conic: RealValueOrQuantityTy = 0.0,
-        material: str = "",
-        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        radius: ConvertableToRealScalarQuantityTy = math.inf,
-        tce: ConvertableToRealScalarQuantityTy = 0.0,
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         a1: ConvertableToRealScalarQuantityTy = 0.0,
         a2: ConvertableToRealScalarQuantityTy = 0.0,
         a3: ConvertableToRealScalarQuantityTy = 0.0,
@@ -497,8 +641,146 @@ class AlternateEvenAsphereData(SurfaceData):
         a6: ConvertableToRealScalarQuantityTy = 0.0,
         a7: ConvertableToRealScalarQuantityTy = 0.0,
         a8: ConvertableToRealScalarQuantityTy = 0.0,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        conic: RealValueOrQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
+        coating: str = "",
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the even aspheric surface data."""
+        """Initialize the even aspheric surface data.
+
+        Parameters
+        ----------
+        a1 : :class:`pint.Quantity` | float | int | str
+            First even aspheric coefficient (r² term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a2 : :class:`pint.Quantity` | float | int | str
+            Second even aspheric coefficient (r⁴ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`³
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a3 : :class:`pint.Quantity` | float | int | str
+            Third even aspheric coefficient (r⁶ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁵
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a4 : :class:`pint.Quantity` | float | int | str
+            Fourth even aspheric coefficient (r⁸ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁷
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a5 : :class:`pint.Quantity` | float | int | str
+            Fifth even aspheric coefficient (r¹⁰ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁹
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a6 : :class:`pint.Quantity` | float | int | str
+            Sixth even aspheric coefficient (r¹² term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`¹¹
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a7 : :class:`pint.Quantity` | float | int | str
+            Seventh even aspheric coefficient (r¹⁴ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`¹³
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a8 : :class:`pint.Quantity` | float | int | str
+            Eighth even aspheric coefficient (r¹⁶ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`¹⁵
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        radius : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        conic : float
+            Conic constant of the surface.
+
+            Default: 0.0, meaning a spherical surface.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        mech_sdia : :class:`pint.Quantity` | float | int | str
+            Mechanical semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        chip_zone : :class:`pint.Quantity` | float | int | str
+            Chip zone semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tce : :class:`pint.Quantity` | float | int | str
+            Thermal coefficient of expansion of the surface.
+
+            If a value is specified without units, it is assumed to be in 1/MK.
+
+            Default: 0.0.
+        """
         super().__init__(
             chip_zone=chip_zone,
             clear_sdia=clear_sdia,
@@ -626,7 +908,9 @@ class ExtendedEvenAsphereData(SurfaceData):
     """Data associated with an Extended Even Aspheric lens surface."""
 
     norm_radius: RealQuantityTy = Quantity(100.0, "mm")
+    """Normalization radius for the aspheric coefficients."""
     coeffs: DoubleArrayQuantityTy = Quantity(np.array([]), "mm")
+    """Even aspheric coefficients for the lens surface."""
 
     _surf_type = SurfaceType.ExtendedAsphere
 
@@ -648,19 +932,107 @@ class ExtendedEvenAsphereData(SurfaceData):
 
     def __init__(
         self,
-        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        coating: str = "",
-        conic: RealValueOrQuantityTy = 0.0,
-        material: str = "",
-        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        radius: ConvertableToRealScalarQuantityTy = math.inf,
-        tce: ConvertableToRealScalarQuantityTy = 0.0,
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
-        norm_radius: ConvertableToRealScalarQuantityTy = 100.0,
         coeffs: Ty_Coeffs | None = None,
+        *,
+        norm_radius: ConvertableToRealScalarQuantityTy = 100.0,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        conic: RealValueOrQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
+        coating: str = "",
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the extended even aspheric surface data."""
+        """Initialize the extended even aspheric surface data.
+
+        Parameters
+        ----------
+        coeffs : :class:`numpy.ndarray` or :class:`pint.Quantity` of array or dict
+            Even aspheric coefficients for the lens surface.
+
+            This can be given as:
+
+                - a dictionary with keys as coefficient numbers and values as the corresponding coefficients
+                - an array containing the coefficients in order
+                - a :class:`pint.Quantity` representing the coefficients as a single array
+
+            Any values specified without units are assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: None, meaning no coefficients are specified.
+
+        norm_radius : :class:`pint.Quantity` | float | int | str
+            Normalization radius for the aspheric coefficients.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 100.0.
+
+        radius : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        conic : float
+            Conic constant of the surface.
+
+            Default: 0.0, meaning a spherical surface.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        mech_sdia : :class:`pint.Quantity` | float | int | str
+            Mechanical semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        chip_zone : :class:`pint.Quantity` | float | int | str
+            Chip zone semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tce : :class:`pint.Quantity` | float | int | str
+            Thermal coefficient of expansion of the surface.
+
+            If a value is specified without units, it is assumed to be in 1/MK.
+
+            Default: 0.0.
+        """
         super().__init__(
             chip_zone=chip_zone,
             clear_sdia=clear_sdia,
@@ -733,8 +1105,11 @@ class QTypeAsphereData(SurfaceData):
     """Data associated with a Q-Type Aspheric lens surface."""
 
     qtype: Literal["Qbfs", "Qcon"] = "Qbfs"
+    """Q-Type aspheric surface type, either 'Qbfs' or 'Qcon'."""
     norm_radius: RealQuantityTy = Quantity(1.0, "mm")
+    """Normalization radius for the aspheric coefficients."""
     coeffs: DoubleArrayQuantityTy = Quantity(np.array([]), "mm")
+    """Even aspheric coefficients for the lens surface."""
 
     _surf_type = SurfaceType.QTypeAsphere
 
@@ -758,20 +1133,113 @@ class QTypeAsphereData(SurfaceData):
 
     def __init__(
         self,
-        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        coating: str = "",
-        conic: RealValueOrQuantityTy = 0.0,
-        material: str = "",
-        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        radius: ConvertableToRealScalarQuantityTy = math.inf,
-        tce: ConvertableToRealScalarQuantityTy = 0.0,
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        coeffs: Ty_Coeffs | None = None,
+        *,
         qtype: Literal["Qbfs", "Qcon", 0, 1] = "Qbfs",
         norm_radius: ConvertableToRealScalarQuantityTy = 1.0,
-        coeffs: Ty_Coeffs | None = None,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        conic: RealValueOrQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
+        coating: str = "",
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the Q-Type aspheric surface data."""
+        """Initialize the Q-Type aspheric surface data.
+
+        Parameters
+        ----------
+        coeffs : :class:`numpy.ndarray` or :class:`pint.Quantity` of array or dict
+            Even aspheric coefficients for the lens surface.
+
+            This can be given as:
+
+                - a dictionary with keys as coefficient numbers and values as the corresponding coefficients
+                - an array containing the coefficients in order
+                - a :class:`pint.Quantity` representing the coefficients as a single array
+
+            Any values specified without units are assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: None, meaning no coefficients are specified.
+
+        qtype : {"Qbfs", "Qcon", 0, 1}
+            Type of the Q-Type aspheric surface.
+
+            Default: "Qbfs".
+
+        norm_radius : :class:`pint.Quantity` | float | int | str
+            Normalization radius for the aspheric coefficients.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
+        radius : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        conic : float
+            Conic constant of the surface.
+
+            Default: 0.0, meaning a spherical surface.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        mech_sdia : :class:`pint.Quantity` | float | int | str
+            Mechanical semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        chip_zone : :class:`pint.Quantity` | float | int | str
+            Chip zone semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tce : :class:`pint.Quantity` | float | int | str
+            Thermal coefficient of expansion of the surface.
+
+            If a value is specified without units, it is assumed to be in 1/MK.
+
+            Default: 0.0.
+        """
         super().__init__(
             chip_zone=chip_zone,
             clear_sdia=clear_sdia,
@@ -876,13 +1344,21 @@ class OddAsphereData(SurfaceData):
     """Data associated with an Odd Aspheric lens surface."""
 
     a1: RealQuantityTy = Quantity(0.0)
+    """Odd aspheric coefficient (r¹ term)."""
     a2: RealQuantityTy = Quantity(0.0, "mm**-1")
+    """Odd aspheric coefficient (r² term)."""
     a3: RealQuantityTy = Quantity(0.0, "mm**-2")
+    """Odd aspheric coefficient (r³ term)."""
     a4: RealQuantityTy = Quantity(0.0, "mm**-3")
+    """Odd aspheric coefficient (r⁴ term)."""
     a5: RealQuantityTy = Quantity(0.0, "mm**-4")
+    """Odd aspheric coefficient (r⁵ term)."""
     a6: RealQuantityTy = Quantity(0.0, "mm**-5")
+    """Odd aspheric coefficient (r⁶ term)."""
     a7: RealQuantityTy = Quantity(0.0, "mm**-6")
+    """Odd aspheric coefficient (r⁷ term)."""
     a8: RealQuantityTy = Quantity(0.0, "mm**-7")
+    """Odd aspheric coefficient (r⁸ term)."""
 
     _surf_type = SurfaceType.OddAsphere
 
@@ -900,15 +1376,7 @@ class OddAsphereData(SurfaceData):
 
     def __init__(
         self,
-        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        coating: str = "",
-        conic: RealValueOrQuantityTy = 0.0,
-        material: str = "",
-        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        radius: ConvertableToRealScalarQuantityTy = math.inf,
-        tce: ConvertableToRealScalarQuantityTy = 0.0,
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         a1: ConvertableToRealScalarQuantityTy = 0.0,
         a2: ConvertableToRealScalarQuantityTy = 0.0,
         a3: ConvertableToRealScalarQuantityTy = 0.0,
@@ -917,8 +1385,144 @@ class OddAsphereData(SurfaceData):
         a6: ConvertableToRealScalarQuantityTy = 0.0,
         a7: ConvertableToRealScalarQuantityTy = 0.0,
         a8: ConvertableToRealScalarQuantityTy = 0.0,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        conic: RealValueOrQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
+        coating: str = "",
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the odd aspheric surface data."""
+        """Initialize the odd aspheric surface data.
+
+        Parameters
+        ----------
+        a1 : :class:`pint.Quantity` | float | int | str
+            First odd aspheric coefficient (r¹ term).
+
+            This term is dimensionless.
+
+            Default: 0.0.
+
+        a2 : :class:`pint.Quantity` | float | int | str
+            Second odd aspheric coefficient (r² term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a3 : :class:`pint.Quantity` | float | int | str
+            Third odd aspheric coefficient (r³ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`²
+
+            Default: 0.0.
+
+        a4 : :class:`pint.Quantity` | float | int | str
+            Fourth odd aspheric coefficient (r⁴ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`³
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a5 : :class:`pint.Quantity` | float | int | str
+            Fifth odd aspheric coefficient (r⁵ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁴
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a6 : :class:`pint.Quantity` | float | int | str
+            Sixth odd aspheric coefficient (r⁶ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁵
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a7 : :class:`pint.Quantity` | float | int | str
+            Seventh odd aspheric coefficient (r⁷ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁶
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a8 : :class:`pint.Quantity` | float | int | str
+            Eighth odd aspheric coefficient (r⁸ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁷
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        radius : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        conic : float
+            Conic constant of the surface.
+
+            Default: 0.0, meaning a spherical surface.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        mech_sdia : :class:`pint.Quantity` | float | int | str
+            Mechanical semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        chip_zone : :class:`pint.Quantity` | float | int | str
+            Chip zone semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tce : :class:`pint.Quantity` | float | int | str
+            Thermal coefficient of expansion of the surface.
+
+            If a value is specified without units, it is assumed to be in 1/MK.
+
+            Default: 0.0.
+        """
         super().__init__(
             chip_zone=chip_zone,
             clear_sdia=clear_sdia,
@@ -1037,13 +1641,21 @@ class AlternateOddAsphereData(SurfaceData):
     """Data associated with an Alternate Odd Aspheric lens surface."""
 
     a1: RealQuantityTy = Quantity(0.0)
+    """Odd aspheric coefficient (r¹ term)."""
     a2: RealQuantityTy = Quantity(0.0, "mm**-1")
+    """Odd aspheric coefficient (r² term)."""
     a3: RealQuantityTy = Quantity(0.0, "mm**-2")
+    """Odd aspheric coefficient (r³ term)."""
     a4: RealQuantityTy = Quantity(0.0, "mm**-3")
+    """Odd aspheric coefficient (r⁴ term)."""
     a5: RealQuantityTy = Quantity(0.0, "mm**-4")
+    """Odd aspheric coefficient (r⁵ term)."""
     a6: RealQuantityTy = Quantity(0.0, "mm**-5")
+    """Odd aspheric coefficient (r⁶ term)."""
     a7: RealQuantityTy = Quantity(0.0, "mm**-6")
+    """Odd aspheric coefficient (r⁷ term)."""
     a8: RealQuantityTy = Quantity(0.0, "mm**-7")
+    """Odd aspheric coefficient (r⁸ term)."""
 
     _surf_type = SurfaceType.AlternateOdd
 
@@ -1061,15 +1673,7 @@ class AlternateOddAsphereData(SurfaceData):
 
     def __init__(
         self,
-        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        coating: str = "",
-        conic: RealValueOrQuantityTy = 0.0,
-        material: str = "",
-        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        radius: ConvertableToRealScalarQuantityTy = math.inf,
-        tce: ConvertableToRealScalarQuantityTy = 0.0,
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         a1: ConvertableToRealScalarQuantityTy = 0.0,
         a2: ConvertableToRealScalarQuantityTy = 0.0,
         a3: ConvertableToRealScalarQuantityTy = 0.0,
@@ -1078,8 +1682,144 @@ class AlternateOddAsphereData(SurfaceData):
         a6: ConvertableToRealScalarQuantityTy = 0.0,
         a7: ConvertableToRealScalarQuantityTy = 0.0,
         a8: ConvertableToRealScalarQuantityTy = 0.0,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        conic: RealValueOrQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
+        coating: str = "",
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the odd aspheric surface data."""
+        """Initialize the odd aspheric surface data.
+
+        Parameters
+        ----------
+        a1 : :class:`pint.Quantity` | float | int | str
+            First odd aspheric coefficient (r¹ term).
+
+            This term is dimensionless.
+
+            Default: 0.0.
+
+        a2 : :class:`pint.Quantity` | float | int | str
+            Second odd aspheric coefficient (r² term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a3 : :class:`pint.Quantity` | float | int | str
+            Third odd aspheric coefficient (r³ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`²
+
+            Default: 0.0.
+
+        a4 : :class:`pint.Quantity` | float | int | str
+            Fourth odd aspheric coefficient (r⁴ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`³
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a5 : :class:`pint.Quantity` | float | int | str
+            Fifth odd aspheric coefficient (r⁵ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁴
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a6 : :class:`pint.Quantity` | float | int | str
+            Sixth odd aspheric coefficient (r⁶ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁵
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a7 : :class:`pint.Quantity` | float | int | str
+            Seventh odd aspheric coefficient (r⁷ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁶
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a8 : :class:`pint.Quantity` | float | int | str
+            Eighth odd aspheric coefficient (r⁸ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁷
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        radius : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        conic : float
+            Conic constant of the surface.
+
+            Default: 0.0, meaning a spherical surface.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        mech_sdia : :class:`pint.Quantity` | float | int | str
+            Mechanical semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        chip_zone : :class:`pint.Quantity` | float | int | str
+            Chip zone semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tce : :class:`pint.Quantity` | float | int | str
+            Thermal coefficient of expansion of the surface.
+
+            If a value is specified without units, it is assumed to be in 1/MK.
+
+            Default: 0.0.
+        """
         super().__init__(
             chip_zone=chip_zone,
             clear_sdia=clear_sdia,
@@ -1207,7 +1947,9 @@ class ExtendedOddAsphereData(SurfaceData):
     """Data associated with an Extended Odd Aspheric lens surface."""
 
     norm_radius: RealQuantityTy = Quantity(100.0, "mm")
+    """Normalization radius for the aspheric coefficients."""
     coeffs: DoubleArrayQuantityTy = Quantity(np.array([]), "mm")
+    """Odd aspheric coefficients for the lens surface."""
 
     _surf_type = SurfaceType.ExtendedOddAsphere
 
@@ -1229,19 +1971,107 @@ class ExtendedOddAsphereData(SurfaceData):
 
     def __init__(
         self,
-        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        coating: str = "",
-        conic: RealValueOrQuantityTy = 0.0,
-        material: str = "",
-        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        radius: ConvertableToRealScalarQuantityTy = math.inf,
-        tce: ConvertableToRealScalarQuantityTy = 0.0,
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
-        norm_radius: ConvertableToRealScalarQuantityTy = 100.0,
         coeffs: Ty_Coeffs | None = None,
+        *,
+        norm_radius: ConvertableToRealScalarQuantityTy = 100.0,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        conic: RealValueOrQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
+        coating: str = "",
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the extended even aspheric surface data."""
+        """Initialize the extended odd aspheric surface data.
+
+        Parameters
+        ----------
+        coeffs : :class:`numpy.ndarray` or :class:`pint.Quantity` of array or dict
+            Odd aspheric coefficients for the lens surface.
+
+            This can be given as:
+
+                - a dictionary with keys as coefficient numbers and values as the corresponding coefficients
+                - an array containing the coefficients in order
+                - a :class:`pint.Quantity` representing the coefficients as a single array
+
+            Any values specified without units are assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: None, meaning no coefficients are specified.
+
+        norm_radius : :class:`pint.Quantity` | float | int | str
+            Normalization radius for the aspheric coefficients.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 100.0.
+
+        radius : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        conic : float
+            Conic constant of the surface.
+
+            Default: 0.0, meaning a spherical surface.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        mech_sdia : :class:`pint.Quantity` | float | int | str
+            Mechanical semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        chip_zone : :class:`pint.Quantity` | float | int | str
+            Chip zone semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tce : :class:`pint.Quantity` | float | int | str
+            Thermal coefficient of expansion of the surface.
+
+            If a value is specified without units, it is assumed to be in 1/MK.
+
+            Default: 0.0.
+        """
         super().__init__(
             chip_zone=chip_zone,
             clear_sdia=clear_sdia,

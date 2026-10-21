@@ -50,13 +50,21 @@ class IrregularData(SurfaceData):
     """Data associated with an Irregular surface."""
 
     xdec: RealQuantityTy = Quantity(0.0, "mm")
+    """Decenter in the X direction."""
     ydec: RealQuantityTy = Quantity(0.0, "mm")
+    """Decenter in the Y direction."""
     xtilt: RealQuantityTy = Quantity(0.0, "degrees")
+    """Tilt about the X axis."""
     ytilt: RealQuantityTy = Quantity(0.0, "degrees")
+    """Tilt about the Y axis."""
     spherical: RealQuantityTy = Quantity(0.0, "mm")
+    """Spherical aberration coefficient."""
     astigmatism: RealQuantityTy = Quantity(0.0, "mm")
+    """Astigmatism coefficient."""
     coma: RealQuantityTy = Quantity(0.0, "mm")
+    """Coma coefficient."""
     angle: RealQuantityTy = Quantity(0.0, "degrees")
+    """Orientation angle for the astigmatism and coma terms."""
 
     _surf_type = SurfaceType.Irregular
 
@@ -74,15 +82,7 @@ class IrregularData(SurfaceData):
 
     def __init__(
         self,
-        radius: ConvertableToRealScalarQuantityTy = math.inf,
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
-        material: str = "",
-        coating: str = "",
-        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        tce: ConvertableToRealScalarQuantityTy = 0.0,
-        conic: RealValueOrQuantityTy = 0.0,
+        *,
         xdec: ConvertableToRealScalarQuantityTy = 0.0,
         ydec: ConvertableToRealScalarQuantityTy = 0.0,
         xtilt: ConvertableToRealScalarQuantityTy = 0.0,
@@ -91,8 +91,143 @@ class IrregularData(SurfaceData):
         astigmatism: ConvertableToRealScalarQuantityTy = 0.0,
         coma: ConvertableToRealScalarQuantityTy = 0.0,
         angle: ConvertableToRealScalarQuantityTy = 0.0,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        conic: RealValueOrQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
+        coating: str = "",
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the irregular surface data."""
+        """Initialize the irregular surface data.
+
+        Parameters
+        ----------
+        xdec : :class:`pint.Quantity` | float | int | str
+            Decenter along the X-axis.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        ydec : :class:`pint.Quantity` | float | int | str
+            Decenter along the Y-axis.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        xtilt : :class:`pint.Quantity` | float | int | str
+            Tilt about the X-axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ytilt : :class:`pint.Quantity` | float | int | str
+            Tilt about the Y-axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        spherical : :class:`pint.Quantity` | float | int | str
+            Spherical aberration coefficient.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        astigmatism : :class:`pint.Quantity` | float | int | str
+            Astigmatism coefficient.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        coma : :class:`pint.Quantity` | float | int | str
+            Coma coefficient.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        angle : :class:`pint.Quantity` | float | int | str
+            Orientation angle for the astigmatism and coma terms.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        radius : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        conic : float
+            Conic constant of the surface.
+
+            Default: 0.0, meaning a spherical surface.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        mech_sdia : :class:`pint.Quantity` | float | int | str
+            Mechanical semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        chip_zone : :class:`pint.Quantity` | float | int | str
+            Chip zone semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tce : :class:`pint.Quantity` | float | int | str
+            Thermal coefficient of expansion of the surface.
+
+            If a value is specified without units, it is assumed to be in 1/MK.
+
+            Default: 0.0.
+        """
         super().__init__(
             radius=radius,
             thickness=thickness,

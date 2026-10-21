@@ -119,8 +119,8 @@ class BaseFrozenData(PrintableBase):
         Returns
         -------
         orig : type
-            The dataclass type which first introduced field `name`, or None if
-            `name` is not in `cls` or any base of `cls`.
+            The dataclass type which first introduced field ``name``, or None if
+            ``name`` is not in ``cls`` or any base of ``cls``.
         """
         for dataclass_cls in reversed(cls.__mro__):
             if dc_fields := getattr(dataclass_cls, "__dataclass_fields__", None):
@@ -131,14 +131,19 @@ class BaseFrozenData(PrintableBase):
 
     @classmethod
     def only_class_fields(cls, levels: int = 0) -> tuple[Field]:
-        """Return a tuple of the fields of this dataclass and all those of `levels` above.
+        """Return a tuple of the fields of this dataclass and all those of ``levels`` above.
 
         Parameters
         ----------
         levels : int
-            Number of base type levels above `cls` to include fields from.
+            Number of base type levels above ``cls`` to include fields from.
 
             Default: 0, such that only fields from this exact dataclass instance are included.
+
+        Returns
+        -------
+        fields : tuple[dataclasses.Field]
+            A tuple containing the fields of this dataclass and all those of ``levels`` above.
         """
         if levels < 0:
             # set to some arbitrary large value (there won't be more bases in hierarchy than this)
@@ -163,14 +168,14 @@ class BaseFrozenData(PrintableBase):
         return tuple(acc)
 
     def asdict(self, levels: int = -1) -> dict[str, Any]:
-        """Construct a dict of the fields of this dataclass and all those of `levels` above.
+        """Construct a dict of the fields of this dataclass and all those of ``levels`` above.
 
         Parameters
         ----------
         levels : int
             Number of base type levels above `type(self)` to include fields from.
 
-            Default: -1, such that all fields from all base dataclasses of `self` are included.
+            Default: -1, such that all fields from all base dataclasses of ``self`` are included.
 
         Returns
         -------
@@ -181,7 +186,7 @@ class BaseFrozenData(PrintableBase):
 
     @classmethod
     def format_name(cls, name: str) -> str:
-        """Return a formatted string for the given field `name`.
+        """Return a formatted string for the given field ``name``.
 
         Parameters
         ----------
@@ -203,14 +208,14 @@ class BaseFrozenData(PrintableBase):
         return formatted_name
 
     def format_value(self, name: str, spec: str | None = None) -> str:
-        """Return a formatted string with the value of the given field `name`.
+        """Return a formatted string with the value of the given field ``name``.
 
         Parameters
         ----------
         name : str
             Name of the field to format.
 
-        spec : str
+        spec : str | None
             Additional formatting specifier to apply to the value.
 
             Default: None

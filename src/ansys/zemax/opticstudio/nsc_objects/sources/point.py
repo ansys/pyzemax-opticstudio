@@ -32,24 +32,106 @@ class SourcePointObjectData(SourceObjectData):
     """Data associated with a non-sequential source point object."""
 
     cone_angle: RealQuantityTy = Quantity(0.0, "deg")
+    """Cone angle of the point source."""
 
     _obj_type = NscObjectType.SourcePoint
 
     def __init__(
         self,
+        *,
+        num_analysis_rays: int = 0,
+        num_layout_rays: int = 0,
+        power: ConvertableToRealScalarQuantityTy = 1.0,
+        wave_number: int = 0,
+        cone_angle: ConvertableToRealScalarQuantityTy = 0.0,
         x: ConvertableToRealScalarQuantityTy = 0.0,
         y: ConvertableToRealScalarQuantityTy = 0.0,
         z: ConvertableToRealScalarQuantityTy = 0.0,
         tx: ConvertableToRealScalarQuantityTy = 0.0,
         ty: ConvertableToRealScalarQuantityTy = 0.0,
         tz: ConvertableToRealScalarQuantityTy = 0.0,
-        num_analysis_rays: int = 0,
-        num_layout_rays: int = 0,
-        power: ConvertableToRealScalarQuantityTy = 1.0,
-        wave_number: int = 0,
-        cone_angle: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the source point data."""
+        """Initialize the source point data.
+
+        Parameters
+        ----------
+        num_analysis_rays : int
+            Number of analysis rays for the source.
+
+            Default: 0.
+
+        num_layout_rays : int
+            Number of layout rays for the source.
+
+            Default: 0.
+
+        power : :class:`pint.Quantity` | float | int | str
+            Optical power of the source.
+
+            If a value is specified without units, it is assumed to be in watts.
+
+            Default: 1.0.
+
+        wave_number : int
+            Wavelength number of the source.
+
+            This corresponds to the number (1-based indexing) of the system wavelength. A value of 0
+            indicates randomized wavelength selection for each ray.
+
+            Default: 0.
+
+        cone_angle : :class:`pint.Quantity` | float | int | str
+            Cone angle of the point source.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+        """
         super().__init__(
             x=x,
             y=y,
@@ -80,7 +162,7 @@ class SourcePointObject(SourceObject[SourcePointObjectData]):
 
     @property
     def cone_angle(self) -> ConeAngleParameter:
-        """The cone angle value."""
+        """The cone angle parameter."""
         return self._cone_angle
 
     @cone_angle.setter

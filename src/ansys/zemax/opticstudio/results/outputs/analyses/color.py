@@ -45,9 +45,13 @@ class LateralColorExecMetadata(BaseExecMetadata):
     """Metadata for Lateral Color analysis executions."""
 
     mode: Literal["Shortest-Longest Wavelengths Difference", "Polychromatic"]
+    """The mode of the lateral color analysis."""
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the lateral color analysis."""
     units: PlainUnit
+    """The units of the lateral color analysis results."""
     included_airy: bool
+    """Whether the Airy disk is included in the lateral color analysis results."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -66,7 +70,7 @@ class LateralColorOutput(AnalysisOutput[LateralColorExecMetadata]):
     """Analysis results class for Lateral Color analysis executions."""
 
     def __init__(self, TheResults, metadata: LateralColorExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, AnalysisType.LateralColor, metadata, *args, **kwargs)
 
         if self.metadata.mode == "Polychromatic":
@@ -114,7 +118,7 @@ class LateralColorOutput(AnalysisOutput[LateralColorExecMetadata]):
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : pint.Quantity
             The array containing the relevant data, as outlined above.
 
         Raises
@@ -197,9 +201,9 @@ class LateralColorOutput(AnalysisOutput[LateralColorExecMetadata]):
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`] | None
+        out : pint.Quantity | None
             The array containing the relevant data, as outlined above. If the output does
-            not hold data corresponding to `key`, then `None` will be returned instead.
+            not hold data corresponding to ``key``, then ``None`` is returned instead.
         """
         try:
             return self[key]
@@ -272,9 +276,8 @@ class LateralColorOutput(AnalysisOutput[LateralColorExecMetadata]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -290,28 +293,28 @@ class LateralColorOutput(AnalysisOutput[LateralColorExecMetadata]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
+            Name of a colormap, or a colormap object itself. This is sampled from
             to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
@@ -374,8 +377,11 @@ class ChromaticFocalShiftExecMetadata(BaseExecMetadata):
     """Metadata for Chromatic Focal Shift analysis executions."""
 
     ref_wave: WavelengthData
+    """The reference wavelength for the chromatic focal shift analysis."""
     pupil_zone: float
+    """The pupil zone for the chromatic focal shift analysis."""
     units: PlainUnit
+    """The units of the chromatic focal shift analysis results."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -391,7 +397,7 @@ class ChromaticFocalShiftOutput(AnalysisOutput[ChromaticFocalShiftExecMetadata])
     """Analysis results class for Chromatic Focal Shift analysis executions."""
 
     def __init__(self, TheResults, metadata: ChromaticFocalShiftExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, AnalysisType.FocalShiftDiagram, metadata, *args, **kwargs)
 
         assert len(self.TheResults.DataSeries) == 1
@@ -484,9 +490,8 @@ class ChromaticFocalShiftOutput(AnalysisOutput[ChromaticFocalShiftExecMetadata])
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -502,22 +507,22 @@ class ChromaticFocalShiftOutput(AnalysisOutput[ChromaticFocalShiftExecMetadata])
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes

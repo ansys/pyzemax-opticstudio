@@ -90,11 +90,17 @@ class SourceRadialObjectData(SourceObjectData):
     """Data associated with a non-sequential source radial object."""
 
     x_half_width: RealQuantityTy = Quantity(0.0, "mm")
+    """Half width of the source in the x direction."""
     y_half_width: RealQuantityTy = Quantity(0.0, "mm")
+    """Half width of the source in the y direction."""
     min_angle: RealQuantityTy = Quantity(0.0, "degrees")
+    """Minimum angle of the source radial distribution."""
     max_angle: RealQuantityTy = Quantity(90.0, "degrees")
+    """Maximum angle of the source radial distribution."""
     number_of_points: int = 5
+    """Number of points in the source radial distribution."""
     intensities: RealArrayQuantityTy = Quantity(np.zeros(5), "")
+    """Relative intensities of the source radial distribution."""
 
     _obj_type = NscObjectType.SourceRadial
 
@@ -117,12 +123,7 @@ class SourceRadialObjectData(SourceObjectData):
 
     def __init__(
         self,
-        x: ConvertableToRealScalarQuantityTy = 0.0,
-        y: ConvertableToRealScalarQuantityTy = 0.0,
-        z: ConvertableToRealScalarQuantityTy = 0.0,
-        tx: ConvertableToRealScalarQuantityTy = 0.0,
-        ty: ConvertableToRealScalarQuantityTy = 0.0,
-        tz: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         num_analysis_rays: int = 0,
         num_layout_rays: int = 0,
         power: ConvertableToRealScalarQuantityTy = 1.0,
@@ -133,8 +134,127 @@ class SourceRadialObjectData(SourceObjectData):
         max_angle: ConvertableToRealScalarQuantityTy = 90.0,
         number_of_points: int = 5,
         intensities: _TY_SOURCE_RADIAL_INTENSITIES | None = None,
+        x: ConvertableToRealScalarQuantityTy = 0.0,
+        y: ConvertableToRealScalarQuantityTy = 0.0,
+        z: ConvertableToRealScalarQuantityTy = 0.0,
+        tx: ConvertableToRealScalarQuantityTy = 0.0,
+        ty: ConvertableToRealScalarQuantityTy = 0.0,
+        tz: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the source radial data."""
+        """Initialize the source radial data.
+
+        Parameters
+        ----------
+        num_analysis_rays : int
+            Number of analysis rays for the source.
+
+            Default: 0.
+
+        num_layout_rays : int
+            Number of layout rays for the source.
+
+            Default: 0.
+
+        power : :class:`pint.Quantity` | float | int | str
+            Optical power of the source.
+
+            If a value is specified without units, it is assumed to be in watts.
+
+            Default: 1.0.
+
+        wave_number : int
+            Wavelength number of the source.
+
+            This corresponds to the number (1-based indexing) of the system wavelength. A value of 0
+            indicates randomized wavelength selection for each ray.
+
+            Default: 0.
+
+        x_half_width : :class:`pint.Quantity` | float | int | str
+            Half-width of the source in the x direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y_half_width : :class:`pint.Quantity` | float | int | str
+            Half-width of the source in the y direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        min_angle : :class:`pint.Quantity` | float | int | str
+            Minimum angle of the radial source.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        max_angle : :class:`pint.Quantity` | float | int | str
+            Maximum angle of the radial source.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        number_of_points : int
+            Number of points in the radial source.
+
+            Default: 0.
+
+        intensities : :class:`numpy.ndarray` | dict[int, float] | None
+            Relative intensities for each point in the radial source.
+
+            Default: None.
+
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+        """
         super().__init__(
             x=x,
             y=y,
@@ -249,7 +369,24 @@ class SourceRadialObject(SourceObject[SourceRadialObjectData]):
                 self.intensity(index).value = value
 
     def intensity(self, index: int, value: float | None = None) -> SourceRadialIntensityParameter:
-        """Get or set the relative intensity parameter for the 1-based point index."""
+        """Get or set the relative intensity parameter for the 1-based point index.
+
+        Parameters
+        ----------
+        index : int
+            1-based index of the radial point.
+
+        value : float | None
+            Value to set for the relative intensity parameter. If None, the current parameter is returned
+            without modification.
+
+            Default: ``None``
+
+        Returns
+        -------
+        param : :class:`.SourceRadialIntensityParameter`
+            The relative intensity parameter for the specified radial point index.
+        """
         if index < 1 or index > self.number_of_points.value:
             raise ValueError(f"Intensity index must be between 1 and {self.number_of_points.value}.")
         intensity_param = getattr(self, f"_i{index}")

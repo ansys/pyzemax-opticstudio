@@ -63,7 +63,7 @@ class Component(EditorRowBase[T_CompData, Union["SeqSystem", "NscSystem"]], abc.
 
     _api_data_name: ClassVar[Optional[str]] = None
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Make a string representation of the component, containing associated component data."""
         R, p = self.global_transform
         return (

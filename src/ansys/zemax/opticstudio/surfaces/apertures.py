@@ -138,7 +138,7 @@ class BaseApertureSettings(OpticalModelDependentBase[T_AperData, "Surface"]):
         Returns
         -------
         aper : :class:`.BaseApertureSettings`
-            This aperture settings object (`self`), but with the type hint of the specific aperture
+            This aperture settings object (``self``), but with the type hint of the specific aperture
             settings class corresponding to the given aperture type.
         """
         return self
@@ -162,14 +162,35 @@ class DecenterableApertureData(SurfaceApertureData):
     """Data class representing the frozen aperture data for an aperture that supports decentering."""
 
     decenter_x: RealQuantityTy = Quantity(0.0, "mm")
+    """Decenter in the x direction."""
     decenter_y: RealQuantityTy = Quantity(0.0, "mm")
+    """Decenter in the y direction."""
 
     def __init__(
         self,
         decenter_x: ConvertableToRealScalarQuantityTy = 0.0,
         decenter_y: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Initialize the decenterable aperture data."""
+        """Initialize the decenterable aperture data.
+
+        Parameters
+        ----------
+        decenter_x : :class:`pint.Quantity` | float | int | str
+            Decenter in the x direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+
+        decenter_y : :class:`pint.Quantity` | float | int | str
+            Decenter in the y direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+        """
         object.__setattr__(self, "decenter_x", lens_quantity(decenter_x))
         object.__setattr__(self, "decenter_y", lens_quantity(decenter_y))
 
@@ -221,16 +242,54 @@ class CircularApertureData(DecenterableApertureData):
     _aper_type = SurfaceApertureType.CircularAperture
 
     min_radius: RealQuantityTy = Quantity(0.0, "mm")
+    """The minimum radius for the circular aperture."""
     max_radius: RealQuantityTy = Quantity(0.0, "mm")
+    """The maximum radius for the circular aperture."""
 
     def __init__(
         self,
+        *,
         min_radius: ConvertableToRealScalarQuantityTy = 0.0,
         max_radius: ConvertableToRealScalarQuantityTy = 0.0,
         decenter_x: ConvertableToRealScalarQuantityTy = 0.0,
         decenter_y: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Initialize the circular aperture data."""
+        """Initialize the circular aperture data.
+
+        Parameters
+        ----------
+        min_radius : :class:`pint.Quantity` | float | int | str
+            The minimum radius for the circular aperture.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+
+        max_radius : :class:`pint.Quantity` | float | int | str
+            The maximum radius for the circular aperture.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+
+        decenter_x : :class:`pint.Quantity` | float | int | str
+            Decenter in the x direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+
+        decenter_y : :class:`pint.Quantity` | float | int | str
+            Decenter in the y direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+        """
         super().__init__(decenter_x=decenter_x, decenter_y=decenter_y)
         object.__setattr__(self, "min_radius", lens_quantity(min_radius))
         object.__setattr__(self, "max_radius", lens_quantity(max_radius))
@@ -280,16 +339,54 @@ class CircularObscurationData(DecenterableApertureData):
     _aper_type = SurfaceApertureType.CircularObscuration
 
     min_radius: RealQuantityTy = Quantity(0.0, "mm")
+    """The minimum radius for the circular obscuration."""
     max_radius: RealQuantityTy = Quantity(0.0, "mm")
+    """The maximum radius for the circular obscuration."""
 
     def __init__(
         self,
+        *,
         min_radius: ConvertableToRealScalarQuantityTy = 0.0,
         max_radius: ConvertableToRealScalarQuantityTy = 0.0,
         decenter_x: ConvertableToRealScalarQuantityTy = 0.0,
         decenter_y: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Initialize the circular obscuration data."""
+        """Initialize the circular obscuration data.
+
+        Parameters
+        ----------
+        min_radius : :class:`pint.Quantity` | float | int | str
+            The minimum radius for the circular obscuration.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+
+        max_radius : :class:`pint.Quantity` | float | int | str
+            The maximum radius for the circular obscuration.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+
+        decenter_x : :class:`pint.Quantity` | float | int | str
+            Decenter in the x direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+
+        decenter_y : :class:`pint.Quantity` | float | int | str
+            Decenter in the y direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+        """
         super().__init__(decenter_x=decenter_x, decenter_y=decenter_y)
         object.__setattr__(self, "min_radius", lens_quantity(min_radius))
         object.__setattr__(self, "max_radius", lens_quantity(max_radius))
@@ -339,7 +436,9 @@ class EllipticalApertureData(DecenterableApertureData):
     _aper_type = SurfaceApertureType.EllipticalAperture
 
     half_width_x: RealQuantityTy = Quantity(0.0, "mm")
+    """The half-width in x for the elliptical aperture."""
     half_width_y: RealQuantityTy = Quantity(0.0, "mm")
+    """The half-width in y for the elliptical aperture."""
 
     def __init__(
         self,
@@ -348,7 +447,42 @@ class EllipticalApertureData(DecenterableApertureData):
         decenter_x: ConvertableToRealScalarQuantityTy = 0.0,
         decenter_y: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Initialize the elliptical aperture data."""
+        """Initialize the elliptical aperture data.
+
+        Parameters
+        ----------
+        half_width_x : :class:`pint.Quantity` | float | int | str
+            The half-width in x for the elliptical aperture.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+
+        half_width_y : :class:`pint.Quantity` | float | int | str
+            The half-width in y for the elliptical aperture.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+
+        decenter_x : :class:`pint.Quantity` | float | int | str
+            Decenter in the x direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+
+        decenter_y : :class:`pint.Quantity` | float | int | str
+            Decenter in the y direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+        """
         super().__init__(decenter_x=decenter_x, decenter_y=decenter_y)
         object.__setattr__(self, "half_width_x", lens_quantity(half_width_x))
         object.__setattr__(self, "half_width_y", lens_quantity(half_width_y))
@@ -398,16 +532,54 @@ class EllipticalObscurationData(DecenterableApertureData):
     _aper_type = SurfaceApertureType.EllipticalObscuration
 
     half_width_x: RealQuantityTy = Quantity(0.0, "mm")
+    """The half-width in x for the elliptical obscuration."""
     half_width_y: RealQuantityTy = Quantity(0.0, "mm")
+    """The half-width in y for the elliptical obscuration."""
 
     def __init__(
         self,
+        *,
         half_width_x: ConvertableToRealScalarQuantityTy = 0.0,
         half_width_y: ConvertableToRealScalarQuantityTy = 0.0,
         decenter_x: ConvertableToRealScalarQuantityTy = 0.0,
         decenter_y: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Initialize the elliptical obscuration data."""
+        """Initialize the elliptical obscuration data.
+
+        Parameters
+        ----------
+        half_width_x : :class:`pint.Quantity` | float | int | str
+            The half-width in x for the elliptical obscuration.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+
+        half_width_y : :class:`pint.Quantity` | float | int | str
+            The half-width in y for the elliptical obscuration.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+
+        decenter_x : :class:`pint.Quantity` | float | int | str
+            Decenter in the x direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+
+        decenter_y : :class:`pint.Quantity` | float | int | str
+            Decenter in the y direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+        """
         super().__init__(decenter_x=decenter_x, decenter_y=decenter_y)
         object.__setattr__(self, "half_width_x", lens_quantity(half_width_x))
         object.__setattr__(self, "half_width_y", lens_quantity(half_width_y))
@@ -457,16 +629,54 @@ class RectangularApertureData(DecenterableApertureData):
     _aper_type = SurfaceApertureType.RectangularAperture
 
     half_width_x: RealQuantityTy = Quantity(0.0, "mm")
+    """The half-width in x for the rectangular aperture."""
     half_width_y: RealQuantityTy = Quantity(0.0, "mm")
+    """The half-width in y for the rectangular aperture."""
 
     def __init__(
         self,
+        *,
         half_width_x: ConvertableToRealScalarQuantityTy = 0.0,
         half_width_y: ConvertableToRealScalarQuantityTy = 0.0,
         decenter_x: ConvertableToRealScalarQuantityTy = 0.0,
         decenter_y: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Initialize the rectangular aperture data."""
+        """Initialize the rectangular aperture data.
+
+        Parameters
+        ----------
+        half_width_x : :class:`pint.Quantity` | float | int | str
+            The half-width in x for the rectangular aperture.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+
+        half_width_y : :class:`pint.Quantity` | float | int | str
+            The half-width in y for the rectangular aperture.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+
+        decenter_x : :class:`pint.Quantity` | float | int | str
+            Decenter in the x direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+
+        decenter_y : :class:`pint.Quantity` | float | int | str
+            Decenter in the y direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+        """
         super().__init__(decenter_x=decenter_x, decenter_y=decenter_y)
         object.__setattr__(self, "half_width_x", lens_quantity(half_width_x))
         object.__setattr__(self, "half_width_y", lens_quantity(half_width_y))
@@ -516,16 +726,54 @@ class RectangularObscurationData(DecenterableApertureData):
     _aper_type = SurfaceApertureType.RectangularObscuration
 
     half_width_x: RealQuantityTy = Quantity(0.0, "mm")
+    """The half-width in x for the rectangular obscuration."""
     half_width_y: RealQuantityTy = Quantity(0.0, "mm")
+    """The half-width in y for the rectangular obscuration."""
 
     def __init__(
         self,
+        *,
         half_width_x: ConvertableToRealScalarQuantityTy = 0.0,
         half_width_y: ConvertableToRealScalarQuantityTy = 0.0,
         decenter_x: ConvertableToRealScalarQuantityTy = 0.0,
         decenter_y: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Initialize the rectangular obscuration data."""
+        """Initialize the rectangular obscuration data.
+
+        Parameters
+        ----------
+        half_width_x : :class:`pint.Quantity` | float | int | str
+            The half-width in x for the rectangular obscuration.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+
+        half_width_y : :class:`pint.Quantity` | float | int | str
+            The half-width in y for the rectangular obscuration.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+
+        decenter_x : :class:`pint.Quantity` | float | int | str
+            Decenter in the x direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+
+        decenter_y : :class:`pint.Quantity` | float | int | str
+            Decenter in the y direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+        """
         super().__init__(decenter_x=decenter_x, decenter_y=decenter_y)
         object.__setattr__(self, "half_width_x", lens_quantity(half_width_x))
         object.__setattr__(self, "half_width_y", lens_quantity(half_width_y))
@@ -575,16 +823,51 @@ class SpiderApertureData(DecenterableApertureData):
     _aper_type = SurfaceApertureType.Spider
 
     arm_width: RealQuantityTy = Quantity(0.0, "mm")
+    """The width of each arm in the spider aperture."""
     num_arms: int = 0
+    """The number of arms in the spider aperture."""
 
     def __init__(
         self,
+        *,
         arm_width: ConvertableToRealScalarQuantityTy = 1.0,
         num_arms: int = 3,
         decenter_x: ConvertableToRealScalarQuantityTy = 0.0,
         decenter_y: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Initialize the spider aperture data."""
+        """Initialize the spider aperture data.
+
+        Parameters
+        ----------
+        arm_width : :class:`pint.Quantity` | float | int | str
+            The width of each arm in the spider aperture.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+
+        num_arms : int
+            The number of arms in the spider aperture.
+
+            Default: 3
+
+        decenter_x : :class:`pint.Quantity` | float | int | str
+            Decenter in the x direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+
+        decenter_y : :class:`pint.Quantity` | float | int | str
+            Decenter in the y direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0
+        """
         super().__init__(decenter_x=decenter_x, decenter_y=decenter_y)
         object.__setattr__(self, "arm_width", lens_quantity(arm_width))
         object.__setattr__(self, "num_arms", int(num_arms))
@@ -633,7 +916,9 @@ class BaseUserDefinedApertureData(DecenterableApertureData):
     _aper_type = SurfaceApertureType.UserAperture
 
     filepath: Path | None = None
+    """Path to the user-defined aperture file."""
     scale_factor: RealQuantityTy = Quantity(1.0)
+    """Scale factor for the user-defined aperture."""
 
     _name_formatter = {
         **DecenterableApertureData._name_formatter,
@@ -646,7 +931,20 @@ class BaseUserDefinedApertureData(DecenterableApertureData):
     }
 
     def __init__(self, filepath: Path | str | None = None, scale_factor: RealValueOrQuantityTy = 1.0):
-        """Initialize the user-defined aperture data."""
+        """Initialize the user-defined aperture data.
+
+        Parameters
+        ----------
+        filepath : pathlib.Path | str | None
+            Path to the user-defined aperture file.
+
+            Default: None
+
+        scale_factor : float
+            Scale factor for the user-defined aperture.
+
+            Default: 1.0
+        """
         object.__setattr__(self, "filepath", Path(filepath) if filepath is not None else None)
         object.__setattr__(self, "scale_factor", dimensionless_quantity(scale_factor))
 
@@ -742,12 +1040,24 @@ class BaseUserDefinedApertureSettings(DecenterableApertureSettings[T_UDAData]):
         self._scale_factor.value = value
 
     def get_available_filenames(self) -> Generator[str, None, None]:
-        """Get the available file names for user-defined aperture files."""
+        """Get the available file names for user-defined aperture files.
+
+        Yields
+        ------
+        filename : str
+            The name of an available user-defined aperture file.
+        """
         for filepath in self.get_available_filepaths():
             yield filepath.name
 
     def get_available_filepaths(self) -> Generator[Path, None, None]:
-        """Get the available file paths for user-defined aperture files."""
+        """Get the available file paths for user-defined aperture files.
+
+        Yields
+        ------
+        filepath : pathlib.Path
+            The path to an available user-defined aperture file.
+        """
         for d in self.__get_uda_directories():
             for filepath in d.iterdir():
                 if filepath.is_file() and filepath.suffix.lower() == ".uda":
@@ -758,9 +1068,11 @@ class BaseUserDefinedApertureSettings(DecenterableApertureSettings[T_UDAData]):
 
         Parameters
         ----------
-        filepath : Path | str | None, optional
+        filepath : pathlib.Path | str | None
             The path to the UDA file to read. If not provided, the current file path,
-            as given by :attr:`.BaseUserDefinedApertureSettings.filepath`, will be used.
+            as given by :attr:`.BaseUserDefinedApertureSettings.filepath`, is used.
+
+            Default: None
 
         Returns
         -------
@@ -770,7 +1082,7 @@ class BaseUserDefinedApertureSettings(DecenterableApertureSettings[T_UDAData]):
         Raises
         ------
         FileNotFoundError
-            If the UDA file does not exist, or if `filepath` is not provided and there
+            If the UDA file does not exist, or if ``filepath`` is not provided and there
             is no current UDA file set.
         """
         filepath = Path(filepath) if filepath is not None else self.filepath

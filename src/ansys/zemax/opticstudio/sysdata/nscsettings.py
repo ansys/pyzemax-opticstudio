@@ -35,7 +35,7 @@ class SystemNSCSettings(PrintableBase):
     """Wrapper for system explorer non-sequential mode settings data."""
 
     def __init__(self, TheNSCSettings, owner: "NscSystemData"):
-        """Construct from the underlying `ISDNonSeqData`."""
+        """Initialize from the underlying ``ISDNonSeqData``."""
         self.__TheNSCSettings = TheNSCSettings
         self.__owner = weakref.ref(owner)
 

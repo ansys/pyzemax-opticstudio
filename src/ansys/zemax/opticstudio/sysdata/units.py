@@ -37,7 +37,7 @@ class SystemUnits(PrintableBase):
     """A wrapper around the system explorer units data."""
 
     def __init__(self, TheUnits, owner: "SystemData"):
-        """Construct the system units data wrapper."""
+        """Initialize the system units data wrapper."""
         self.__TheUnits = TheUnits
         self.__owner = weakref.ref(owner)
 

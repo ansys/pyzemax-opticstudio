@@ -43,11 +43,17 @@ class FieldCurvatureAndDistortionExecMetadata(BaseExecMetadata):
     """Execution metadata for field curvature and distortion analyses."""
 
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the analysis."""
     orientation: Literal["-x", "+x", "-y", "+y"]
+    """The orientation of the field used in the analysis."""
     distortion_type: Literal["ftan-theta", "ftheta", "calibrated-fthan-theta", "calibrated-ftheta", "smia-tv"]
+    """The type of distortion used in the analysis."""
     used_relative_distortion: bool
+    """Whether relative distortion was used in the analysis."""
     curvature_units: PlainUnit
+    """The units used for curvature measurements."""
     distortion_units: PlainUnit
+    """The units used for distortion measurements."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -71,7 +77,7 @@ class FieldCurvatureResults(_StateBasedSerializationMixin):
         self._owner = owner
         self._y = y_curv
 
-    def __eq__(self, other):
+    def __eq__(self, other) -> bool:
         """Check equality of curvature results, ignoring the owner reference."""
         if self is other:
             return True
@@ -101,7 +107,7 @@ class FieldCurvatureResults(_StateBasedSerializationMixin):
 
         Returns
         -------
-        data : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        data : pint.Quantity
             The curvature data for the specified wavelength.
 
         Raises
@@ -167,7 +173,7 @@ class FieldCurvatureResults(_StateBasedSerializationMixin):
 
         Returns
         -------
-        data : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        data : pint.Quantity
             The curvature data for the specified wavelength. If curvature data for the specified wavelength
             is not found, returns None.
         """
@@ -191,9 +197,8 @@ class FieldCurvatureResults(_StateBasedSerializationMixin):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -209,28 +214,28 @@ class FieldCurvatureResults(_StateBasedSerializationMixin):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
+            Name of a colormap, or a colormap object itself. This is sampled from
             to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
@@ -284,7 +289,7 @@ class DistortionResults(_StateBasedSerializationMixin):
         self._owner = owner
         self._y = y_dist
 
-    def __eq__(self, other):
+    def __eq__(self, other) -> bool:
         """Check equality of distortion results, ignoring the owner reference."""
         if self is other:
             return True
@@ -314,7 +319,7 @@ class DistortionResults(_StateBasedSerializationMixin):
 
         Returns
         -------
-        data : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        data : pint.Quantity
             The distortion data for the specified wavelength.
 
         Raises
@@ -375,7 +380,7 @@ class DistortionResults(_StateBasedSerializationMixin):
 
         Returns
         -------
-        data : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        data : pint.Quantity
             The distortion data for the specified wavelength. If distortion data for the specified wavelength
             is not found, returns None.
         """
@@ -399,9 +404,8 @@ class DistortionResults(_StateBasedSerializationMixin):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -417,28 +421,28 @@ class DistortionResults(_StateBasedSerializationMixin):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
+            Name of a colormap, or a colormap object itself. This is sampled from
             to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
@@ -612,9 +616,8 @@ class FieldCurvatureAndDistortionOutput(AnalysisOutput[FieldCurvatureAndDistorti
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -630,25 +633,25 @@ class FieldCurvatureAndDistortionOutput(AnalysisOutput[FieldCurvatureAndDistorti
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
+            Name of a colormap, or a colormap object itself. This is sampled from
             to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
         axes : tuple[:class:`matplotlib.axes.Axes`, :class:`matplotlib.axes.Axes`]

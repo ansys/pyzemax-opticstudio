@@ -58,7 +58,7 @@ def cycle_param(
     temp_log_lvl: _TY_LOG_LEVELS | int | None = None,
     use_unsafe_param_setter: bool = False,
 ) -> "ParamCycleSolution[T_CycleParamValueType, T_FuncReturn]":
-    """Cycle through an iterable of `values`, setting `param` and calling `func` at each step.
+    """Cycle through an iterable of ``values``, setting ``param`` and calling ``func`` at each step.
 
     .. hint::
 
@@ -66,22 +66,22 @@ def cycle_param(
         linearly-spaced steps, then you should instead use :func:`.scan_param`.
 
         This function is more intended for parameters such as :class:`.MaterialParameter`,
-        whereby you can then cycle through a sequence of materials and run `func` with the
+        whereby you can then cycle through a sequence of materials and run ``func`` with the
         parameter set to each material in-turn.
 
-    The given `param` is set to each value in `values` in-turn, with the unary function `func`
+    The given ``param`` is set to each value in ``values`` in-turn, with the unary function ``func``
     being called on each iteration. This must be a function which takes a single argument (see
-    parameters block below for the type this should be) - this argument will be the value of
+    parameters block below for the type this should be) - this argument is the value of
     the parameter at each step.
 
-    The initial value for `param` will be restored on completion, including if an exception
+    The initial value for ``param`` is restored on completion, including if an exception
     is thrown during the scan.
 
     Parameters
     ----------
     func : Callable[[float | int | :class:`pint.Quantity` | str], Any]
         A unary function to call at each step. The type of the argument must correspond to
-        the type of the :attr:`.Parameter.value` of `param`.
+        the type of the :attr:`.Parameter.value` of ``param``.
 
     param : :class:`.Parameter`
         A parameter of the system to vary.
@@ -163,7 +163,7 @@ def cycle_param_analysis(
     use_unsafe_param_setter: bool = False,
     **kwargs,
 ) -> "AnalysisParamCycleSolution[T_CycleParamValueType, T_Out]":
-    """Cycle `param` through the given `values`, calling :meth:`.Analysis.run` on `analysis` for each.
+    """Cycle ``param`` through the given ``values``, calling :meth:`.Analysis.run` on ``analysis`` for each.
 
     .. hint::
 
@@ -173,10 +173,10 @@ def cycle_param_analysis(
         This function is more intended for parameters such as :class:`.MaterialParameter`,
         whereby you can then cycle through a sequence of materials.
 
-    At each step, the ``run`` method of the given `analysis` object will be called (with optional
+    At each step, the ``run`` method of the given ``analysis`` object is called (with optional
     keyword arguments forwarded to this method call).
 
-    The initial value for `param` will be restored on completion, including if an exception
+    The initial value for ``param`` is restored on completion, including if an exception
     is thrown during the scan.
 
     Parameters
@@ -337,15 +337,15 @@ def scan_param(
     temp_log_lvl: _TY_LOG_LEVELS | int | None = None,
     use_unsafe_param_setter: bool = False,
 ) -> "ParamScanSolution[T_NumericValueType, T_FuncReturn]":
-    """Scan the specified parameter, calling `func` at each step.
+    """Scan the specified parameter, calling ``func`` at each step.
 
-    The given `param` is varied from ``[a, b]``, in `num` steps.
+    The given ``param`` is varied from ``[a, b]``, in ``num`` steps.
 
-    At each step, the unary function `func` is called. This must be a function which takes a single
-    :class:`pint.Quantity` as an argument - this quantity will be the value of the parameter at each
+    At each step, the unary function ``func`` is called. This must be a function which takes a single
+    :class:`pint.Quantity` as an argument - this quantity is the value of the parameter at each
     step.
 
-    The initial value for `param` will be restored on completion, including if an exception is thrown
+    The initial value for ``param`` is restored on completion, including if an exception is thrown
     during the scan.
 
     Parameters
@@ -356,11 +356,11 @@ def scan_param(
     param : :class:`.NumericParameter`
         A parameter of the system to vary.
 
-    a : float | :class:`pint.Quantity` | str
-        Start value for `param`.
+    a : :class:`pint.Quantity` | float | int | str
+        Start value for ``param``.
 
-    b : float | :class:`pint.Quantity` | str
-        Final value for `param` (inclusive).
+    b : :class:`pint.Quantity` | float | int | str
+        Final value for ``param`` (inclusive).
 
     num : int
         Number of steps.
@@ -485,14 +485,14 @@ def scan_param_analysis(
     use_unsafe_param_setter: bool = False,
     **kwargs,
 ) -> "AnalysisParamScanSolution[T_NumericValueType, T_Out]":
-    """Scan the specified parameter, calling :meth:`.Analysis.run` on `analysis` at each step.
+    """Scan the specified parameter, calling :meth:`.Analysis.run` on ``analysis`` at each step.
 
-    The given `param` is varied from ``[a, b]``, in `num` steps.
+    The given ``param`` is varied from ``[a, b]``, in ``num`` steps.
 
-    At each step, the ``run`` method of the given `analysis` object will be called (with optional
+    At each step, the ``run`` method of the given ``analysis`` object is called (with optional
     keyword arguments forwarded to this method call).
 
-    The initial value for `param` will be restored on completion, including if an exception is thrown
+    The initial value for ``param`` is restored on completion, including if an exception is thrown
     during the scan.
 
     Parameters
@@ -503,11 +503,11 @@ def scan_param_analysis(
     param : :class:`.NumericParameter`
         A parameter of the system to vary.
 
-    a : float | :class:`pint.Quantity` | str
-        Start value for `param`.
+    a : :class:`pint.Quantity` | float | int | str
+        Start value for ``param``.
 
-    b : float | :class:`pint.Quantity` | str
-        Final value for `param` (inclusive).
+    b : :class:`pint.Quantity` | float | int | str
+        Final value for ``param`` (inclusive).
 
     num : int
         Number of steps.
@@ -535,7 +535,7 @@ def scan_param_analysis(
         Default: False
 
     kwargs : Keyword Arguments
-        Additional keyword arguments to forward to the ``run`` method of `analysis`.
+        Additional keyword arguments to forward to the ``run`` method of ``analysis``.
 
     Returns
     -------
@@ -566,17 +566,17 @@ def scan_param_delta(
     temp_log_lvl: _TY_LOG_LEVELS | int | None = None,
     use_unsafe_param_setter: bool = False,
 ) -> "ParamScanSolution[T_NumericValueType, T_FuncReturn]":
-    """Scan the specified parameter, deviated from its current value, calling `func` at each step.
+    """Scan the specified parameter, deviated from its current value, calling ``func`` at each step.
 
-    The given `param` is varied from ``[x - a, x + b]``, in `num` steps, where ``x`` is the current
-    value of `param`. If `b` is not specified this will be automatically set to `a`, such that a
+    The given ``param`` is varied from ``[x - a, x + b]``, in ``num`` steps, where ``x`` is the current
+    value of ``param``. If ``b`` is not specified this is automatically set to ``a``, such that a
     symmetric scan around ``x`` is performed.
 
-    At each step, the unary function `func` is called. This must be a function which takes a single
-    :class:`pint.Quantity` as an argument - this quantity will be the value of the parameter at each
+    At each step, the unary function ``func`` is called. This must be a function which takes a single
+    :class:`pint.Quantity` as an argument - this quantity is the value of the parameter at each
     step.
 
-    The initial value for `param` will be restored on completion, including if an exception is thrown
+    The initial value for ``param`` is restored on completion, including if an exception is thrown
     during the scan.
 
     Parameters
@@ -587,12 +587,12 @@ def scan_param_delta(
     param : :class:`.NumericParameter`
         A parameter of the system to vary.
 
-    a : float | :class:`pint.Quantity` | str
-        Value subtracted from the initial `param` value to give the minimum scan value.
+    a : :class:`pint.Quantity` | float | int | str
+        Value subtracted from the initial ``param`` value to give the minimum scan value.
 
-    b : float | :class:`pint.Quantity` | str, optional
-        Optional value added to the initial `param` value to give the minimum scan value. If not
-        given this will default to `a`, such that a symmetric scan is performed.
+    b : :class:`pint.Quantity` | float | int | str | None
+        Optional value added to the initial ``param`` value to give the maximum scan value. If not
+        given this defaults to ``a``, such that a symmetric scan is performed.
 
         Default: None, such that a symmetric scan (``[x - a, x + a]``) is performed.
 
@@ -660,16 +660,16 @@ def scan_param_delta_analysis(
     use_unsafe_param_setter: bool = False,
     **kwargs,
 ) -> "AnalysisParamScanSolution[T_NumericValueType, T_Out]":
-    """Scan the specified parameter, deviated, calling :meth:`.Analysis.run` on `analysis` at each step.
+    """Scan the specified parameter, deviated, calling :meth:`.Analysis.run` on ``analysis`` at each step.
 
-    The given `param` is varied from ``[x - a, x + b]``, in `num` steps, where ``x`` is the current
-    value of `param`. If `b` is not specified this will be automatically set to `a`, such that a
+    The given ``param`` is varied from ``[x - a, x + b]``, in ``num`` steps, where ``x`` is the current
+    value of ``param``. If ``b`` is not specified this is automatically set to ``a``, such that a
     symmetric scan around ``x`` is performed.
 
-    At each step, the ``run`` method of the given `analysis` object will be called (with optional
+    At each step, the ``run`` method of the given ``analysis`` object is called (with optional
     keyword arguments forwarded to this method call).
 
-    The initial value for `param` will be restored on completion, including if an exception is thrown
+    The initial value for ``param`` is restored on completion, including if an exception is thrown
     during the scan.
 
     Parameters
@@ -680,12 +680,12 @@ def scan_param_delta_analysis(
     param : :class:`.NumericParameter`
         A parameter of the system to vary.
 
-    a : float | :class:`pint.Quantity` | str
-        Value subtracted from the initial `param` value to give the minimum scan value.
+    a : :class:`pint.Quantity` | float | int | str
+        Value subtracted from the initial ``param`` value to give the minimum scan value.
 
-    b : float | :class:`pint.Quantity` | str, optional
-        Optional value added to the initial `param` value to give the minimum scan value. If not
-        given this will default to `a`, such that a symmetric scan is performed.
+    b : :class:`pint.Quantity` | float | int | str | None
+        Optional value added to the initial ``param`` value to give the maximum scan value. If not
+        given this defaults to ``a``, such that a symmetric scan is performed.
 
         Default: None, such that a symmetric scan (``[x - a, x + a]``) is performed.
 
@@ -716,7 +716,7 @@ def scan_param_delta_analysis(
         Default: False
 
     kwargs : Keyword Arguments
-        Additional keyword arguments to forward to the ``run`` method of `analysis`.
+        Additional keyword arguments to forward to the ``run`` method of ``analysis``.
 
     Returns
     -------

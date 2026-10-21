@@ -29,7 +29,7 @@ class ToolOutput(Output[T_ExecMetaData]):
     """Base class for storing tool results."""
 
     def __init__(self, tool_type: ToolType, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(*args, **kwargs)
 
         self.__tool_type = tool_type

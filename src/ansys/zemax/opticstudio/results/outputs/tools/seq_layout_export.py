@@ -32,7 +32,9 @@ class SeqLayoutExportExecMetadata(LayoutExportExecMetadata):
     """Execution metadata for sequential layout export tool executions."""
 
     fields: dict[str, FieldData]
+    """The fields used in the sequential layout export."""
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the sequential layout export."""
 
 
 @dataclass(frozen=True, eq=False)

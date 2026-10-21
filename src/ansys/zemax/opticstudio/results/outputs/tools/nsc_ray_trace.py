@@ -20,7 +20,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 import logging
 from pathlib import Path
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING, Generator, Optional
 import weakref
 
 from ...._typing import TypeVar
@@ -32,7 +32,7 @@ from ..base import BaseExecMetadata
 from .generic import ToolOutput
 
 if TYPE_CHECKING:
-    from ....results.outputs.tools.zrd import StructuredZRDFullRayData, _Ty_StructuredZRDRayData
+    from ....results.outputs.tools.zrd import StructuredZRDFullRayData, ZRDResultsReader, _Ty_StructuredZRDRayData
 
 logger = logging.getLogger(__name__)
 
@@ -42,8 +42,11 @@ class NscRayTraceExecMetadata(BaseExecMetadata):
     """Non-sequential ray trace execution metadata."""
 
     total_energy: RealQuantityTy
+    """Total energy of rays in the non-sequential ray trace execution."""
     lost_energy: RealQuantityTy
+    """Energy of rays lost in the non-sequential ray trace execution."""
     lost_thresh: RealQuantityTy
+    """Threshold for lost energy in the non-sequential ray trace execution."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -62,7 +65,7 @@ class NscRayTraceOutput(ToolOutput[T_NscRayTraceExecMetaData]):
     """Results from the execution of :meth:`.NscRayTraceTool.run`."""
 
     def __init__(self, metadata: T_NscRayTraceExecMetaData, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(ToolType.NSCRayTrace, metadata, *args, **kwargs)
 
     @property
@@ -76,8 +79,11 @@ class NscRayTraceGenZRDExecMetadata(NscRayTraceExecMetadata):
     """Non-sequential ray trace, with ZRD generation, execution metadata."""
 
     zrd_file: Path
+    """Path to the ZRD file generated during the non-sequential ray trace execution."""
     zrd_file_size: RealQuantityTy
+    """Size of the ZRD file generated during the non-sequential ray trace execution."""
     zrd_format: ZRDFormatType
+    """Format of the ZRD file generated during the non-sequential ray trace execution."""
 
     _name_formatter = {
         **NscRayTraceExecMetadata._name_formatter,
@@ -97,7 +103,7 @@ class NscRayTraceZRDOutput(NscRayTraceOutput[NscRayTraceGenZRDExecMetadata]):
     """Specialization of :class:`.NscRayTraceOutput` when the ray trace produced a ZRD file."""
 
     def __init__(self, metadata: NscRayTraceGenZRDExecMetadata, opsys, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(metadata, *args, **kwargs)
 
         self._opsys = weakref.ref(opsys)
@@ -123,12 +129,12 @@ class NscRayTraceZRDOutput(NscRayTraceOutput[NscRayTraceGenZRDExecMetadata]):
         return not self.zrd_file.is_file()
 
     @contextmanager
-    def open_zrd(self, show_progress: bool = False):
+    def open_zrd(self, show_progress: bool = False) -> Generator["ZRDResultsReader", None, None]:
         """Read the :attr:`.NscRayTraceZRDOutput.zrd_file` in a context-managed block.
 
-        This is a convenience method which will automatically open, and manage, a new
-        :class:`.RayDatabaseReaderTool`, set its :attr:`.RayDatabaseReaderTool.zrd_file`
-        setting to the ZRD file associated with this object, then yield the return of
+        This is a convenience method which automatically opens, and manages, a new
+        :class:`.RayDatabaseReaderTool`, sets its :attr:`.RayDatabaseReaderTool.zrd_file`
+        setting to the ZRD file associated with this object, then yields the return of
         :meth:`RayDatabaseReaderTool.run`.
 
         As such, one can then read the rays from a generated ZRD file with this simple
@@ -156,6 +162,11 @@ class NscRayTraceZRDOutput(NscRayTraceOutput[NscRayTraceGenZRDExecMetadata]):
             Whether to display a progress bar of the ray database reader tool progress.
 
             Default: False
+
+        Yields
+        ------
+        reader : :class:`.ZRDResultsReader`
+            A context-managed ZRD results reader for the associated ZRD file.
         """
         from ....launcher import get_zos
 
@@ -170,7 +181,7 @@ class NscRayTraceZRDOutput(NscRayTraceOutput[NscRayTraceGenZRDExecMetadata]):
 
         .. warning::
 
-            This will attempt to read *all* the rays into memory at once. If the ZRD file is very
+            This attempts to read *all* the rays into memory at once. If the ZRD file is very
             large then this may fail or result in a degradation in system performance.
 
             Consider using :meth:`.ZRDResultsReader.read` instead for very large files, where you
@@ -268,6 +279,7 @@ class NscRayTraceExplicitRaysExecMetadata(NscRayTraceExecMetadata):
     """Non-sequential ray trace, with explicit rays, execution metadata."""
 
     num_rays: int
+    """Number of explicit rays used in the non-sequential ray trace execution."""
 
     _name_formatter = {
         **NscRayTraceExecMetadata._name_formatter,
@@ -279,7 +291,7 @@ class NscRayTraceExplicitRaysOutput(NscRayTraceOutput[NscRayTraceExplicitRaysExe
     """Specialization of :class:`.NscRayTraceOutput` when the ray trace used explicit rays."""
 
     def __init__(self, metadata: NscRayTraceExplicitRaysExecMetadata, opsys, tmp_zrd: Path, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(metadata, *args, **kwargs)
 
         self._opsys = weakref.ref(opsys)
@@ -312,6 +324,7 @@ class NscRayTraceGenSourceExecMetadata(NscRayTraceExecMetadata):
     """Non-sequential ray trace, with source file generation, execution metadata."""
 
     source_file: Path
+    """Path to the generated source file."""
 
     _name_formatter = {
         **NscRayTraceExecMetadata._name_formatter,
@@ -328,7 +341,7 @@ class NscRayTraceSourceOutput(NscRayTraceOutput[NscRayTraceGenSourceExecMetadata
     """Specialization of :class:`.NscRayTraceOutput` when the ray trace produced a "source" file."""
 
     def __init__(self, metadata: NscRayTraceGenSourceExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(metadata, *args, **kwargs)
 
     @property

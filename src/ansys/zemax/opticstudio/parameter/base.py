@@ -25,7 +25,7 @@ from functools import reduce, wraps
 import logging
 import math
 import numbers
-from typing import TYPE_CHECKING, Any, ClassVar, Generic, Optional, Type, cast
+from typing import TYPE_CHECKING, Any, ClassVar, Generator, Generic, Optional, Type, cast
 import warnings
 import weakref
 
@@ -270,11 +270,11 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
     def is_enabled(self) -> bool:
         """Whether the parameter is enabled.
 
-        This will be false for a parameter of a surface which is not used, such
+        This is false for a parameter of a surface which is not used, such
         as the radius parameter of a :class:`.CoordinateBreak` type surface.
 
-        Disabled parameters will always store ``NaN`` in the value magnitude, and
-        attempting to set the parameter value will result in a warning with no
+        Disabled parameters always store ``NaN`` in the value magnitude, and
+        attempting to set the parameter value results in a warning with no
         other side-effects.
         """
         return self.__enabled
@@ -288,7 +288,7 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
     def is_read_only(self) -> bool:
         """Whether the parameter is read-only.
 
-        Attempting to set the value of a read-only parameter will raise a warning.
+        Attempting to set the value of a read-only parameter raises a warning.
         """
         return self.__is_read_only
 
@@ -514,16 +514,18 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
         return value
 
     @contextmanager
-    def temp_value(self, value: ConvertableToRealScalarQuantityTy | None = None, fractional: bool = False):
+    def temp_value(
+        self, value: ConvertableToRealScalarQuantityTy | None = None, fractional: bool = False
+    ) -> Generator["Parameter", None, None]:
         """Use temporary values for the parameter in a context-managed scope.
 
-        Any changes to the parameter inside the context block will be reversed (to its initial
+        Any changes to the parameter inside the context block are reversed (to its initial
         value) on exit from the scope. Use :meth:`.OpticalSystem.temp_params` for temporarily
         modifying multiple parameters of a system in a context-managed block.
 
         Parameters
         ----------
-        value : :class:`pint.Quantity` | str | float
+        value : :class:`pint.Quantity` | float | int | str | None
             New value to set the parameter to temporarily. You can also just modify the parameter
             inside the context block as usual, so you don't have to specify a value on calling
             this method.
@@ -531,19 +533,19 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
             Default: None, such that no change is yet made to the parameter.
 
         fractional : bool
-            Whether to interpret the `value` as a fractional change to the current value.
+            Whether to interpret the ``value`` as a fractional change to the current value.
 
-            Default: False, meaning the `value` is an absolute value to set the parameter to.
+            Default: False, meaning the ``value`` is an absolute value to set the parameter to.
 
         Yields
         ------
-        self : :class:`Parameter`
+        self : :class:`.Parameter`
             The parameter with the temporary value applied.
 
         Raises
         ------
         TypeError
-            If `fractional` is True and the parameter is not numeric.
+            If ``fractional`` is True and the parameter is not numeric.
 
         Examples
         --------
@@ -555,8 +557,8 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
             with front.thickness.temp_value(2.0) as fr_thick:
                 # Do some calculations...
 
-                # Can also further modify this parameter in the block, it will still
-                # get reset to its initial value on exit from the scope
+                # Can also further modify this parameter in the block, it still
+                # gets reset to its initial value on exit from the scope
                 fr_thick.value = "3 inch"
 
             # Value of front.thickness reset now
@@ -587,7 +589,7 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
             expected parameter value type. It is recommended only for use cases where faster setting of the parameter
             value is desired and the caller can guarantee the correctness of the value being set.
 
-            Use of this method will also not trigger any of the usual logging messages, regardless of the logging
+            Use of this method also does not trigger any of the usual logging messages, regardless of the logging
             level configured for the current session.
 
         Parameters

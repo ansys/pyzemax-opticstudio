@@ -38,7 +38,7 @@ def test_verify_relative_illumination_default_settings(seq_sys_for_analyses, cap
         assert an.scan_type == "+y"
         assert an.ray_density == 10
         assert an.field_density == 20
-        assert not an.used_pol
+        assert not an.use_pol
         assert an.remove_vignetting
 
     assert not an.is_open
@@ -54,7 +54,7 @@ def test_verify_relative_illumination_default_settings(seq_sys_for_analyses, cap
         {"scan_type": "-y"},
         {"scan_type": "-x"},
         {"wave": "primary", "ray_density": 20},
-        {"wave": 1, "field_density": 50, "used_pol": True},
+        {"wave": 1, "field_density": 50, "use_pol": True},
         {"remove_vignetting": False},
         {"scan_type": "+x", "ray_density": 30, "field_density": 40},
     ),
@@ -97,7 +97,7 @@ def test_exec_relative_illumination(seq_sys_for_analyses, settings, caplog):
     assert out.metadata.scan_type == settings.get("scan_type", "+y")
     assert out.metadata.ray_density == settings.get("ray_density", 10)
     assert out.metadata.field_density == settings.get("field_density", 20)
-    assert out.metadata.used_pol == settings.get("used_pol", False)
+    assert out.metadata.used_pol == settings.get("use_pol", False)
     assert out.metadata.remove_vignetting == settings.get("remove_vignetting", True)
 
     assert_max_log_level(caplog.records, logging.INFO)

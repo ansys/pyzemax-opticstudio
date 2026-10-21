@@ -32,9 +32,13 @@ class SourceRayObjectData(SourceObjectData):
     """Data associated with a non-sequential source ray object."""
 
     x_cosine: float = 0.0
+    """Direction cosine along the x-axis."""
     y_cosine: float = 0.0
+    """Direction cosine along the y-axis."""
     z_cosine: float = 0.0
+    """Direction cosine along the z-axis."""
     random_seed: bool = False
+    """Whether random ray positions are generated for the source."""
 
     _obj_type = NscObjectType.SourceRay
 
@@ -48,12 +52,7 @@ class SourceRayObjectData(SourceObjectData):
 
     def __init__(
         self,
-        x: ConvertableToRealScalarQuantityTy = 0.0,
-        y: ConvertableToRealScalarQuantityTy = 0.0,
-        z: ConvertableToRealScalarQuantityTy = 0.0,
-        tx: ConvertableToRealScalarQuantityTy = 0.0,
-        ty: ConvertableToRealScalarQuantityTy = 0.0,
-        tz: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         num_analysis_rays: int = 0,
         num_layout_rays: int = 0,
         power: ConvertableToRealScalarQuantityTy = 1.0,
@@ -62,8 +61,107 @@ class SourceRayObjectData(SourceObjectData):
         y_cosine: float = 0.0,
         z_cosine: float = 0.0,
         random_seed: bool = False,
+        x: ConvertableToRealScalarQuantityTy = 0.0,
+        y: ConvertableToRealScalarQuantityTy = 0.0,
+        z: ConvertableToRealScalarQuantityTy = 0.0,
+        tx: ConvertableToRealScalarQuantityTy = 0.0,
+        ty: ConvertableToRealScalarQuantityTy = 0.0,
+        tz: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the source ray data."""
+        """Initialize the source ray data.
+
+        Parameters
+        ----------
+        num_analysis_rays : int
+            Number of analysis rays for the source.
+
+            Default: 0.
+
+        num_layout_rays : int
+            Number of layout rays for the source.
+
+            Default: 0.
+
+        power : :class:`pint.Quantity` | float | int | str
+            Optical power of the source.
+
+            If a value is specified without units, it is assumed to be in watts.
+
+            Default: 1.0.
+
+        wave_number : int
+            Wavelength number of the source.
+
+            This corresponds to the number (1-based indexing) of the system wavelength. A value of 0
+            indicates randomized wavelength selection for each ray.
+
+            Default: 0.
+
+        x_cosine : float
+            Direction cosine along the x-axis.
+
+            Default: 0.0.
+
+        y_cosine : float
+            Direction cosine along the y-axis.
+
+            Default: 0.0.
+
+        z_cosine : float
+            Direction cosine along the z-axis.
+
+            Default: 0.0.
+
+        random_seed : bool
+            Whether random ray positions are generated for the source.
+
+            Default: False.
+
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+        """
         super().__init__(
             x=x,
             y=y,

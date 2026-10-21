@@ -94,7 +94,18 @@ class StructuredGridSagData(np.ndarray):  # pyright: ignore[reportGeneralTypeIss
     # fmt: on
 
     def __getitem__(self, key):  # type: ignore
-        """Get the data for a given field name or index."""
+        """Get the specific data in a named column, or all data at a given row / slice.
+
+        Parameters
+        ----------
+        key : int | slice | array-like | {"z", "dzdx", "dzdy", "d2zdxdy", "nodata"}
+            The index, slice, array of indices, or column name to access.
+
+        Returns
+        -------
+        :class:`.StructuredGridSagData` | pint.Quantity | :class:`numpy.ndarray`
+            The data corresponding to the specified key.
+        """
         x = super().__getitem__(key)
 
         if isinstance(key, str):
@@ -177,6 +188,16 @@ def parse_grid_data_file(filename: str | Path) -> StructuredGridSagData:
     """Parse a Grid Sag `.DAT` file into a structured array wrapper of shape ``(ny, nx)``.
 
     Comment lines starting with ``!`` and blank lines are ignored.
+
+    Parameters
+    ----------
+    filename : str | pathlib.Path
+        Path to the Grid Sag `.DAT` file.
+
+    Returns
+    -------
+    data : :class:`.StructuredGridSagData`
+        The parsed grid sag data.
     """
     path = Path(filename)
     if not path.is_file():

@@ -35,14 +35,14 @@ logger = logging.getLogger(__name__)
 
 
 def array_to_dict(arr: AnyArrayTy):
-    """Construct a JSON-serializable dict from a :mod:`numpy` array."""
+    """Construct a JSON-serializable dict from a :class:`numpy.ndarray`."""
     if arr.dtype.names is None:
         return non_struct_array_to_dict(arr)
     return struct_array_to_dict(arr)
 
 
 def non_struct_array_to_dict(arr: AnyArrayTy):
-    """Construct a JSON-serializable dict from a non-structured :mod:`numpy` array."""
+    """Construct a JSON-serializable dict from a non-structured :class:`numpy.ndarray` array."""
     if arr.dtype.names is not None:
         raise ValueError("arr is a structured array, use struct_array_to_dict instead")
 
@@ -54,7 +54,7 @@ def non_struct_array_to_dict(arr: AnyArrayTy):
 
 
 def struct_array_to_dict(arr: StructArrayTy):
-    """Construct a JSON-serializable dict from a structured :mod:`numpy` array."""
+    """Construct a JSON-serializable dict from a structured :class:`numpy.ndarray` array."""
     names: tuple[str, ...] = arr.dtype.names  # pyright: ignore[reportAssignmentType]
     if names is None:
         raise ValueError("arr is not a structured array, use non_struct_array_to_dict instead")
@@ -77,7 +77,7 @@ class CustomEncoder(json.JSONEncoder):
     """A custom JSON encoder for PyZemax types and their dependencies."""
 
     def default(self, obj):  # pyright: ignore[reportIncompatibleMethodOverride]
-        """Convert `obj` to serializable format for JSON encoding."""
+        """Convert ``obj`` to serializable format for JSON encoding."""
         from ..results.outputs.base import _StateBasedSerializationMixin
 
         if isinstance(obj, _StateBasedSerializationMixin):
@@ -170,7 +170,7 @@ def _warn_on_cls_specified(kwargs: dict[str, type]):
 
 
 def dump(obj, fp: IO[str], **kwargs):
-    """Serialize `obj` as a JSON formatted stream to `fp`.
+    """Serialize ``obj`` as a JSON formatted stream to ``fp``.
 
     This overload uses :class:`.CustomEncoder` as the JSON encoder class.
     """
@@ -179,7 +179,7 @@ def dump(obj, fp: IO[str], **kwargs):
 
 
 def dump_with_metadata(obj: dict[str, Any], fp: IO[str], **kwargs):
-    """Serialize `obj`, alongside package metadata, as a JSON formatted stream to `fp`."""
+    """Serialize ``obj``, alongside package metadata, as a JSON formatted stream to ``fp``."""
     from .. import _SESSION
 
     return dump(
@@ -193,7 +193,7 @@ def dump_with_metadata(obj: dict[str, Any], fp: IO[str], **kwargs):
 
 
 def dumps(obj, **kwargs):
-    """Serialize `obj` to a JSON formatted str.
+    """Serialize ``obj`` to a JSON formatted str.
 
     This overload uses :class:`.CustomEncoder` as the JSON encoder class.
     """
@@ -202,7 +202,7 @@ def dumps(obj, **kwargs):
 
 
 def dumps_with_metadata(obj: dict[str, Any], **kwargs):
-    """Serialize `obj`, alongside package metadata, to a JSON formatted str."""
+    """Serialize ``obj``, alongside package metadata, to a JSON formatted str."""
     from .. import _SESSION
 
     return dumps(

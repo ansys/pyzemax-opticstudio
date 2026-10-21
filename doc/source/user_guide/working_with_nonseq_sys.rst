@@ -57,8 +57,12 @@ visualizing sequential and non-sequential systems with PyZemax tools and PyVista
 Use the :meth:`.NscSystem.static_draw` method to generate a fixed layout diagram.
 Choose one of the following modes:
 
+.. vale off
+
 * ``"3d layout"``: Draws a 3D layout that shows objects and ray paths.
 * ``"shaded model"``: Draws a shaded 3D layout that shows objects and ray paths.
+
+.. vale on
 
 .. container:: only-light
 

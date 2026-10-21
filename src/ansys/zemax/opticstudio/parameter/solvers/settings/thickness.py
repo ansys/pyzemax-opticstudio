@@ -46,7 +46,9 @@ class MarginalRayHeightParameterSolveSettingsData(BaseParameterSolveSettingsData
     _solve_type = ParameterSolveType.MarginalRayHeight
 
     height: RealQuantityTy = Quantity(0.0, "mm")
+    """The desired marginal ray height."""
     pupil_zone: float = 0.0
+    """The pupil zone associated with the marginal ray height."""
 
     _name_formatter = {
         **BaseParameterSolveSettingsData._name_formatter,
@@ -54,7 +56,23 @@ class MarginalRayHeightParameterSolveSettingsData(BaseParameterSolveSettingsData
     }
 
     def __init__(self, height: ConvertableToRealScalarQuantityTy = 0.0, pupil_zone: float = 0.0):
-        """Construct the frozen solve settings for a marginal ray height solve."""
+        """Initialize the frozen solve settings for a marginal ray height solve.
+
+        Parameters
+        ----------
+        height : :class:`pint.Quantity` | float | int | str
+            The desired marginal ray height.
+
+            If a value is specified without units, it is assumed to be in :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        pupil_zone : float
+            The pupil zone for which to solve the marginal ray height.
+
+            Default: 0.0.
+        """
         object.__setattr__(self, "height", lens_quantity(height))
         object.__setattr__(self, "pupil_zone", float(pupil_zone))
 
@@ -112,6 +130,7 @@ class ChiefRayHeightParameterSolveSettingsData(BaseParameterSolveSettingsData):
     _solve_type = ParameterSolveType.ChiefRayHeight
 
     height: RealQuantityTy = Quantity(0.0, "mm")
+    """The desired chief ray height."""
 
     _name_formatter = {
         **BaseParameterSolveSettingsData._name_formatter,
@@ -119,7 +138,18 @@ class ChiefRayHeightParameterSolveSettingsData(BaseParameterSolveSettingsData):
     }
 
     def __init__(self, height: ConvertableToRealScalarQuantityTy = 0.0):
-        """Construct the frozen solve settings for a chief ray height solve."""
+        """Initialize the frozen solve settings for a chief ray height solve.
+
+        Parameters
+        ----------
+        height : :class:`pint.Quantity` | float | int | str
+            The desired chief ray height.
+
+            If a value is specified without units, it is assumed to be in :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+        """
         object.__setattr__(self, "height", lens_quantity(height))
 
 
@@ -158,7 +188,9 @@ class EdgeThicknessParameterSolveSettingsData(BaseParameterSolveSettingsData):
     _solve_type = ParameterSolveType.EdgeThickness
 
     thickness: RealQuantityTy = Quantity(0.0, "mm")
+    """The desired edge thickness."""
     radial_height: RealQuantityTy = Quantity(0.0, "mm")
+    """The desired radial height for the edge thickness solve."""
 
     _name_formatter = {
         **BaseParameterSolveSettingsData._name_formatter,
@@ -170,7 +202,26 @@ class EdgeThicknessParameterSolveSettingsData(BaseParameterSolveSettingsData):
         thickness: ConvertableToRealScalarQuantityTy = 0.0,
         radial_height: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the frozen solve settings for an edge thickness solve."""
+        """Initialize the frozen solve settings for an edge thickness solve.
+
+        Parameters
+        ----------
+        thickness : :class:`pint.Quantity` | float | int | str
+            The desired edge thickness.
+
+            If a value is specified without units, it is assumed to be in :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        radial_height : :class:`pint.Quantity` | float | int | str
+            The radial height at which to solve for the edge thickness.
+
+            If a value is specified without units, it is assumed to be in :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+        """
         object.__setattr__(self, "thickness", lens_quantity(thickness))
         object.__setattr__(self, "radial_height", lens_quantity(radial_height))
 
@@ -228,7 +279,9 @@ class OPDParameterSolveSettingsData(BaseParameterSolveSettingsData):
     _solve_type = ParameterSolveType.OpticalPathDifference
 
     opd: RealQuantityTy = Quantity(0.0, "")
+    """The desired optical path difference in waves."""
     pupil_zone: float = 0.0
+    """The pupil zone at which to solve for the optical path difference."""
 
     _name_formatter = {
         **BaseParameterSolveSettingsData._name_formatter,
@@ -236,7 +289,20 @@ class OPDParameterSolveSettingsData(BaseParameterSolveSettingsData):
     }
 
     def __init__(self, opd: RealValueOrQuantityTy = 0.0, pupil_zone: float = 0.0):
-        """Construct the frozen solve settings for an optical path difference solve."""
+        """Initialize the frozen solve settings for an optical path difference solve.
+
+        Parameters
+        ----------
+        opd : :class:`pint.Quantity` | float | int
+            The desired optical path difference in waves (dimensionless).
+
+            Default: 0.0.
+
+        pupil_zone : float
+            The pupil zone at which to solve for the optical path difference.
+
+            Default: 0.0.
+        """
         object.__setattr__(self, "opd", dimensionless_quantity(opd))
         object.__setattr__(self, "pupil_zone", float(pupil_zone))
 
@@ -286,7 +352,9 @@ class PositionParameterSolveSettingsData(BaseParameterSolveSettingsData):
     _solve_type = ParameterSolveType.Position
 
     from_surf: "Surface"
+    """The reference surface from which the position is measured."""
     distance: RealQuantityTy = Quantity(0.0, "mm")
+    """The distance from the reference surface."""
 
     _name_formatter = {
         **BaseParameterSolveSettingsData._name_formatter,
@@ -298,7 +366,21 @@ class PositionParameterSolveSettingsData(BaseParameterSolveSettingsData):
         from_surf: "Surface",
         distance: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the frozen solve settings for a position solve."""
+        """Initialize the frozen solve settings for a position solve.
+
+        Parameters
+        ----------
+        from_surf : :class:`.Surface`
+            The reference surface from which to measure the distance.
+
+        distance : :class:`pint.Quantity` | float | int | str
+            The desired distance from the reference surface.
+
+            If a value is specified without units, it is assumed to be in :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+        """
         object.__setattr__(self, "from_surf", from_surf)
         object.__setattr__(self, "distance", lens_quantity(distance))
 
@@ -373,7 +455,9 @@ class CompensatorParameterSolveSettingsData(BaseParameterSolveSettingsData):
     _solve_type = ParameterSolveType.Compensator
 
     ref_surf: "Surface"
+    """The reference surface from which the compensator distance is measured."""
     distance_sum: RealQuantityTy = Quantity(0.0, "mm")
+    """The total compensator distance."""
 
     _name_formatter = {
         **BaseParameterSolveSettingsData._name_formatter,
@@ -385,7 +469,21 @@ class CompensatorParameterSolveSettingsData(BaseParameterSolveSettingsData):
         ref_surf: "Surface",
         distance_sum: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the frozen solve settings for a compensator solve."""
+        """Initialize the frozen solve settings for a compensator solve.
+
+        Parameters
+        ----------
+        ref_surf : :class:`.Surface`
+            The reference surface to which the sum of distances is measured.
+
+        distance_sum : :class:`pint.Quantity` | float | int | str
+            The desired sum of distances to the reference surface.
+
+            If a value is specified without units, it is assumed to be in :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+        """
         object.__setattr__(self, "ref_surf", ref_surf)
         object.__setattr__(self, "distance_sum", lens_quantity(distance_sum))
 
@@ -460,6 +558,7 @@ class CenterOfCurvatureParameterSolveSettingsData(BaseParameterSolveSettingsData
     _solve_type = ParameterSolveType.CenterOfCurvature
 
     ref_surf: "Surface"
+    """The reference surface for maintaining the center of curvature solve."""
 
     _name_formatter = {
         **BaseParameterSolveSettingsData._name_formatter,
@@ -467,7 +566,13 @@ class CenterOfCurvatureParameterSolveSettingsData(BaseParameterSolveSettingsData
     }
 
     def __init__(self, ref_surf: "Surface"):
-        """Construct the frozen solve settings for a center of curvature solve."""
+        """Initialize the frozen solve settings for a center of curvature solve.
+
+        Parameters
+        ----------
+        ref_surf : :class:`.Surface`
+            The reference surface whose center of curvature the vertex should lie at.
+        """
         object.__setattr__(self, "ref_surf", ref_surf)
 
 

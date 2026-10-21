@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 
 
 def requires_package(pkg_name: str, opt_group: str | None = None, feature_name: str | None = None):
-    """Check if `pkg_name` is installed in the current environment.
+    """Check if ``pkg_name`` is installed in the current environment.
 
     Parameters
     ----------
@@ -82,7 +82,7 @@ def requires_package(pkg_name: str, opt_group: str | None = None, feature_name: 
 
 
 def suggest_package(pkg_name: str, reason: str | None = None):
-    """Suggest that `pkg_name` is installed in the current environment.
+    """Suggest that ``pkg_name`` is installed in the current environment.
 
     Parameters
     ----------

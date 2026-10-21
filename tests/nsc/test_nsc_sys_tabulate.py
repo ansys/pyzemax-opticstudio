@@ -89,14 +89,15 @@ def test_static_draw_system(double_gauss_sys, mode_settings, tmp_path, caplog):
             "mark_ray_intercepts": True,
         },
         {
-            "rays": zmx.NscDrawRayTraceOptions(use_polarization=True, enable_splitting=True),
+            "rays": zmx.NscDrawRayTraceOptions(num_rays_per_source=50, use_polarization=True, enable_splitting=True),
             "ray_color_by": "source",
+            "ray_max": 100,
         },
         {
             "lighting": False,
             "smooth_shading": False,
             "show_edges": True,
-            "rays": zmx.NscDrawRayTraceOptions(use_polarization=True, enable_splitting=True),
+            "rays": zmx.NscDrawRayTraceOptions(num_rays_per_source=50, use_polarization=True, enable_splitting=True),
             "mark_ray_intercepts": "only",
         },
     ),

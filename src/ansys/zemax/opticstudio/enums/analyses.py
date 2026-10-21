@@ -28,8 +28,7 @@ class AnalysisType(VersionedEnum):
     ``AnalysisIDM`` enum symbol in the ZOS-API itself.
     """
 
-    # NOTE (sjr) The values here must be equal to the corresponding AnalysisIDM
-    #            values (in OpticStudio/ZAASInterfaces/Analysis/I_Analyses.cs)
+    # NOTE (sjr) The values here must be equal to the corresponding AnalysisIDM values
     RayFan = 0
     OpticalPathFan = auto()
     PupilAberrationFan = auto()

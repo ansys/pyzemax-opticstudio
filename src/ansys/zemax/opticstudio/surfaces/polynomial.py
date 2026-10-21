@@ -54,13 +54,21 @@ class PolynomialSurfaceData(SurfaceData):
     """Data associated with a polynomial surface."""
 
     cx1: RealQuantityTy = Quantity(0.0, "mm**-1")
+    """The coefficient for the x² term."""
     cx2: RealQuantityTy = Quantity(0.0, "mm**-3")
+    """The coefficient for the x⁴ term."""
     cx3: RealQuantityTy = Quantity(0.0, "mm**-5")
+    """The coefficient for the x⁶ term."""
     cx4: RealQuantityTy = Quantity(0.0, "mm**-7")
+    """The coefficient for the x⁸ term."""
     cy1: RealQuantityTy = Quantity(0.0, "mm**-1")
+    """The coefficient for the y² term."""
     cy2: RealQuantityTy = Quantity(0.0, "mm**-3")
+    """The coefficient for the y⁴ term."""
     cy3: RealQuantityTy = Quantity(0.0, "mm**-5")
+    """The coefficient for the y⁶ term."""
     cy4: RealQuantityTy = Quantity(0.0, "mm**-7")
+    """The coefficient for the y⁸ term."""
 
     _surf_type = SurfaceType.Polynomial
 
@@ -87,10 +95,7 @@ class PolynomialSurfaceData(SurfaceData):
 
     def __init__(
         self,
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        coating: str = "",
-        material: str = "",
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         cx1: ConvertableToRealScalarQuantityTy = 0.0,
         cx2: ConvertableToRealScalarQuantityTy = 0.0,
         cx3: ConvertableToRealScalarQuantityTy = 0.0,
@@ -99,8 +104,105 @@ class PolynomialSurfaceData(SurfaceData):
         cy2: ConvertableToRealScalarQuantityTy = 0.0,
         cy3: ConvertableToRealScalarQuantityTy = 0.0,
         cy4: ConvertableToRealScalarQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
+        coating: str = "",
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the polynomial surface data."""
+        """Initialize the polynomial surface data.
+
+        Parameters
+        ----------
+        cx1 : :class:`pint.Quantity` | float | int | str
+            The coefficient for the x² term.
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        cx2 : :class:`pint.Quantity` | float | int | str
+            The coefficient for the x⁴ term.
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`³
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        cx3 : :class:`pint.Quantity` | float | int | str
+            The coefficient for the x⁶ term.
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁵
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        cx4 : :class:`pint.Quantity` | float | int | str
+            The coefficient for the x⁸ term.
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁷
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        cy1 : :class:`pint.Quantity` | float | int | str
+            The coefficient for the y² term.
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        cy2 : :class:`pint.Quantity` | float | int | str
+            The coefficient for the y⁴ term.
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`³
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        cy3 : :class:`pint.Quantity` | float | int | str
+            The coefficient for the y⁶ term.
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁵
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        cy4 : :class:`pint.Quantity` | float | int | str
+            The coefficient for the y⁸ term.
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁷
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+        """
         super().__init__(
             clear_sdia=clear_sdia,
             coating=coating,
@@ -439,7 +541,9 @@ class ExtendedPolynomialSurfaceData(SurfaceData):
     """Data associated with an Extended Polynomial lens surface."""
 
     norm_radius: RealQuantityTy = Quantity(100.0, "mm")
+    """Normalization radius for the polynomial coefficients."""
     coeffs: DoubleArrayQuantityTy = Quantity(np.array([]), "mm")
+    """Polynomial coefficients for the extended polynomial surface."""
 
     _surf_type = SurfaceType.ExtendedPolynomial
 
@@ -466,26 +570,94 @@ class ExtendedPolynomialSurfaceData(SurfaceData):
 
     def __init__(
         self,
-        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        coating: str = "",
-        conic: RealValueOrQuantityTy = 0.0,
-        material: str = "",
-        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        radius: ConvertableToRealScalarQuantityTy = math.inf,
-        tce: ConvertableToRealScalarQuantityTy = 0.0,
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
-        norm_radius: ConvertableToRealScalarQuantityTy = 100.0,
         coeffs: Ty_Coeffs | None = None,
+        *,
+        norm_radius: ConvertableToRealScalarQuantityTy = 100.0,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        conic: RealValueOrQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
+        coating: str = "",
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the extended even aspheric surface data."""
+        """Initialize the extended polynomial surface data.
+
+        Parameters
+        ----------
+        coeffs : :class:`numpy.ndarray` or :class:`pint.Quantity` of array or dict
+            Polynomial coefficients for the lens surface.
+
+            This can be given as:
+
+                - a dictionary with keys as (order_x, order_y) int tuple and values as the corresponding coefficients
+                - an array containing the coefficients in order
+                - a :class:`pint.Quantity` representing the coefficients as a single array
+
+            Any values specified without units are assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: None, meaning no coefficients are specified.
+
+        norm_radius : :class:`pint.Quantity` | float | int | str
+            Normalization radius for the polynomial coefficients.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 100.0.
+
+        radius : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        conic : float
+            Conic constant of the surface.
+
+            Default: 0.0, meaning a spherical surface.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tce : :class:`pint.Quantity` | float | int | str
+            Thermal coefficient of expansion of the surface.
+
+            If a value is specified without units, it is assumed to be in 1/MK.
+
+            Default: 0.0.
+        """
         super().__init__(
-            chip_zone=chip_zone,
             clear_sdia=clear_sdia,
             coating=coating,
             conic=conic,
             material=material,
-            mech_sdia=mech_sdia,
             radius=radius,
             tce=tce,
             thickness=thickness,
@@ -526,6 +698,11 @@ class ExtendedPolynomialSurface(Surface[ExtendedPolynomialSurfaceData]):
         The elements are ordered first by increasing :math:`x` order and then by increasing :math:`y` order, starting
         with the :math:`x^1` and :math:`y^0` terms and ending with the term of order specified by the
         :attr:`num_terms` parameter.
+
+        When setting this property, the value can be given as:
+            - a dictionary with keys as (order_x, order_y) int tuple and values as the corresponding coefficients
+            - an array containing the coefficients in order
+            - a :class:`pint.Quantity` representing the coefficients as a single array
         """
         return np.array([getattr(self, f"_a{i}") for i in range(1, self.num_terms.value + 1)])
 

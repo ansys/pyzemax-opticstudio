@@ -131,18 +131,31 @@ class GridSagData(SurfaceData):
     """Data associated with a Grid Sag surface."""
 
     a1: RealQuantityTy = Quantity(0.0, "mm**-1")
+    """First even aspheric coefficient (r² term)."""
     a2: RealQuantityTy = Quantity(0.0, "mm**-3")
+    """Second even aspheric coefficient (r⁴ term)."""
     a3: RealQuantityTy = Quantity(0.0, "mm**-5")
+    """Third even aspheric coefficient (r⁶ term)."""
     a4: RealQuantityTy = Quantity(0.0, "mm**-7")
+    """Fourth even aspheric coefficient (r⁸ term)."""
     a5: RealQuantityTy = Quantity(0.0, "mm**-9")
+    """Fifth even aspheric coefficient (r¹⁰ term)."""
     a6: RealQuantityTy = Quantity(0.0, "mm**-11")
+    """Sixth even aspheric coefficient (r¹² term)."""
     a7: RealQuantityTy = Quantity(0.0, "mm**-13")
+    """Seventh even aspheric coefficient (r¹⁴ term)."""
     a8: RealQuantityTy = Quantity(0.0, "mm**-15")
+    """Eighth even aspheric coefficient (r¹⁶ term)."""
     zernike_decenter_x: RealQuantityTy = Quantity(0.0, "mm")
+    """Zernike decenter in the X direction."""
     zernike_decenter_y: RealQuantityTy = Quantity(0.0, "mm")
+    """Zernike decenter in the Y direction."""
     norm_radius: RealQuantityTy = Quantity(100.0, "mm")
+    """Normalization radius for the Zernike terms."""
     zcoeffs: DoubleArrayQuantityTy = Quantity(np.array([]), "mm")
+    """Array of Zernike coefficients."""
     interpolate_method: Literal["bicubic", "linear"] = "bicubic"
+    """Interpolation method for the grid sag surface, either 'bicubic' or 'linear'."""
 
     _surf_type = SurfaceType.GridSag
 
@@ -176,15 +189,7 @@ class GridSagData(SurfaceData):
 
     def __init__(
         self,
-        chip_zone: ConvertableToRealScalarQuantityTy = math.inf,
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        coating: str = "",
-        conic: RealValueOrQuantityTy = 0.0,
-        material: str = "",
-        mech_sdia: ConvertableToRealScalarQuantityTy = math.inf,
-        radius: ConvertableToRealScalarQuantityTy = math.inf,
-        tce: ConvertableToRealScalarQuantityTy = 0.0,
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         a1: ConvertableToRealScalarQuantityTy = 0.0,
         a2: ConvertableToRealScalarQuantityTy = 0.0,
         a3: ConvertableToRealScalarQuantityTy = 0.0,
@@ -195,11 +200,195 @@ class GridSagData(SurfaceData):
         a8: ConvertableToRealScalarQuantityTy = 0.0,
         zernike_decenter_x: ConvertableToRealScalarQuantityTy = 0.0,
         zernike_decenter_y: ConvertableToRealScalarQuantityTy = 0.0,
-        norm_radius: ConvertableToRealScalarQuantityTy = 100.0,
         zcoeffs: Ty_ZernikeCoeffs | None = None,
+        norm_radius: ConvertableToRealScalarQuantityTy = 100.0,
         interpolate_method: _TY_GRID_SAG_INTERPOLATE_METHOD = "bicubic",
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        conic: RealValueOrQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
+        coating: str = "",
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        mech_sdia: ConvertableToRealScalarQuantityTy = math.inf,
+        chip_zone: ConvertableToRealScalarQuantityTy = math.inf,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the Grid Sag surface data."""
+        """Initialize the Grid Sag surface data.
+
+        Parameters
+        ----------
+        a1 : :class:`pint.Quantity` | float | int | str
+            First even aspheric coefficient (r² term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a2 : :class:`pint.Quantity` | float | int | str
+            Second even aspheric coefficient (r⁴ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`³
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a3 : :class:`pint.Quantity` | float | int | str
+            Third even aspheric coefficient (r⁶ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁵
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a4 : :class:`pint.Quantity` | float | int | str
+            Fourth even aspheric coefficient (r⁸ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁷
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a5 : :class:`pint.Quantity` | float | int | str
+            Fifth even aspheric coefficient (r¹⁰ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`⁹
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a6 : :class:`pint.Quantity` | float | int | str
+            Sixth even aspheric coefficient (r¹² term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`¹¹
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a7 : :class:`pint.Quantity` | float | int | str
+            Seventh even aspheric coefficient (r¹⁴ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`¹³
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        a8 : :class:`pint.Quantity` | float | int | str
+            Eighth even aspheric coefficient (r¹⁶ term).
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`¹⁵
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        zernike_decenter_x : :class:`pint.Quantity` | float | int | str
+            Decenter of the Zernike coefficients in the x-direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        zernike_decenter_y : :class:`pint.Quantity` | float | int | str
+            Decenter of the Zernike coefficients in the y-direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        zcoeffs : :class:`numpy.ndarray` or :class:`pint.Quantity` of array or dict
+            Zernike coefficients for the lens surface.
+
+            This can be given as:
+
+                - a dictionary with keys as coefficient numbers and values as the corresponding coefficients
+                - an array containing the coefficients in order
+                - a :class:`pint.Quantity` representing the coefficients as a single array
+
+            Any values specified without units are assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: None, meaning no coefficients are specified.
+
+        norm_radius : :class:`pint.Quantity` | float | int | str
+            Normalization radius for the aspheric coefficients.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 100.0.
+
+        interpolate_method : {"bicubic", "linear"}
+            Interpolation method to use for the grid sag surface.
+
+            - "bicubic": Use bicubic interpolation.
+            - "linear": Use linear interpolation.
+
+            Default: "bicubic".
+
+        radius : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        conic : float
+            Conic constant of the surface.
+
+            Default: 0.0, meaning a spherical surface.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        mech_sdia : :class:`pint.Quantity` | float | int | str
+            Mechanical semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        chip_zone : :class:`pint.Quantity` | float | int | str
+            Chip zone semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tce : :class:`pint.Quantity` | float | int | str
+            Thermal coefficient of expansion of the surface.
+
+            If a value is specified without units, it is assumed to be in 1/MK.
+
+            Default: 0.0.
+        """
         super().__init__(
             chip_zone=chip_zone,
             clear_sdia=clear_sdia,
@@ -280,32 +469,49 @@ class GridSagSurface(ZernikeStandardSag):
 
         Parameters
         ----------
-        grid_data : numpy.ndarray or mapping, optional
+        grid_data : numpy.ndarray or mapping
             Either a plain sag array, or a structured array / mapping with columns named
             ``z``, ``dzdx``, ``dzdy``, ``d2zdxdy``, and ``nodata``. A 2D grid must be shaped
             as ``(ny, nx)`` so each row maps to one y-coordinate and each column maps to one x-coordinate.
 
-        filename : str or Path, optional
+            Default: None
+
+        filename : str | pathlib.Path
             Output file path. If omitted, a temporary `.DAT` file is created.
 
-        delta_x, delta_y : float or quantity
+            Default: None
+
+        delta_x, delta_y : :class:`pint.Quantity` | float | int | str
             Grid spacing in the x and y directions.
 
-        unitflag : int, optional
+            Default: None
+
+        unitflag : int
             Unit code for the exported file: 0=mm, 1=cm, 2=in, 3=m.
 
-        xdec, ydec : float or quantity, optional
+            Default: None
+
+        xdec, ydec : :class:`pint.Quantity` | float | int | str
             Grid decenter values written into the file header.
 
-        sag, dzdx, dzdy, d2zdxdy, nodata : array-like, optional
+            Default: None
+
+        sag, dzdx, dzdy, d2zdxdy, nodata : array-like
             Explicit column arrays. If ``grid_data`` is structured, any explicitly provided column overrides the
             same-named structured column.
 
-        nx, ny : int, optional
+        nx, ny : int
             Required when any provided grid arrays are flat instead of 2D.
 
-        on_overwrite : {"pass", "warn", "raise"}, optional
-            Overwrite behavior when `filename` already exists.
+        on_overwrite : {"pass", "warn", "raise"}
+            Overwrite behavior when ``filename`` already exists.
+
+            Default: "raise"
+
+        Returns
+        -------
+        pathlib.Path
+            Path to the serialized `.DAT` file.
         """
         if isinstance(grid_data, StructuredGridSagData):
             if delta_x is None:
@@ -430,7 +636,33 @@ class GridSagSurface(ZernikeStandardSag):
     ) -> Path:
         """Write grid sag data to disk and import it via :meth:`.Surface.import_data_file`.
 
-        If `filename` is omitted, a temporary `.DAT` file is created and cleaned up after import by default.
+        If ``filename`` is omitted, a temporary `.DAT` file is created and cleaned up after import by default.
+
+        Parameters
+        ----------
+        grid_data : :class:`.StructuredGridSagData` | numpy.ndarray | Mapping[str, numpy.ndarray] | None
+            Grid sag data to be written and imported. If ``None``, the ``filename`` must be provided.
+
+            Default: None
+
+        filename : str | pathlib.Path | None
+            Path to the `.DAT` file to write. If ``None``, a temporary file is created.
+
+            Default: None
+
+        cleanup : bool | None
+            Whether to delete the temporary file after import. If ``None``, defaults to ``True`` if a
+            temporary file is generated.
+
+            Default: None
+
+        **kwargs
+            Additional keyword arguments passed to :meth:`.write_grid_data_file`.
+
+        Returns
+        -------
+        pathlib.Path
+            Path to the imported `.DAT` file.
         """
         generated_temp = filename is None
         if cleanup is None:

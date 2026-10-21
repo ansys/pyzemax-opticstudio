@@ -17,7 +17,7 @@
 """Aberration fan analysis classes."""
 
 from contextlib import contextmanager
-from typing import Iterable, Literal
+from typing import Generator, Iterable, Literal, cast
 
 from .._setting_info import (
     _FIELD_SETTING_INFO,
@@ -184,21 +184,21 @@ class BaseFanAnalysis(Analysis[T_Out]):
     _only_enabled_for = "seq"
 
     @property
-    def field(self) -> Field:
+    def field(self) -> Field | Literal["all"]:
         """Field used in the calculation."""
         return self.settings_view.field
 
     @field.setter
-    def field(self, value: Field | int | str):
+    def field(self, value: Field | str | int | Literal["all"]):
         self.settings_view.field = value
 
     @property
-    def wave(self) -> Wavelength:
+    def wave(self) -> Wavelength | Literal["all"]:
         """Wavelength used in the calculation."""
         return self.settings_view.wave
 
     @wave.setter
-    def wave(self, value: Wavelength | int | str):
+    def wave(self, value: Wavelength | str | int | Literal["all"]):
         self.settings_view.wave = value
 
     @property
@@ -212,7 +212,7 @@ class BaseFanAnalysis(Analysis[T_Out]):
 
     @property
     def vignette_pupil(self) -> bool:
-        """Whether the pupil data will be scaled to the unvignetted pupil."""
+        """Whether the pupil data is scaled to the unvignetted pupil."""
         return self.settings_view.vignette_pupil
 
     @vignette_pupil.setter
@@ -241,7 +241,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
     }
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the OPD Fan analysis."""
+        """Initialize the OPD Fan analysis."""
         super().__init__(AnalysisType.OpticalPathFan, opsys, **kwargs)
 
     @property
@@ -250,7 +250,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
         return self.settings_view.surf
 
     @surf.setter
-    def surf(self, value: Surface | int | str):
+    def surf(self, value: Surface | str | int):
         self.settings_view.surf = value
 
     @Task._wraps_run
@@ -259,9 +259,9 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        surf: Surface | str | int | None = None,
+        field: Field | str | int | Literal["all"] | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         num_rays: int | None = None,
         vignette_pupil: bool | None = None,
         check_aper: bool | None = None,
@@ -271,42 +271,60 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
-            Surface at which the OPD is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None, such that the current value as given by :attr:`.OpticalPathFanAnalysis.surf` is used.
+            Default: None
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the OPD is to be evaluated.
 
-            Default: None, such that the current value as given by :attr:`.OpticalPathFanAnalysis.field` is used.
+            This can be given as:
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-            Default: None, such that the current value as given by :attr:`.OpticalPathFanAnalysis.wave` is used.
+            Default: None, such that the current value of this setting is used.
+
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
+
+            Default: None, such that the current value of this setting is used.
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, such that the current value of this setting is used.
 
         num_rays : int
             Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
 
-            Default: None, such that the current value as given by :attr:`.OpticalPathFanAnalysis.num_rays` is used.
+            Default: None, such that the current value of this setting is used.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
-            Default: None, such that the current value as given by :attr:`.OpticalPathFanAnalysis.vignette_pupil`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         check_aper : bool
             Whether to check if rays pass all surface apertures.
 
-            Default: None, such that the current value as given by :attr:`.OpticalPathFanAnalysis.check_aper` is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -352,9 +370,9 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        surf: Surface | str | int | None = None,
+        field: Field | str | int | Literal["all"] | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         num_rays: int | None = None,
         vignette_pupil: bool | None = None,
         check_aper: bool | None = None,
@@ -367,56 +385,73 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the OPD is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the OPD is to be evaluated.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
+
+            Default: None, meaning this setting is not updated.
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, meaning this setting is not updated.
 
         num_rays : int
             Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         check_aper : bool
             Whether to check if rays pass all surface apertures.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock=lock,
-            **filter_none_to_dict(
-                surf=surf,
-                field=field,
-                wave=wave,
-                num_rays=num_rays,
-                vignette_pupil=vignette_pupil,
-                check_aper=check_aper,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock=lock,
+                **filter_none_to_dict(
+                    surf=surf,
+                    field=field,
+                    wave=wave,
+                    num_rays=num_rays,
+                    vignette_pupil=vignette_pupil,
+                    check_aper=check_aper,
+                ),
             ),
         )
 
@@ -424,14 +459,14 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        surf: Surface | str | int | None = None,
+        field: Field | str | int | Literal["all"] | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         num_rays: int | None = None,
         vignette_pupil: bool | None = None,
         check_aper: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -439,41 +474,60 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the OPD is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the OPD is to be evaluated.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
+
+            Default: None, meaning this setting is not updated.
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, meaning this setting is not updated.
 
         num_rays : int
             Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         check_aper : bool
             Whether to check if rays pass all surface apertures.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,
@@ -486,7 +540,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
                 check_aper=check_aper,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
 
 
 ##### Pupil Aberration #####
@@ -496,7 +550,7 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis[PupilAberrationFanOutput]):
     """A sequential mode Pupil Aberration Fan analysis."""
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the OPD Fan analysis."""
+        """Initialize the Pupil Aberration Fan analysis."""
         super().__init__(AnalysisType.PupilAberrationFan, opsys, **kwargs)
 
     @Task._wraps_run
@@ -505,8 +559,8 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis[PupilAberrationFanOutput]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        field: Field | str | int | Literal["all"] | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         num_rays: int | None = None,
         vignette_pupil: bool | None = None,
         check_aper: bool | None = None,
@@ -516,37 +570,49 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis[PupilAberrationFanOutput]):
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None, such that the current value as given by :attr:`.PupilAberrationFanAnalysis.field` is used.
+            Default: None
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
 
-            Default: None, such that the current value as given by :attr:`.PupilAberrationFanAnalysis.wave` is used.
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
+
+            Default: None, such that the current value of this setting is used.
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, such that the current value of this setting is used.
 
         num_rays : int
             Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
 
-            Default: None, such that the current value as given by :attr:`.PupilAberrationFanAnalysis.num_rays`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
-            Default: None, such that the current value as given by :attr:`.PupilAberrationFanAnalysis.vignette_pupil`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         check_aper : bool
             Whether to check if rays pass all surface apertures.
 
-            Default: None, such that the current value as given by :attr:`.PupilAberrationFanAnalysis.check_aper`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -589,8 +655,8 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis[PupilAberrationFanOutput]):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        field: Field | str | int | Literal["all"] | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         num_rays: int | None = None,
         vignette_pupil: bool | None = None,
         check_aper: bool | None = None,
@@ -603,48 +669,61 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis[PupilAberrationFanOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, meaning this setting is not updated.
 
         num_rays : int
             Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         check_aper : bool
             Whether to check if rays pass all surface apertures.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock=lock,
-            **filter_none_to_dict(
-                field=field,
-                wave=wave,
-                num_rays=num_rays,
-                vignette_pupil=vignette_pupil,
-                check_aper=check_aper,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock=lock,
+                **filter_none_to_dict(
+                    field=field,
+                    wave=wave,
+                    num_rays=num_rays,
+                    vignette_pupil=vignette_pupil,
+                    check_aper=check_aper,
+                ),
             ),
         )
 
@@ -652,13 +731,13 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis[PupilAberrationFanOutput]):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        field: Field | str | int | Literal["all"] | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         num_rays: int | None = None,
         vignette_pupil: bool | None = None,
         check_aper: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -666,34 +745,49 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis[PupilAberrationFanOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, meaning this setting is not updated.
 
         num_rays : int
             Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         check_aper : bool
             Whether to check if rays pass all surface apertures.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,
@@ -705,7 +799,7 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis[PupilAberrationFanOutput]):
                 check_aper=check_aper,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
 
 
 ##### Ray Aberration #####
@@ -745,7 +839,7 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
     }
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the Ray Fan analysis."""
+        """Initialize the Ray Fan analysis."""
         super().__init__(AnalysisType.RayFan, opsys, **kwargs)
 
     @property
@@ -754,12 +848,12 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
         return self.settings_view.surf
 
     @surf.setter
-    def surf(self, value: Surface | int | str):
+    def surf(self, value: Surface | str | int):
         self.settings_view.surf = value
 
     @property
     def tangential(self) -> _TY_ABERR_COMP_TYPE:
-        """Tangential fan aberration component."""
+        """Tangential fan aberration component, either 'x' or 'y'."""
         return self.settings_view.tangential
 
     @tangential.setter
@@ -768,7 +862,7 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
 
     @property
     def sagittal(self) -> _TY_ABERR_COMP_TYPE:
-        """Sagittal fan aberration component."""
+        """Sagittal fan aberration component, either 'x' or 'y'."""
         return self.settings_view.sagittal
 
     @sagittal.setter
@@ -781,9 +875,9 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        surf: Surface | str | int | None = None,
+        field: Field | str | int | Literal["all"] | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         num_rays: int | None = None,
         vignette_pupil: bool | None = None,
         check_aper: bool | None = None,
@@ -795,52 +889,70 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
-            Surface at which the fan is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None, such that the current value as given by :attr:`.RayFanAnalysis.surf` is used.
+            Default: None
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the Ray Aberration Fan is to be evaluated.
 
-            Default: None, such that the current value as given by :attr:`.RayFanAnalysis.field` is used.
+            This can be given as:
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-            Default: None, such that the current value as given by :attr:`.RayFanAnalysis.wave` is used.
+            Default: None, such that the current value of this setting is used.
+
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
+
+            Default: None, such that the current value of this setting is used.
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, such that the current value of this setting is used.
 
         num_rays : int
             Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
 
-            Default: None, such that the current value as given by :attr:`.RayFanAnalysis.num_rays` is used.
+            Default: None, such that the current value of this setting is used.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
-            Default: None, such that the current value as given by :attr:`.RayFanAnalysis.vignette_pupil`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         check_aper : bool
             Whether to check if rays pass all surface apertures.
 
-            Default: None, such that the current value as given by :attr:`.RayFanAnalysis.check_aper` is used.
+            Default: None, such that the current value of this setting is used.
 
         tangential : {"x", "y"}
             Tangential fan aberration component.
 
-            Default: None, such that the current value as given by :attr:`.RayFanAnalysis.tangential` is used.
+            Default: None, such that the current value of this setting is used.
 
         sagittal : {"x", "y"}
             Sagittal fan aberration component.
 
-            Default: None, such that the current value as given by :attr:`.RayFanAnalysis.sagittal` is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -890,9 +1002,9 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        surf: Surface | str | int | None = None,
+        field: Field | str | int | Literal["all"] | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         num_rays: int | None = None,
         vignette_pupil: bool | None = None,
         check_aper: bool | None = None,
@@ -907,68 +1019,85 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the fan is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the Ray Aberration Fan is to be evaluated.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
+
+            Default: None, meaning this setting is not updated.
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, meaning this setting is not updated.
 
         num_rays : int
             Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         check_aper : bool
             Whether to check if rays pass all surface apertures.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         tangential : {"x", "y"}
             Tangential fan aberration component.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         sagittal : {"x", "y"}
             Sagittal fan aberration component.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock=lock,
-            **filter_none_to_dict(
-                surf=surf,
-                field=field,
-                wave=wave,
-                num_rays=num_rays,
-                vignette_pupil=vignette_pupil,
-                check_aper=check_aper,
-                tangential=tangential,
-                sagittal=sagittal,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock=lock,
+                **filter_none_to_dict(
+                    surf=surf,
+                    field=field,
+                    wave=wave,
+                    num_rays=num_rays,
+                    vignette_pupil=vignette_pupil,
+                    check_aper=check_aper,
+                    tangential=tangential,
+                    sagittal=sagittal,
+                ),
             ),
         )
 
@@ -976,16 +1105,16 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        surf: Surface | str | int | None = None,
+        field: Field | str | int | Literal["all"] | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         num_rays: int | None = None,
         vignette_pupil: bool | None = None,
         check_aper: bool | None = None,
         tangential: _TY_ABERR_COMP_TYPE | None = None,
         sagittal: _TY_ABERR_COMP_TYPE | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -993,51 +1122,70 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the fan is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the Ray Aberration Fan is to be evaluated.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
+
+            Default: None, meaning this setting is not updated.
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, meaning this setting is not updated.
 
         num_rays : int
             Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         check_aper : bool
             Whether to check if rays pass all surface apertures.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         tangential : {"x", "y"}
             Tangential fan aberration component.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         sagittal : {"x", "y"}
             Sagittal fan aberration component.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,
@@ -1052,7 +1200,7 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
                 sagittal=sagittal,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
 
 
 ##### Full Field Aberration #####
@@ -1101,7 +1249,7 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
     _only_enabled_for = "seq"
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the Full Field Aberration analysis."""
+        """Initialize the Full Field Aberration analysis."""
         super().__init__(AnalysisType.FullFieldAberration, opsys, **kwargs)
 
     @property
@@ -1110,7 +1258,7 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
         return self.settings_view.field
 
     @field.setter
-    def field(self, value: Field | int | str):
+    def field(self, value: Field | str | int):
         self.settings_view.field = value
 
     @property
@@ -1119,12 +1267,12 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
         return self.settings_view.wave
 
     @wave.setter
-    def wave(self, value: Wavelength | int | str):
+    def wave(self, value: Wavelength | str | int):
         self.settings_view.wave = value
 
     @property
     def field_shape(self) -> _TY_FFA_FIELD_SHAPE:
-        """Shape of the sampled field region."""
+        """Shape of the sampled field region, either 'rectangular' or 'elliptical'."""
         return self.settings_view.field_shape
 
     @field_shape.setter
@@ -1178,7 +1326,7 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
 
     @property
     def display(self) -> _TY_FFA_DISPLAY:
-        """Aberration display normalization."""
+        """Aberration display normalization, any of 'absolute', 'relative', or 'average'."""
         return self.settings_view.display
 
     @display.setter
@@ -1205,7 +1353,14 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
 
     @property
     def aberration_type(self) -> _TY_FFA_ABERRATION_TYPE:
-        """Type of aberration to display."""
+        """Type of aberration to display.
+
+        Can be any of:
+        - 'defocus'
+        - 'primary_astigmatism'
+        - 'primary_coma'
+        - 'specified_term'
+        """
         return self.settings_view.aberration_type
 
     @aberration_type.setter
@@ -1227,8 +1382,8 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         field_shape: _TY_FFA_FIELD_SHAPE | None = None,
         x_field_width: ConvertableToRealScalarQuantityTy | None = None,
         y_field_width: ConvertableToRealScalarQuantityTy | None = None,
@@ -1242,7 +1397,97 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
         aberration_number: int | None = None,
         **_,
     ) -> FullFieldAberrationOutput:
-        """Execute the Full Field Aberration analysis with the specified settings."""
+        """Execute the Full Field Aberration analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Default: None, such that the current value of this setting is used.
+
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: None, such that the current value of this setting is used.
+
+        field_shape : {"rectangular", "elliptical"}
+            The shape of the sampled field region.
+
+            Default: None, such that the current value of this setting is used.
+
+        x_field_width : :class:`pint.Quantity` | float | int | str
+            The width of the sampled field region in the x direction.
+
+            Default: None, such that the current value of this setting is used.
+
+        y_field_width : :class:`pint.Quantity` | float | int | str
+            The width of the sampled field region in the y direction.
+
+            Default: None, such that the current value of this setting is used.
+
+        x_field_sampling : int
+            The number of samples in the x direction for the sampled field region.
+
+            Default: None, such that the current value of this setting is used.
+
+        y_field_sampling : int
+            The number of samples in the y direction for the sampled field region.
+
+            Default: None, such that the current value of this setting is used.
+
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Resolution of the ray grid used to sample the pupil.
+
+            Default: None, such that the current value of this setting is used.
+
+        display : {"absolute", "relative", "average"}
+            Aberration display normalization type.
+
+            Default: None, such that the current value of this setting is used.
+
+        decomposition : {"zernike_terms"}
+            Aberration decomposition basis.
+
+            Default: None, such that the current value of this setting is used.
+
+        maximum_term : int | None
+            The maximum Zernike term to include in the decomposition.
+
+            Default: None, such that the current value of this setting is used.
+
+        aberration_type : {"defocus", "primary_astigmatism", "primary_coma", "specified_term"}
+            The type of aberration to analyze.
+
+            Default: None, such that the current value of this setting is used.
+
+        aberration_number : int | None
+            The specific aberration number to analyze when aberration_type is "specified_term".
+
+            Default: None, such that the current value of this setting is used.
+
+        Returns
+        -------
+        out : :class:`.FullFieldAberrationOutput`
+            An object containing the results from the analysis execution.
+        """
         if aberration_number is not None and aberration_type is None:
             aberration_type = "specified_term"
 
@@ -1286,8 +1531,8 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         field_shape: _TY_FFA_FIELD_SHAPE | None = None,
         x_field_width: ConvertableToRealScalarQuantityTy | None = None,
         y_field_width: ConvertableToRealScalarQuantityTy | None = None,
@@ -1301,26 +1546,117 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
         aberration_number: int | None = None,
         **_,
     ) -> ConfigSettingsView:
-        """Specify / retrieve values for the Full Field Aberration analysis settings."""
+        """Specify / retrieve values for the Full Field Aberration analysis settings.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Default: None, meaning this setting is not updated.
+
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: None, meaning this setting is not updated.
+
+        field_shape : {"rectangular", "elliptical"}
+            The shape of the sampled field region.
+
+            Default: None, meaning this setting is not updated.
+
+        x_field_width : :class:`pint.Quantity` | float | int | str
+            The width of the sampled field region in the x direction.
+
+            Default: None, meaning this setting is not updated.
+
+        y_field_width : :class:`pint.Quantity` | float | int | str
+            The width of the sampled field region in the y direction.
+
+            Default: None, meaning this setting is not updated.
+
+        x_field_sampling : int
+            The number of samples in the x direction for the sampled field region.
+
+            Default: None, meaning this setting is not updated.
+
+        y_field_sampling : int
+            The number of samples in the y direction for the sampled field region.
+
+            Default: None, meaning this setting is not updated.
+
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Resolution of the ray grid used to sample the pupil.
+
+            Default: None, meaning this setting is not updated.
+
+        display : {"absolute", "relative", "average"}
+            Aberration display normalization type.
+
+            Default: None, meaning this setting is not updated.
+
+        decomposition : {"zernike_terms"}
+            Aberration decomposition basis.
+
+            Default: None, meaning this setting is not updated.
+
+        maximum_term : int | None
+            The maximum Zernike term to include in the decomposition.
+
+            Default: None, meaning this setting is not updated.
+
+        aberration_type : {"defocus", "primary_astigmatism", "primary_coma", "specified_term"}
+            The type of aberration to analyze.
+
+            Default: None, meaning this setting is not updated.
+
+        aberration_number : int | None
+            The specific aberration number to analyze when aberration_type is "specified_term".
+
+            Default: None, meaning this setting is not updated.
+
+        Returns
+        -------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
+        """
         if aberration_number is not None and aberration_type is None:
             aberration_type = "specified_term"
 
-        return super().settings(
-            lock=lock,
-            **filter_none_to_dict(
-                field=field,
-                wave=wave,
-                field_shape=field_shape,
-                x_field_width=x_field_width,
-                y_field_width=y_field_width,
-                x_field_sampling=x_field_sampling,
-                y_field_sampling=y_field_sampling,
-                pupil_sampling=pupil_sampling,
-                display=display,
-                decomposition=decomposition,
-                maximum_term=maximum_term,
-                aberration_type=aberration_type,
-                aberration_number=aberration_number,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock=lock,
+                **filter_none_to_dict(
+                    field=field,
+                    wave=wave,
+                    field_shape=field_shape,
+                    x_field_width=x_field_width,
+                    y_field_width=y_field_width,
+                    x_field_sampling=x_field_sampling,
+                    y_field_sampling=y_field_sampling,
+                    pupil_sampling=pupil_sampling,
+                    display=display,
+                    decomposition=decomposition,
+                    maximum_term=maximum_term,
+                    aberration_type=aberration_type,
+                    aberration_number=aberration_number,
+                ),
             ),
         )
 
@@ -1328,8 +1664,8 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         field_shape: _TY_FFA_FIELD_SHAPE | None = None,
         x_field_width: ConvertableToRealScalarQuantityTy | None = None,
         y_field_width: ConvertableToRealScalarQuantityTy | None = None,
@@ -1342,8 +1678,96 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
         aberration_type: _TY_FFA_ABERRATION_TYPE | None = None,
         aberration_number: int | None = None,
         **_,
-    ):
-        """Use temporary settings in a context-managed scope."""
+    ) -> Generator[ConfigSettingsView, None, None]:
+        """Use temporary settings in a context-managed scope.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Default: None, meaning this setting is not updated.
+
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: None, meaning this setting is not updated.
+
+        field_shape : {"rectangular", "elliptical"}
+            The shape of the sampled field region.
+
+            Default: None, meaning this setting is not updated.
+
+        x_field_width : :class:`pint.Quantity` | float | int | str
+            The width of the sampled field region in the x direction.
+
+            Default: None, meaning this setting is not updated.
+
+        y_field_width : :class:`pint.Quantity` | float | int | str
+            The width of the sampled field region in the y direction.
+
+            Default: None, meaning this setting is not updated.
+
+        x_field_sampling : int
+            The number of samples in the x direction for the sampled field region.
+
+            Default: None, meaning this setting is not updated.
+
+        y_field_sampling : int
+            The number of samples in the y direction for the sampled field region.
+
+            Default: None, meaning this setting is not updated.
+
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Resolution of the ray grid used to sample the pupil.
+
+            Default: None, meaning this setting is not updated.
+
+        display : {"absolute", "relative", "average"}
+            Aberration display normalization type.
+
+            Default: None, meaning this setting is not updated.
+
+        decomposition : {"zernike_terms"}
+            Aberration decomposition basis.
+
+            Default: None, meaning this setting is not updated.
+
+        maximum_term : int | None
+            The maximum Zernike term to include in the decomposition.
+
+            Default: None, meaning this setting is not updated.
+
+        aberration_type : {"defocus", "primary_astigmatism", "primary_coma", "specified_term"}
+            The type of aberration to analyze.
+
+            Default: None, meaning this setting is not updated.
+
+        aberration_number : int | None
+            The specific aberration number to analyze when aberration_type is "specified_term".
+
+            Default: None, meaning this setting is not updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
+        """
         if aberration_number is not None and aberration_type is None:
             aberration_type = "specified_term"
 
@@ -1365,4 +1789,4 @@ class FullFieldAberrationAnalysis(Analysis[FullFieldAberrationOutput]):
                 aberration_number=aberration_number,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)

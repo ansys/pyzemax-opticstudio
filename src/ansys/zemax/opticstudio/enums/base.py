@@ -14,7 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Base enum types providing common functionality."""
+"""Base enum types providing common capabilities."""
 
 from enum import Enum
 from typing import Any, Mapping
@@ -27,11 +27,23 @@ class VersionedEnum(Enum):
 
     @staticmethod
     def get_version_constraints() -> Mapping[str, tuple[AZOSVersion | str | None, Any | str | None]]:
-        """Retrieve a map of enum member names to their minimum required AZOS versions."""
+        """Retrieve a map of enum member names to their minimum required AZOS versions.
+
+        Returns
+        -------
+        out : Mapping[str, tuple[:class:`.AZOSVersion` | str | None, Any | str | None]]
+            A dictionary mapping enum member names to their version and license requirements.
+        """
         return {}
 
     def verify_version(self):
-        """Verify that this enum member satisfies its AZOS version constraints (if any)."""
+        """Verify that this enum member satisfies its AZOS version constraints (if any).
+
+        Raises
+        ------
+        RuntimeError
+            If the enum member does not satisfy its AZOS version or license constraints.
+        """
         from ..launcher import get_zos
         from .conn import LicenseType  # cannot import at module level due to circular import
 

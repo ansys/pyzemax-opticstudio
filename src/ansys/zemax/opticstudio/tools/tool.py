@@ -46,7 +46,23 @@ class Tool(Task):
     _action_severity: ClassVar[ActionSystemStatusLogVerbosity] = ActionSystemStatusLogVerbosity.MajorValueChanges
 
     def __init__(self, tool_type: ToolType, opsys=None, defer_sview_init=False):
-        """Construct the tool."""
+        """Initialize the tool.
+
+        Parameters
+        ----------
+        tool_type : :class:`.ToolType`
+            The type of tool to initialize.
+
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to associate with this tool.
+
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+        defer_sview_init : bool
+            Whether to defer the initialization of the settings view.
+
+            Default: False
+        """
         tool_type.verify_version()
         super().__init__(opsys=opsys)
 
@@ -295,12 +311,17 @@ class Tool(Task):
     def run(self, name: str | None = None, *, show_progress: bool = False, **kwargs):
         """Execute the tool, and wait for completion, using settings specified via keyword arguments.
 
-        Any settings specified here will be reset to their values prior to this method call on
+        Any settings specified here are reset to their values prior to this method call on
         completion. To keep setting values, use the :meth:`.Tool.settings` method, or the
         corresponding properties of the tool class you instantiated.
 
         Parameters
         ----------
+        name : str | None
+            Optional name to assign to the output object returned by this method.
+
+            Default: None
+
         kwargs : Keyword Arguments
             The settings to use for this tool execution, specified as keyword arguments.
 

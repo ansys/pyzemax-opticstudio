@@ -71,7 +71,13 @@ class ClearSDIAParameterSolver(BaseParameterSolver[PlainQuantity[float]]):
         return super().solve(solve_type, **kwargs)
 
     def make_fixed(self) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Make the parameter fixed."""
+        """Make the parameter fixed.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of making the parameter fixed.
+        """
         return self.solve(ParameterSolveType.Fixed)
 
     def pickup_from(
@@ -79,19 +85,58 @@ class ClearSDIAParameterSolver(BaseParameterSolver[PlainQuantity[float]]):
         from_param: "NumericParameter",
         scale_factor: float = 1.0,
     ) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Pickup the clear semi-diameter parameter value from another numeric parameter."""
+        """Pickup the clear semi-diameter parameter value from another numeric parameter.
+
+        Parameters
+        ----------
+        from_param : :class:`.NumericParameter`
+            The numeric parameter to pickup the value from.
+
+        scale_factor : float
+            The scale factor to apply when picking up the value.
+
+            Default: 1.0
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of picking up the clear semi-diameter parameter value from the specified parameter.
+        """
         return self.solve("pickup", pickup_param=from_param, scale_factor=scale_factor)
 
     def apply_macro(self, macro_file: Path | str) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Apply a ZPL macro to the parameter."""
+        """Apply a ZPL macro to the parameter.
+
+        Parameters
+        ----------
+        macro_file : pathlib.Path | str
+            The path to the ZPL macro file to apply.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of applying the ZPL macro.
+        """
         return self.solve(ParameterSolveType.ZPLMacro, filename=macro_file)
 
     def automatic(self) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Automatically solve the clear semi-diameter parameter."""
+        """Automatically solve the clear semi-diameter parameter.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of automatically solving the clear semi-diameter parameter.
+        """
         return self.solve(ParameterSolveType.Automatic)
 
     def maximum(self) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Solve the clear semi-diameter parameter to the maximum auto value across all configurations."""
+        """Solve the clear semi-diameter parameter to the maximum auto value across all configurations.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of solving the clear semi-diameter parameter to the maximum auto value.
+        """
         return self.solve(ParameterSolveType.Maximum)
 
 
@@ -132,7 +177,13 @@ class MechanicalSDIAParameterSolver(BaseParameterSolver[PlainQuantity[float]]):
         return super().solve(solve_type, **kwargs)
 
     def make_fixed(self) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Make the parameter fixed."""
+        """Make the parameter fixed.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of making the parameter fixed.
+        """
         return self.solve(ParameterSolveType.Fixed)
 
     def pickup_from(
@@ -140,15 +191,48 @@ class MechanicalSDIAParameterSolver(BaseParameterSolver[PlainQuantity[float]]):
         from_param: "NumericParameter",
         scale_factor: float = 1.0,
     ) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Pickup the clear semi-diameter parameter value from another numeric parameter."""
+        """Pickup the mechanical semi-diameter parameter value from another numeric parameter.
+
+        Parameters
+        ----------
+        from_param : :class:`.NumericParameter`
+            The numeric parameter to pickup the value from.
+
+        scale_factor : float
+            The scale factor to apply when picking up the value.
+
+            Default: 1.0
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of picking up the mechanical semi-diameter parameter value from the specified parameter.
+        """
         return self.solve("pickup", pickup_param=from_param, scale_factor=scale_factor)
 
     def apply_macro(self, macro_file: Path | str) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Apply a ZPL macro to the parameter."""
+        """Apply a ZPL macro to the parameter.
+
+        Parameters
+        ----------
+        macro_file : pathlib.Path | str
+            The path to the ZPL macro file to apply.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of applying the ZPL macro.
+        """
         return self.solve(ParameterSolveType.ZPLMacro, filename=macro_file)
 
     def automatic(self) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Automatically solve the clear semi-diameter parameter."""
+        """Automatically solve the mechanical semi-diameter parameter.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of automatically solving the mechanical semi-diameter parameter.
+        """
         return self.solve(ParameterSolveType.Automatic)
 
 
@@ -186,7 +270,13 @@ class ChipZoneParameterSolver(BaseParameterSolver[PlainQuantity[float]]):
         return super().solve(solve_type, **kwargs)
 
     def make_fixed(self) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Make the parameter fixed."""
+        """Make the parameter fixed.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of making the parameter fixed.
+        """
         return self.solve(ParameterSolveType.Fixed)
 
     def pickup_from(
@@ -194,9 +284,36 @@ class ChipZoneParameterSolver(BaseParameterSolver[PlainQuantity[float]]):
         from_param: "NumericParameter",
         scale_factor: float = 1.0,
     ) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Pickup the clear semi-diameter parameter value from another numeric parameter."""
+        """Pickup the chip zone semi-diameter parameter value from another numeric parameter.
+
+        Parameters
+        ----------
+        from_param : :class:`.NumericParameter`
+            The numeric parameter to pickup the value from.
+
+        scale_factor : float
+            The scale factor to apply when picking up the value.
+
+            Default: 1.0
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of picking up the chip zone semi-diameter parameter value from the specified parameter.
+        """
         return self.solve("pickup", pickup_param=from_param, scale_factor=scale_factor)
 
     def apply_macro(self, macro_file: Path | str) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Apply a ZPL macro to the parameter."""
+        """Apply a ZPL macro to the parameter.
+
+        Parameters
+        ----------
+        macro_file : pathlib.Path | str
+            The path to the ZPL macro file to apply.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of applying the ZPL macro.
+        """
         return self.solve(ParameterSolveType.ZPLMacro, filename=macro_file)

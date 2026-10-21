@@ -62,7 +62,7 @@ class LicenseType(Enum):
         )
 
     def is_sufficient_for(self, license: "LicenseType") -> bool:
-        """Check whether this license type is supported by `license`.
+        """Check whether this license type is supported by ``license``.
 
         Parameters
         ----------
@@ -72,7 +72,7 @@ class LicenseType(Enum):
         Returns
         -------
         flag : bool
-            Flag indicating whether this license matches or exceeds required `license` level.
+            Flag indicating whether this license matches or exceeds required ``license`` level.
         """
         rank = self.rank
         try:

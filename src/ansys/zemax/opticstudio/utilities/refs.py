@@ -30,7 +30,8 @@ def _describe_obj(obj: Any) -> str:
 def _get_owning_opsys_base(obj: Any):
     from ..opsys import OpticalSystem
 
-    if opsys := getattr(obj, "opsys", None):
+    opsys = getattr(obj, "opsys", None)
+    if opsys is not None:
         if not isinstance(opsys, OpticalSystem):
             raise RuntimeError(
                 "Found an 'opsys' attribute on " f"{_describe_obj(obj)} but this is not an OpticalSystem"
@@ -38,18 +39,19 @@ def _get_owning_opsys_base(obj: Any):
 
         return opsys
 
-    if owner := getattr(obj, "owner", None):
+    owner = getattr(obj, "owner", None)
+    if owner is not None:
         return _get_owning_opsys_base(owner)
 
     return None
 
 
-def get_owning_opsys(obj: Any):
-    """Get the :class:`.OpticalSystem` which ultimately owns `obj`, recursively.
+def get_owning_opsys(obj: Any) -> Union["SeqSystem", "NscSystem"]:
+    """Get the :class:`.OpticalSystem` which ultimately owns ``obj``, recursively.
 
-    This will recursively process the ``owner`` attribute of `obj` until an attribute
+    This recursively processes the ``owner`` attribute of ``obj`` until an attribute
     ``opsys`` (which must be of type :class:`.OpticalSystem`) is found. If there are
-    no more owners and an ``opsys` attribute hasn't been found, an ``AttributeError``
+    no more owners and an ``opsys`` attribute hasn't been found, an ``AttributeError``
     is raised.
 
     Parameters
@@ -59,8 +61,8 @@ def get_owning_opsys(obj: Any):
 
     Returns
     -------
-    opsys : :class:`.OpticalSystem`
-        The owning optical system of `obj`.
+    opsys : :class:`.SeqSystem` | :class:`.NscSystem`
+        The owning optical system of ``obj``.
     """
     from ..opsys import NscSystem, SeqSystem
 
@@ -73,12 +75,25 @@ def get_owning_opsys(obj: Any):
 
 
 def resolve_opsys(opsys: Optional[Union[str, "SeqSystem", "NscSystem"]] = None) -> Union["SeqSystem", "NscSystem"]:
-    """Resolve an optical system from a string name or return the provided optical system."""
+    """Resolve an optical system from a string name or return the provided optical system.
+
+    Parameters
+    ----------
+    opsys : str | :class:`.SeqSystem` | :class:`.NscSystem`
+        The optical system to resolve. If a string is provided, it is interpreted as the name of the optical system.
+
+        Default: None, which retrieves the primary system.
+
+    Returns
+    -------
+    opsys : :class:`.SeqSystem` | :class:`.NscSystem`
+        The resolved optical system.
+    """
     from ..launcher import get_zos
     from ..opsys import OpticalSystem
 
     zos = get_zos()
-    if opsys:  # Use a specified optical system
+    if opsys is not None:  # Use a specified optical system
         if isinstance(opsys, str):
             opsys_name = opsys
             opsys = zos.get_system(opsys_name)

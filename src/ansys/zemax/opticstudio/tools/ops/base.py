@@ -19,7 +19,7 @@
 import importlib
 import logging
 from pathlib import Path
-from typing import Generic, Literal, cast, overload
+from typing import TYPE_CHECKING, Generic, Literal, cast, overload
 import weakref
 
 from ..._typing import TypeVar
@@ -30,16 +30,26 @@ from ...opsys import NscSystem, SeqSystem
 from ...surfaces import Surface
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from ...utilities.net import raise_if_owner_destroyed
-from ..export_to_cad import ExportToCADOutput, ExportToCADTool
-from ..export_to_speos_whitebox import ExportToSpeosWhiteboxOutput, ExportToSpeosWhiteboxTool
+from ..export_to_cad import ExportToCADTool
+from ..export_to_speos_whitebox import ExportToSpeosWhiteboxTool
 from ..file_manager import FileManager, ProjectToFileConverter
-from ..optimize.global_search import _TY_FILTERING_LEVEL, GlobalSearchOptimizationOutput, GlobalSearchOptimizationTool
-from ..optimize.hammer import HammerOptimizationOutput, HammerOptimizationTool
-from ..optimize.local import _TY_OPT_ALG_TYPE, LocalOptimizationOutput, LocalOptimizationTool
-from ..shaded_model_visualization_export import ShadedModelVisualizationExportOutput, ShadedModelVisualizationExportTool
+from ..optimize.global_search import _TY_FILTERING_LEVEL, GlobalSearchOptimizationTool
+from ..optimize.hammer import HammerOptimizationTool
+from ..optimize.local import _TY_OPT_ALG_TYPE, LocalOptimizationTool
+from ..shaded_model_visualization_export import ShadedModelVisualizationExportTool
 from ..tool import Tool
 from ..zar import CreateZARTool, RestoreZARTool
 from ..zprj import CreateZPRJTool, RestoreZPRJTool
+
+if TYPE_CHECKING:
+    from ...results.outputs.tools.export_to_cad import ExportToCADOutput
+    from ...results.outputs.tools.export_to_speos_whitebox import ExportToSpeosWhiteboxOutput
+    from ...results.outputs.tools.file_manager import ConvertProjectToFileOutput, FileManagerOutput
+    from ...results.outputs.tools.optimize.global_search import GlobalSearchOptimizationOutput
+    from ...results.outputs.tools.optimize.local import HammerOptimizationOutput, LocalOptimizationOutput
+    from ...results.outputs.tools.shaded_model_visualization_export import ShadedModelVisualizationExportOutput
+    from ...results.outputs.tools.zar import CreateArchiveOutput, RestoreArchiveOutput
+    from ...results.outputs.tools.zprj import CreateProjectArchiveOutput, RestoreProjectArchiveOutput
 
 logger = logging.getLogger(__name__)
 
@@ -84,14 +94,14 @@ class Tools:
 
         Use :meth:`.Tool.close` to close the returned tool object once you
         are finished with it. Alternatively, and the recommended way, call this method
-        using a context manager (i.e. the ``with`` statement), which will ensure that the tool is
+        using a context manager (i.e. the ``with`` statement), which ensures that the tool is
         properly closed after use, even if exceptions are raised while using the tool.
 
         .. note::
 
             This is a generic, catch-all method for opening any tool type; returning
             a base :class:`.Tool` instance. If a specific method exists for the tool
-            type you need, then you may prefer to use that as you will then get a more
+            type you need, then you should use that as it provides a more
             tailored API for that tool. For example, to open a NSC Ray Trace tool you
             should use :meth:`.NscTools.open_nsc_ray_trace` instead of calling this
             method with the corresponding type specified.
@@ -102,11 +112,10 @@ class Tools:
             The type of tool to open.
 
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -141,8 +150,8 @@ class Tools:
         .. note::
 
             This is a generic, catch-all method for running any tool type. If a specific method
-            exists for the tool type you need, then you may prefer to use that as you will then
-            get a more tailored API for that tool. For example, to run a NSC Ray Trace tool you
+            exists for the tool type you need, then you should use that as it provides a more
+            tailored API for that tool. For example, to run a NSC Ray Trace tool you
             should call :meth:`.NscTools.run_nsc_ray_trace` instead of calling this method with
             the corresponding type specified.
 
@@ -152,11 +161,10 @@ class Tools:
             The type of tool to open.
 
         opsys : :class:`.SeqSystem` | :class:`.NscSystem`
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         kwargs : Keyword Arguments
             Settings to pass to the tool before execution.
@@ -171,11 +179,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -195,8 +202,8 @@ class Tools:
         file_type: Literal["step", "iges", "sat", "stl"] = "step",
         configuration_mode: Literal["current", "single", "all-by-file", "all-by-layer", "all-at-once"] = "current",
         configuration: int | None = None,
-        first_comp: Surface | NscObject | int | str | Literal["auto"] = "auto",
-        last_comp: Surface | NscObject | int | str | Literal["auto"] = "auto",
+        first_comp: Surface | NscObject | str | int | Literal["auto"] = "auto",
+        last_comp: Surface | NscObject | str | int | Literal["auto"] = "auto",
         wavelength: int | Literal["all"] = "all",
         field: int | Literal["all"] = "all",
         num_rays: int = 32,
@@ -229,8 +236,180 @@ class Tools:
         export_ray_footprint: bool = False,
         ray_footprint_layer: int = 0,
         export_chief_ray: bool = False,
-    ) -> ExportToCADOutput:
-        """Execute a new Export CAD tool with the specified settings."""
+    ) -> "ExportToCADOutput":
+        """Execute a new Export CAD tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
+
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar of the tool progress.
+
+            Default: False
+
+        output_file : pathlib.Path | str
+            The path of the exported CAD file. If set to ``"default"``, the output file is based on the
+            current system file path. If no file extension is specified, the extension is determined from
+            ``file_type``.
+
+            Default: "default"
+
+        file_type : {'step', 'iges', 'sat', 'stl'}
+            The output CAD file type.
+
+            Default: "step"
+
+        configuration_mode : {'current', 'single', 'all-by-file', 'all-by-layer', 'all-at-once'}
+            The configuration export mode. If ``configuration_mode`` is ``'single'``, ``configuration`` must also be
+            specified. If ``configuration`` is specified without ``configuration_mode``, single-configuration mode is
+            used.
+
+            Default: "current"
+
+        configuration : int
+            The configuration number to export when using single-configuration mode.
+
+            Default: None
+
+        first_comp : :class:`.Surface` | :class:`.NscObject` | str | int | {'auto'}
+            The first component to export. For sequential systems this corresponds to the first surface. For
+            non-sequential systems this corresponds to the first object.
+
+            Default: "auto"
+
+        last_comp : :class:`.Surface` | :class:`.NscObject` | str | int | {'auto'}
+            The last component to export. For sequential systems this corresponds to the last surface. For
+            non-sequential systems this corresponds to the last object.
+
+            Default: "auto"
+
+        wavelength : int | {'all'}
+            The wavelength to export.
+
+            Default: "all"
+
+        field : int | {'all'}
+            The field to export.
+
+            Default: "all"
+
+        num_rays : int
+            The number of rays to export.
+
+            Default: 32
+
+        ray_pattern : {'xy-fan', 'x-fan', 'y-fan', 'ring', 'list', 'random', 'grid', 'solid-ring', 'solid-beam'}
+            The ray pattern to export.
+
+            Default: "xy-fan"
+
+        ray_layer : int
+            Layer of the output file to place rays.
+
+            Default: 1
+
+        lens_layer : int
+            Layer of the output file to place lenses.
+
+            Default: 0
+
+        delete_vignetted : bool
+            Whether to delete vignetted rays.
+
+            Default: True
+
+        surfaces_as_solids : bool
+            Whether to export sequential surfaces as solids.
+
+            Default: True
+
+        export_dummy_surfaces : bool
+            Whether to export dummy surfaces.
+
+            Default: False
+
+        dummy_thickness : :class:`pint.Quantity` | float | int | str
+            The thickness of dummy surfaces to export. If a value is specified without units, it is assumed to be in
+            the :attr:`.OpticalSystem.lens_units` of the system associated with this tool instance.
+
+            Default: 1.0
+
+        spline_segments : int
+            The number of segments to use when exporting spline entities.
+
+            Default: 32
+
+        tolerance : :class:`pint.Quantity` | float | int | str
+            The approximate accuracy of the exported objects in lens units. If a value is specified without units, it
+            is assumed to be in the :attr:`.OpticalSystem.lens_units` of the system associated with this tool instance.
+
+            Default: 1e-4
+
+        angular_tolerance : {'low', 'medium', 'high', 'presentation'}
+            The approximate angular accuracy of the exported objects.
+
+            Default: "medium"
+
+        split_nsc_rays : bool
+            Whether to split non-sequential rays.
+
+            Default: False
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential rays.
+
+            Default: False
+
+        use_polarization : bool
+            Whether to use polarization.
+
+            Default: False
+
+        ray_filter : str
+            The non-sequential ray filter to apply.
+
+            Default: ""
+
+        auto_name_faces : bool
+            Whether to automatically name faces.
+
+            Default: False
+
+        file_version : str
+            The file version to use for the exported CAD file.
+
+            Default: "current"
+
+        export_ray_footprint : bool
+            Whether to export the ray footprint.
+
+            Default: False
+
+        ray_footprint_layer : int
+            The layer of the output file to place the ray footprint.
+
+            Default: 0
+
+        export_chief_ray : bool
+            Whether to export the chief ray.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.ExportToCADOutput`
+            The output object containing information about the exported CAD file.
+        """
         with cls.open_export_to_cad(opsys) as tool:
             return tool.run(
                 name=name,
@@ -272,11 +451,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -293,8 +471,38 @@ class Tools:
         *,
         show_progress: bool = False,
         output_file: Path | str = "default",
-    ) -> ExportToSpeosWhiteboxOutput:
-        """Execute a new Export to Speos Whitebox tool with the specified settings."""
+    ) -> "ExportToSpeosWhiteboxOutput":
+        """Execute a new Export to Speos Whitebox tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
+
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        output_file : pathlib.Path | str
+            Output file path for the exported Whitebox model. If set to ``"default"``, the output file is set to
+            the current system file path with a ``.ODX`` extension.
+
+            Default: "default"
+
+        Returns
+        -------
+        out : :class:`.ExportToSpeosWhiteboxOutput`
+            Output object containing execution metadata and file helpers.
+        """
         with cls.open_export_to_speos_whitebox(opsys) as tool:
             return tool.run(
                 name=name,
@@ -303,17 +511,16 @@ class Tools:
             )
 
     @staticmethod
-    def open_file_manager(opsys: T_SystemType | str | None = None):
+    def open_file_manager(opsys: T_SystemType | str | None = None) -> FileManager:
         """Open a new File Manager tool.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -330,30 +537,29 @@ class Tools:
         *,
         show_progress: bool = False,
         all_to: Literal["project", "root"] = "project",
-    ):
+    ) -> "FileManagerOutput":
         """Execute a new File Manager tool with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str | None
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        name : str, optional
+        name : str
             Name for the output.
 
             Default: None
 
         show_progress : bool
-            Whether to display a progress bar of the progress.
+            Whether to display a progress bar of the tool progress.
 
             Default: False
 
         all_to : {'project', 'root'}
-            Whether to set all files to the project or root source.
+            Whether to set all files to the project or root source before execution.
 
             Default: "project"
 
@@ -370,17 +576,16 @@ class Tools:
             )
 
     @staticmethod
-    def open_project_to_file_converter(opsys: T_SystemType | str | None = None):
+    def open_project_to_file_converter(opsys: T_SystemType | str | None = None) -> ProjectToFileConverter:
         """Open a new Project to File Converter tool.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -398,42 +603,41 @@ class Tools:
         show_progress: bool = False,
         output_folder: str | Path | None = None,
         overwrite: Literal["all", "none"] = "none",
-    ):
+    ) -> "ConvertProjectToFileOutput":
         """Execute a new Project to File Converter tool with the specified settings.
 
         Parameters
         ----------
-        opsys : T_SystemType | str | None, optional
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        name : str | None, optional
+        name : str | None
             Name for the output.
 
             Default: None
 
-        show_progress : bool, optional
+        show_progress : bool
             Whether to display a progress bar of the progress.
 
             Default: False
 
-        output_folder : str | Path | None, optional
+        output_folder : str | pathlib.Path | None
             The folder to save the output files.
 
             Default: None
 
-        overwrite : Literal["all", "none"] | None, optional
-            Whether to overwrite existing files.
+        overwrite : {'all', 'none'}
+            Whether to overwrite existing files during conversion.
 
             Default: "none"
 
         Returns
         -------
         out : :class:`.ConvertProjectToFileOutput`
-            The output object containing information about the conversion.
+            The output object containing information about the conversion operation.
         """
         with cls.open_project_to_file_converter(opsys) as tool:
             return tool.run(
@@ -444,17 +648,16 @@ class Tools:
             )
 
     @staticmethod
-    def open_zar_creator(opsys: T_SystemType | str | None = None):
+    def open_zar_creator(opsys: T_SystemType | str | None = None) -> CreateZARTool:
         """Open a new Zemax Archive Creator tool.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -473,42 +676,46 @@ class Tools:
         zar_file: str | Path | None = None,
         use_data_compression: bool = True,
         overwrite: bool = False,
-    ):
+    ) -> "CreateArchiveOutput":
         """Execute a new Zemax Archive Creator tool with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str | None
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
 
         show_progress : bool
-            Whether to display a progress bar of the progress.
+            Whether to display a progress bar of the tool progress.
 
             Default: False
 
-        zar_file : str | Path, optional
+        zar_file : str | pathlib.Path
             Path to the Zemax Archive file to create.
 
             Default: None
 
-        use_data_compression : bool, optional
+        use_data_compression : bool
             Whether to use data compression in the Zemax Archive file.
 
             Default: True
 
-        overwrite : bool, optional
+        overwrite : bool
             Whether to overwrite the existing Zemax Archive file.
 
             Default: False
 
         Returns
         -------
-        out : :class:`.CreateArchiveOutput`
-            The output object containing information about the creation.
+        :class:`.CreateArchiveOutput`
+            The output associated with the Create Zemax Archive execution.
         """
         with cls.open_zar_creator(opsys) as tool:
             return tool.run(
@@ -520,8 +727,16 @@ class Tools:
             )
 
     @staticmethod
-    def open_zar_restorer(opsys: T_SystemType | str | None = None):
+    def open_zar_restorer(opsys: T_SystemType | str | None = None) -> RestoreZARTool:
         """Open a new Zemax Archive Restorer tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
+
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -541,40 +756,39 @@ class Tools:
         output_folder: str | Path | None = None,
         to_project_directory: bool | None = False,
         overwrite_all: bool = False,
-    ):
+    ) -> "RestoreArchiveOutput":
         """Execute a new Zemax Archive Restorer tool with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        name : str, optional
+        name : str
             Name for the output.
 
             Default: None
 
         show_progress : bool
-            Whether to display a progress bar of the restore progress.
+            Whether to display a progress bar of the tool progress.
 
             Default: False
 
-        zar_file : str | Path, optional
-            Path to the Zemax Archive file to restore from.
+        zar_file : str | pathlib.Path
+            The Zemax Archive file to restore from.
 
             Default: None
 
-        output_folder : str | Path, optional
-            The output folder to restore files to.
+        output_folder : str | pathlib.Path
+            The output folder for restored files.
 
             Default: None
 
-        to_project_directory : bool, optional
-            Whether to extract all files to the project directory.
+        to_project_directory : bool
+            Whether to restore files to the project directory.
 
             Default: False
 
@@ -585,8 +799,8 @@ class Tools:
 
         Returns
         -------
-        out : :class:`.RestoreArchiveOutput`
-            The output object containing information about the restoration.
+        :class:`.RestoreArchiveOutput`
+            The output associated with the Restore Zemax Archive execution.
         """
         with cls.open_zar_restorer(opsys) as tool:
             return tool.run(
@@ -599,8 +813,16 @@ class Tools:
             )
 
     @staticmethod
-    def open_create_zprj_tool(opsys: T_SystemType | str | None = None):
+    def open_create_zprj_tool(opsys: T_SystemType | str | None = None) -> CreateZPRJTool:
         """Open a new Create ZPRJ tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
+
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -619,47 +841,46 @@ class Tools:
         zprj_file: str | Path | None = None,
         use_data_compression: bool = True,
         overwrite: bool = False,
-    ):
+    ) -> "CreateProjectArchiveOutput":
         """Execute a new Create ZPRJ tool with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        name : str, optional
+        name : str
             Name for the output.
 
             Default: None
 
         show_progress : bool
-            Whether to display a progress bar of the progress.
+            Whether to display a progress bar of the tool progress.
 
             Default: False
 
-        zprj_file : str | Path, optional
+        zprj_file : str | pathlib.Path
             Path to the Zemax Project Archive file to create.
 
             Default: None
 
-        use_data_compression : bool, optional
+        use_data_compression : bool
             Whether to use data compression in the Zemax Project Archive file.
 
             Default: True
 
-        overwrite : bool, optional
+        overwrite : bool
             Whether to overwrite the existing Zemax Project Archive file.
 
             Default: False
 
         Returns
         -------
-        out : :class:`.CreateProjectArchiveOutput`
-            The output object containing information about the creation.
+        :class:`.CreateProjectArchiveOutput`
+            The output associated with the Create Zemax Project Archive execution.
         """
         with cls.open_create_zprj_tool(opsys) as tool:
             return tool.run(
@@ -671,13 +892,16 @@ class Tools:
             )
 
     @staticmethod
-    def open_restore_zprj_tool(opsys: T_SystemType | str | None = None):
+    def open_restore_zprj_tool(opsys: T_SystemType | str | None = None) -> RestoreZPRJTool:
         """Open a new Restore ZPRJ tool.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
+
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -696,33 +920,38 @@ class Tools:
         zprj_file: str | Path | None = None,
         output_folder: str | Path | None = None,
         overwrite: Literal["all", "none"] = "none",
-    ):
+    ) -> "RestoreProjectArchiveOutput":
         """Execute a new Restore ZPRJ tool with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-        name : str, optional
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+        name : str
             Name for the output.
 
+            Default: None
+
         show_progress : bool
-            Whether to display a progress bar of the progress.
+            Whether to display a progress bar of the tool progress.
 
             Default: False
 
-        zprj_file : str | Path, optional
-            Path to the Zemax Project Archive file to restore from.
+        zprj_file : str | pathlib.Path
+            The Zemax Project Archive file path.
 
             Default: None
 
-        output_folder : str | Path, optional
-            The output folder where the files will be restored.
+        output_folder : str | pathlib.Path
+            The output folder where the files are restored.
 
             Default: None
 
-        overwrite : ``'all'`` | ``'none'``, optional
+        overwrite : {'all', 'none'}
             Whether to overwrite existing files during extraction.
 
             Default: "none"
@@ -730,7 +959,7 @@ class Tools:
         Returns
         -------
         out : :class:`.RestoreProjectArchiveOutput`
-            The output object containing information about the restoration.
+            The output object containing information about the extraction operation.
         """
         with cls.open_restore_zprj_tool(opsys) as tool:
             return tool.run(
@@ -750,11 +979,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -770,20 +998,25 @@ class Tools:
         name: str | None = None,
         *,
         show_progress: bool = False,
-        start_surface: int | str | Literal["all"] | None = None,
-        end_surface: int | str | Literal["all"] | None = None,
-        object_number: int | str | Literal["all"] | None = None,
-    ) -> ShadedModelVisualizationExportOutput:
+        start_surface: Surface | str | int | Literal["all"] = "all",
+        end_surface: Surface | str | int | Literal["all"] = "all",
+        object_number: int | str | Literal["all"] = "all",
+    ) -> "ShadedModelVisualizationExportOutput":
         """Execute a new shaded model visualization export tool with the specified settings.
+
+        .. hint::
+
+            You should typically use the :meth:`.SeqSystem.draw` and :meth:`.NscSystem.draw` methods for visualizing
+            the optical system, instead of calling this tool directly. See :ref:`visualizing_optical_systems` for
+            more information and examples.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str | None
             Optional name to assign to the output object.
@@ -795,20 +1028,35 @@ class Tools:
 
             Default: False
 
-        start_surface : int | str | "all" | None
-            First surface to include in the triangle output. Use ``"all"`` for sentinel ``-1``.
+        start_surface : :class:`.Surface` | str | int | {"all"}
+            The first surface of the lens group to be included in the shaded model visualization export.
 
-            Default: None
+            This can be given as:
 
-        end_surface : int | str | "all" | None
-            Last surface to include in the triangle output. Use ``"all"`` for sentinel ``-1``.
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
+                - the string "all" to indicate all surfaces should be used
 
-            Default: None
+            Default: "all", such that all surfaces are included by default.
 
-        object_number : int | str | "all" | None
-            NSC object index to include in the triangle output. Use ``"all"`` for sentinel ``-1``.
+        end_surface : :class:`.Surface` | str | int | {"all"}
+            The last surface of the lens group to be included in the shaded model visualization export.
 
-            Default: None
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
+                - the string "all" to indicate all surfaces should be used
+
+            Default: "all", such that all surfaces are included by default.
+
+        object_number : int | str | {"all"}
+            The object index to include in the output triangles. Use the string "all" to indicate all
+            objects should be used.
+
+            Default: "all", such that all objects are included by default.
 
         Returns
         -------
@@ -831,11 +1079,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -856,7 +1103,7 @@ class Tools:
         algorithm: _TY_OPT_ALG_TYPE = ...,
         cycles: Literal["auto", "1", "5", "10", "50"] | int = "auto",
         num_cores: int | Literal["auto"] = ...,
-    ) -> LocalOptimizationOutput: ...
+    ) -> "LocalOptimizationOutput": ...
     @overload  # noqa: E301
     @classmethod
     def run_local_optimization(
@@ -868,7 +1115,7 @@ class Tools:
         algorithm: _TY_OPT_ALG_TYPE = ...,
         duration: ConvertableToRealScalarQuantityTy = ...,
         num_cores: int | Literal["auto"] = ...,
-    ) -> LocalOptimizationOutput: ...
+    ) -> "LocalOptimizationOutput": ...
     # fmt: on
 
     @classmethod
@@ -881,17 +1128,21 @@ class Tools:
         algorithm: _TY_OPT_ALG_TYPE = "damped least squares",
         num_cores: int | Literal["auto"] = "auto",
         **kwargs,
-    ) -> LocalOptimizationOutput:
+    ) -> "LocalOptimizationOutput":
         """Execute a new Local Optimization tool with the specified settings.
+
+        .. hint::
+
+            It is recommended to use the :meth:`.OpticalSystem.optimize` method instead of calling
+            this tool method directly.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str | None
             Optional name to assign to the output object.
@@ -903,7 +1154,7 @@ class Tools:
 
             Default: False
 
-        algorithm : {"damped least squares", "orthogonal descent"}
+        algorithm : {"damped least squares", "dls", "orthogonal descent", "od"}
             The optimization algorithm to use.
 
             Default: "damped least squares"
@@ -913,16 +1164,19 @@ class Tools:
 
             Default: "auto"
 
-        duration : ConvertableToRealScalarQuantityTy
+        duration : :class:`pint.Quantity` | float | int | str
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time. Only one of ``cycles`` or ``duration`` may be specified; if both
-            are given, then ``cycles`` will be ignored.
+            are given, then ``cycles`` is ignored.
+
+            If a value is specified without units, it is assumed to be in seconds.
 
             Default: None
 
         num_cores : int | "auto"
-            The number of CPU cores to use for the optimization. If "auto", then the tool
-            will automatically determine the optimal number of cores to use.
+            The number of CPU cores to use for optimization.
+
+            Default: "auto"
 
         Returns
         -------
@@ -946,11 +1200,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -969,17 +1222,21 @@ class Tools:
         algorithm: _TY_OPT_ALG_TYPE = "damped least squares",
         num_cores: int | Literal["auto"] = "auto",
         duration: ConvertableToRealScalarQuantityTy = "10 s",
-    ) -> HammerOptimizationOutput:
+    ) -> "HammerOptimizationOutput":
         """Execute a new Hammer Optimization tool with the specified settings.
+
+        .. hint::
+
+            It is recommended to use the :meth:`.OpticalSystem.hammer` method instead of calling
+            this tool method directly.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str | None
             Optional name to assign to the output object.
@@ -991,18 +1248,21 @@ class Tools:
 
             Default: False
 
-        algorithm : {"damped least squares", "orthogonal descent"}
+        algorithm : {"damped least squares", "dls", "orthogonal descent", "od"}
             The optimization algorithm to use.
 
             Default: "damped least squares"
 
         num_cores : int | "auto"
-            The number of CPU cores to use for the optimization. If "auto", then the tool
-            will automatically determine the optimal number of cores to use.
+            The number of CPU cores to use for optimization.
 
-        duration : ConvertableToRealScalarQuantityTy
+            Default: "auto"
+
+        duration : :class:`pint.Quantity` | float | int | str
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time.
+
+            If a value is specified without units, it is assumed to be in seconds.
 
             Default: "10 s"
 
@@ -1023,11 +1283,10 @@ class Tools:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1050,17 +1309,21 @@ class Tools:
         output_path: Path | str = "default",
         duration: ConvertableToRealScalarQuantityTy = "1 min",
         load_best_design: bool = True,
-    ) -> GlobalSearchOptimizationOutput:
+    ) -> "GlobalSearchOptimizationOutput":
         """Execute a new Global Search Optimization tool with the specified settings.
+
+        .. hint::
+
+            It is recommended to use the :meth:`.OpticalSystem.global_search` method instead of calling
+            this tool method directly.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the tool on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str | None
             Optional name to assign to the output object.
@@ -1070,16 +1333,17 @@ class Tools:
         show_progress : bool
             Whether to display a progress bar during execution.
 
-            Default: False
+            Default: True
 
-        algorithm : {"damped least squares", "orthogonal descent"}
+        algorithm : {"damped least squares", "dls", "orthogonal descent", "od"}
             The optimization algorithm to use.
 
             Default: "damped least squares"
 
         num_cores : int | "auto"
-            The number of CPU cores to use for the optimization. If "auto", then the tool
-            will automatically determine the optimal number of cores to use.
+            The number of CPU cores to use for optimization.
+
+            Default: "auto"
 
         num_designs : int
             The number of designs to generate during the global search optimization.
@@ -1091,14 +1355,16 @@ class Tools:
 
             Default: "medium"
 
-        output_path : Path | str
+        output_path : pathlib.Path | str
             The folder to save the generated designs to.
 
-            Default: "default", such that the designs will be saved to the same folder as the lens file.
+            Default: "default", such that the designs are saved to the same folder as the lens file.
 
-        duration : ConvertableToRealScalarQuantityTy
+        duration : :class:`pint.Quantity` | float | int | str
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time.
+
+            If a value is specified without units, it is assumed to be in seconds.
 
             Default: "1 min"
 
@@ -1150,7 +1416,7 @@ class SystemTools(Generic[T_SystemType]):
     """An interface through which to open and run tools on a specific optical system."""
 
     def __init__(self, opsys: T_SystemType):
-        """Construct an interface instance for a specific optical system."""
+        """Initialize an interface instance for a specific optical system."""
         self.__opsys = weakref.ref(opsys)
 
     @property
@@ -1164,14 +1430,14 @@ class SystemTools(Generic[T_SystemType]):
 
         Use :meth:`.Tool.close` to close the returned tool object once you
         are finished with it. Alternatively, and the recommended way, call this method
-        using a context manager (i.e. the ``with`` statement), which will ensure that the tool is
+        using a context manager (i.e. the ``with`` statement), which ensures that the tool is
         properly closed after use, even if exceptions are raised while using the tool.
 
         .. note::
 
             This is a generic, catch-all method for opening any tool type; returning
             a base :class:`.Tool` instance. If a specific method exists for the tool
-            type you need, then you may prefer to use that as you will then get a more
+            type you need, then you should use that as it provides a more
             tailored API for that tool. For example, to open a NSC Ray Trace tool you
             should use :meth:`.NscSystemTools.open_nsc_ray_trace` instead of calling this
             method with the corresponding type specified.
@@ -1194,8 +1460,8 @@ class SystemTools(Generic[T_SystemType]):
         .. note::
 
             This is a generic, catch-all method for running any tool type. If a specific method
-            exists for the tool type you need, then you may prefer to use that as you will then
-            get a more tailored API for that tool. For example, to run a NSC Ray Trace tool you
+            exists for the tool type you need, then you should use that as it provides a more
+            tailored API for that tool. For example, to run a NSC Ray Trace tool you
             should call :meth:`.NscSystemTools.run_nsc_ray_trace` instead of calling this method
             with the corresponding type specified.
 
@@ -1222,8 +1488,8 @@ class SystemTools(Generic[T_SystemType]):
         file_type: Literal["step", "iges", "sat", "stl"] = "step",
         configuration_mode: Literal["current", "single", "all-by-file", "all-by-layer", "all-at-once"] = "current",
         configuration: int | None = None,
-        first_comp: Surface | NscObject | int | str | Literal["auto"] = "auto",
-        last_comp: Surface | NscObject | int | str | Literal["auto"] = "auto",
+        first_comp: Surface | NscObject | str | int | Literal["auto"] = "auto",
+        last_comp: Surface | NscObject | str | int | Literal["auto"] = "auto",
         wavelength: int | Literal["all"] = "all",
         field: int | Literal["all"] = "all",
         num_rays: int = 32,
@@ -1256,8 +1522,174 @@ class SystemTools(Generic[T_SystemType]):
         export_ray_footprint: bool = False,
         ray_footprint_layer: int = 0,
         export_chief_ray: bool = False,
-    ) -> ExportToCADOutput:
-        """Execute the Export CAD tool with the specified settings."""
+    ) -> "ExportToCADOutput":
+        """Execute the Export CAD tool with the specified settings.
+
+        Parameters
+        ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        output_file : pathlib.Path | str
+            The path of the exported CAD file. If set to ``"default"``, the output file is based on the
+            current system file path. If no file extension is specified, the extension is determined from
+            ``file_type``.
+
+            Default: "default"
+
+        file_type : {'step', 'iges', 'sat', 'stl'}
+            The output CAD file type.
+
+            Default: "step"
+
+        configuration_mode : {'current', 'single', 'all-by-file', 'all-by-layer', 'all-at-once'}
+            The configuration export mode. If ``configuration_mode`` is ``'single'``, ``configuration`` must also be
+            specified. If ``configuration`` is specified without ``configuration_mode``, single-configuration mode is
+            used.
+
+            Default: "current"
+
+        configuration : int
+            The configuration number to export when using single-configuration mode.
+
+            Default: None
+
+        first_comp : :class:`.Surface` | :class:`.NscObject` | str | int | {'auto'}
+            The first component to export. For sequential systems this corresponds to the first surface. For
+            non-sequential systems this corresponds to the first object.
+
+            Default: "auto"
+
+        last_comp : :class:`.Surface` | :class:`.NscObject` | str | int | {'auto'}
+            The last component to export. For sequential systems this corresponds to the last surface. For
+            non-sequential systems this corresponds to the last object.
+
+            Default: "auto"
+
+        wavelength : int | {'all'}
+            The wavelength to export.
+
+            Default: "all"
+
+        field : int | {'all'}
+            The field to export.
+
+            Default: "all"
+
+        num_rays : int
+            The number of rays to export.
+
+            Default: 32
+
+        ray_pattern : {'xy-fan', 'x-fan', 'y-fan', 'ring', 'list', 'random', 'grid', 'solid-ring', 'solid-beam'}
+            The ray pattern to export.
+
+            Default: "xy-fan"
+
+        ray_layer : int
+            Layer of the output file to place rays.
+
+            Default: 1
+
+        lens_layer : int
+            Layer of the output file to place lenses.
+
+            Default: 0
+
+        delete_vignetted : bool
+            Whether to delete vignetted rays.
+
+            Default: True
+
+        surfaces_as_solids : bool
+            Whether to export sequential surfaces as solids.
+
+            Default: True
+
+        export_dummy_surfaces : bool
+            Whether to export dummy surfaces.
+
+            Default: False
+
+        dummy_thickness : :class:`pint.Quantity` | float | int | str
+            The thickness of dummy surfaces to export. If a value is specified without units, it is assumed to be in
+            the :attr:`.OpticalSystem.lens_units` of the system associated with this tool instance.
+
+            Default: 1.0
+
+        spline_segments : int
+            The number of segments to use when exporting spline entities.
+
+            Default: 32
+
+        tolerance : :class:`pint.Quantity` | float | int | str
+            The approximate accuracy of the exported objects in lens units. If a value is specified without units, it
+            is assumed to be in the :attr:`.OpticalSystem.lens_units` of the system associated with this tool instance.
+
+            Default: 1e-4
+
+        angular_tolerance : {'low', 'medium', 'high', 'presentation'}
+            The approximate angular accuracy of the exported objects.
+
+            Default: "medium"
+
+        split_nsc_rays : bool
+            Whether to split non-sequential rays.
+
+            Default: False
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential rays.
+
+            Default: False
+
+        use_polarization : bool
+            Whether to use polarization.
+
+            Default: False
+
+        ray_filter : str
+            The non-sequential ray filter to apply.
+
+            Default: ""
+
+        auto_name_faces : bool
+            Whether to automatically name faces.
+
+            Default: False
+
+        file_version : str
+            The file version to use for the exported CAD file.
+
+            Default: "current"
+
+        export_ray_footprint : bool
+            Whether to export the ray footprint.
+
+            Default: False
+
+        ray_footprint_layer : int
+            The layer of the output file to place the ray footprint.
+
+            Default: 0
+
+        export_chief_ray : bool
+            Whether to export the chief ray.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.ExportToCADOutput`
+            The output object containing information about the exported CAD file.
+        """
         return Tools.run_export_to_cad(
             opsys=self.opsys,
             name=name,
@@ -1302,8 +1734,32 @@ class SystemTools(Generic[T_SystemType]):
         *,
         show_progress: bool = False,
         output_file: Path | str = "default",
-    ) -> ExportToSpeosWhiteboxOutput:
-        """Execute the Export to Speos Whitebox tool with the specified settings."""
+    ) -> "ExportToSpeosWhiteboxOutput":
+        """Execute the Export to Speos Whitebox tool with the specified settings.
+
+        Parameters
+        ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        output_file : pathlib.Path | str
+            Output file path for the exported Whitebox model. If set to ``"default"``, the output file is set to
+            the current system file path with a ``.ODX`` extension.
+
+            Default: "default"
+
+        Returns
+        -------
+        out : :class:`.ExportToSpeosWhiteboxOutput`
+            Output object containing execution metadata and file helpers.
+        """
         return Tools.run_export_to_speos_whitebox(
             opsys=self.opsys,
             name=name,
@@ -1311,7 +1767,7 @@ class SystemTools(Generic[T_SystemType]):
             output_file=output_file,
         )
 
-    def open_zar_creator(self):
+    def open_zar_creator(self) -> CreateZARTool:
         """Open a new Zemax Archive Creator tool.
 
         Returns
@@ -1329,35 +1785,40 @@ class SystemTools(Generic[T_SystemType]):
         zar_file: str | Path | None = None,
         use_data_compression: bool = True,
         overwrite: bool = False,
-    ):
+    ) -> "CreateArchiveOutput":
         """Execute a new Zemax Archive Creator tool with the specified settings.
 
         Parameters
         ----------
+        name : str
+            Name for the output.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar of the progress.
 
             Default: False
 
-        zar_file : str | Path, optional
+        zar_file : str | pathlib.Path
             Path to the Zemax Archive file to create.
 
             Default: None
 
-        use_data_compression : bool, optional
+        use_data_compression : bool
             Whether to use data compression in the Zemax Archive file.
 
             Default: True
 
-        overwrite : bool, optional
+        overwrite : bool
             Whether to overwrite the existing Zemax Archive file.
 
             Default: False
 
         Returns
         -------
-        out : :class:`.CreateArchiveOutput`
-            The output object containing information about the creation.
+        :class:`.CreateArchiveOutput`
+            The output associated with the Create Zemax Archive execution.
         """
         return Tools.run_zar_creator(
             opsys=self.opsys,
@@ -1368,7 +1829,7 @@ class SystemTools(Generic[T_SystemType]):
             overwrite=overwrite,
         )
 
-    def open_zar_restorer(self):
+    def open_zar_restorer(self) -> RestoreZARTool:
         """Open a new Zemax Archive Restorer tool.
 
         Returns
@@ -1387,33 +1848,33 @@ class SystemTools(Generic[T_SystemType]):
         output_folder: str | Path | None = None,
         to_project_directory: bool | None = False,
         overwrite_all: bool = False,
-    ):
+    ) -> "RestoreArchiveOutput":
         """Execute a new Zemax Archive Restorer tool with the specified settings.
 
         Parameters
         ----------
-        name : str, optional
+        name : str
             Name for the output.
 
             Default: None
 
         show_progress : bool
-            Whether to display a progress bar of the restore progress.
+            Whether to display a progress bar of the tool progress.
 
             Default: False
 
-        zar_file : str | Path, optional
-            Path to the Zemax Archive file to restore from.
+        zar_file : str | pathlib.Path
+            The Zemax Archive file to restore from.
 
             Default: None
 
-        output_folder : str | Path, optional
-            The output folder to restore files to.
+        output_folder : str | pathlib.Path
+            The output folder for restored files.
 
             Default: None
 
-        to_project_directory : bool, optional
-            Whether to extract all files to the project directory.
+        to_project_directory : bool
+            Whether to restore files to the project directory.
 
             Default: False
 
@@ -1424,8 +1885,8 @@ class SystemTools(Generic[T_SystemType]):
 
         Returns
         -------
-        out : :class:`.RestoreArchiveOutput`
-            The output object containing information about the restoration.
+        :class:`.RestoreArchiveOutput`
+            The output associated with the Restore Zemax Archive execution.
         """
         return Tools.run_zar_restorer(
             opsys=self.opsys,
@@ -1437,7 +1898,7 @@ class SystemTools(Generic[T_SystemType]):
             overwrite_all=overwrite_all,
         )
 
-    def open_file_manager(self):
+    def open_file_manager(self) -> FileManager:
         """Open a new File Manager tool.
 
         Returns
@@ -1449,12 +1910,12 @@ class SystemTools(Generic[T_SystemType]):
 
     def run_file_manager(
         self, name: str | None = None, *, show_progress: bool = False, all_to: Literal["project", "root"] = "project"
-    ):
+    ) -> "FileManagerOutput":
         """Execute a new File Manager tool with the specified settings.
 
         Parameters
         ----------
-        name : str, optional
+        name : str
             Name for the output.
 
             Default: None
@@ -1464,8 +1925,10 @@ class SystemTools(Generic[T_SystemType]):
 
             Default: False
 
-        all_to : {"project", "root"}, optional
-            Whether to set all files to the project root or the file manager root, by default "project"
+        all_to : {'project', 'root'}
+            Whether to set all files to the project or root source before execution.
+
+            Default: "project"
 
         Returns
         -------
@@ -1479,7 +1942,7 @@ class SystemTools(Generic[T_SystemType]):
             all_to=all_to,
         )
 
-    def open_project_to_file_converter(self):
+    def open_project_to_file_converter(self) -> ProjectToFileConverter:
         """Open a new Project to File Converter tool.
 
         Returns
@@ -1496,12 +1959,12 @@ class SystemTools(Generic[T_SystemType]):
         show_progress: bool = False,
         output_folder: str | Path | None = None,
         overwrite: Literal["all", "none"] = "none",
-    ):
+    ) -> "ConvertProjectToFileOutput":
         """Execute a new Project to File Converter tool with the specified settings.
 
         Parameters
         ----------
-        name : str, optional
+        name : str
             Name for the output.
 
             Default: None
@@ -1511,12 +1974,12 @@ class SystemTools(Generic[T_SystemType]):
 
             Default: False
 
-        output_folder : str | Path, optional
+        output_folder : str | pathlib.Path
             The output folder to save files to.
 
             Default: None
 
-        overwrite : {"all", "none"}, optional
+        overwrite : {'all', 'none'}
             Whether to overwrite existing files during conversion.
 
             Default: "none"
@@ -1524,7 +1987,7 @@ class SystemTools(Generic[T_SystemType]):
         Returns
         -------
         out : :class:`.ConvertProjectToFileOutput`
-            The output object containing information about the conversion.
+            The output object containing information about the conversion operation.
         """
         return Tools.run_project_to_file_converter(
             opsys=self.opsys,
@@ -1534,7 +1997,7 @@ class SystemTools(Generic[T_SystemType]):
             overwrite=overwrite,
         )
 
-    def open_create_zprj_tool(self):
+    def open_create_zprj_tool(self) -> CreateZPRJTool:
         """Open a new Create ZPRJ tool.
 
         Returns
@@ -1552,12 +2015,12 @@ class SystemTools(Generic[T_SystemType]):
         zprj_file: str | Path | None = None,
         use_data_compression: bool = True,
         overwrite: bool = False,
-    ):
+    ) -> "CreateProjectArchiveOutput":
         """Execute a new Create ZPRJ tool with the specified settings.
 
         Parameters
         ----------
-        name : str, optional
+        name : str
             Name for the output.
 
             Default: None
@@ -1567,25 +2030,25 @@ class SystemTools(Generic[T_SystemType]):
 
             Default: False
 
-        zprj_file : str | Path, optional
+        zprj_file : str | pathlib.Path
             Path to the Zemax Project Archive file to create.
 
             Default: None
 
-        use_data_compression : bool, optional
+        use_data_compression : bool
             Whether to use data compression in the Zemax Project Archive file.
 
             Default: True
 
-        overwrite : bool, optional
+        overwrite : bool
             Whether to overwrite the existing Zemax Project Archive file.
 
             Default: False
 
         Returns
         -------
-        out : :class:`.CreateZPRJOutput`
-            The output object containing information about the ZPRJ creation.
+        :class:`.CreateProjectArchiveOutput`
+            The output associated with the Create Zemax Project Archive execution.
         """
         return Tools.run_create_zprj_tool(
             opsys=self.opsys,
@@ -1596,7 +2059,7 @@ class SystemTools(Generic[T_SystemType]):
             overwrite=overwrite,
         )
 
-    def open_restore_zprj_tool(self):
+    def open_restore_zprj_tool(self) -> RestoreZPRJTool:
         """Open a new Restore ZPRJ tool.
 
         Returns
@@ -1614,30 +2077,32 @@ class SystemTools(Generic[T_SystemType]):
         zprj_file: str | Path | None = None,
         output_folder: str | Path | None = None,
         overwrite: Literal["all", "none"] = "none",
-    ):
+    ) -> "RestoreProjectArchiveOutput":
         """Execute a new Restore ZPRJ tool with the specified settings.
 
         Parameters
         ----------
-        name : str, optional
+        name : str
             Name for the output.
 
+            Default: None
+
         show_progress : bool
-            Whether to display a progress bar of the progress.
+            Whether to display a progress bar of the tool progress.
 
             Default: False
 
-        zprj_file : str | Path, optional
-            Path to the Zemax Project Archive file to restore from.
+        zprj_file : str | pathlib.Path
+            The Zemax Project Archive file path.
 
             Default: None
 
-        output_folder : str | Path, optional
-            The output folder where the files will be restored.
+        output_folder : str | pathlib.Path
+            The output folder where the files are restored.
 
             Default: None
 
-        overwrite : ``'all'`` | ``'none'``, optional
+        overwrite : {'all', 'none'}
             Whether to overwrite existing files during extraction.
 
             Default: "none"
@@ -1645,7 +2110,7 @@ class SystemTools(Generic[T_SystemType]):
         Returns
         -------
         out : :class:`.RestoreProjectArchiveOutput`
-            The output object containing information about the restoration.
+            The output object containing information about the extraction operation.
         """
         return Tools.run_restore_zprj_tool(
             opsys=self.opsys,
@@ -1671,10 +2136,10 @@ class SystemTools(Generic[T_SystemType]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        start_surface: int | str | Literal["all"] | None = None,
-        end_surface: int | str | Literal["all"] | None = None,
-        object_number: int | str | Literal["all"] | None = None,
-    ) -> ShadedModelVisualizationExportOutput:
+        start_surface: Surface | str | int | Literal["all"] = "all",
+        end_surface: Surface | str | int | Literal["all"] = "all",
+        object_number: int | str | Literal["all"] = "all",
+    ) -> "ShadedModelVisualizationExportOutput":
         """Execute a new shaded model visualization export tool with the specified settings.
 
         Parameters
@@ -1689,20 +2154,35 @@ class SystemTools(Generic[T_SystemType]):
 
             Default: False
 
-        start_surface : int | str | "all" | None
-            First surface to include in the triangle output. Use ``"all"`` for sentinel ``-1``.
+        start_surface : :class:`.Surface` | str | int | {"all"}
+            The first surface of the lens group to be included in the shaded model visualization export.
 
-            Default: None
+            This can be given as:
 
-        end_surface : int | str | "all" | None
-            Last surface to include in the triangle output. Use ``"all"`` for sentinel ``-1``.
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
+                - the string "all" to indicate all surfaces should be used
 
-            Default: None
+            Default: "all", such that all surfaces are included by default.
 
-        object_number : int | str | "all" | None
-            NSC object index to include in the triangle output. Use ``"all"`` for sentinel ``-1``.
+        end_surface : :class:`.Surface` | str | int | {"all"}
+            The last surface of the lens group to be included in the shaded model visualization export.
 
-            Default: None
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
+                - the string "all" to indicate all surfaces should be used
+
+            Default: "all", such that all surfaces are included by default.
+
+        object_number : int | str | {"all"}
+            The object index to include in the output triangles. Use the string "all" to indicate all
+            objects should be used.
+
+            Default: "all", such that all objects are included by default.
 
         Returns
         -------
@@ -1738,7 +2218,7 @@ class SystemTools(Generic[T_SystemType]):
         algorithm: _TY_OPT_ALG_TYPE = ...,
         cycles: Literal["auto", "1", "5", "10", "50"] | int = "auto",
         num_cores: int | Literal["auto"] = ...,
-    ) -> LocalOptimizationOutput: ...
+    ) -> "LocalOptimizationOutput": ...
     @overload  # noqa: E301
     def run_local_optimization(
         self,
@@ -1748,7 +2228,7 @@ class SystemTools(Generic[T_SystemType]):
         algorithm: _TY_OPT_ALG_TYPE = ...,
         duration: ConvertableToRealScalarQuantityTy = ...,
         num_cores: int | Literal["auto"] = ...,
-    ) -> LocalOptimizationOutput: ...
+    ) -> "LocalOptimizationOutput": ...
     # fmt: on
 
     def run_local_optimization(
@@ -1759,8 +2239,13 @@ class SystemTools(Generic[T_SystemType]):
         algorithm: _TY_OPT_ALG_TYPE = "damped least squares",
         num_cores: int | Literal["auto"] = "auto",
         **kwargs,
-    ) -> LocalOptimizationOutput:
+    ) -> "LocalOptimizationOutput":
         """Execute a new Local Optimization tool with the specified settings.
+
+        .. hint::
+
+            It is recommended to use the :meth:`.OpticalSystem.optimize` method instead of calling
+            this tool method directly.
 
         Parameters
         ----------
@@ -1774,7 +2259,7 @@ class SystemTools(Generic[T_SystemType]):
 
             Default: False
 
-        algorithm : {"damped least squares", "orthogonal descent"}
+        algorithm : {"damped least squares", "dls", "orthogonal descent", "od"}
             The optimization algorithm to use.
 
             Default: "damped least squares"
@@ -1784,16 +2269,19 @@ class SystemTools(Generic[T_SystemType]):
 
             Default: "auto"
 
-        duration : ConvertableToRealScalarQuantityTy
+        duration : :class:`pint.Quantity` | float | int | str
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time. Only one of ``cycles`` or ``duration`` may be specified; if both
-            are given, then ``cycles`` will be ignored.
+            are given, then ``cycles`` is ignored.
+
+            If a value is specified without units, it is assumed to be in seconds.
 
             Default: None
 
         num_cores : int | "auto"
-            The number of CPU cores to use for the optimization. If "auto", then the tool
-            will automatically determine the optimal number of cores to use.
+            The number of CPU cores to use for optimization.
+
+            Default: "auto"
 
         Returns
         -------
@@ -1827,8 +2315,13 @@ class SystemTools(Generic[T_SystemType]):
         algorithm: _TY_OPT_ALG_TYPE = "damped least squares",
         num_cores: int | Literal["auto"] = "auto",
         duration: ConvertableToRealScalarQuantityTy = "10 s",
-    ) -> HammerOptimizationOutput:
+    ) -> "HammerOptimizationOutput":
         """Execute a new Hammer Optimization tool with the specified settings.
+
+        .. hint::
+
+            It is recommended to use the :meth:`.OpticalSystem.hammer` method instead of calling
+            this tool method directly.
 
         Parameters
         ----------
@@ -1842,18 +2335,21 @@ class SystemTools(Generic[T_SystemType]):
 
             Default: False
 
-        algorithm : {"damped least squares", "orthogonal descent"}
+        algorithm : {"damped least squares", "dls", "orthogonal descent", "od"}
             The optimization algorithm to use.
 
             Default: "damped least squares"
 
         num_cores : int | "auto"
-            The number of CPU cores to use for the optimization. If "auto", then the tool
-            will automatically determine the optimal number of cores to use.
+            The number of CPU cores to use for optimization.
 
-        duration : ConvertableToRealScalarQuantityTy
+            Default: "auto"
+
+        duration : :class:`pint.Quantity` | float | int | str
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time.
+
+            If a value is specified without units, it is assumed to be in seconds.
 
             Default: "10 s"
 
@@ -1893,8 +2389,13 @@ class SystemTools(Generic[T_SystemType]):
         output_path: Path | str = "default",
         duration: ConvertableToRealScalarQuantityTy = "1 min",
         load_best_design: bool = True,
-    ) -> GlobalSearchOptimizationOutput:
+    ) -> "GlobalSearchOptimizationOutput":
         """Execute a new Global Search Optimization tool with the specified settings.
+
+        .. hint::
+
+            It is recommended to use the :meth:`.OpticalSystem.global_search` method instead of calling
+            this tool method directly.
 
         Parameters
         ----------
@@ -1908,14 +2409,15 @@ class SystemTools(Generic[T_SystemType]):
 
             Default: True
 
-        algorithm : {"damped least squares", "orthogonal descent"}
+        algorithm : {"damped least squares", "dls", "orthogonal descent", "od"}
             The optimization algorithm to use.
 
             Default: "damped least squares"
 
         num_cores : int | "auto"
-            The number of CPU cores to use for the optimization. If "auto", then the tool
-            will automatically determine the optimal number of cores to use.
+            The number of CPU cores to use for optimization.
+
+            Default: "auto"
 
         num_designs : int
             The number of designs to generate during the global search optimization.
@@ -1927,14 +2429,16 @@ class SystemTools(Generic[T_SystemType]):
 
             Default: "medium"
 
-        output_path : Path | str
+        output_path : pathlib.Path | str
             The folder to save the generated designs to.
 
-            Default: "default", such that the designs will be saved to the same folder as the lens file.
+            Default: "default", such that the designs are saved to the same folder as the lens file.
 
-        duration : ConvertableToRealScalarQuantityTy
+        duration : :class:`pint.Quantity` | float | int | str
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time.
+
+            If a value is specified without units, it is assumed to be in seconds.
 
             Default: "1 min"
 

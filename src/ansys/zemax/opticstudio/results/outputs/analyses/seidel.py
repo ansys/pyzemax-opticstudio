@@ -54,6 +54,7 @@ class BaseSeidelCoefficients(BaseFrozenData):
     """Base class for Seidel coefficients data."""
 
     surf: np.int32
+    """The surface number associated with the Seidel coefficients."""
 
 
 @dataclass(frozen=True, eq=False)
@@ -61,12 +62,19 @@ class SeidelAberrationCoefficients(BaseSeidelCoefficients):
     """Seidel aberration coefficients for a single surface."""
 
     spherical: DoubleQuantityTy
+    """The spherical aberration coefficient."""
     coma: DoubleQuantityTy
+    """The coma aberration coefficient."""
     astigmatism: DoubleQuantityTy
+    """The astigmatism aberration coefficient."""
     field_curvature: DoubleQuantityTy
+    """The field curvature aberration coefficient."""
     distortion: DoubleQuantityTy
+    """The distortion aberration coefficient."""
     longitudinal_color: DoubleQuantityTy
+    """The longitudinal color aberration coefficient."""
     transverse_color: DoubleQuantityTy
+    """The transverse color aberration coefficient."""
 
 
 @dataclass(frozen=True, eq=False)
@@ -74,44 +82,71 @@ class SeidelAberrationWavesCoefficients(BaseSeidelCoefficients):
     """Seidel aberration coefficients in waves for a single surface."""
 
     spherical_w040: np.float64
+    """The spherical aberration coefficient in waves."""
     coma_w131: np.float64
+    """The coma aberration coefficient in waves."""
     astigmatism_w222: np.float64
+    """The astigmatism aberration coefficient in waves."""
     field_curvature_w220: np.float64
+    """The field curvature aberration coefficient in waves."""
     distortion_w311: np.float64
+    """The distortion aberration coefficient in waves."""
     longitudinal_color_w020: np.float64
+    """The longitudinal color aberration coefficient in waves."""
     transverse_color_w111: np.float64
+    """The transverse color aberration coefficient in waves."""
 
 
 @dataclass(frozen=True, eq=False)
 class TransverseAberrationCoefficients(BaseSeidelCoefficients):
     """Transverse aberration coefficients for a single surface."""
 
-    spherical: DoubleArrayQuantityTy
-    coma_sagittal: DoubleArrayQuantityTy
-    coma_tangential: DoubleArrayQuantityTy
-    astigmatism: DoubleArrayQuantityTy
-    field_curvature_petzval: DoubleArrayQuantityTy
-    field_curvature_sagittal: DoubleArrayQuantityTy
-    field_curvature_tangential: DoubleArrayQuantityTy
-    distortion: DoubleArrayQuantityTy
-    axial_color: DoubleArrayQuantityTy
-    lateral_color: DoubleArrayQuantityTy
+    spherical: DoubleQuantityTy
+    """The spherical aberration coefficient."""
+    coma_sagittal: DoubleQuantityTy
+    """The sagittal coma aberration coefficient."""
+    coma_tangential: DoubleQuantityTy
+    """The tangential coma aberration coefficient."""
+    astigmatism: DoubleQuantityTy
+    """The astigmatism aberration coefficient."""
+    field_curvature_petzval: DoubleQuantityTy
+    """The Petzval field curvature aberration coefficient."""
+    field_curvature_sagittal: DoubleQuantityTy
+    """The sagittal field curvature aberration coefficient."""
+    field_curvature_tangential: DoubleQuantityTy
+    """The tangential field curvature aberration coefficient."""
+    distortion: DoubleQuantityTy
+    """The distortion aberration coefficient."""
+    axial_color: DoubleQuantityTy
+    """The axial color aberration coefficient."""
+    lateral_color: DoubleQuantityTy
+    """The lateral color aberration coefficient."""
 
 
 @dataclass(frozen=True, eq=False)
 class LongitudinalAberrationCoefficients(BaseSeidelCoefficients):
     """Longitudinal aberration coefficients for a single surface."""
 
-    spherical: DoubleArrayQuantityTy
-    coma_sagittal: DoubleArrayQuantityTy
-    coma_tangential: DoubleArrayQuantityTy
-    astigmatism: DoubleArrayQuantityTy
-    field_curvature_petzval: DoubleArrayQuantityTy
-    field_curvature_sagittal: DoubleArrayQuantityTy
-    field_curvature_tangential: DoubleArrayQuantityTy
-    distortion: DoubleArrayQuantityTy
-    axial_color: DoubleArrayQuantityTy
-    lateral_color: DoubleArrayQuantityTy
+    spherical: DoubleQuantityTy
+    """The spherical aberration coefficient."""
+    coma_sagittal: DoubleQuantityTy
+    """The sagittal coma aberration coefficient."""
+    coma_tangential: DoubleQuantityTy
+    """The tangential coma aberration coefficient."""
+    astigmatism: DoubleQuantityTy
+    """The astigmatism aberration coefficient."""
+    field_curvature_petzval: DoubleQuantityTy
+    """The Petzval field curvature aberration coefficient."""
+    field_curvature_sagittal: DoubleQuantityTy
+    """The sagittal field curvature aberration coefficient."""
+    field_curvature_tangential: DoubleQuantityTy
+    """The tangential field curvature aberration coefficient."""
+    distortion: DoubleQuantityTy
+    """The distortion aberration coefficient."""
+    axial_color: DoubleQuantityTy
+    """The axial color aberration coefficient."""
+    lateral_color: DoubleQuantityTy
+    """The lateral color aberration coefficient."""
 
 
 class StructuredSeidelAberrationCoefficientsData(np.ndarray):
@@ -153,7 +188,20 @@ class StructuredSeidelAberrationCoefficientsData(np.ndarray):
     # fmt: on
 
     def __getitem__(self, key):  # type: ignore
-        """Override to provide more specific return types based on the key."""
+        """Get an item from the structured Seidel aberration coefficients array.
+
+        Parameters
+        ----------
+        key : int | slice | array-like | {"surf", "spherical", "SPHA", "coma", "COMA", "astigmatism", "ASTI",
+            "field_curvature", "FCUR", "distortion", "DIST", "longitudinal_color", "CLA", "transverse_color", "CTR"}
+            The index or field name to access.
+
+        Returns
+        -------
+        :class:`.SeidelAberrationCoefficients` | :class:`.StructuredSeidelAberrationCoefficientsData`
+            | pint.Quantity | :class:`numpy.ndarray`
+            The requested item from the structured array.
+        """
         aliases = {
             "SPHA": "spherical",
             "COMA": "coma",
@@ -220,7 +268,20 @@ class StructuredSeidelAberrationWavesCoefficientsData(np.ndarray):
     # fmt: on
 
     def __getitem__(self, key):  # type: ignore
-        """Override to provide more specific return types based on the key."""
+        """Get an item from the structured Seidel aberration waves coefficients array.
+
+        Parameters
+        ----------
+        key : int | slice | array-like | {"surf", "spherical", "W040", "coma", "W131", "astigmatism", "W222",
+            "field_curvature", "W220", "distortion", "W311", "longitudinal_color", "W020", "transverse_color", "W111"}
+            The index or field name to access.
+
+        Returns
+        -------
+        :class:`.SeidelAberrationWavesCoefficients` | :class:`.StructuredSeidelAberrationWavesCoefficientsData`
+            | pint.Quantity | :class:`numpy.ndarray`
+            The requested item from the structured array.
+        """
         aliases = {
             "W040": "spherical_w040",
             "spherical": "spherical_w040",
@@ -296,7 +357,22 @@ class StructuredTransverseAberrationCoefficientsData(np.ndarray):
     # fmt: on
 
     def __getitem__(self, key):  # type: ignore
-        """Override to provide more specific return types based on the key."""
+        """Get an item from the structured transverse aberration coefficients array.
+
+        Parameters
+        ----------
+        key : int | slice | array-like | {"surf", "spherical", "TSPH", "coma_sagittal", "TSCO",
+            "coma_tangential", "TTCO", "astigmatism", "TAST", "field_curvature_petzval", "TPFC",
+            "field_curvature_sagittal", "TSFC", "field_curvature_tangential", "TTFC", "distortion", "TDIS",
+            "axial_color", "TAXC", "lateral_color", "TLAC"}
+            The index or field name to access.
+
+        Returns
+        -------
+        :class:`.TransverseAberrationCoefficients` | :class:`.StructuredTransverseAberrationCoefficientsData`
+            | pint.Quantity | :class:`numpy.ndarray`
+            The requested item from the structured array.
+        """
         aliases = {
             "TSPH": "spherical",
             "TSCO": "coma_sagittal",
@@ -375,7 +451,22 @@ class StructuredLongitudinalAberrationCoefficientsData(np.ndarray):
     # fmt: on
 
     def __getitem__(self, key):  # type: ignore
-        """Override to provide more specific return types based on the key."""
+        """Get an item from the structured longitudinal aberration coefficients array.
+
+        Parameters
+        ----------
+        key : int | slice | array-like | {"surf", "spherical", "LSPH", "coma_sagittal", "LSCO",
+            "coma_tangential", "LTCO", "astigmatism", "LAST", "field_curvature_petzval", "LPFC",
+            "field_curvature_sagittal", "LSFC", "field_curvature_tangential", "LTFC", "distortion", "LDIS",
+            "axial_color", "LAXC", "lateral_color", "LLAC"}
+            The index or field name to access.
+
+        Returns
+        -------
+        :class:`.LongitudinalAberrationCoefficients` | :class:`.StructuredLongitudinalAberrationCoefficientsData`
+            | pint.Quantity | :class:`numpy.ndarray`
+            The requested item from the structured array.
+        """
         aliases = {
             "LSPH": "spherical",
             "LSCO": "coma_sagittal",
@@ -417,9 +508,13 @@ class SeidelCoefficientsExecMetadata(BaseExecMetadata):
     """Execution metadata for a Seidel coefficients analysis."""
 
     wavelength: WavelengthData
+    """The wavelength used for the analysis."""
     stop_surf_number: int
+    """The surface number of the STOP surface."""
     imag_surf_number: int
+    """The surface number of the IMAGE surface."""
     lens_units: PlainUnit
+    """The lens units of the underlying system that the analysis was executed on."""
 
     _exclude_from_auto_str = ("stop_surf_number", "imag_surf_number", "lens_units")
     _exclude_from_title: ClassVar[tuple[str, ...]] = ("stop_surf_number", "imag_surf_number", "lens_units")
@@ -429,7 +524,7 @@ class SeidelCoefficientsOutput(AnalysisOutput[SeidelCoefficientsExecMetadata]):
     """Output from a Seidel coefficients analysis."""
 
     def __init__(self, TheResults, metadata: SeidelCoefficientsExecMetadata, *args, **kwargs):
-        """Construct the Seidel coefficients analysis output."""
+        """Initialize the Seidel coefficients analysis output."""
         super().__init__(TheResults, AnalysisType.SeidelCoefficients, metadata, *args, **kwargs)
 
         with tighten_log_level("WARNING"):
@@ -690,9 +785,8 @@ class SeidelCoefficientsOutput(AnalysisOutput[SeidelCoefficientsExecMetadata]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -708,13 +802,13 @@ class SeidelCoefficientsOutput(AnalysisOutput[SeidelCoefficientsExecMetadata]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
+            Name of a colormap, or a colormap object itself. This is sampled from
             to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
@@ -726,10 +820,10 @@ class SeidelCoefficientsOutput(AnalysisOutput[SeidelCoefficientsExecMetadata]):
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object.
         """
         from matplotlib.axes import Axes

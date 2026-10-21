@@ -17,7 +17,7 @@
 """Sequential single ray trace analysis."""
 
 from contextlib import contextmanager
-from typing import Iterable, Literal
+from typing import Generator, Iterable, Literal, cast
 
 from .._setting_info import (
     _FieldSettingInfo,
@@ -108,16 +108,16 @@ class SingleRayTraceAnalysis(Analysis[SingleRayTraceOutput]):
     _only_enabled_for = "seq"
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the Sequential Single Ray Trace analysis."""
+        """Initialize the Sequential Single Ray Trace analysis."""
         super().__init__(AnalysisType.RayTrace, opsys, **kwargs)
 
     @property
     def field(self) -> Field | None:
-        """The field for which the ray trace will be performed."""
+        """The field for which the ray trace is performed."""
         return self.settings_view.field
 
     @field.setter
-    def field(self, value: Field | int | str | Literal["arbitrary"] | None):
+    def field(self, value: Field | str | int | Literal["arbitrary"] | None):
         self.settings_view.field = value
 
     @property
@@ -126,7 +126,7 @@ class SingleRayTraceAnalysis(Analysis[SingleRayTraceOutput]):
         return self.settings_view.wave
 
     @wave.setter
-    def wave(self, value: Wavelength | int | str):
+    def wave(self, value: Wavelength | str | int):
         self.settings_view.wave = value
 
     @property
@@ -189,8 +189,8 @@ class SingleRayTraceAnalysis(Analysis[SingleRayTraceOutput]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        field: Field | int | str | Literal["arbitrary"] | None = None,
-        wave: Wavelength | int | str | None = None,
+        field: Field | str | int | Literal["arbitrary"] | None = None,
+        wave: Wavelength | str | int | None = None,
         use_global: bool | None = None,
         ray_trace_type: _TY_RAY_TRACE_TYPE | None = None,
         hx: float | None = None,
@@ -203,23 +203,36 @@ class SingleRayTraceAnalysis(Analysis[SingleRayTraceOutput]):
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str | "arbitrary"
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, a string corresponding
-            to a field alias / name, or the literal string "arbitrary" to specify an arbitrary
-            field point via hx and hy.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int | {"arbitrary"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "arbitrary" to specify an arbitrary field point via ``hx`` and ``hy``
 
             Default: None, such that the current field setting is used.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
 
             Default: None, such that the current wavelength setting is used.
 
         use_global : bool
-            Whether ray coordinates will be given in global (vs local) coordinates.
+            Whether ray coordinates are given in global (vs local) coordinates.
 
             Default: None, such that the current setting is used.
 
@@ -230,12 +243,12 @@ class SingleRayTraceAnalysis(Analysis[SingleRayTraceOutput]):
 
         hx, hy : float
             The normalized field point coordinates for an arbitrary field point specification. These are only
-            considered if `field` is set to "arbitrary" or None.
+            considered if ``field`` is set to "arbitrary" or None.
 
             Default: None, such that the current settings are used.
 
         px, py : float
-            The normalized pupil point coordinates. These are only considered if `ray_trace_type` is
+            The normalized pupil point coordinates. These are only considered if ``ray_trace_type`` is
             set to "DirectionCosines" or "TangentAngle".
 
             Default: None, such that the current settings are used.
@@ -280,8 +293,8 @@ class SingleRayTraceAnalysis(Analysis[SingleRayTraceOutput]):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str | Literal["arbitrary"] | None = None,
-        wave: Wavelength | int | str | None = None,
+        field: Field | str | int | Literal["arbitrary"] | None = None,
+        wave: Wavelength | str | int | None = None,
         use_global: bool | None = None,
         ray_trace_type: _TY_RAY_TRACE_TYPE | None = None,
         hx: float | None = None,
@@ -294,59 +307,73 @@ class SingleRayTraceAnalysis(Analysis[SingleRayTraceOutput]):
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str | "arbitrary"
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, a string corresponding
-            to a field alias / name, or the literal string "arbitrary" to specify an arbitrary
-            field point via hx and hy.
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
 
-            Default: None, meaning this setting will not be updated.
+        field : :class:`.Field` | str | int | {"arbitrary"}
+            The field to use for the analysis.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+            This can be given as:
 
-            Default: None, meaning this setting will not be updated.
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "arbitrary" to specify an arbitrary field point via ``hx`` and ``hy``
+
+            Default: None, meaning this setting is not updated.
+
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: None, meaning this setting is not updated.
 
         use_global : bool
-            Whether ray coordinates will be given in global (vs local) coordinates.
+            Whether ray coordinates are given in global (vs local) coordinates.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_trace_type : {"DirectionCosines", "TangentAngle", "YmUmYcUc"}
             The type of single ray trace calculation to perform.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         hx, hy : float
             The normalized field point coordinates for an arbitrary field point specification. These are only
-            considered if `field` is set to "arbitrary" or None.
+            considered if ``field`` is set to "arbitrary" or None.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         px, py : float
-            The normalized pupil point coordinates. These are only considered if `ray_trace_type` is
+            The normalized pupil point coordinates. These are only considered if ``ray_trace_type`` is
             set to "DirectionCosines" or "TangentAngle".
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
-        out : :class:`.ConfigSettingsView`
-            A view of the analysis settings.
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
-        return super().settings(
-            lock=lock,
-            **filter_none_to_dict(
-                field=field,
-                wave=wave,
-                use_global=use_global,
-                ray_trace_type=ray_trace_type,
-                hx=hx,
-                hy=hy,
-                px=px,
-                py=py,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock=lock,
+                **filter_none_to_dict(
+                    field=field,
+                    wave=wave,
+                    use_global=use_global,
+                    ray_trace_type=ray_trace_type,
+                    hx=hx,
+                    hy=hy,
+                    px=px,
+                    py=py,
+                ),
             ),
         )
 
@@ -354,8 +381,8 @@ class SingleRayTraceAnalysis(Analysis[SingleRayTraceOutput]):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str | Literal["arbitrary"] | None = None,
-        wave: Wavelength | int | str | None = None,
+        field: Field | str | int | Literal["arbitrary"] | None = None,
+        wave: Wavelength | str | int | None = None,
         use_global: bool | None = None,
         ray_trace_type: _TY_RAY_TRACE_TYPE | None = None,
         hx: float | None = None,
@@ -363,47 +390,63 @@ class SingleRayTraceAnalysis(Analysis[SingleRayTraceOutput]):
         px: float | None = None,
         py: float | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str | "arbitrary"
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, a string corresponding
-            to a field alias / name, or the literal string "arbitrary" to specify an arbitrary
-            field point via hx and hy.
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.temp_settings`.
 
-            Default: None, meaning this setting will not be updated.
+        field : :class:`.Field` | str | int | {"arbitrary"}
+            The field to use for the analysis.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+            This can be given as:
 
-            Default: None, meaning this setting will not be updated.
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "arbitrary" to specify an arbitrary field point via ``hx`` and ``hy``
+
+            Default: None, meaning this setting is not updated.
+
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: None, meaning this setting is not updated.
 
         use_global : bool
-            Whether ray coordinates will be given in global (vs local) coordinates.
+            Whether ray coordinates are given in global (vs local) coordinates.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ray_trace_type : {"DirectionCosines", "TangentAngle", "YmUmYcUc"}
             The type of single ray trace calculation to perform.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         hx, hy : float
             The normalized field point coordinates for an arbitrary field point specification. These are only
-            considered if `field` is set to "arbitrary" or None.
+            considered if ``field`` is set to "arbitrary" or None.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         px, py : float
-            The normalized pupil point coordinates. These are only considered if `ray_trace_type` is
+            The normalized pupil point coordinates. These are only considered if ``ray_trace_type`` is
             set to "DirectionCosines" or "TangentAngle".
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,
@@ -418,4 +461,4 @@ class SingleRayTraceAnalysis(Analysis[SingleRayTraceOutput]):
                 py=py,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)

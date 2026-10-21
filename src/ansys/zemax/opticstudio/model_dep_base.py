@@ -100,7 +100,7 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], _NoNewAt
 
         self.__temp_params_changed: set["Parameter"] | None = None
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Make a string representation of this model-dependent object, including its type name, name, and data."""
         return f"{self.type_name} of {self.name}:\n" + indent(self.getdata())
 
@@ -191,13 +191,13 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], _NoNewAt
     def iter_params(self, shallow: bool = False) -> Generator["Parameter", None, None]:
         """Iterate over all :class:`.Parameter` objects owned by this component.
 
-        If `shallow` is False (the default), this will include any parameters associated with
+        If ``shallow`` is False (the default), this includes any parameters associated with
         sub-components (e.g., parameters of a solver settings object associated with a parameter
         of this component).
 
         Parameters
         ----------
-        shallow : bool, optional
+        shallow : bool
             If True, only yield parameters directly associated with this component, and not any
             parameters associated with sub-components.
 
@@ -213,13 +213,13 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], _NoNewAt
     def iter_named_params(self, shallow: bool = False) -> Generator[tuple[str, "Parameter"], None, None]:
         """Iterate over all :class:`.Parameter` objects owned by this component, along with their names.
 
-        If `shallow` is False (the default), this will include any parameters associated with
+        If ``shallow`` is False (the default), this includes any parameters associated with
         sub-components (e.g., parameters of a solver settings object associated with a parameter
         of this component).
 
         Parameters
         ----------
-        shallow : bool, optional
+        shallow : bool
             If True, only yield parameters directly associated with this component, and not any
             parameters associated with sub-components.
 
@@ -235,13 +235,13 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], _NoNewAt
     def get_params(self, shallow: bool = False) -> tuple["Parameter", ...]:
         """Get a tuple containing all the :class:`.Parameter` objects owned by this component.
 
-        If `shallow` is False (the default), this will include any parameters associated with
+        If ``shallow`` is False (the default), this includes any parameters associated with
         sub-components (e.g., parameters of a solver settings object associated with a parameter
         of this component).
 
         Parameters
         ----------
-        shallow : bool, optional
+        shallow : bool
             If True, only yield parameters directly associated with this component, and not any
             parameters associated with sub-components.
 
@@ -257,13 +257,13 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], _NoNewAt
     def get_params_dict(self, shallow: bool = False) -> dict[str, "Parameter"]:
         """Get a dictionary containing all the :class:`.Parameter` objects owned by this component.
 
-        If `shallow` is False (the default), this will include any parameters associated with
+        If ``shallow`` is False (the default), this includes any parameters associated with
         sub-components (e.g., parameters of a solver settings object associated with a parameter
         of this component).
 
         Parameters
         ----------
-        shallow : bool, optional
+        shallow : bool
             If True, only yield parameters directly associated with this component, and not any
             parameters associated with sub-components.
 
@@ -285,7 +285,7 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], _NoNewAt
         """Use temporary parameter values within a context-managed scope.
 
         Any changes to :class:`.Parameter` values, associated with this component, inside the
-        context block will be reversed (to their initial values) on exit from the scope.
+        context block are reversed (to their initial values) on exit from the scope.
         """
         self.__temp_params_changed = set()
         initial_param_values: dict["Parameter", ParameterValueTy] = {}

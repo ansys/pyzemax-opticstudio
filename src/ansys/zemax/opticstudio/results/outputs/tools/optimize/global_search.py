@@ -66,11 +66,17 @@ class GlobalSearchDesignCandidate(BaseFrozenData):
     """A design candidate saved during a global search optimization execution."""
 
     design_number: np.int32
+    """The design number of the candidate (starting from 1)."""
     merit: np.float64
+    """The merit function value of the design candidate."""
     efl: DoubleQuantityTy
+    """The effective focal length of the design candidate."""
     real_wfnum: np.float64
+    """The real working f/# of the design candidate."""
     parax_im_height: DoubleQuantityTy
+    """The paraxial image height of the design candidate."""
     weighted_rms_spot: DoubleQuantityTy
+    """The weighted RMS spot size of the design candidate."""
 
     _name_formatter = {
         **BaseFrozenData._name_formatter,
@@ -86,7 +92,7 @@ class GlobalSearchDesignCandidate(BaseFrozenData):
 
         Parameters
         ----------
-        quantity_as_float : bool, optional
+        quantity_as_float : bool
             Whether to represent quantities as floats instead of Quantity objects.
 
             Default: False
@@ -132,7 +138,20 @@ class StructuredGlobalSearchDesignCandidateArray(np.ndarray):
     # fmt: on
 
     def __getitem__(self, index):  # type: ignore
-        """Override to provide more specific return types for structured array fields."""
+        """Get an item from the structured array, with appropriate type conversion.
+
+        Parameters
+        ----------
+        index : int | slice | array-like | {"design_number", "merit", "real_wfnum",
+            "efl", "parax_im_height", "weighted_rms_spot"}
+            The index of the item to retrieve. Can be an integer, slice, array-like of indices, or the name of a field.
+
+        Returns
+        -------
+        :class:`.GlobalSearchDesignCandidate` | :class:`.StructuredGlobalSearchDesignCandidateArray`
+            | pint.Quantity | :class:`numpy.ndarray`
+            The retrieved item, with appropriate type conversion based on the index.
+        """
         x = super().__getitem__(index)
         if isinstance(index, int):
             return GlobalSearchDesignCandidate(
@@ -148,7 +167,10 @@ class StructuredGlobalSearchDesignCandidateArray(np.ndarray):
         return x
 
     def tabulate(self, title: str | None = None, show: bool = True, double_fmt: str = ".5g", **kwargs) -> _rich_Table:
-        """Tabulate the structured array of design candidate design data."""
+        """Tabulate the structured array of design candidate design data.
+
+        See :func:`.rich_tabulate_array` for details on parameters and return value.
+        """
         return rich_tabulate_array(
             self,
             title=title or "Global Search Design Candidates",
@@ -175,7 +197,7 @@ class GlobalSearchDesignCandidatesViewer:
         min_design: int = 1,
         max_design: int | None = None,
     ):
-        """Construct the viewer."""
+        """Initialize the viewer."""
         self._folder = folder
         self._instance_id = instance_id
 
@@ -254,7 +276,7 @@ class GlobalSearchDesignCandidatesViewer:
 
         Returns
         -------
-        path : Path
+        path : pathlib.Path
             The path of the design file.
         """
         if n < 1 or n > len(self._design_files):
@@ -270,12 +292,12 @@ class GlobalSearchDesignCandidatesViewer:
 
         Parameters
         ----------
-        num : int | None, optional
+        num : int | None
             The number of designs to process. If None, all designs are processed.
 
             Default: None
 
-        show_progress : bool, optional
+        show_progress : bool
             Whether to show a progress bar while processing the designs.
 
             Default: True
@@ -367,8 +389,8 @@ class GlobalSearchDesignCandidatesViewer:
         n : int
             The index of the design to load. Must be between 1 and the number of designs saved.
 
-        name : str, optional
-            The name of the new system. If not provided, a default name will be generated.
+        name : str | None
+            The name of the new system. If not provided, a default name is generated.
 
             Default: None
 
@@ -399,34 +421,34 @@ class GlobalSearchDesignCandidatesViewer:
         mode : {"cross-section", "3d layout", "shaded model"}
             The mode in which to export the design file images.
 
-            Note that if "cross-section" is specified, and any design files are non-sequential, the function will
-            automatically switch to "3d layout" mode for those designs, as cross-section images are not supported for
+            Note that if "cross-section" is specified, and any design files are non-sequential, the function
+            automatically switches to "3d layout" mode for those designs, as cross-section images are not supported for
             non-sequential systems.
 
-        max_designs : int, optional
+        max_designs : int
             The maximum number of designs to display.
 
             Default: 10
 
-        nrows : int, optional
+        nrows : int
             The number of rows in the display grid.
 
             Default: 2
 
-        custom_titler : callable, optional
+        custom_titler : Callable[[int, :class:`.OpticalSystem`], str] | None
             A function that takes the design index and the optical system and returns a custom title
             string for the subplot.
 
             Default: None, which uses the default titler that includes the design number, merit and first-order data.
 
-        show : bool, optional
+        show : bool
             Whether to immediately display the images.
 
             Default: True
 
         Returns
         -------
-        Figure
+        :class:`matplotlib.figure.Figure`
             The matplotlib figure object containing the drawn designs.
         """
         from .....visualize import _default_titler, static_draw_design_files
@@ -468,35 +490,35 @@ class GlobalSearchDesignCandidatesViewer:
 
         .. note::
 
-            This function will typically be much slower than :meth:`.compare_design_images`, as it will render
+            This function is typically much slower than :meth:`.compare_design_images`, as it renders
             the full 3D layout of each design using PyVista - providing fully interactive 3D visualizations at the
             cost of performance. If you only need quick static images of the designs, consider using
             :meth:`.compare_design_images` instead.
 
         Parameters
         ----------
-        max_designs : int, optional
+        max_designs : int
             The maximum number of designs to draw.
 
             Default: 6
 
-        nrows : int, optional
+        nrows : int
             The number of rows in the grid layout.
 
             Default: 2
 
-        custom_titler : Callable[[int, "OpticalSystem"], str] | None, optional
+        custom_titler : Callable[[int, :class:`.OpticalSystem`], str] | None
             A function that takes the index of the design and the system object, and returns a title
             string for the subplot.
 
             Default: None, which uses the default titler that includes the design number, merit and first-order data.
 
-        link_views : bool, optional
+        link_views : bool
             Whether to link the views of the subplots, so that they rotate and zoom together.
 
             Default: True
 
-        show : bool, optional
+        show : bool
             Whether to show the plotter after drawing the designs.
 
             Default: True
@@ -507,7 +529,7 @@ class GlobalSearchDesignCandidatesViewer:
 
         Returns
         -------
-        Plotter
+        :class:`pyvista.Plotter`
             The PyVista plotter object containing the drawn designs.
         """
         from .....visualize import _default_titler, draw_design_files
@@ -541,13 +563,21 @@ class GlobalSearchOptimizationExecMetadata(BaseExecMetadata):
     """Global search optimization execution metadata."""
 
     num_designs_saved: int
+    """Number of designs saved during the global search optimization."""
     designs_path: Path
+    """Path to the folder containing the saved designs."""
     filtering_level: _TY_FILTERING_LEVEL | None
+    """Filtering level applied during the global search optimization."""
     initial_merit_function: float
+    """Initial merit function value before the global search optimization."""
     local_algorithm: str
+    """Local optimization algorithm used during the global search optimization."""
     num_targets: int
+    """Number of targets considered during the global search optimization."""
     num_variables: int
+    """Number of variables considered during the global search optimization."""
     num_systems_evaluated: int
+    """Number of optical systems evaluated during the global search optimization."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -579,7 +609,7 @@ class GlobalSearchOptimizationOutput(
         *args,
         **kwargs,
     ):
-        """Construct the output."""
+        """Initialize the output."""
         from .....launcher import get_zos
 
         ToolOutput.__init__(self, ToolType.GlobalOptimization, metadata, *args, **kwargs)

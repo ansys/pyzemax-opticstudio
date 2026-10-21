@@ -98,11 +98,12 @@ class _SolverParameterMixin:
         super().__init__(*args, **kwargs)
 
     def _static_cell_proxy_setter(self, value):
-        SolveData = self.owner.TheSolveData
-        setattr(SolveData, self._static_cell_proxy_attr, value)  # pyright: ignore[reportArgumentType]
-        if not self.owner._set_solve_data(SolveData):
+        SolveData = self.owner.TheSolveData  # type: ignore
+        setattr(SolveData, self._static_cell_proxy_attr, value)  # type: ignore
+        if not self.owner._set_solve_data(SolveData):  # type: ignore
             raise RuntimeError(
-                f"Failed to set '{self.name}' to {value}. The underlying SetSolveData call did not succeed."
+                f"Failed to set '{self.name}' to {value}. The underlying "  # type: ignore
+                "SetSolveData call did not succeed."
             )
 
 
@@ -132,7 +133,7 @@ class BaseParameterSolveSettings(OpticalModelDependentBase[T_SolveSettingsData, 
     data_class_type = BaseParameterSolveSettingsData
 
     def __init__(self, owner, NewSolveData=None):
-        """Construct from the owning parameter, and possible new solve data for a pending solve."""
+        """Initialize from the owning parameter, and possible new solve data for a pending solve."""
         super().__init__(owner)
         self.__new_solve_data = NewSolveData
         self.__is_new_solve_data = NewSolveData is not None
@@ -145,7 +146,7 @@ class BaseParameterSolveSettings(OpticalModelDependentBase[T_SolveSettingsData, 
     @classproperty
     def solve_type(cls) -> ParameterSolveType:
         """Solve type associated with these solve settings."""
-        return cls.data_class_type.solve_type
+        return cls.data_class_type.solve_type  # pyright: ignore[reportAttributeAccessIssue]
 
     def __bool__(self) -> bool:
         """Whether these solve settings represent an actual solve setting, or the absence of one."""
@@ -284,8 +285,11 @@ class SurfacePickupParameterSolveSettingsData(BaseParameterSolveSettingsData):
     _solve_type = ParameterSolveType.SurfacePickup
 
     pickup_param: Parameter
+    """The parameter from which to pick up the value for this surface pickup solve."""
     scale_factor: float | None = None
+    """The scale factor to apply to the picked-up value for this surface pickup solve."""
     offset: RealValueOrQuantityTy | None = None
+    """The offset to apply to the picked-up value for this surface pickup solve."""
 
     _name_formatter = {
         **BaseParameterSolveSettingsData._name_formatter,
@@ -298,7 +302,23 @@ class SurfacePickupParameterSolveSettingsData(BaseParameterSolveSettingsData):
         scale_factor: float | None = None,
         offset: RealValueOrQuantityTy | None = None,
     ):
-        """Construct the frozen solve settings for a surface pickup solve."""
+        """Initialize the frozen solve settings for a surface pickup solve.
+
+        Parameters
+        ----------
+        pickup_param : :class:`.Parameter`
+            The parameter from which to pick up the value for this surface pickup solve.
+
+        scale_factor : float | None
+            The scale factor to apply to the picked-up value for this surface pickup solve.
+
+            Default: None
+
+        offset : :class:`pint.Quantity` | float | int | None
+            The offset to apply to the picked-up value for this surface pickup solve.
+
+            Default: None
+        """
         object.__setattr__(self, "pickup_param", pickup_param)
         object.__setattr__(self, "scale_factor", float(scale_factor) if scale_factor is not None else None)
         object.__setattr__(self, "offset", offset)
@@ -416,8 +436,11 @@ class NscObjectPickupParameterSolveSettingsData(BaseParameterSolveSettingsData):
     _solve_type = ParameterSolveType.ObjectPickup
 
     pickup_param: Parameter
+    """The parameter from which to pick up the value for this NSC object pickup solve."""
     scale_factor: float | None = None
+    """The scale factor to apply to the picked-up value for this NSC object pickup solve."""
     offset: RealValueOrQuantityTy | None = None
+    """The offset to apply to the picked-up value for this NSC object pickup solve."""
 
     _name_formatter = {
         **BaseParameterSolveSettingsData._name_formatter,
@@ -430,7 +453,22 @@ class NscObjectPickupParameterSolveSettingsData(BaseParameterSolveSettingsData):
         scale_factor: float | None = None,
         offset: RealValueOrQuantityTy | None = None,
     ):
-        """Construct the frozen solve settings for a surface pickup solve."""
+        """Initialize the frozen solve settings for an NSC object pickup solve.
+
+        Parameters
+        ----------
+        pickup_param : :class:`.Parameter`
+            The parameter from which to pick up the value for this NSC object pickup solve.
+
+        scale_factor : float | None
+            The scale factor to apply to the picked-up value for this NSC object pickup solve.
+
+            Default: None.
+
+        offset : :class:`pint.Quantity` | float | int | None
+            The offset to apply to the picked-up value for this NSC object pickup solve.
+            Default: None.
+        """
         object.__setattr__(self, "pickup_param", pickup_param)
         object.__setattr__(self, "scale_factor", float(scale_factor) if scale_factor is not None else None)
         object.__setattr__(self, "offset", offset)
@@ -548,6 +586,7 @@ class ZPLMacroParameterSolveSettingsData(BaseParameterSolveSettingsData):
     _solve_type = ParameterSolveType.ZPLMacro
 
     filepath: Path
+    """The file path to the ZPL macro for this solve."""
 
     _name_formatter = {
         **BaseParameterSolveSettingsData._name_formatter,
@@ -560,7 +599,13 @@ class ZPLMacroParameterSolveSettingsData(BaseParameterSolveSettingsData):
     }
 
     def __init__(self, filepath: Path | str):
-        """Construct the frozen solve settings for a ZPL macro solve."""
+        """Initialize the frozen solve settings for a ZPL macro solve.
+
+        Parameters
+        ----------
+        filepath : pathlib.Path | str
+            The file path to the ZPL macro for this solve.
+        """
         object.__setattr__(self, "filepath", Path(filepath))
 
 
@@ -620,12 +665,24 @@ class ZPLMacroParameterSolveSettings(BaseParameterSolveSettings[ZPLMacroParamete
         self.__set_filename(Path(value).name)
 
     def get_available_filenames(self) -> Generator[str, None, None]:
-        """Get a generator of available ZPL macro file names for this parameter's owning model."""
+        """Get a generator of available ZPL macro file names for this parameter's owning model.
+
+        Yields
+        ------
+        str
+            The name of an available ZPL macro file.
+        """
         for filepath in self.get_available_filepaths():
             yield filepath.name
 
     def get_available_filepaths(self) -> Generator[Path, None, None]:
-        """Get a generator of available ZPL macro file paths for this parameter's owning model."""
+        """Get a generator of available ZPL macro file paths for this parameter's owning model.
+
+        Yields
+        ------
+        pathlib.Path
+            The path to an available ZPL macro file.
+        """
         for directory in self.__get_macro_directories():
             for file in directory.glob("*.zpl"):
                 yield file

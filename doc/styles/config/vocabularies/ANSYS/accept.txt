@@ -1,3 +1,4 @@
+[Aa]gentic
 Ansys
 ansys
 Ansys
@@ -18,6 +19,7 @@ Jupyter
 lookups
 [Mm]atplotlib
 namespace
+namespaces
 param
 paraxial
 plot_type
@@ -26,7 +28,10 @@ Pythonic
 PyZemax
 Seidel
 subclassing
+subnamespaces
 tolerancing
+Whitebox
 Zemax
+Zernike
 ZOS
 ZOS-API

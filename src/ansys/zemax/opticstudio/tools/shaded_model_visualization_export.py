@@ -18,7 +18,7 @@
 
 from contextlib import contextmanager
 import logging
-from typing import Iterable, Literal, cast
+from typing import Generator, Iterable, Literal, cast
 
 import numpy as np
 from numpy.typing import NDArray
@@ -41,7 +41,7 @@ from .tool import Tool
 logger = logging.getLogger(__name__)
 
 
-_TY_SURFACE_FILTER = Surface | int | str | Literal["all"]
+_TY_SURFACE_FILTER = Surface | str | int | Literal["all"]
 _TY_OBJECT_FILTER = int | str | Literal["all"]
 
 
@@ -121,7 +121,7 @@ class ShadedModelVisualizationExportTool(Tool):
     }
 
     def __init__(self, opsys=None):
-        """Construct the tool."""
+        """Initialize the tool."""
         super().__init__(ToolType.ShadedModelVisualizationExport, opsys=opsys)
 
     @property
@@ -237,25 +237,45 @@ class ShadedModelVisualizationExportTool(Tool):
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar during execution.
 
             Default: False
 
-        start_surface : :class:`.Surface` | int | str | "all"
-            The first surface to include in the output triangles. Use ``"all"`` for sentinel ``-1``.
+        start_surface : :class:`.Surface` | str | int | {"all"}
+            The first surface of the lens group to be included in the shaded model visualization export.
 
-            Default: None, meaning this setting will not be updated.
+            This can be given as:
 
-        end_surface : :class:`.Surface` | int | str | "all"
-            The last surface to include in the output triangles. Use ``"all"`` for sentinel ``-1``.
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
+                - the string "all" to indicate all surfaces should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, such that the current value of this setting is used.
 
-        object_number : int | str | "all"
-            The object index to include in the output triangles. Use ``"all"`` for sentinel ``-1``.
+        end_surface : :class:`.Surface` | str | int | {"all"}
+            The last surface of the lens group to be included in the shaded model visualization export.
 
-            Default: None, meaning this setting will not be updated.
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
+                - the string "all" to indicate all surfaces should be used
+
+            Default: None, such that the current value of this setting is used.
+
+        object_number : int | str | {"all"}
+            The object index to include in the output triangles. Use the string "all" to indicate all
+            objects should be used.
+
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -322,23 +342,38 @@ class ShadedModelVisualizationExportTool(Tool):
 
         Parameters
         ----------
-        lock : bool | str | Iterable[str], optional
-            See :meth:`.Task.temp_settings`.
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
 
-        start_surface : :class:`.Surface` | int | str | "all"
-            The first surface to include in the output triangles. Use ``"all"`` for sentinel ``-1``.
+        start_surface : :class:`.Surface` | str | int | {"all"}
+            The first surface of the lens group to be included in the shaded model visualization export.
 
-            Default: None, meaning this setting will not be updated.
+            This can be given as:
 
-        end_surface : :class:`.Surface` | int | str | "all"
-            The last surface to include in the output triangles. Use ``"all"`` for sentinel ``-1``.
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
+                - the string "all" to indicate all surfaces should be used
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        object_number : int | str | "all"
-            The object index to include in the output triangles. Use ``"all"`` for sentinel ``-1``.
+        end_surface : :class:`.Surface` | str | int | {"all"}
+            The last surface of the lens group to be included in the shaded model visualization export.
 
-            Default: None, meaning this setting will not be updated.
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
+                - the string "all" to indicate all surfaces should be used
+
+            Default: None, meaning this setting is not updated.
+
+        object_number : int | str | {"all"}
+            The object index to include in the output triangles. Use the string "all" to indicate all
+            objects should be used.
+
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -362,8 +397,49 @@ class ShadedModelVisualizationExportTool(Tool):
         end_surface: _TY_SURFACE_FILTER | None = None,
         object_number: _TY_OBJECT_FILTER | None = None,
         **_,
-    ):
-        """Use temporary settings in a context-managed scope."""
+    ) -> Generator[SettingsView, None, None]:
+        """Use temporary settings in a context-managed scope.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.temp_settings`.
+
+        start_surface : :class:`.Surface` | str | int | {"all"}
+            The first surface of the lens group to be included in the shaded model visualization export.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
+                - the string "all" to indicate all surfaces should be used
+
+            Default: None, meaning this setting is not updated.
+
+        end_surface : :class:`.Surface` | str | int | {"all"}
+            The last surface of the lens group to be included in the shaded model visualization export.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
+                - the string "all" to indicate all surfaces should be used
+
+            Default: None, meaning this setting is not updated.
+
+        object_number : int | str | {"all"}
+            The object index to include in the output triangles. Use the string "all" to indicate all
+            objects should be used.
+
+            Default: None, meaning this setting is not updated.
+
+        Yields
+        ------
+        :class:`.SettingsView`
+            A view object of the underlying settings.
+        """
         with super().temp_settings(
             lock=lock,
             **filter_none_to_dict(

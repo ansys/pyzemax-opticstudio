@@ -43,8 +43,11 @@ class MaterialModelParameterSolveSettingsData(BaseParameterSolveSettingsData):
     _solve_type = ParameterSolveType.MaterialModel
 
     nd: float | None = None
+    """The target refractive index at the d-line for the material model solve."""
     vd: float | None = None
+    """The target Abbe number at the d-line for the material model solve."""
     dpgf: float | None = None
+    """The target partial dispersion (dPgF) for the material model solve."""
 
     _name_formatter = {
         **BaseParameterSolveSettingsData._name_formatter,
@@ -149,6 +152,7 @@ class MaterialSubstituteParameterSolveSettingsData(BaseParameterSolveSettingsDat
     _solve_type = ParameterSolveType.MaterialSubstitute
 
     catalog: Optional["MaterialCatalog"] = None
+    """The material catalog to search when substituting materials."""
 
     _value_formatter = {
         **BaseParameterSolveSettingsData._value_formatter,
@@ -156,7 +160,13 @@ class MaterialSubstituteParameterSolveSettingsData(BaseParameterSolveSettingsDat
     }
 
     def __init__(self, catalog: Optional[Union["MaterialCatalog", str]] = None):
-        """Initialize the data class."""
+        """Initialize the data class.
+
+        Parameters
+        ----------
+        catalog : :class:`.MaterialCatalog` | str | None
+            The material catalog to search when substituting materials.
+        """
         if isinstance(catalog, str):
             catalog = get_owning_opsys(self).system_data.material_catalogs[catalog]
         object.__setattr__(self, "catalog", catalog)
@@ -205,7 +215,9 @@ class MaterialOffsetParameterSolveSettingsData(BaseParameterSolveSettingsData):
     _solve_type = ParameterSolveType.MaterialOffset
 
     nd_offset: float = 0.0
+    """The offset to apply to the refractive index (Nd) of the current material."""
     vd_offset: float = 0.0
+    """The offset to apply to the Abbe number (Vd) of the current material."""
 
     _name_formatter = {
         **BaseParameterSolveSettingsData._name_formatter,

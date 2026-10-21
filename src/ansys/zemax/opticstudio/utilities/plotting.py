@@ -42,11 +42,11 @@ logger = logging.getLogger(__name__)
 
 
 def add_logo_to_figure(fig: "Figure", **kwargs: Any) -> Optional["FigureImage"]:
-    """Embed the PyZemax logo in the lower-left (default) corner of the matplotlib figure `fig`.
+    """Embed the PyZemax logo in the lower-left (default) corner of the matplotlib figure ``fig``.
 
     Parameters
     ----------
-    fig : :class:`matplotlib.Figure`
+    fig : :class:`matplotlib.figure.Figure`
         A handle to a figure object.
 
     kwargs : Keyword Arguments
@@ -54,7 +54,7 @@ def add_logo_to_figure(fig: "Figure", **kwargs: Any) -> Optional["FigureImage"]:
 
     Returns
     -------
-    figimage : :class:`matplotlib.FigureImage`
+    figimage : :class:`matplotlib.image.FigureImage`
         The image object added to the figure.
     """
     import matplotlib.image as mpimg
@@ -196,7 +196,7 @@ def auto_plot_output_2D_data(
     cmap: Optional[Union[str, "Colormap"]] = None,
     **surface_kwargs,
 ):
-    """Automatically plot 2D data from the `z` attribute of the object `out`."""
+    """Automatically plot 2D data from the ``z`` attribute of the object ``out``."""
     import matplotlib.colors as _colors
     import matplotlib.pyplot as plt
 
@@ -277,7 +277,7 @@ def auto_plot_output_2D_data(
 
 
 def auto_plot_pv_mesh_data(out, plotter: "Plotter", **kwargs) -> "Plotter":
-    """Automatically plot 2D data from the `z` attribute of the object `out` onto a PyVista plotter."""
+    """Automatically plot 2D data from the ``z`` attribute of the object ``out`` onto a PyVista plotter."""
     import pyvista as pv
 
     getattr_out = lambda attr, default=None: (
@@ -1013,22 +1013,21 @@ def get_fig_ax(
 
     Parameters
     ----------
-    fig : :class:`matplotlib.Figure`
-        A pre-existing figure. The current Axes of this figure will
-        be used.
+    fig : :class:`matplotlib.figure.Figure`
+        A pre-existing figure. The current Axes of this figure is used.
 
         Default: None, such that a new figure is created with one Axes is created.
 
     kwargs : Keyword Arguments
-        Arguments to pass to :func:`matplotlib.pyplot.subplots` if `fig` is None.
+        Arguments to pass to :func:`matplotlib.pyplot.subplots` if ``fig`` is None.
 
     Returns
     -------
-        fig : :class:`matplotlib.Figure`
-            The figure object.
+    fig : :class:`matplotlib.figure.Figure`
+        The figure object.
 
-        ax : :class:`matplotlib.Axes`
-            The corresponding current axes object.
+    ax : :class:`matplotlib.axes.Axes`
+        The corresponding current axes object.
     """
     from matplotlib.figure import Figure
     import matplotlib.pyplot as plt
@@ -1066,19 +1065,19 @@ def get_fig_ax3d(fig: Optional["Figure"] = None) -> tuple["Figure", "Axes3D"]:
 
     Parameters
     ----------
-    fig : :class:`matplotlib.Figure`
-        A pre-existing figure. The current Axes3D of this figure will
-        be used (or replaced with a new Axes3D if not in 3D projection).
+    fig : :class:`matplotlib.figure.Figure`
+        A pre-existing figure. The current Axes3D of this figure is used
+        (or replaced with a new Axes3D if not in 3D projection).
 
         Default: None, such that a new figure is created with one Axes is created.
 
     Returns
     -------
-        fig : :class:`matplotlib.Figure`
-            The figure object.
+    fig : :class:`matplotlib.figure.Figure`
+        The figure object.
 
-        ax : :class:`matplotlib.Axes3D`
-            The corresponding current axes object.
+    ax : :class:`matplotlib.Axes3D`
+        The corresponding current axes object.
     """
     import matplotlib.pyplot as plt
 
@@ -1096,7 +1095,7 @@ def get_fig_ax3d(fig: Optional["Figure"] = None) -> tuple["Figure", "Axes3D"]:
 
 
 def has_dark_background(color: tuple[float, float, float] | str | None = None, lum_thresh: float = 0.5) -> bool:
-    """Check whether the background `color` is dark.
+    """Check whether the background ``color`` is dark.
 
     Parameters
     ----------
@@ -1106,15 +1105,15 @@ def has_dark_background(color: tuple[float, float, float] | str | None = None, l
         Default: None, such that ``matplotlib.rcParams["figure.facecolor"]`` is used.
 
     lum_thresh : float
-        The threshold for luminance. If the luminance of `color` is below `lum_thresh`
-        then the color will be considered dark.
+        The threshold for luminance. If the luminance of ``color`` is below ``lum_thresh``
+        then the color is considered dark.
 
         Default: 0.5
 
     Returns
     -------
     flag : bool
-        True if the luminance of `color` is less than `lum_thresh`, False otherwise.
+        True if the luminance of ``color`` is less than ``lum_thresh``, False otherwise.
     """
     import matplotlib as mpl
     from matplotlib.colors import to_rgba
@@ -1137,11 +1136,11 @@ def load_style_sheet(style: str | dict[str, Any] | Path):
 
     Parameters
     ----------
-    style : str | dict[str] | Path
+    style : str | dict[str] | pathlib.Path
         The style specification to use. This is simply forwarded to the
         function :func:`matplotlib.style.use`, except in the cases where
-        `style` matches a `.mplstyle` file name in the assets of this
-        package. In that case, the matching style sheet file will be used.
+        ``style`` matches a `.mplstyle` file name in the assets of this
+        package. In that case, the matching style sheet file is used.
     """
     import matplotlib.pyplot as plt
 
@@ -1222,7 +1221,7 @@ def _init_graphics_for_rich_tabulation() -> bool:
 
 
 def default_header_text(opsys=None) -> str:
-    """Construct a string of default super-title / header text for the given `opsys`."""
+    """Construct a string of default super-title / header text for the given ``opsys``."""
     from .. import _SESSION
 
     if _SESSION.active:

@@ -43,7 +43,9 @@ class LayoutExportExecMetadata(BaseExecMetadata):
     """Execution metadata for layout export tool executions."""
 
     image_file: Path
+    """Path to the exported image file."""
     resolution: tuple[int, int]
+    """Resolution of the exported image as a tuple (width, height)."""
 
     _value_formatter = {
         **BaseExecMetadata._value_formatter,
@@ -69,7 +71,7 @@ class LayoutExportOutput(ToolOutput[T_LayoutExportExecMetadata]):
         Returns
         -------
         success : bool
-            True if the file was successfully deleted, False otherwise.
+            True if the file existed and was successfully deleted, False otherwise.
         """
         if not self.metadata.image_file.is_file():
             logger.error("The image file '%s' does not exist and cannot be deleted.", self.metadata.image_file)
@@ -105,9 +107,8 @@ class LayoutExportOutput(ToolOutput[T_LayoutExportExecMetadata]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -123,24 +124,24 @@ class LayoutExportOutput(ToolOutput[T_LayoutExportExecMetadata]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
         invert : bool | "auto"
             Whether to invert the colors of the image for better visibility when plotted on a dark
-            background. If set to "auto", then the colors will be inverted if a dark background is
+            background. If set to "auto", then the colors are inverted if a dark background is
             detected.
 
             Default: "auto"
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes

@@ -21,7 +21,7 @@ from dataclasses import dataclass
 import logging
 import math
 import numbers
-from typing import ClassVar, Literal, overload
+from typing import TYPE_CHECKING, ClassVar, Literal, overload
 import warnings
 
 from ... import Quantity
@@ -50,6 +50,9 @@ from ...utilities.strings import indent
 from ...utilities.units import lens_quantity, to_quantity
 from ..nscobj import NscObject, NscObjectData
 
+if TYPE_CHECKING:
+    from ...opsys.nsc import NscSystem
+
 logger = logging.getLogger(__name__)
 
 
@@ -58,9 +61,17 @@ class SourceObjectData(NscObjectData, abc.ABC):
     """Data common to non-sequential source objects."""
 
     num_analysis_rays: int = 0
+    """Number of analysis rays for the source."""
     num_layout_rays: int = 0
+    """Number of layout rays for the source."""
     power: RealQuantityTy = Quantity(0.0, "W")
+    """Power of the source."""
     wave_number: int = 0
+    """Wavelength number of the source.
+
+    This corresponds to the number (1-based indexing) of the system wavelength. A value of 0
+    indicates randomized wavelength selection for each ray.
+    """
 
     _value_formatter = {
         **NscObjectData._value_formatter,
@@ -71,18 +82,92 @@ class SourceObjectData(NscObjectData, abc.ABC):
 
     def __init__(
         self,
+        *,
+        num_analysis_rays: int = 0,
+        num_layout_rays: int = 0,
+        power: ConvertableToRealScalarQuantityTy = 1.0,
+        wave_number: int = 0,
         x: ConvertableToRealScalarQuantityTy = 0.0,
         y: ConvertableToRealScalarQuantityTy = 0.0,
         z: ConvertableToRealScalarQuantityTy = 0.0,
         tx: ConvertableToRealScalarQuantityTy = 0.0,
         ty: ConvertableToRealScalarQuantityTy = 0.0,
         tz: ConvertableToRealScalarQuantityTy = 0.0,
-        num_analysis_rays: int = 0,
-        num_layout_rays: int = 0,
-        power: ConvertableToRealScalarQuantityTy = 1.0,
-        wave_number: int = 0,
     ):
-        """Construct the source data."""
+        """Initialize the source data.
+
+        Parameters
+        ----------
+        num_analysis_rays : int
+            Number of analysis rays for the source.
+
+            Default: 0.
+
+        num_layout_rays : int
+            Number of layout rays for the source.
+
+            Default: 0.
+
+        power : :class:`pint.Quantity` | float | int | str
+            Optical power of the source.
+
+            If a value is specified without units, it is assumed to be in watts.
+
+            Default: 1.0.
+
+        wave_number : int
+            Wavelength number of the source.
+
+            This corresponds to the number (1-based indexing) of the system wavelength. A value of 0
+            indicates randomized wavelength selection for each ray.
+
+            Default: 0.
+
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+        """
         super().__init__(material="", x=x, y=y, z=z, tx=tx, ty=ty, tz=tz)
 
         if not isinstance(num_analysis_rays, numbers.Integral) or num_analysis_rays < 0:
@@ -178,7 +263,7 @@ class BaseSourceArraySettings(OpticalModelDependentBase[T_ArrayData, "SourceObje
         Returns
         -------
         arr : :class:`.BaseSourceArraySettings`
-            This source array settings object (`self`), but with the type hint of the specific source array
+            This source array settings object (``self``), but with the type hint of the specific source array
             settings class corresponding to the given source array type.
         """
         return self
@@ -191,18 +276,52 @@ class RectangularSourceArrayData(SourceArrayData):
     _array_type = SourceArrayType.Rectangular
 
     nx: int
+    """Number of sources in the x-direction of the rectangular source array."""
     ny: int
+    """Number of sources in the y-direction of the rectangular source array."""
     dx: RealQuantityTy
+    """Spacing between sources in the x-direction of the rectangular source array."""
     dy: RealQuantityTy
+    """Spacing between sources in the y-direction of the rectangular source array."""
 
     def __init__(
         self,
+        *,
         nx: int = 0,
         ny: int = 0,
         dx: ConvertableToRealScalarQuantityTy = 0.0,
         dy: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Initialize the rectangular source array data."""
+        """Initialize the rectangular source array data.
+
+        Parameters
+        ----------
+        nx : int
+            Number of sources in the x-direction of the rectangular source array.
+
+            Default: 0.
+
+        ny : int
+            Number of sources in the y-direction of the rectangular source array.
+
+            Default: 0.
+
+        dx : :class:`pint.Quantity` | float | int | str
+            Spacing between sources in the x-direction of the rectangular source array.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        dy : :class:`pint.Quantity` | float | int | str
+            Spacing between sources in the y-direction of the rectangular source array.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+        """
         object.__setattr__(self, "nx", nx)
         if nx < 0:
             raise ValueError("nx must be non-negative")
@@ -286,10 +405,28 @@ class CircularSourceArrayData(SourceArrayData):
     _array_type = SourceArrayType.Circular
 
     n: int
+    """The number of sources in the circular source array."""
     radius: RealQuantityTy
+    """The radius of the circular source array."""
 
-    def __init__(self, n: int = 0, radius: ConvertableToRealScalarQuantityTy = 0):
-        """Initialize the circular source array data."""
+    def __init__(self, *, n: int = 0, radius: ConvertableToRealScalarQuantityTy = 0):
+        """Initialize the circular source array data.
+
+        Parameters
+        ----------
+        n : int
+            The number of sources in the circular source array.
+
+            Default: 0.
+
+        radius : :class:`pint.Quantity` | float | int | str
+            The radius of the circular source array.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+        """
         object.__setattr__(self, "n", n)
         if self.n < 0:
             raise ValueError("The number of sources 'n' must be a non-negative integer.")
@@ -346,10 +483,28 @@ class HexapolarSourceArrayData(SourceArrayData):
     _array_type = SourceArrayType.Hexapolar
 
     n_rings: int
+    """The number of rings in the hexapolar source array."""
     spacing: RealQuantityTy
+    """The spacing between rings in the hexapolar source array."""
 
-    def __init__(self, n_rings: int = 0, spacing: ConvertableToRealScalarQuantityTy = 0):
-        """Initialize the hexapolar source array data."""
+    def __init__(self, *, n_rings: int = 0, spacing: ConvertableToRealScalarQuantityTy = 0):
+        """Initialize the hexapolar source array data.
+
+        Parameters
+        ----------
+        n_rings : int
+            The number of rings in the hexapolar source array.
+
+            Default: 0.
+
+        spacing : :class:`pint.Quantity` | float | int | str
+            The spacing between rings in the hexapolar source array.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+        """
         object.__setattr__(self, "n_rings", n_rings)
         if self.n_rings < 0:
             raise ValueError("The number of rings 'n_rings' must be a non-negative integer.")
@@ -407,10 +562,28 @@ class HexagonalSourceArrayData(SourceArrayData):
     _array_type = SourceArrayType.Hexagonal
 
     n_rings: int
+    """The number of rings in the hexagonal source array."""
     spacing: RealQuantityTy
+    """The spacing between rings in the hexagonal source array."""
 
-    def __init__(self, n_rings: int = 0, spacing: ConvertableToRealScalarQuantityTy = 0):
-        """Initialize the hexagonal source array data."""
+    def __init__(self, *, n_rings: int = 0, spacing: ConvertableToRealScalarQuantityTy = 0):
+        """Initialize the hexagonal source array data.
+
+        Parameters
+        ----------
+        n_rings : int
+            The number of rings in the hexagonal source array.
+
+            Default: 0.
+
+        spacing : :class:`pint.Quantity` | float | int | str
+            The spacing between rings in the hexagonal source array.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+        """
         object.__setattr__(self, "n_rings", n_rings)
         if self.n_rings < 0:
             raise ValueError("The number of rings 'n_rings' must be a non-negative integer.")
@@ -476,8 +649,17 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
         "wave_number": _ParameterInfo(WavenumberParameter, "TheData.WaveNumberCell"),
     }
 
-    def __init__(self, Row, owner):
-        """Initialize the source object."""
+    def __init__(self, Row, owner: "NscSystem"):
+        """Initialize the source object.
+
+        Parameters
+        ----------
+        Row : Any
+            The row in the ZOS-API data structure corresponding to this source object.
+
+        owner : :class:`NscSystem`
+            The owner of this source object.
+        """
         super().__init__(Row, owner)
 
         self._refresh_array_settings()
@@ -516,12 +698,12 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
         return s
 
     @property
-    def is_detector(self):
+    def is_detector(self) -> Literal[False]:
         """Return false as this NSC object is not of detector type."""
         return False
 
     @property
-    def is_source(self):
+    def is_source(self) -> Literal[True]:
         """Return true as this NSC object is of source type."""
         return True
 
@@ -658,7 +840,7 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
 
     @property
     def num_analysis_rays(self) -> NumRaysParameter:
-        """Number of analysis rays that the source will produce."""
+        """Number of analysis rays that the source produces."""
         return self._num_analysis_rays
 
     @num_analysis_rays.setter
@@ -667,7 +849,7 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
 
     @property
     def num_layout_rays(self) -> NumRaysParameter:
-        """Number of layout rays that the source will produce."""
+        """Number of layout rays that the source produces."""
         return self._num_layout_rays
 
     @num_layout_rays.setter
@@ -690,7 +872,7 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
 
     @property
     def power(self) -> PowerParameter:
-        """Total power of the source."""
+        """Power of the source."""
         return self._power
 
     @power.setter
@@ -706,7 +888,7 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
 
     @property
     def wave_number(self) -> WavenumberParameter:
-        """Number of the wave source will produce (or zero for randomized polychromatic)."""
+        """Number of the wave source produces (or zero for randomized polychromatic)."""
         return self._wave_number
 
     @wave_number.setter
@@ -751,9 +933,10 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
 
         Parameters
         ----------
-        new_type : SourceArrayType | str | None
-            The new array type to set. Can be a SourceArrayType enum member, a string
+        new_type : :class:`.SourceArrayType` | str | None
+            The new array type to set. Can be a :class:`.SourceArrayType` enum member, a string
             representing the type, or None to remove the array settings.
+
         **kwargs
             Additional keyword arguments to update the array settings.
 
@@ -800,6 +983,7 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
 
     def make_rectangular_array(
         self,
+        *,
         nx: int = 3,
         ny: int = 3,
         dx: ConvertableToRealScalarQuantityTy = 1.0,
@@ -813,22 +997,22 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
 
         Parameters
         ----------
-        nx : int, optional
+        nx : int
             Number of elements in the x-direction.
 
             Default: 3
 
-        ny : int, optional
+        ny : int
             Number of elements in the y-direction.
 
             Default: 3
 
-        dx : float | Quantity | str, optional
+        dx : :class:`pint.Quantity` | float | int | str
             Spacing between elements in the x-direction.
 
             Default: 1.0 (in lens units)
 
-        dy : float | Quantity | str, optional
+        dy : :class:`pint.Quantity` | float | int | str
             Spacing between elements in the y-direction.
 
             Default: 1.0 (in lens units)
@@ -842,6 +1026,7 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
 
     def make_circular_array(
         self,
+        *,
         n: int = 6,
         radius: ConvertableToRealScalarQuantityTy = 1.0,
     ) -> CircularSourceArraySettings:
@@ -853,12 +1038,12 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
 
         Parameters
         ----------
-        n : int, optional
+        n : int
             Number of elements in the circular array.
 
             Default: 6
 
-        radius : float | Quantity | str, optional
+        radius : :class:`pint.Quantity` | float | int | str
             Radius of the circular array.
 
             Default: 1.0 (in lens units)
@@ -872,6 +1057,7 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
 
     def make_hexapolar_array(
         self,
+        *,
         n_rings: int = 6,
         spacing: ConvertableToRealScalarQuantityTy = 1.0,
     ) -> HexapolarSourceArraySettings:
@@ -883,12 +1069,12 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
 
         Parameters
         ----------
-        n_rings : int, optional
+        n_rings : int
             Number of rings in the hexapolar array.
 
             Default: 6
 
-        spacing : float | Quantity | str, optional
+        spacing : :class:`pint.Quantity` | float | int | str
             Spacing between rings in the hexapolar array.
 
             Default: 1.0 (in lens units)
@@ -902,6 +1088,7 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
 
     def make_hexagonal_array(
         self,
+        *,
         n_rings: int = 6,
         spacing: ConvertableToRealScalarQuantityTy = 1.0,
     ) -> HexagonalSourceArraySettings:
@@ -913,12 +1100,12 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
 
         Parameters
         ----------
-        n_rings : int, optional
+        n_rings : int
             Number of rings in the hexagonal array.
 
             Default: 6
 
-        spacing : float | Quantity | str, optional
+        spacing : :class:`pint.Quantity` | float | int | str
             Spacing between rings in the hexagonal array.
 
             Default: 1.0 (in lens units)

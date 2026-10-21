@@ -62,50 +62,52 @@ def draw_design_files(
 
     .. note::
 
-        This function will typically be much slower than :func:`static_draw_design_files`, as it will render
+        This function is typically much slower than :func:`static_draw_design_files`, as it renders
         the full 3D layout of each design using PyVista - providing fully interactive 3D visualizations at the
         cost of performance. If you only need quick static images of the designs, consider using
         :func:`static_draw_design_files` instead.
 
     Parameters
     ----------
-    directory : Path | str
+    directory : pathlib.Path | str
         The directory containing the design files.
 
-    file_pattern : str, optional
+    file_pattern : str
         The glob pattern to match design files, by default "*.zmx".
 
-    max_designs : int | None, optional
-        The maximum number of designs to draw. If None, all matching designs will be drawn.
+        Default: "*.zmx"
+
+    max_designs : int | None
+        The maximum number of designs to draw. If None, all matching designs are drawn.
 
         If this argument is not provided, or is set to a large number, and the directory contains a large number of
         design files, then this function may take a long time to complete, and may consume a large amount of memory.
 
         Default: None
 
-    nrows : int, optional
+    nrows : int
         The number of rows in the grid layout.
 
         Default: 2
 
-    titler : Callable[[int, :class:`.OpticalSystem`], str] | None, optional
+    titler : Callable[[int, :class:`.OpticalSystem`], str] | None
         A function that takes the index of the design and the system object, and returns a title
         string for the subplot.
 
         Default: a function that returns the design number and its merit function value.
 
-    on_load_callback : Callable[[int, :class:`.OpticalSystem`], None] | None, optional
+    on_load_callback : Callable[[int, :class:`.OpticalSystem`], None] | None
         A callback function that is called after each design is loaded, with the index of the design
         and the system object as arguments.
 
         Default: None
 
-    link_views : bool, optional
+    link_views : bool
         Whether to link the views of the subplots, so that they rotate and zoom together.
 
         Default: True
 
-    show : bool, optional
+    show : bool
         Whether to show the plotter after drawing the designs.
 
         Default: True
@@ -116,7 +118,7 @@ def draw_design_files(
 
     Returns
     -------
-    Plotter
+    pyvista.Plotter
         The PyVista plotter object containing the drawn designs.
     """
     import pyvista as pv
@@ -200,53 +202,55 @@ def static_draw_design_files(
 
     .. note::
 
-        This function will typically be much faster than :func:`draw_design_files`, as it will render static images
+        This function is typically much faster than :func:`draw_design_files`, as it renders static images
         of each design using Matplotlib - providing quick visualizations at the cost of interactivity. If you need
         fully interactive 3D visualizations of the designs, consider using :func:`draw_design_files` instead.
 
     Parameters
     ----------
-    directory : Path | str
+    directory : pathlib.Path | str
         The directory containing the design files.
 
     mode : {"cross-section", "3d layout", "shaded model"}
         The mode in which to export the design file images.
 
-        Note that if "cross-section" is specified, and any design files are non-sequential, the function will
-        automatically switch to "3d layout" mode for those designs, as cross-section images are not supported for
+        Note that if "cross-section" is specified, and any design files are non-sequential, the function
+        automatically switches to "3d layout" mode for those designs, as cross-section images are not supported for
         non-sequential systems.
 
-    file_pattern : str, optional
-        The glob pattern to match design files, by default "*.zmx".
+    file_pattern : str
+        The glob pattern to match design files.
 
-    max_designs : int | None, optional
-        The maximum number of designs to draw. If None, all matching designs will be drawn.
+        Default: "*.zmx"
+
+    max_designs : int | None
+        The maximum number of designs to draw. If None, all matching designs are drawn.
 
         Default: None
 
-    nrows : int, optional
+    nrows : int
         The number of rows in the grid layout.
 
         Default: 2
 
-    titler : Callable[[int, :class:`.OpticalSystem`], str] | None, optional
+    titler : Callable[[int, :class:`.OpticalSystem`], str] | None
         A function that takes the index of the design and the system object, and returns a title
         string for the subplot.
 
         Default: a function that returns the design number and its merit function value.
 
-    on_load_callback : Callable[[int, :class:`.OpticalSystem`], None] | None, optional
+    on_load_callback : Callable[[int, :class:`.OpticalSystem`], None] | None
         A callback function that is called after each design is loaded, with the index of the design
         and the system object as arguments.
 
         Default: None
 
-    header : str | bool, optional
+    header : str | bool
         A string to use as the header for the figure, or True to use a default header.
 
         Default: True
 
-    show : bool, optional
+    show : bool
         Whether to show the plotter after drawing the designs.
 
         Default: True
@@ -257,7 +261,7 @@ def static_draw_design_files(
 
     Returns
     -------
-    Figure
+    matplotlib.figure.Figure
         The matplotlib figure object containing the drawn designs.
     """
     import matplotlib.pyplot as plt

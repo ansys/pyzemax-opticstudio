@@ -53,13 +53,21 @@ class CubicSplineData(SurfaceData):
     """Data associated with a cubic spline surface."""
 
     sag_1_8: RealQuantityTy = Quantity(0.0, "mm")
+    """Sag at 1/8 of the clear semi-diameter."""
     sag_2_8: RealQuantityTy = Quantity(0.0, "mm")
+    """Sag at 2/8 of the clear semi-diameter."""
     sag_3_8: RealQuantityTy = Quantity(0.0, "mm")
+    """Sag at 3/8 of the clear semi-diameter."""
     sag_4_8: RealQuantityTy = Quantity(0.0, "mm")
+    """Sag at 4/8 of the clear semi-diameter."""
     sag_5_8: RealQuantityTy = Quantity(0.0, "mm")
+    """Sag at 5/8 of the clear semi-diameter."""
     sag_6_8: RealQuantityTy = Quantity(0.0, "mm")
+    """Sag at 6/8 of the clear semi-diameter."""
     sag_7_8: RealQuantityTy = Quantity(0.0, "mm")
+    """Sag at 7/8 of the clear semi-diameter."""
     sag_8_8: RealQuantityTy = Quantity(0.0, "mm")
+    """Sag at 8/8 of the clear semi-diameter."""
 
     _surf_type = SurfaceType.CubicSpline
 
@@ -79,11 +87,7 @@ class CubicSplineData(SurfaceData):
 
     def __init__(
         self,
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
-        material: str = "",
-        coating: str = "",
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        tce: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         sag_1_8: ConvertableToRealScalarQuantityTy = 0.0,
         sag_2_8: ConvertableToRealScalarQuantityTy = 0.0,
         sag_3_8: ConvertableToRealScalarQuantityTy = 0.0,
@@ -92,8 +96,113 @@ class CubicSplineData(SurfaceData):
         sag_6_8: ConvertableToRealScalarQuantityTy = 0.0,
         sag_7_8: ConvertableToRealScalarQuantityTy = 0.0,
         sag_8_8: ConvertableToRealScalarQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
+        coating: str = "",
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the cubic spline surface data."""
+        """Initialize the cubic spline surface data.
+
+        Parameters
+        ----------
+        sag_1_8 : :class:`pint.Quantity` | float | int | str
+            Sag at 1/8 of the clear semi-diameter.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        sag_2_8 : :class:`pint.Quantity` | float | int | str
+            Sag at 2/8 of the clear semi-diameter.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        sag_3_8 : :class:`pint.Quantity` | float | int | str
+            Sag at 3/8 of the clear semi-diameter.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        sag_4_8 : :class:`pint.Quantity` | float | int | str
+            Sag at 4/8 of the clear semi-diameter.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        sag_5_8 : :class:`pint.Quantity` | float | int | str
+            Sag at 5/8 of the clear semi-diameter.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        sag_6_8 : :class:`pint.Quantity` | float | int | str
+            Sag at 6/8 of the clear semi-diameter.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        sag_7_8 : :class:`pint.Quantity` | float | int | str
+            Sag at 7/8 of the clear semi-diameter.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        sag_8_8 : :class:`pint.Quantity` | float | int | str
+            Sag at 8/8 of the clear semi-diameter.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tce : :class:`pint.Quantity` | float | int | str
+            Thermal coefficient of expansion of the surface.
+
+            If a value is specified without units, it is assumed to be in 1/MK.
+
+            Default: 0.0.
+        """
         super().__init__(
             thickness=thickness,
             material=material,
@@ -212,8 +321,11 @@ class ExtendedCubicSplineData(SurfaceData):
     """Data associated with an extended cubic spline surface."""
 
     number_of_steps: int = 4
+    """Number of sag sample points along the surface extent."""
     step_size: RealQuantityTy = Quantity(1.0, "mm")
+    """Distance between adjacent sag sample points."""
     sags: DoubleArrayQuantityTy = Quantity(np.zeros(4), "mm")
+    """Sag values at each sample point along the surface extent."""
 
     _surf_type = SurfaceType.ExtendedCubicSpline
 
@@ -233,13 +345,6 @@ class ExtendedCubicSplineData(SurfaceData):
 
     def __init__(
         self,
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
-        material: str = "",
-        coating: str = "",
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        tce: ConvertableToRealScalarQuantityTy = 0.0,
-        number_of_steps: int | None = None,
-        step_size: ConvertableToRealScalarQuantityTy = 1.0,
         sags: (
             AnyArrayTy
             | DoubleArrayQuantityTy
@@ -247,8 +352,71 @@ class ExtendedCubicSplineData(SurfaceData):
             | tuple[ConvertableToRealScalarQuantityTy, ...]
             | None
         ) = None,
+        *,
+        number_of_steps: int | None = None,
+        step_size: ConvertableToRealScalarQuantityTy = 1.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
+        coating: str = "",
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the extended cubic spline surface data."""
+        """Initialize the extended cubic spline surface data.
+
+        Parameters
+        ----------
+        sags : array-like or :class:`pint.Quantity`
+            Sag values at each sample point along the surface extent.
+
+            If this argument is not specified, the sag values array is initialized to zeros with
+            a length equal to ``number_of_steps``.
+
+        number_of_steps : int | None
+            Number of sag sample points along the surface extent.
+
+            Default: 4 if ``sags`` is not specified, otherwise it is inferred from the length of ``sags``.
+
+        step_size : :class:`pint.Quantity` | float | int | str
+            Distance between adjacent sag sample points.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tce : :class:`pint.Quantity` | float | int | str
+            Thermal coefficient of expansion of the surface.
+
+            If a value is specified without units, it is assumed to be in 1/MK.
+
+            Default: 0.0.
+        """
         super().__init__(
             thickness=thickness,
             material=material,
@@ -345,7 +513,18 @@ class ExtendedCubicSpline(Surface[ExtendedCubicSplineData]):
             getattr(self, f"_sag{step_number}").value = qv.m[step_number - 1]
 
     def nth_sag(self, step_number: int) -> ExtendedCubicSplineSagParameter:
-        """Get the sag parameter for the specified 1-based step index."""
+        """Get the sag parameter for the specified 1-based step index.
+
+        Parameters
+        ----------
+        step_number : int
+            1-based index of the sag sample point.
+
+        Returns
+        -------
+        :class:`.ExtendedCubicSplineSagParameter`
+            Sag parameter corresponding to the specified step index.
+        """
         if step_number < 1 or step_number > self.number_of_steps.value:
             raise ValueError(f"step_number must be between 1 and {self.number_of_steps.value}, got {step_number}.")
         return getattr(self, f"_sag{step_number}")
