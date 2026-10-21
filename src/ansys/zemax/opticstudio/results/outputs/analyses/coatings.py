@@ -17,7 +17,7 @@
 """Coating RTA analysis output classes."""
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING, Literal, Optional, Union
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -29,7 +29,6 @@ from ....enums.analyses import AnalysisType
 from ....sysdata.wavelength import WavelengthData
 from ....utilities._type_aliases import (
     DoubleArrayQuantityTy,
-    DoubleOrStructArrayQuantityTy,
     StructArrayQuantityTy,
 )
 from ....utilities.plotting import auto_process_figure, get_fig_ax
@@ -48,7 +47,9 @@ class SEQRTAAngleExecMetadata(BaseExecMetadata):
     """Metadata for RTAAngle analysis in SEQ mode."""
 
     surf_info: BasicEditorRowInfo
+    """Information about the surface at which the coating data was evaluated."""
     wave: WavelengthData
+    """Wavelength used in the analysis."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -72,7 +73,9 @@ class SEQRTAWavelengthExecMetadata(BaseExecMetadata):
     """Metadata for RTAWavelength analysis in SEQ mode."""
 
     surf_info: BasicEditorRowInfo
+    """Information about the surface at which the coating data was evaluated."""
     angle: float
+    """Angle of incidence used in the analysis."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -110,7 +113,7 @@ class BaseRTAOutput(AnalysisOutput[T_BaseExecMetadata]):
         *args,
         **kwargs,
     ):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type, metadata, *args, **kwargs)
 
         dtypes = [("s", float), ("p", float), ("avg", float)]
@@ -131,14 +134,19 @@ class BaseRTAOutput(AnalysisOutput[T_BaseExecMetadata]):
 
         self._y: StructArrayQuantityTy = Quantity(y, self.units_y)
 
-    def __getitem__(self, key: str) -> DoubleOrStructArrayQuantityTy:
-        """Get the data series corresponding to the specified key."""
-        if key is None:
-            raise ValueError(
-                "Key cannot be None. This likely indicates that you used "
-                "the 'get_field' method with an invalid input."
-            )
+    def __getitem__(self, key: Literal["s", "p", "avg", "s_pol", "p_pol", "avg_pol"]) -> DoubleArrayQuantityTy:
+        """Get the data series corresponding to the specified key.
 
+        Parameters
+        ----------
+        key : {"s", "p", "avg", "s_pol", "p_pol", "avg_pol"}
+            Key corresponding to the desired data series.
+
+        Returns
+        -------
+        pint.Quantity
+            A :class:`numpy.ndarray` wrapped in a :class:`pint.Quantity`.
+        """
         if not isinstance(key, str):
             raise TypeError("Expected key to be a string.")
 
@@ -163,21 +171,21 @@ class BaseRTAOutput(AnalysisOutput[T_BaseExecMetadata]):
 
     @property
     def y(self) -> StructArrayQuantityTy:
-        """The Modulus of the OFT (MTF) values as a structured :class:`numpy.ndarray`."""
+        """Full structured array of the coating analysis data."""
         return self._y.copy()  # pyright: ignore[reportAttributeAccessIssue]
 
     @property
-    def s_pol(self) -> DoubleOrStructArrayQuantityTy:
+    def s_pol(self) -> DoubleArrayQuantityTy:
         """S-polarization data."""
         return Quantity(self.y.m["s"], self.units_y)
 
     @property
-    def p_pol(self) -> DoubleOrStructArrayQuantityTy:
+    def p_pol(self) -> DoubleArrayQuantityTy:
         """P-polarization data."""
         return Quantity(self.y.m["p"], self.units_y)
 
     @property
-    def avg_pol(self) -> DoubleOrStructArrayQuantityTy:
+    def avg_pol(self) -> DoubleArrayQuantityTy:
         """Average polarization data."""
         return Quantity(self.y.m["avg"], self.units_y)
 
@@ -191,8 +199,19 @@ class BaseRTAOutput(AnalysisOutput[T_BaseExecMetadata]):
         """The units of the y-axis data."""
         return Unit("")
 
-    def get(self, key: str) -> DoubleOrStructArrayQuantityTy | None:
-        """Get the data series corresponding to the specified key, or None if not found."""
+    def get(self, key: Literal["s", "p", "avg", "s_pol", "p_pol", "avg_pol"]) -> DoubleArrayQuantityTy | None:
+        """Get the data series corresponding to the specified key, or None if not found.
+
+        Parameters
+        ----------
+        key : {"s", "p", "avg", "s_pol", "p_pol", "avg_pol"}
+            Key corresponding to the desired data series.
+
+        Returns
+        -------
+        pint.Quantity | None
+            A :class:`numpy.ndarray` wrapped in a :class:`pint.Quantity`.
+        """
         try:
             return self[key]
         except KeyError:
@@ -203,18 +222,18 @@ class BaseRTAOutput(AnalysisOutput[T_BaseExecMetadata]):
         return self._y.m.dtype.names or ()
 
     @requires_package("scipy", opt_group="sci-extra")
-    def make_spline(self, key: str, **kwargs):
+    def make_spline(self, key: Literal["s", "p", "avg", "s_pol", "p_pol", "avg_pol"], **kwargs):
         """Create a spline interpolation for the specified key.
 
         Parameters
         ----------
-        key : str
-            The key corresponding to the data series to interpolate.
+        key : {"s", "p", "avg", "s_pol", "p_pol", "avg_pol"}
+            Key corresponding to the desired data series to interpolate.
 
         Returns
         -------
-        spl : BSpline
-            The resulting B-spline object.
+        bspline : :class:`scipy.interpolate.BSpline`
+            A BSpline object constructed from the specified data.
         """
         from scipy.interpolate import BSpline, make_interp_spline
 
@@ -234,13 +253,12 @@ class BaseRTAOutput(AnalysisOutput[T_BaseExecMetadata]):
         tight_autoscale: bool = True,
         **_,
     ) -> tuple["Figure", "Axes"]:
-        """Plot the Through Focus MTF output results on a single figure.
+        """Plot the coating analysis output results on a single figure.
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -256,8 +274,8 @@ class BaseRTAOutput(AnalysisOutput[T_BaseExecMetadata]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
@@ -272,22 +290,22 @@ class BaseRTAOutput(AnalysisOutput[T_BaseExecMetadata]):
             Default: False
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
-            to plot the individual wavelength data traces.
+            Name of a colormap, or a colormap object itself. This is sampled from
+            to plot the individual data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
@@ -368,7 +386,7 @@ class ReflectionVsAngleOutput(BaseRTAAngleOutput[T_RTAAngleExecMetadata]):
     __ylabel = "Intensity Reflection"
 
     def __init__(self, TheResults, metadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, AnalysisType.ReflectionvsAngle, metadata, *args, **kwargs)
 
     @property
@@ -389,7 +407,7 @@ class TransmissionVsAngleOutput(BaseRTAAngleOutput[T_RTAAngleExecMetadata]):
     __ylabel = "Intensity Transmission"
 
     def __init__(self, TheResults, metadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, AnalysisType.TransmissionvsAngle, metadata, *args, **kwargs)
 
     @property
@@ -410,7 +428,7 @@ class AbsorptionVsAngleOutput(BaseRTAAngleOutput[T_RTAAngleExecMetadata]):
     __ylabel = "Intensity Absorption"
 
     def __init__(self, TheResults, metadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, AnalysisType.AbsorptionvsAngle, metadata, *args, **kwargs)
 
     @property
@@ -447,7 +465,7 @@ class ReflectionVsWavelengthOutput(BaseRTAWavelengthOutput[T_RTAWavelengthExecMe
     __ylabel = "Intensity Reflection"
 
     def __init__(self, TheResults, metadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, AnalysisType.ReflectionvsWavelength, metadata, *args, **kwargs)
 
     @property
@@ -468,7 +486,7 @@ class TransmissionVsWavelengthOutput(BaseRTAWavelengthOutput[T_RTAWavelengthExec
     __ylabel = "Intensity Transmission"
 
     def __init__(self, TheResults, metadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, AnalysisType.TransmissionvsWavelength, metadata, *args, **kwargs)
 
     @property
@@ -489,7 +507,7 @@ class AbsorptionVsWavelengthOutput(BaseRTAWavelengthOutput[T_RTAWavelengthExecMe
     __ylabel = "Intensity Absorption"
 
     def __init__(self, TheResults, metadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, AnalysisType.AbsorptionvsWavelength, metadata, *args, **kwargs)
 
     @property

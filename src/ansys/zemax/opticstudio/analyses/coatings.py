@@ -14,14 +14,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# pyright: reportReturnType=false
-
 """Coating RTA analysis classes."""
 
 
 from contextlib import contextmanager
 import logging
-from typing import Iterable
+from typing import Generator, Iterable, cast
 
 from .._setting_info import _SURF_SETTING_INFO, _SettingInfo, _WavelengthSettingInfo
 from ..enums.analyses import AnalysisType
@@ -38,39 +36,41 @@ from ..results.outputs.analyses.coatings import (
 from ..surfaces import Surface
 from ..sysdata.wavelength import Wavelength
 from ..task import ConfigSettingsView, Task
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import filter_none_to_dict
+from ..utilities.units import to_quantity
 from .analysis import Analysis, T_Out
 
 logger = logging.getLogger(__name__)
 
 
 def _validate_positive_angle(value, *_):
-    value = float(value)
+    value = to_quantity(value, "deg").m
     if value < 0 or value > 90:
-        raise ValueError("angle should be in [0, 90]")
-    return value
+        raise ValueError("min_angle and max_angle should be in [0, 90] degrees")
+    return float(value)
 
 
 def _validate_angle(value, *_):
-    value = float(value)
+    value = to_quantity(value, "deg").m
     if value < -90 or value > 90:
-        raise ValueError("angle should be in [-90, 90]")
-    return value
+        raise ValueError("angle should be in [-90, 90] degrees")
+    return float(value)
 
 
 def _convert_angle(value, *_):
-    return float(value)
+    return to_quantity(float(value), "deg")
 
 
 def _validate_wave(value, *_):
-    value = float(value)
+    value = to_quantity(value, "um").m
     if value < 0:
-        raise ValueError("wavelength should be non-negative")
-    return value
+        raise ValueError("wavelength cannot be negative!")
+    return float(value)
 
 
 def _convert_wave(value, *_):
-    return float(value)
+    return to_quantity(float(value), "um")
 
 
 class BaseSEQRTAAngleAnalysis(Analysis[T_Out]):
@@ -87,11 +87,11 @@ class BaseSEQRTAAngleAnalysis(Analysis[T_Out]):
 
     @property
     def surf(self) -> Surface:
-        """Which surface is evaluated."""
+        """Surface at which the coating data are evaluated."""
         return self.settings_view.surf
 
     @surf.setter
-    def surf(self, value: Surface | int | str):
+    def surf(self, value: Surface | str | int):
         self.settings_view.surf = value
 
     @property
@@ -100,34 +100,34 @@ class BaseSEQRTAAngleAnalysis(Analysis[T_Out]):
         return self.settings_view.wave
 
     @wave.setter
-    def wave(self, value: Wavelength | int | str):
+    def wave(self, value: Wavelength | str | int):
         self.settings_view.wave = value
 
     @property
-    def min_angle(self) -> float:
+    def min_angle(self) -> RealQuantityTy:
         """Minimum angle of incidence evaluated."""
         return self.settings_view.min_angle
 
     @min_angle.setter
-    def min_angle(self, value: float):
+    def min_angle(self, value: ConvertableToRealScalarQuantityTy):
         self.settings_view.min_angle = value
 
     @property
-    def max_angle(self) -> float:
+    def max_angle(self) -> RealQuantityTy:
         """Maximum angle of incidence evaluated."""
         return self.settings_view.max_angle
 
     @max_angle.setter
-    def max_angle(self, value: float):
+    def max_angle(self, value: ConvertableToRealScalarQuantityTy):
         self.settings_view.max_angle = value
 
     @property
-    def angle_range(self) -> tuple[float, float]:
+    def angle_range(self) -> tuple[RealQuantityTy, RealQuantityTy]:
         """Range of angles evaluated."""
         return self.min_angle, self.max_angle
 
     @angle_range.setter
-    def angle_range(self, value: tuple[float, float]):
+    def angle_range(self, value: tuple[ConvertableToRealScalarQuantityTy, ConvertableToRealScalarQuantityTy]):
         min_angle, max_angle = value
         self.min_angle = min_angle
         self.max_angle = max_angle
@@ -137,10 +137,10 @@ class BaseSEQRTAAngleAnalysis(Analysis[T_Out]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
-        min_angle: float | None = None,
-        max_angle: float | None = None,
+        surf: Surface | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
+        min_angle: ConvertableToRealScalarQuantityTy | None = None,
+        max_angle: ConvertableToRealScalarQuantityTy | None = None,
         **_,
     ):
         TheResults, base_meta = self._base_run(
@@ -176,10 +176,10 @@ class BaseSEQRTAAngleAnalysis(Analysis[T_Out]):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
-        min_angle: float | None = None,
-        max_angle: float | None = None,
+        surf: Surface | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
+        min_angle: ConvertableToRealScalarQuantityTy | None = None,
+        max_angle: ConvertableToRealScalarQuantityTy | None = None,
         **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the analysis settings.
@@ -189,42 +189,57 @@ class BaseSEQRTAAngleAnalysis(Analysis[T_Out]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the analysis is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the coating data vs angle is to be evaluated.
 
-            Default: None, meaning this setting will not be updated.
+            This can be given as:
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength used in the calculation. This can be a :class:`.Wavelength` instance,
-            an integer corresponding to the wavelength number, or a string corresponding to a
-            wavelength alias / name.
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        min_angle : float
-            Minimum angle of incidence in degrees to evaluate. Must be in [0, 90].
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
 
-            Default: None, meaning this setting will not be updated.
+            This can be given as:
 
-        max_angle : float
-            Maximum angle of incidence in degrees to evaluate. Must be in [0, 90].
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
+
+        min_angle : :class:`pint.Quantity` | float | int | str
+            Minimum angle for which to compute coating data vs angle.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: None, meaning this setting is not updated.
+
+        max_angle : :class:`pint.Quantity` | float | int | str
+            Maximum angle for which to compute coating data vs angle.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock=lock,
-            **filter_none_to_dict(
-                surf=surf,
-                wave=wave,
-                min_angle=min_angle,
-                max_angle=max_angle,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock=lock,
+                **filter_none_to_dict(
+                    surf=surf,
+                    wave=wave,
+                    min_angle=min_angle,
+                    max_angle=max_angle,
+                ),
             ),
         )
 
@@ -232,42 +247,59 @@ class BaseSEQRTAAngleAnalysis(Analysis[T_Out]):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
-        min_angle: float | None = None,
-        max_angle: float | None = None,
+        surf: Surface | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
+        min_angle: ConvertableToRealScalarQuantityTy | None = None,
+        max_angle: ConvertableToRealScalarQuantityTy | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
         ----------
         lock : bool | str | Iterable[str]
-            See :meth:`.Task.settings`.
+            See :meth:`.Task.temp_settings`.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the analysis is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the coating data vs angle is to be evaluated.
 
-            Default: None, meaning this setting will not be updated.
+            This can be given as:
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength used in the calculation. This can be a :class:`.Wavelength` instance,
-            an integer corresponding to the wavelength number, or a string corresponding to a
-            wavelength alias / name.
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        min_angle : float
-            Minimum angle of incidence in degrees to evaluate. Must be in [0, 90].
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
 
-            Default: None, meaning this setting will not be updated.
+            This can be given as:
 
-        max_angle : float
-            Maximum angle of incidence in degrees to evaluate. Must be in [0, 90].
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
+
+        min_angle : :class:`pint.Quantity` | float | int | str
+            Minimum angle for which to compute coating data vs angle.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: None, meaning this setting is not updated.
+
+        max_angle : :class:`pint.Quantity` | float | int | str
+            Maximum angle for which to compute coating data vs angle.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: None, meaning this setting is not updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,
@@ -278,7 +310,7 @@ class BaseSEQRTAAngleAnalysis(Analysis[T_Out]):
                 max_angle=max_angle,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
 
 
 class BaseSEQRTAWavelengthAnalysis(Analysis[T_Out]):
@@ -295,47 +327,47 @@ class BaseSEQRTAWavelengthAnalysis(Analysis[T_Out]):
 
     @property
     def surf(self) -> Surface:
-        """Which surface is evaluated."""
+        """Surface at which the coating data are evaluated."""
         return self.settings_view.surf
 
     @surf.setter
-    def surf(self, value: Surface | int | str):
+    def surf(self, value: Surface | str | int):
         self.settings_view.surf = value
 
     @property
-    def min_wave(self) -> float:
+    def min_wave(self) -> RealQuantityTy:
         """Minimum wavelength used in the calculation."""
         return self.settings_view.min_wave
 
     @min_wave.setter
-    def min_wave(self, value: float):
+    def min_wave(self, value: ConvertableToRealScalarQuantityTy):
         self.settings_view.min_wave = value
 
     @property
-    def max_wave(self) -> float:
+    def max_wave(self) -> RealQuantityTy:
         """Maximum wavelength used in the calculation."""
         return self.settings_view.max_wave
 
     @max_wave.setter
-    def max_wave(self, value: float):
+    def max_wave(self, value: ConvertableToRealScalarQuantityTy):
         self.settings_view.max_wave = value
 
     @property
-    def angle(self) -> float:
-        """Minimum angle of incidence evaluated."""
+    def angle(self) -> RealQuantityTy:
+        """Angle of incidence at which the coating data are evaluated."""
         return self.settings_view.angle
 
     @angle.setter
-    def angle(self, value: float):
+    def angle(self, value: ConvertableToRealScalarQuantityTy):
         self.settings_view.angle = value
 
     @property
-    def wave_range(self) -> tuple[float, float]:
+    def wave_range(self) -> tuple[RealQuantityTy, RealQuantityTy]:
         """Range of wavelengths evaluated."""
         return self.min_wave, self.max_wave
 
     @wave_range.setter
-    def wave_range(self, value: tuple[float, float]):
+    def wave_range(self, value: tuple[ConvertableToRealScalarQuantityTy, ConvertableToRealScalarQuantityTy]):
         min_wave, max_wave = value
         self.min_wave = min_wave
         self.max_wave = max_wave
@@ -345,10 +377,10 @@ class BaseSEQRTAWavelengthAnalysis(Analysis[T_Out]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str | None = None,
-        min_wave: float | None = None,
-        max_wave: float | None = None,
-        angle: float | None = None,
+        surf: Surface | str | int | None = None,
+        min_wave: ConvertableToRealScalarQuantityTy | None = None,
+        max_wave: ConvertableToRealScalarQuantityTy | None = None,
+        angle: ConvertableToRealScalarQuantityTy | None = None,
         **_,
     ):
         TheResults, base_meta = self._base_run(
@@ -383,10 +415,10 @@ class BaseSEQRTAWavelengthAnalysis(Analysis[T_Out]):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str | None = None,
-        min_wave: float | None = None,
-        max_wave: float | None = None,
-        angle: float | None = None,
+        surf: Surface | str | int | None = None,
+        min_wave: ConvertableToRealScalarQuantityTy | None = None,
+        max_wave: ConvertableToRealScalarQuantityTy | None = None,
+        angle: ConvertableToRealScalarQuantityTy | None = None,
         **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the analysis settings.
@@ -396,40 +428,53 @@ class BaseSEQRTAWavelengthAnalysis(Analysis[T_Out]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the analysis is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the coating data vs wavelength is to be evaluated.
 
-            Default: None, meaning this setting will not be updated.
+            This can be given as:
 
-        min_wave : float
-            Minimum wavelength used in the calculation.
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        max_wave : float
-            Maximum wavelength used in the calculation.
+        min_wave : :class:`pint.Quantity` | float | int | str
+            Minimum wavelength for which to compute coating data vs wavelength data.
 
-            Default: None, meaning this setting will not be updated.
+            If a value is specified without units, it is assumed to be in micrometers.
 
-        angle : float
-            Angle of incidence in degrees to evaluate. Must be in [0, 90].
+            Default: None, meaning this setting is not updated.
 
-            Default: None, meaning this setting will not be updated.
+        max_wave : :class:`pint.Quantity` | float | int | str
+            Maximum wavelength for which to compute coating data vs wavelength data.
+
+            If a value is specified without units, it is assumed to be in micrometers.
+
+            Default: None, meaning this setting is not updated.
+
+        angle : :class:`pint.Quantity` | float | int | str
+            Angle of incidence at which to evaluate the coating data vs wavelength data.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock=lock,
-            **filter_none_to_dict(
-                surf=surf,
-                min_wave=min_wave,
-                max_wave=max_wave,
-                angle=angle,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock=lock,
+                **filter_none_to_dict(
+                    surf=surf,
+                    min_wave=min_wave,
+                    max_wave=max_wave,
+                    angle=angle,
+                ),
             ),
         )
 
@@ -437,12 +482,12 @@ class BaseSEQRTAWavelengthAnalysis(Analysis[T_Out]):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str | None = None,
-        min_wave: float | None = None,
-        max_wave: float | None = None,
-        angle: float | None = None,
+        surf: Surface | str | int | None = None,
+        min_wave: ConvertableToRealScalarQuantityTy | None = None,
+        max_wave: ConvertableToRealScalarQuantityTy | None = None,
+        angle: ConvertableToRealScalarQuantityTy | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -450,27 +495,42 @@ class BaseSEQRTAWavelengthAnalysis(Analysis[T_Out]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the analysis is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the coating data vs wavelength is to be evaluated.
 
-            Default: None, meaning this setting will not be updated.
+            This can be given as:
 
-        min_wave : float
-            Minimum wavelength used in the calculation.
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        max_wave : float
-            Maximum wavelength used in the calculation.
+        min_wave : :class:`pint.Quantity` | float | int | str
+            Minimum wavelength for which to compute coating data vs wavelength data.
 
-            Default: None, meaning this setting will not be updated.
+            If a value is specified without units, it is assumed to be in micrometers.
 
-        angle : float
-            Angle of incidence in degrees to evaluate. Must be in [0, 90].
+            Default: None, meaning this setting is not updated.
 
-            Default: None, meaning this setting will not be updated.
+        max_wave : :class:`pint.Quantity` | float | int | str
+            Maximum wavelength for which to compute coating data vs wavelength data.
+
+            If a value is specified without units, it is assumed to be in micrometers.
+
+            Default: None, meaning this setting is not updated.
+
+        angle : :class:`pint.Quantity` | float | int | str
+            Angle of incidence at which to evaluate the coating data vs wavelength data.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: None, meaning this setting is not updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,
@@ -481,14 +541,14 @@ class BaseSEQRTAWavelengthAnalysis(Analysis[T_Out]):
                 angle=angle,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
 
 
 class SEQReflectionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[SEQReflectionVsAngleOutput]):
     """Class for reflection vs angle output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct reflection vs angle analysis."""
+        """Initialize reflection vs angle analysis."""
         super().__init__(AnalysisType.ReflectionvsAngle, opsys, **kwargs)
 
     @Task._wraps_run
@@ -497,49 +557,56 @@ class SEQReflectionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[SEQReflectionVsAngleO
         name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
-        min_angle: float | None = None,
-        max_angle: float | None = None,
+        surf: Surface | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
+        min_angle: ConvertableToRealScalarQuantityTy | None = None,
+        max_angle: ConvertableToRealScalarQuantityTy | None = None,
         **_,
     ) -> SEQReflectionVsAngleOutput:
         """Execute the Reflection vs Angle analysis with the specified settings.
 
         Parameters
         ----------
-        name : str | None
-            Name for this analysis run. Default: None.
+        name : str
+            Name to assign to the resulting output object.
 
-        show_progress : bool
-            If True, a progress indicator is shown during execution. Default: False.
+            Default: None
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the analysis is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the coating reflection vs angle is to be evaluated.
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQReflectionVsAngleAnalysis.surf` is used.
+            This can be given as:
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength used in the calculation. This can be a :class:`.Wavelength` instance,
-            an integer corresponding to the wavelength number, or a string corresponding to a
-            wavelength alias / name.
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQReflectionVsAngleAnalysis.wave` is used.
+            Default: None, such that the current value of this setting is used.
 
-        min_angle : float
-            Minimum angle of incidence in degrees to evaluate. Must be in [0, 90].
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQReflectionVsAngleAnalysis.min_angle` is used.
+            This can be given as:
 
-        max_angle : float
-            Maximum angle of incidence in degrees to evaluate. Must be in [0, 90].
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQReflectionVsAngleAnalysis.max_angle` is used.
+            Default: None, such that the current value of this setting is used.
+
+        min_angle : :class:`pint.Quantity` | float | int | str
+            Minimum angle for which to compute reflection vs angle data.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: None, such that the current value of this setting is used.
+
+        max_angle : :class:`pint.Quantity` | float | int | str
+            Maximum angle for which to compute reflection vs angle data.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -563,7 +630,7 @@ class SEQTransmissionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[SEQTransmissionVsAn
     """Class for transmission vs angle output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct transmission vs angle analysis."""
+        """Initialize transmission vs angle analysis."""
         super().__init__(AnalysisType.TransmissionvsAngle, opsys, **kwargs)
 
     @Task._wraps_run
@@ -572,49 +639,56 @@ class SEQTransmissionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[SEQTransmissionVsAn
         name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
-        min_angle: float | None = None,
-        max_angle: float | None = None,
+        surf: Surface | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
+        min_angle: ConvertableToRealScalarQuantityTy | None = None,
+        max_angle: ConvertableToRealScalarQuantityTy | None = None,
         **_,
     ) -> SEQTransmissionVsAngleOutput:
         """Execute the Transmission vs Angle analysis with the specified settings.
 
         Parameters
         ----------
-        name : str | None
-            Name for this analysis run. Default: None.
+        name : str
+            Name to assign to the resulting output object.
 
-        show_progress : bool
-            If True, a progress indicator is shown during execution. Default: False.
+            Default: None
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the analysis is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the coating transmission vs angle is to be evaluated.
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQTransmissionVsAngleAnalysis.surf` is used.
+            This can be given as:
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength used in the calculation. This can be a :class:`.Wavelength` instance,
-            an integer corresponding to the wavelength number, or a string corresponding to a
-            wavelength alias / name.
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQTransmissionVsAngleAnalysis.wave` is used.
+            Default: None, such that the current value of this setting is used.
 
-        min_angle : float
-            Minimum angle of incidence in degrees to evaluate. Must be in [0, 90].
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQTransmissionVsAngleAnalysis.min_angle` is used.
+            This can be given as:
 
-        max_angle : float
-            Maximum angle of incidence in degrees to evaluate. Must be in [0, 90].
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQTransmissionVsAngleAnalysis.max_angle` is used.
+            Default: None, such that the current value of this setting is used.
+
+        min_angle : :class:`pint.Quantity` | float | int | str
+            Minimum angle for which to compute transmission vs angle data.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: None, such that the current value of this setting is used.
+
+        max_angle : :class:`pint.Quantity` | float | int | str
+            Maximum angle for which to compute transmission vs angle data.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -638,7 +712,7 @@ class SEQAbsorptionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[SEQAbsorptionVsAngleO
     """Class for absorption vs angle output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct absorption vs angle analysis."""
+        """Initialize absorption vs angle analysis."""
         super().__init__(AnalysisType.AbsorptionvsAngle, opsys, **kwargs)
 
     @Task._wraps_run
@@ -647,49 +721,56 @@ class SEQAbsorptionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[SEQAbsorptionVsAngleO
         name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
-        min_angle: float | None = None,
-        max_angle: float | None = None,
+        surf: Surface | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
+        min_angle: ConvertableToRealScalarQuantityTy | None = None,
+        max_angle: ConvertableToRealScalarQuantityTy | None = None,
         **_,
     ) -> SEQAbsorptionVsAngleOutput:
         """Execute the Absorption vs Angle analysis with the specified settings.
 
         Parameters
         ----------
-        name : str | None
-            Name for this analysis run. Default: None.
+        name : str
+            Name to assign to the resulting output object.
 
-        show_progress : bool
-            If True, a progress indicator is shown during execution. Default: False.
+            Default: None
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the analysis is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the coating absorption vs angle is to be evaluated.
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQAbsorptionVsAngleAnalysis.surf` is used.
+            This can be given as:
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength used in the calculation. This can be a :class:`.Wavelength` instance,
-            an integer corresponding to the wavelength number, or a string corresponding to a
-            wavelength alias / name.
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQAbsorptionVsAngleAnalysis.wave` is used.
+            Default: None, such that the current value of this setting is used.
 
-        min_angle : float
-            Minimum angle of incidence in degrees to evaluate. Must be in [0, 90].
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQAbsorptionVsAngleAnalysis.min_angle` is used.
+            This can be given as:
 
-        max_angle : float
-            Maximum angle of incidence in degrees to evaluate. Must be in [0, 90].
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQAbsorptionVsAngleAnalysis.max_angle` is used.
+            Default: None, such that the current value of this setting is used.
+
+        min_angle : :class:`pint.Quantity` | float | int | str
+            Minimum angle for which to compute absorption vs angle data.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: None, such that the current value of this setting is used.
+
+        max_angle : :class:`pint.Quantity` | float | int | str
+            Maximum angle for which to compute absorption vs angle data.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -713,7 +794,7 @@ class SEQReflectionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[SEQReflecti
     """Class for reflection vs wavelength output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct reflection vs wavelength analysis."""
+        """Initialize reflection vs wavelength analysis."""
         super().__init__(AnalysisType.ReflectionvsWavelength, opsys, **kwargs)
 
     @Task._wraps_run
@@ -722,47 +803,52 @@ class SEQReflectionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[SEQReflecti
         name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str | None = None,
-        min_wave: float | None = None,
-        max_wave: float | None = None,
-        angle: float | None = None,
+        surf: Surface | str | int | None = None,
+        min_wave: ConvertableToRealScalarQuantityTy | None = None,
+        max_wave: ConvertableToRealScalarQuantityTy | None = None,
+        angle: ConvertableToRealScalarQuantityTy | None = None,
         **_,
     ) -> SEQReflectionVsWavelengthOutput:
         """Execute the Reflection vs Wavelength analysis with the specified settings.
 
         Parameters
         ----------
-        name : str | None
-            Name for this analysis run. Default: None.
+        name : str
+            Name to assign to the resulting output object.
 
-        show_progress : bool
-            If True, a progress indicator is shown during execution. Default: False.
+            Default: None
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the analysis is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the coating reflection vs wavelength is to be evaluated.
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQReflectionVsWavelengthAnalysis.surf` is used.
+            This can be given as:
 
-        min_wave : float
-            Minimum wavelength in micrometers to evaluate. Must be non-negative.
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQReflectionVsWavelengthAnalysis.min_wave` is used.
+            Default: None, such that the current value of this setting is used.
 
-        max_wave : float
-            Maximum wavelength in micrometers to evaluate. Must be non-negative.
+        min_wave : :class:`pint.Quantity` | float | int | str
+            Minimum wavelength for which to compute reflection vs wavelength data.
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQReflectionVsWavelengthAnalysis.max_wave` is used.
+            If a value is specified without units, it is assumed to be in micrometers.
 
-        angle : float
-            Angle of incidence in degrees to evaluate. Must be in [-90, 90].
+            Default: None, such that the current value of this setting is used.
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQReflectionVsWavelengthAnalysis.angle` is used.
+        max_wave : :class:`pint.Quantity` | float | int | str
+            Maximum wavelength for which to compute reflection vs wavelength data.
+
+            If a value is specified without units, it is assumed to be in micrometers.
+
+            Default: None, such that the current value of this setting is used.
+
+        angle : :class:`pint.Quantity` | float | int | str
+            Angle of incidence at which to evaluate the reflection vs wavelength data.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -786,7 +872,7 @@ class SEQTransmissionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[SEQTransm
     """Class for transmission vs wavelength output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct transmission vs wavelength analysis."""
+        """Initialize transmission vs wavelength analysis."""
         super().__init__(AnalysisType.TransmissionvsWavelength, opsys, **kwargs)
 
     @Task._wraps_run
@@ -795,47 +881,52 @@ class SEQTransmissionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[SEQTransm
         name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str | None = None,
-        min_wave: float | None = None,
-        max_wave: float | None = None,
-        angle: float | None = None,
+        surf: Surface | str | int | None = None,
+        min_wave: ConvertableToRealScalarQuantityTy | None = None,
+        max_wave: ConvertableToRealScalarQuantityTy | None = None,
+        angle: ConvertableToRealScalarQuantityTy | None = None,
         **_,
     ) -> SEQTransmissionVsWavelengthOutput:
         """Execute the Transmission vs Wavelength analysis with the specified settings.
 
         Parameters
         ----------
-        name : str | None
-            Name for this analysis run. Default: None.
+        name : str
+            Name to assign to the resulting output object.
 
-        show_progress : bool
-            If True, a progress indicator is shown during execution. Default: False.
+            Default: None
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the analysis is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the coating transmission vs wavelength is to be evaluated.
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQTransmissionVsWavelengthAnalysis.surf` is used.
+            This can be given as:
 
-        min_wave : float
-            Minimum wavelength in micrometers to evaluate. Must be non-negative.
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQTransmissionVsWavelengthAnalysis.min_wave` is used.
+            Default: None, such that the current value of this setting is used.
 
-        max_wave : float
-            Maximum wavelength in micrometers to evaluate. Must be non-negative.
+        min_wave : :class:`pint.Quantity` | float | int | str
+            Minimum wavelength for which to compute transmission vs wavelength data.
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQTransmissionVsWavelengthAnalysis.max_wave` is used.
+            If a value is specified without units, it is assumed to be in micrometers.
 
-        angle : float
-            Angle of incidence in degrees to evaluate. Must be in [-90, 90].
+            Default: None, such that the current value of this setting is used.
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQTransmissionVsWavelengthAnalysis.angle` is used.
+        max_wave : :class:`pint.Quantity` | float | int | str
+            Maximum wavelength for which to compute transmission vs wavelength data.
+
+            If a value is specified without units, it is assumed to be in micrometers.
+
+            Default: None, such that the current value of this setting is used.
+
+        angle : :class:`pint.Quantity` | float | int | str
+            Angle of incidence at which to evaluate the transmission vs wavelength data.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -859,7 +950,7 @@ class SEQAbsorptionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[SEQAbsorpti
     """Class for absorption vs wavelength output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct absorption vs wavelength analysis."""
+        """Initialize absorption vs wavelength analysis."""
         super().__init__(AnalysisType.AbsorptionvsWavelength, opsys, **kwargs)
 
     @Task._wraps_run
@@ -868,47 +959,52 @@ class SEQAbsorptionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[SEQAbsorpti
         name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str | None = None,
-        min_wave: float | None = None,
-        max_wave: float | None = None,
-        angle: float | None = None,
+        surf: Surface | str | int | None = None,
+        min_wave: ConvertableToRealScalarQuantityTy | None = None,
+        max_wave: ConvertableToRealScalarQuantityTy | None = None,
+        angle: ConvertableToRealScalarQuantityTy | None = None,
         **_,
     ) -> SEQAbsorptionVsWavelengthOutput:
         """Execute the Absorption vs Wavelength analysis with the specified settings.
 
         Parameters
         ----------
-        name : str | None
-            Name for this analysis run. Default: None.
+        name : str
+            Name to assign to the resulting output object.
 
-        show_progress : bool
-            If True, a progress indicator is shown during execution. Default: False.
+            Default: None
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the analysis is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the coating absorption vs wavelength is to be evaluated.
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQAbsorptionVsWavelengthAnalysis.surf` is used.
+            This can be given as:
 
-        min_wave : float
-            Minimum wavelength in micrometers to evaluate. Must be non-negative.
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQAbsorptionVsWavelengthAnalysis.min_wave` is used.
+            Default: None, such that the current value of this setting is used.
 
-        max_wave : float
-            Maximum wavelength in micrometers to evaluate. Must be non-negative.
+        min_wave : :class:`pint.Quantity` | float | int | str
+            Minimum wavelength for which to compute absorption vs wavelength data.
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQAbsorptionVsWavelengthAnalysis.max_wave` is used.
+            If a value is specified without units, it is assumed to be in micrometers.
 
-        angle : float
-            Angle of incidence in degrees to evaluate. Must be in [-90, 90].
+            Default: None, such that the current value of this setting is used.
 
-            Default: None, such that the current value as given by
-            :attr:`.SEQAbsorptionVsWavelengthAnalysis.angle` is used.
+        max_wave : :class:`pint.Quantity` | float | int | str
+            Maximum wavelength for which to compute absorption vs wavelength data.
+
+            If a value is specified without units, it is assumed to be in micrometers.
+
+            Default: None, such that the current value of this setting is used.
+
+        angle : :class:`pint.Quantity` | float | int | str
+            Angle of incidence at which to evaluate the absorption vs wavelength data.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------

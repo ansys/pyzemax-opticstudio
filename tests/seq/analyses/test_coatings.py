@@ -46,9 +46,9 @@ def test_verify_coating_reflection_vs_angle_default_settings(seq_sys_for_analyse
 
         assert an.surf is opsys[1]
         assert an.wave is opsys.wavelengths[1]
-        assert an.min_angle == 0
-        assert an.max_angle == 90
-        assert an.angle_range == (0, 90)
+        assert an.min_angle == zmx.Quantity(0, "degrees")
+        assert an.max_angle == zmx.Quantity(90, "degrees")
+        assert an.angle_range == (zmx.Quantity(0, "degrees"), zmx.Quantity(90, "degrees"))
 
     assert not an.is_open
 
@@ -103,9 +103,9 @@ def test_verify_coating_transmission_vs_angle_default_settings(seq_sys_for_analy
 
         assert an.surf is opsys[1]
         assert an.wave is opsys.wavelengths[1]
-        assert an.min_angle == 0
-        assert an.max_angle == 90
-        assert an.angle_range == (0, 90)
+        assert an.min_angle == zmx.Quantity(0, "degrees")
+        assert an.max_angle == zmx.Quantity(90, "degrees")
+        assert an.angle_range == (zmx.Quantity(0, "degrees"), zmx.Quantity(90, "degrees"))
 
     assert not an.is_open
 
@@ -152,9 +152,9 @@ def test_verify_coating_absorption_vs_angle_default_settings(seq_sys_for_analyse
         assert an.is_open
 
         assert an.wave is opsys.wavelengths[1]
-        assert an.min_angle == 0
-        assert an.max_angle == 90
-        assert an.angle_range == (0, 90)
+        assert an.min_angle == zmx.Quantity(0, "degrees")
+        assert an.max_angle == zmx.Quantity(90, "degrees")
+        assert an.angle_range == (zmx.Quantity(0, "degrees"), zmx.Quantity(90, "degrees"))
 
     assert not an.is_open
 
@@ -200,12 +200,12 @@ def test_verify_coating_reflection_vs_wavelength_default_settings(seq_sys_for_an
     with opsys.analyses.open_coating_reflection_vs_wavelength() as an:
         assert an.is_open
 
-        min_w = opsys.wavelengths.minimum.getdata().wavelength.m
-        max_w = opsys.wavelengths.maximum.getdata().wavelength.m
+        min_w = opsys.wavelengths.minimum.getdata().wavelength
+        max_w = opsys.wavelengths.maximum.getdata().wavelength
         assert an.surf is opsys[1]
         assert an.min_wave == min_w
         assert an.max_wave == max_w
-        assert an.angle == 0
+        assert an.angle == zmx.Quantity(0, "degrees")
         assert an.wave_range == (min_w, max_w)
 
     assert not an.is_open
@@ -233,7 +233,7 @@ def test_exec_coating_reflection_vs_wavelength(seq_sys_for_analyses, settings, c
 
     expected_surf = opsys[settings["surf"]] if "surf" in settings else opsys[1]
     assert out.metadata.surf_info.number == expected_surf.number
-    assert out.metadata.angle == settings.get("angle", 0)
+    assert out.metadata.angle == zmx.Quantity(settings.get("angle", 0), "degrees")
 
     min_w = opsys.wavelengths.minimum.getdata().wavelength.m
     max_w = opsys.wavelengths.maximum.getdata().wavelength.m
@@ -263,13 +263,13 @@ def test_verify_coating_transmission_vs_wavelength_default_settings(seq_sys_for_
     with opsys.analyses.open_coating_transmission_vs_wavelength() as an:
         assert an.is_open
 
-        min_w = opsys.wavelengths.minimum.getdata().wavelength.m
-        max_w = opsys.wavelengths.maximum.getdata().wavelength.m
+        min_w = opsys.wavelengths.minimum.getdata().wavelength
+        max_w = opsys.wavelengths.maximum.getdata().wavelength
 
         assert an.surf is opsys[1]
         assert an.min_wave == min_w
         assert an.max_wave == max_w
-        assert an.angle == 0
+        assert an.angle == zmx.Quantity(0, "degrees")
         assert an.wave_range == (min_w, max_w)
 
     assert not an.is_open
@@ -297,7 +297,7 @@ def test_exec_coating_transmission_vs_wavelength(seq_sys_for_analyses, settings,
 
     expected_surf = opsys[settings["surf"]] if "surf" in settings else opsys[1]
     assert out.metadata.surf_info.number == expected_surf.number
-    assert out.metadata.angle == settings.get("angle", 0)
+    assert out.metadata.angle == zmx.Quantity(settings.get("angle", 0), "degrees")
 
     min_w = opsys.wavelengths.minimum.getdata().wavelength.m
     max_w = opsys.wavelengths.maximum.getdata().wavelength.m
@@ -320,13 +320,13 @@ def test_verify_coating_absorption_vs_wavelength_default_settings(seq_sys_for_an
     with opsys.analyses.open_coating_absorption_vs_wavelength() as an:
         assert an.is_open
 
-        min_w = opsys.wavelengths.minimum.getdata().wavelength.m
-        max_w = opsys.wavelengths.maximum.getdata().wavelength.m
+        min_w = opsys.wavelengths.minimum.getdata().wavelength
+        max_w = opsys.wavelengths.maximum.getdata().wavelength
 
         assert an.surf is opsys[1]
         assert an.min_wave == min_w
         assert an.max_wave == max_w
-        assert an.angle == 0
+        assert an.angle == zmx.Quantity(0, "degrees")
         assert an.wave_range == (min_w, max_w)
 
     assert not an.is_open
@@ -354,7 +354,7 @@ def test_exec_coating_absorption_vs_wavelength(seq_sys_for_analyses, settings, c
 
     expected_surf = opsys[settings["surf"]] if "surf" in settings else opsys[1]
     assert out.metadata.surf_info.number == expected_surf.number
-    assert out.metadata.angle == settings.get("angle", 0)
+    assert out.metadata.angle == zmx.Quantity(settings.get("angle", 0), "degrees")
 
     min_w = opsys.wavelengths.minimum.getdata().wavelength.m
     max_w = opsys.wavelengths.maximum.getdata().wavelength.m
