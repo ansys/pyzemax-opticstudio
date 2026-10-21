@@ -46,6 +46,7 @@ class MarginalRayAngleParameterSolveSettingsData(BaseParameterSolveSettingsData)
     _solve_type = ParameterSolveType.MarginalRayAngle
 
     angle: RealQuantityTy
+    """The target value for the marginal ray angle solve."""
 
     _name_formatter = {
         **BaseParameterSolveSettingsData._name_formatter,
@@ -53,7 +54,15 @@ class MarginalRayAngleParameterSolveSettingsData(BaseParameterSolveSettingsData)
     }
 
     def __init__(self, angle: ConvertableToRealScalarQuantityTy):
-        """Construct the frozen solve settings for a marginal ray angle solve."""
+        """Initialize the frozen solve settings for a marginal ray angle solve.
+
+        Parameters
+        ----------
+        angle : :class:`pint.Quantity` | float | int | str
+            The target value for the marginal ray angle solve.
+
+            If a value is specified without units, it is assumed to be in degrees.
+        """
         object.__setattr__(self, "angle", to_quantity(angle, "deg"))
 
 
@@ -97,6 +106,7 @@ class ChiefRayAngleParameterSolveSettingsData(BaseParameterSolveSettingsData):
     _solve_type = ParameterSolveType.ChiefRayAngle
 
     angle: RealQuantityTy
+    """The target value for the chief ray angle solve."""
 
     _name_formatter = {
         **BaseParameterSolveSettingsData._name_formatter,
@@ -104,7 +114,15 @@ class ChiefRayAngleParameterSolveSettingsData(BaseParameterSolveSettingsData):
     }
 
     def __init__(self, angle: ConvertableToRealScalarQuantityTy):
-        """Construct the frozen solve settings for a chief ray angle solve."""
+        """Initialize the frozen solve settings for a chief ray angle solve.
+
+        Parameters
+        ----------
+        angle : :class:`pint.Quantity` | float | int | str
+            The target value for the chief ray angle solve.
+
+            If a value is specified without units, it is assumed to be in degrees.
+        """
         object.__setattr__(self, "angle", to_quantity(angle, "deg"))
 
 
@@ -187,6 +205,7 @@ class ElementPowerParameterSolveSettingsData(BaseParameterSolveSettingsData):
     _solve_type = ParameterSolveType.ElementPower
 
     power: RealQuantityTy
+    """The target value for the element power solve."""
 
     _name_formatter = {
         **BaseParameterSolveSettingsData._name_formatter,
@@ -194,7 +213,16 @@ class ElementPowerParameterSolveSettingsData(BaseParameterSolveSettingsData):
     }
 
     def __init__(self, power: ConvertableToRealScalarQuantityTy):
-        """Construct the frozen solve settings for an element power solve."""
+        """Initialize the frozen solve settings for an element power solve.
+
+        Parameters
+        ----------
+        power : :class:`pint.Quantity` | float | int | str
+            The desired element power.
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the optical system associated with this parameter.
+        """
         object.__setattr__(self, "power", to_quantity(power, get_lens_units() ** -1))
 
 
@@ -238,6 +266,7 @@ class ConcentricSurfaceParameterSolveSettingsData(BaseParameterSolveSettingsData
     _solve_type = ParameterSolveType.ConcentricSurface
 
     surf: "Surface"
+    """The surface about which the concentric surface solve is applied."""
 
 
 class ConcentricSurfaceParameterSolveSettings(BaseParameterSolveSettings[ConcentricSurfaceParameterSolveSettingsData]):
@@ -295,6 +324,7 @@ class ConcentricRadiusParameterSolveSettingsData(BaseParameterSolveSettingsData)
     _solve_type = ParameterSolveType.ConcentricRadius
 
     surf: "Surface"
+    """The surface about which the concentric radius solve is applied."""
 
 
 class ConcentricRadiusParameterSolveSettings(BaseParameterSolveSettings[ConcentricRadiusParameterSolveSettingsData]):
@@ -352,6 +382,7 @@ class FNumberParameterSolveSettingsData(BaseParameterSolveSettingsData):
     _solve_type = ParameterSolveType.FNumber
 
     f_number: float
+    """The target F-number for the F-number solve."""
 
     _name_formatter = {
         **BaseParameterSolveSettingsData._name_formatter,
@@ -359,7 +390,13 @@ class FNumberParameterSolveSettingsData(BaseParameterSolveSettingsData):
     }
 
     def __init__(self, f_number: float):
-        """Construct the frozen solve settings for an F-number solve."""
+        """Initialize the frozen solve settings for an F-number solve.
+
+        Parameters
+        ----------
+        f_number : float
+            The desired f/#.
+        """
         object.__setattr__(self, "f_number", float(f_number))
 
 

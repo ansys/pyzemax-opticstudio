@@ -51,12 +51,19 @@ class ZOSApplicationMetadata(BaseFrozenData):
     """Meta-data associated with an OpticStudio application instance."""
 
     zos_version: AZOSVersion
+    """The version of the OpticStudio application."""
     zos_license: LicenseType
+    """The license type of the OpticStudio application."""
     instance_id: int
+    """The instance ID of the OpticStudio application."""
     is_subscription: bool
+    """Indicates whether the OpticStudio application is using a subscription license."""
     expiration_date: date
+    """The expiration date of the OpticStudio application's license."""
     program_dir: Path
+    """The program directory of the OpticStudio application."""
     data_dir: Path
+    """The data directory of the OpticStudio application."""
 
     _name_formatter = {
         **BaseFrozenData._name_formatter,
@@ -87,7 +94,7 @@ class ZOS(PrintableBase):
     """
 
     def __init__(self, TheApplication: Any, version: AZOSVersion):
-        """Construct the ZOS instance."""
+        """Initialize the ZOS instance."""
         self.__TheApplication: Any = TheApplication
         App = self.TheApplication
         version_str = f"{App.ZOSMajorVersion}R{App.ZOSMinorVersion}.{App.ZOSSPVersion:0>2d}"
@@ -193,8 +200,8 @@ class ZOS(PrintableBase):
     def primary_system(self) -> SeqSystem | NscSystem:
         """The primary optical system.
 
-        This will be a :class:`.SeqSystem` instance if the system mode is
-        sequential, otherwise it will be a :class:`.NscSystem` object.
+        This is a :class:`.SeqSystem` instance if the system mode is
+        sequential, otherwise it is a :class:`.NscSystem` object.
         """
         return self._systems.get("Primary")  # pyright: ignore[reportReturnType]
 
@@ -224,7 +231,7 @@ class ZOS(PrintableBase):
 
     @property
     def TheSystem(self):
-        """A reference to the underlying `IOpticalSystem` instance of the :attr:`.ZOS.primary_system`.
+        """A reference to the underlying ``IOpticalSystem`` instance of the :attr:`.ZOS.primary_system`.
 
         Type: ``ZOSAPI.IOpticalSystem``
         """
@@ -232,7 +239,7 @@ class ZOS(PrintableBase):
 
     @property
     def ZOSAPI(self):
-        """A handle to the underlying `ZOSAPI` namespace / module.
+        """A handle to the underlying ``ZOSAPI`` namespace / module.
 
         Type: ``ZOSAPI``
         """
@@ -341,7 +348,7 @@ class ZOS(PrintableBase):
             to the order in which the system was opened (e.g., 1 if it was the first new
             system opened, after the primary system).
 
-            Note that `key = 0` will always return the :attr:`.ZOS.primary_system`.
+            Note that `key = 0` always returns the :attr:`.ZOS.primary_system`.
 
         Returns
         -------
@@ -351,13 +358,13 @@ class ZOS(PrintableBase):
         Raises
         ------
         ex_t : TypeError
-            If `key` is not of integral or string type.
+            If ``key`` is not of integral or string type.
 
         ex_k : KeyError
-            If `key` is a string and no open system with corresponding name exists.
+            If ``key`` is a string and no open system with corresponding name exists.
 
         ex_v : ValueError
-            If `key` is not in range [0, :attr:`.ZOS.num_systems`).
+            If ``key`` is not in range [0, :attr:`.ZOS.num_systems`).
         """
         if isinstance(key, str):
             if key.casefold() == "primary":
@@ -379,27 +386,29 @@ class ZOS(PrintableBase):
         opsys: str | int | SeqSystem | NscSystem | None = None,
         no_analyses: bool = False,
     ) -> SeqSystem | NscSystem:
-        """Load a lens system file into `opsys` (defaults as :attr:`.ZOS.primary_system`).
+        """Load a lens system file into ``opsys`` (defaults as :attr:`.ZOS.primary_system`).
 
         Parameters
         ----------
-        filename : str | Path
+        filename : str | pathlib.Path
             The name of the lens file (if in current working directory), or path to it. This
             path can include directories in either Windows or *nix form.
 
         opsys : str | int | :class:`.SeqSystem` | :class:`.NscSystem`
-            The optical system to load into. If not given then this will default to the primary
-            system as given by :attr:`.ZOS.primary_system`.
+            The optical system to load into. If a string or integer is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name or index.
 
-            If a string or integer is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
-
-            Default: None, such that :attr:`.ZOS.primary_system` will be used.
+            Default: None, such that :attr:`.ZOS.primary_system` is used.
 
         no_analyses : bool
-            If True, any analyses present in the loaded file will be closed immediately after loading.
+            If True, any analyses present in the loaded file are closed immediately after loading.
 
             Default: False.
+
+        Returns
+        -------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem`
+            The loaded optical system, which is the same object as the parameter ``opsys``.
 
         Raises
         ------
@@ -481,24 +490,26 @@ class ZOS(PrintableBase):
         opsys: str | int | SeqSystem | NscSystem | None = None,
         **kwargs,
     ) -> SeqSystem | NscSystem:
-        """Load a lens system file from the Zemax/Samples directory into `opsys`.
+        """Load a lens system file from the Zemax/Samples directory into ``opsys``.
 
         Parameters
         ----------
-        filename : str | Path
+        filename : str | pathlib.Path
             The name (including relative path) to the sample file to load.
 
         opsys : str | int | :class:`.SeqSystem` | :class:`.NscSystem`
-            The optical system to load into. If not given then this will default to the primary
-            system as given by :attr:`.ZOS.primary_system`.
+            The optical system to load into. If a string or integer is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name or index.
 
-            If a string or integer is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that :attr:`.ZOS.primary_system` is used.
 
-            Default: None, such that :attr:`.ZOS.primary_system` will be used.
-
-        kwargs : dict
+        kwargs : Keyword Arguments
             Additional keyword arguments to pass to :meth:`.ZOS.load`.
+
+        Returns
+        -------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem`
+            The loaded optical system, which is the same object as the parameter ``opsys``.
 
         Raises
         ------
@@ -527,24 +538,26 @@ class ZOS(PrintableBase):
         opsys: str | int | SeqSystem | None = None,
         **kwargs,
     ) -> SeqSystem:
-        """Load a sequential lens system file from the Zemax/Samples directory into `opsys`.
+        """Load a sequential lens system file from the Zemax/Samples directory into ``opsys``.
 
         Parameters
         ----------
-        filename : str | Path
+        filename : str | pathlib.Path
             The name (including relative path) to the sample file to load.
 
         opsys : str | int | :class:`.SeqSystem`
-            The optical system to load into. If not given then this will default to the primary
-            system as given by :attr:`.ZOS.primary_system`.
+            The optical system to load into. If a string or integer is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name or index.
 
-            If a string or integer is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that :attr:`.ZOS.primary_system` is used.
 
-            Default: None, such that :attr:`.ZOS.primary_system` will be used.
-
-        kwargs : dict
+        kwargs : Keyword Arguments
             Additional keyword arguments to pass to :meth:`.ZOS.load`.
+
+        Returns
+        -------
+        opsys : :class:`.SeqSystem`
+            The loaded optical system, which is the same object as the parameter ``opsys``.
 
         Raises
         ------
@@ -569,24 +582,26 @@ class ZOS(PrintableBase):
         opsys: str | int | NscSystem | None = None,
         **kwargs,
     ) -> NscSystem:
-        """Load a non-sequential lens system file from the Zemax/Samples directory into `opsys`.
+        """Load a non-sequential lens system file from the Zemax/Samples directory into ``opsys``.
 
         Parameters
         ----------
-        filename : str | Path
+        filename : str | pathlib.Path
             The name (including relative path) to the sample file to load.
 
         opsys : str | int | :class:`.NscSystem`
-            The optical system to load into. If not given then this will default to the primary
-            system as given by :attr:`.ZOS.primary_system`.
+            The optical system to load into. If a string or integer is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name or index.
 
-            If a string or integer is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that :attr:`.ZOS.primary_system` is used.
 
-            Default: None, such that :attr:`.ZOS.primary_system` will be used.
-
-        kwargs : dict
+        kwargs : Keyword Arguments
             Additional keyword arguments to pass to :meth:`.ZOS.load`.
+
+        Returns
+        -------
+        opsys : :class:`.NscSystem`
+            The loaded optical system, which is the same object as the parameter ``opsys``.
 
         Raises
         ------
@@ -615,16 +630,16 @@ class ZOS(PrintableBase):
 
         Parameters
         ----------
-        filename : str | Path
+        filename : str | pathlib.Path
             The name of the lens file (if in current working directory), or path to it. This
             path can include directories in either Windows or *nix form.
 
         name : str
-            Name to assign to the optical system. This will allow you to retrieve
+            Name to assign to the optical system. This allows you to retrieve
             the system from this class via :meth:`.ZOS.get_system`.
 
         no_analyses : bool
-            If True, any analyses present in the loaded file will be closed immediately after loading.
+            If True, any analyses present in the loaded file are closed immediately after loading.
 
             Default: False.
 
@@ -683,14 +698,14 @@ class ZOS(PrintableBase):
 
         Parameters
         ----------
-        filename : str | Path
+        filename : str | pathlib.Path
             The name (including relative path) to the sample file to load.
 
         name : str
-            Name to assign to the optical system. This will allow you to retrieve
+            Name to assign to the optical system. This allows you to retrieve
             the system from this class via :meth:`.ZOS.get_system`.
 
-        kwargs : dict
+        kwargs : Keyword Arguments
             Additional keyword arguments to pass to :meth:`.ZOS.load_new_system`.
 
         Returns
@@ -713,11 +728,11 @@ class ZOS(PrintableBase):
 
         Parameters
         ----------
-        mode : Literal["seq", "nsc"]
+        mode : {"seq", "nsc"}
             The system type mode.
 
         name : str
-            Name to assign to the optical system. This will allow you to retrieve
+            Name to assign to the optical system. This allows you to retrieve
             the system from this class via :meth:`.ZOS.get_system`.
 
         Returns
@@ -752,7 +767,7 @@ class ZOS(PrintableBase):
 
         .. warning::
 
-            Attempting to close the :attr:`.ZOS.primary_system` will result in
+            Attempting to close the :attr:`.ZOS.primary_system` results in
             a ``RuntimeError`` being raised, with no further effects.
 
         Parameters
@@ -783,18 +798,15 @@ class ZOS(PrintableBase):
         Parameters
         ----------
         opsys : str | int | :class:`.SeqSystem` | :class:`.NscSystem`
-            The optical system to reset. If not given then this will default to the primary
-            system as given by :attr:`.ZOS.primary_system`.
+            The optical system to reset. If a string or integer is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name or index.
 
-            If a string or integer is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that :attr:`.ZOS.primary_system` is used.
 
-            Default: None, such that :attr:`.ZOS.primary_system` will be used.
-
-        mode : Literal["seq", "nsc"]
+        mode : {"seq", "nsc"} | None
             The system type mode to reset to.
 
-            Default: None, such that current mode of `opsys` is used.
+            Default: None, such that current mode of ``opsys`` is used.
 
         Returns
         -------

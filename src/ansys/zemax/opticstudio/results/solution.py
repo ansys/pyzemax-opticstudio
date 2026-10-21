@@ -62,18 +62,18 @@ class OutputSolution(Solution):
     """A wrapper around multiple :class:`.Output` (or output-like) objects.
 
     This provides a convenient interface through which results from several analysis
-    executions can be accessed, serialized, and plotted. If a `name` was provided to
+    executions can be accessed, serialized, and plotted. If a ``name`` was provided to
     an :class:`.Output` when performing the analysis run call, then the corresponding
     output can be obtained from the solution via ``solution[name]`` or ``solution.get(name)``.
 
     An example pattern with this class is to inform an :class:`.Analysis` instance
     to use a solution via :meth:`.Analysis.attach_solution`. All :class:`.Output` objects,
-    generated via calls to :meth:`.Analysis.run`, will then be stored in the solution
+    generated via calls to :meth:`.Analysis.run`, are then stored in the solution
     object associated with the analysis (which can be obtained via :attr:`.Analysis.solution`).
     """
 
     def __init__(self, name: str, outputs: Iterable[Output] | None = None):
-        """Construct the solution."""
+        """Initialize the solution."""
         super().__init__(name)
 
         self.__outputs: defaultdict[type, list[Output]] = defaultdict(list)
@@ -120,7 +120,7 @@ class OutputSolution(Solution):
         return tuple(out.name for out in chain.from_iterable(self.__outputs.values()) if out.name)
 
     def append(self, output: Output):
-        """Add the specified `output` object to this solution.
+        """Add the specified ``output`` object to this solution.
 
         Parameters
         ----------
@@ -166,14 +166,14 @@ class OutputSolution(Solution):
         ----------
         show : bool
             Whether to display the resulting figures. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
         Returns
         -------
-        figs : list[:class:`matplotlib.Figure`]
+        figs : list[:class:`matplotlib.figure.Figure`]
             The figure objects.
         """
         import matplotlib.pyplot as plt
@@ -209,7 +209,7 @@ class ParamCycleSolution(Solution, Generic[T_ValueType, T_ResultsInnerType]):
         cycle_values: list[T_ValueType],
         cycle_results: list[T_ResultsInnerType],
     ):
-        """Construct the solution."""
+        """Initialize the solution."""
         super().__init__(name)
         self.__param: Parameter[T_ValueType] = param
         self.__param_name = self.param.name
@@ -254,7 +254,7 @@ class ParamScanSolution(Solution, Generic[T_NumericValueType, T_ResultsInnerType
         scan_results: list[T_ResultsInnerType],
         delta_mode: bool,
     ):
-        """Construct the solution."""
+        """Initialize the solution."""
         super().__init__(name)
         self.__param: NumericParameter[T_NumericValueType] = param
         self.__param_name = self.param.name
@@ -321,7 +321,7 @@ class AnalysisParamCycleSolution(ParamCycleSolution[T_ValueType, T_AnalysisResul
         cycle_values: list[T_ValueType],
         outputs: list[T_AnalysisResultsInnerType],
     ):
-        """Construct the solution."""
+        """Initialize the solution."""
         dummy_output = next(out for out in outputs if out is not None)
         super().__init__(
             f"{dummy_output.description} across {param.name}",
@@ -338,11 +338,11 @@ class AnalysisParamCycleSolution(ParamCycleSolution[T_ValueType, T_AnalysisResul
 
     @requires_package("matplotlib", opt_group="graphics")
     def save_plot(self, filename: str | Path, **kwargs):
-        """Save the resulting figure from a :meth:`.AnalysisParamCycleSolution.plot` call to `filename`.
+        """Save the resulting figure from a :meth:`.AnalysisParamCycleSolution.plot` call to ``filename``.
 
         Parameters
         ----------
-        filename : str | Path
+        filename : str | pathlib.Path
             File to save the generated figure image to.
 
         kwargs : Keyword Arguments
@@ -366,19 +366,23 @@ class AnalysisParamCycleSolution(ParamCycleSolution[T_ValueType, T_AnalysisResul
 
         This mirrors the scan solution plotting, but produces a discrete colorbar whose
         sections correspond to each cycled parameter value. If an output class defines
-        ``_cycle_solution_plot_hook`` it will be used to render its content on the axes.
+        ``_cycle_solution_plot_hook`` it is used to render its content on the axes.
 
         Parameters
         ----------
         show : bool
             Whether to show the figure after plotting (ignored in notebooks if inline).
-        kwargs : dict
+
+            Default: True
+
+        kwargs : Keyword Arguments
             Additional keyword arguments forwarded to output-specific plot hooks.
 
         Returns
         -------
         fig : :class:`matplotlib.figure.Figure`
             The figure object containing the plot.
+
         axes : list[:class:`matplotlib.axes.Axes`]
             The list of axes objects in the figure.
 
@@ -487,7 +491,7 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
         outputs: list[T_AnalysisResultsInnerType],
         delta_mode: bool,
     ):
-        """Construct the solution."""
+        """Initialize the solution."""
         dummy_output = next(out for out in outputs if out is not None)
         super().__init__(
             f"{dummy_output.description} across {param.name}",
@@ -505,11 +509,11 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
 
     @requires_package("matplotlib", opt_group="graphics")
     def save_plot(self, filename: str | Path, **kwargs):
-        """Save the resulting figure from a :meth:`.AnalysisParamScanSolution.plot` call to `filename`.
+        """Save the resulting figure from a :meth:`.AnalysisParamScanSolution.plot` call to ``filename``.
 
         Parameters
         ----------
-        filename : str | Path
+        filename : str | pathlib.Path
             File to save the generated figure image to.
 
         kwargs : Keyword Arguments
@@ -539,15 +543,15 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
         Parameters
         ----------
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
+            Name of a colormap, or a colormap object itself. This is sampled from
             to plot the individual parameter scan results in a gradient of colors.
 
             Default: None, such that a default colormap is chosen based on the scan type (delta or absolute).
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
@@ -556,10 +560,10 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        axes : list[:class:`matplotlib.Axes`]
+        axes : list[:class:`matplotlib.axes.Axes`]
             The corresponding axes object(s).
 
         Raises
@@ -646,22 +650,22 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
 
         This method produces a GIF where each frame corresponds to a step in the parameter
         scan, showing the evolution of the output mesh as the parameter is scanned. The
-        resulting GIF is saved to `filename`.
+        resulting GIF is saved to ``filename``.
 
         Parameters
         ----------
-        filename : str | Path | None
+        filename : str | pathlib.Path | None
             The file path to save the resulting GIF to.
 
-            Default: None, such that the GIF will be saved to the current working directory
+            Default: None, such that the GIF is saved to the current working directory
             with a default name based on the solution name.
 
-        kwargs : dict
+        kwargs : Keyword Arguments
             Additional keyword arguments forwarded to :meth:`pyvista.Plotter.add_mesh`.
 
         Returns
         -------
-        filepath : Path
+        filepath : pathlib.Path
             The path to the saved GIF file.
 
         Raises

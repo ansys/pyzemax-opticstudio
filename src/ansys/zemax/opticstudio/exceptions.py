@@ -21,5 +21,5 @@ class UnsupportedAttributeError(AttributeError):
     """An error raised when an attribute is not supported by the current object."""
 
     def __init__(self, msg: str, *args, **kwargs):
-        """Construct the error."""
+        """Initialize the error."""
         super().__init__(msg, *args, **kwargs)

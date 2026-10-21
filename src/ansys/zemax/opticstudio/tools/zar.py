@@ -19,7 +19,7 @@
 from contextlib import contextmanager
 import logging
 from pathlib import Path
-from typing import Iterable
+from typing import Generator, Iterable
 
 from .._setting_info import _SettingInfo
 from ..enums.tools import ToolType
@@ -49,7 +49,7 @@ class CreateZARTool(Tool):
     _unreadable_settings = ("zar_file", "overwrite")
 
     def __init__(self, opsys=None):
-        """Construct the tool."""
+        """Initialize the tool."""
         super().__init__(ToolType.CreateZAR, opsys, defer_sview_init=True)
         self.__overwrite = False
         self.__zar_file = Path(self.TheTool.GetArchiveFileName())
@@ -120,28 +120,38 @@ class CreateZARTool(Tool):
         overwrite: bool | None = None,
         **_,
     ) -> CreateArchiveOutput:
-        """Run the Create Zemax Archive tool.
+        """Execute the Zemax Archive Creator tool with the specified settings.
 
         Parameters
         ----------
-        name : str, optional
-            Name for the output, by default None
+        name : str
+            Name to assign to the resulting output object.
 
-        show_progress : bool, optional
-            Whether to show progress during execution, by default False
+            Default: None
 
-        zar_file : str | Path, optional
-            Path to the Zemax Archive file to create, by default None
+        show_progress : bool
+            Whether to display a progress bar of the tool progress.
 
-        use_data_compression : bool, optional
-            Whether to use data compression in the Zemax Archive file, by default None
+            Default: False
 
-        overwrite : bool, optional
-            Whether to overwrite the existing Zemax Archive file, by default None
+        zar_file : str | pathlib.Path
+            Path to the Zemax Archive file to create.
+
+            Default: None, such that the current value of this setting is used.
+
+        use_data_compression : bool
+            Whether to use data compression in the Zemax Archive file.
+
+            Default: None, such that the current value of this setting is used.
+
+        overwrite : bool
+            Whether to overwrite the existing Zemax Archive file.
+
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
-        CreateArchiveOutput
+        :class:`.CreateArchiveOutput`
             The output associated with the Create Zemax Archive execution.
         """
         if overwrite is not None:
@@ -182,22 +192,22 @@ class CreateZARTool(Tool):
         Parameters
         ----------
         lock : bool | str | Iterable[str]
-            See :meth:`.Task.temp_settings`.
+            See :meth:`.Task.settings`.
 
-        zar_file : str | Path, optional
+        zar_file : str | pathlib.Path
             The Zemax Archive file path.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
-        use_data_compression : bool, optional
+        use_data_compression : bool
             Whether to use data compression in the Zemax Archive file.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
-        overwrite : bool, optional
+        overwrite : bool
             Whether to overwrite the existing Zemax Archive file.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -218,7 +228,7 @@ class CreateZARTool(Tool):
         use_data_compression: bool | None = None,
         overwrite: bool | None = None,
         **_,
-    ):
+    ) -> Generator[SettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -226,26 +236,25 @@ class CreateZARTool(Tool):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        zar_file : str | Path, optional
+        zar_file : str | pathlib.Path
             The Zemax Archive file path.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
-        use_data_compression : bool, optional
+        use_data_compression : bool
             Whether to use data compression in the Zemax Archive file.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
-        overwrite : bool, optional
+        overwrite : bool
             Whether to overwrite the existing Zemax Archive file.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
-        Returns
-        -------
-        values : dict[str, Any]
-            A dict of all the setting names and their corresponding values. Includes aliases
-            as keys.
+        Yields
+        ------
+        :class:`.SettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -267,7 +276,7 @@ class RestoreZARTool(Tool):
     _unreadable_settings = ("zar_file", "output_folder", "file_status")
 
     def __init__(self, opsys=None):
-        """Construct the tool."""
+        """Initialize the tool."""
         super().__init__(ToolType.RestoreZAR, opsys, defer_sview_init=True)
         self.__output_folder = Path(self.opsys.filepath).parent
         self.__files: list[ArchivedFileOverwriteStatus] = []
@@ -298,7 +307,7 @@ class RestoreZARTool(Tool):
             self.__zar_file = val
             logger.warning(
                 "Setting the ZAR file to the current directory '.' won't change the ZAR file. "
-                "Note: If you are using the reset_settings method, the ZAR file will not be "
+                "Note: If you are using the reset_settings method, the ZAR file is not "
                 "reset to the current directory."
             )
         else:
@@ -350,23 +359,23 @@ class RestoreZARTool(Tool):
 
         Parameters
         ----------
-        file : ArchivedFileOverwriteStatus | str
-            Either an ArchivedFileOverwriteStatus object containing the filename and overwrite
+        file : :class:`.ArchivedFileOverwriteStatus` | str
+            Either an :class:`.ArchivedFileOverwriteStatus` object containing the filename and overwrite
             status, or a string representing the filename in the archive.
 
-        overwrite : bool, optional
-            Whether to overwrite the file if it exists. Required when `file` is a string,
-            ignored when `file` is an ArchivedFileOverwriteStatus object.
+        overwrite : bool
+            Whether to overwrite the file if it exists. Required when ``file`` is a string,
+            ignored when ``file`` is an ArchivedFileOverwriteStatus object.
 
             Default: None
 
         Raises
         ------
         ValueError
-            If `file` is a string and `overwrite` is not specified.
+            If ``file`` is a string and ``overwrite`` is not specified.
 
         TypeError
-            If `file` is neither an ArchivedFileOverwriteStatus nor a string.
+            If ``file`` is neither an ArchivedFileOverwriteStatus nor a string.
 
         """
         if isinstance(file, ArchivedFileOverwriteStatus):
@@ -406,28 +415,43 @@ class RestoreZARTool(Tool):
         overwrite_all: bool | None = None,
         **kwargs,
     ) -> RestoreArchiveOutput:
-        """Run the Restore Zemax Archive tool.
+        """Execute the Restore Zemax Archive tool with the specified settings.
 
         Parameters
         ----------
-        name : str, optional
-            Name for the output, by default None
+        name : str
+            Name to assign to the resulting output object.
 
-        show_progress : bool, optional
-            Whether to show progress during execution, by default False
+            Default: None
 
-        zar_file : str | Path, optional
-            The Zemax Archive file to restore from, by default None
+        show_progress : bool
+            Whether to display a progress bar of the tool progress.
 
-        to_project_directory : bool, optional
-            Whether to restore files to the project directory, by default None
+            Default: False
 
-        overwrite_all : bool, optional
-            Whether to overwrite existing files during restore, by default None
+        zar_file : str | pathlib.Path
+            The Zemax Archive file to restore from.
+
+            Default: None, such that the current value of this setting is used.
+
+        output_folder : str | pathlib.Path
+            The output folder for restored files.
+
+            Default: None, such that the current value of this setting is used.
+
+        to_project_directory : bool
+            Whether to restore files to the project directory.
+
+            Default: None, such that the current value of this setting is used.
+
+        overwrite_all : bool
+            Whether to overwrite existing files during restore.
+
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
-        RestoreArchiveOutput
+        :class:`.RestoreArchiveOutput`
             The output associated with the Restore Zemax Archive execution.
         """
         if zar_file is not None:
@@ -473,27 +497,27 @@ class RestoreZARTool(Tool):
         Parameters
         ----------
         lock : bool | str | Iterable[str]
-            See :meth:`.Task.temp_settings`.
+            See :meth:`.Task.settings`.
 
-        zar_file : str | Path, optional
+        zar_file : str | pathlib.Path
             The Zemax Archive file path.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
-        file_status : list[ArchivedFileOverwriteStatus], optional
+        file_status : list[:class:`.ArchivedFileOverwriteStatus`] | dict[str, bool]
             The overwrite status for archived files.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
-        to_project_directory : bool, optional
-            Whether to overwrite the existing Zemax Archive file.
-
-            Default: None, meaning this setting will not updated.
-
-        output_folder : str | Path, optional
+        output_folder : str | pathlib.Path
             The output folder for restored files.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
+
+        to_project_directory : bool
+            Whether to overwrite the existing Zemax Archive file.
+
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -520,7 +544,7 @@ class RestoreZARTool(Tool):
         output_folder: str | Path | None = None,
         to_project_directory: bool | None = None,
         **_,
-    ):
+    ) -> Generator[SettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -528,31 +552,30 @@ class RestoreZARTool(Tool):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        zar_file : str | Path, optional
+        zar_file : str | pathlib.Path
             The Zemax Archive file path.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        file_status : list[ArchivedFileOverwriteStatus], optional
+        file_status : list[:class:`.ArchivedFileOverwriteStatus`] | dict[str, bool]
             The overwrite status for archived files.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        output_folder : str | Path, optional
+        output_folder : str | pathlib.Path
             The output folder for restored files.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        to_project_directory : bool, optional
-            Whether to extract all files to the project directory.
+        to_project_directory : bool
+            Whether to overwrite the existing Zemax Archive file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        Returns
-        -------
-        values : dict[str, Any]
-            A dict of all the setting names and their corresponding values. Includes aliases
-            as keys.
+        Yields
+        ------
+        :class:`.SettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,

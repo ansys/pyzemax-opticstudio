@@ -54,7 +54,7 @@ class SettingsView(PrintableBase):
     """View of the settings of a task object."""
 
     def __init__(self, task: "Task", has_interface: bool):
-        """Construct the settings view."""
+        """Initialize the settings view."""
         self.__task = weakref.ref(task)
         self.__has_interface = has_interface
         self.__tmp_cfg_path: Path | None = None
@@ -145,8 +145,8 @@ class SettingsView(PrintableBase):
             s += "\n"
         return s.strip()
 
-    def __getattr__(self, name: str):
-        """Get the setting value with given `name`."""
+    def __getattr__(self, name: str) -> Any:
+        """Get the setting value with given ``name``."""
         task = self.owner
 
         if name in task._unreadable_settings:
@@ -215,7 +215,7 @@ class SettingsView(PrintableBase):
         return value
 
     def __setattr__(self, name: str, value):
-        """Set the setting `value` with given `name`."""
+        """Set the setting ``value`` with given ``name``."""
         if name.startswith("_"):
             return super().__setattr__(name, value)
 
@@ -724,12 +724,12 @@ class SettingsView(PrintableBase):
         """The :class:`.Analysis` or :class:`.Tool` which owns with these settings."""
         return self.__task()  # pyright: ignore[reportReturnType]
 
-    def asdict(self):
+    def asdict(self) -> dict[str, Any]:
         """Make a dict of setting names mapping to their current values.
 
         Returns
         -------
-        d : dict[str]
+        d : dict[str, Any]
             A dict mapping setting names to their values.
         """
         return {name: getattr(self, name) for name in self.names}
@@ -739,7 +739,7 @@ class SettingsView(PrintableBase):
 
         Parameters
         ----------
-        json_file : str | Path
+        json_file : str | pathlib.Path
             The name (possibly including path) of the JSON file to write to.
         """
         json_file = Path(json_file).with_suffix(".json").resolve()
@@ -753,8 +753,8 @@ class SettingsView(PrintableBase):
                 json_file,
             )
 
-    def get(self, name: str, default=None):
-        """Retrieve the value of the setting with given `name`, or `default` if not found.
+    def get(self, name: str, default=None) -> Any | None:
+        """Retrieve the value of the setting with given ``name``, or ``default`` if not found.
 
         Parameters
         ----------
@@ -762,7 +762,7 @@ class SettingsView(PrintableBase):
             Name of the setting to retrieve.
 
         default : Any
-            Default value to return if the setting `name` does not exist.
+            Default value to return if the setting ``name`` does not exist.
 
             Default: None
 
@@ -781,7 +781,7 @@ class SettingsView(PrintableBase):
 
         Parameters
         ----------
-        json_file : str | Path
+        json_file : str | pathlib.Path
             The name (possibly including path) of the JSON file to read and load settings from.
         """
         with open(Path(json_file).with_suffix(".json").resolve(), mode="r") as fp:
@@ -796,12 +796,12 @@ class SettingsView(PrintableBase):
     def lock(self, *args):
         """Lock the specified settings.
 
-        Settings which are locked will be read-only until they are explicitly unlocked.
+        Settings which are locked are read-only until they are explicitly unlocked.
 
         Parameters
         ----------
         args : tuple[str]
-            The names of the settings to lock. If not given then all of the settings will be locked.
+            The names of the settings to lock. If not given then all of the settings are locked.
         """
         if not args:
             self.__locked.update(self.names)
@@ -828,7 +828,7 @@ class SettingsView(PrintableBase):
     def temp(self, lock: bool | str | Iterable[str] = False, **kwargs):
         """Use temporary settings in a context managed scope.
 
-        This will set values for the specified settings, and then re-set all
+        This sets values for the specified settings, and then resets all
         settings to their previous values on exit from a context managed block.
 
         Parameters
@@ -836,10 +836,10 @@ class SettingsView(PrintableBase):
         lock : bool | str | Iterable[str]
             Flag, setting name, or sequence of setting names to lock. If this
             is set to True, then all the settings specified via keyword args
-            will be locked.
+            are locked.
 
-            Any settings locked here, or further within the context block, will
-            be unlocked on exit from the block.
+            Any settings locked here, or further within the context block, are
+            unlocked on exit from the block.
 
             Default: False
 
@@ -887,7 +887,7 @@ class SettingsView(PrintableBase):
         Parameters
         ----------
         args : tuple[str]
-            The names of the settings to unlock. If not given then all of the settings will be unlocked.
+            The names of the settings to unlock. If not given then all of the settings are unlocked.
         """
         if not args:
             self.__locked.clear()
@@ -907,7 +907,7 @@ class SettingsView(PrintableBase):
         lock : bool | str | Iterable[str]
             Flag, setting name, or sequence of setting names to lock. If this
             is set to True, then all the settings specified via keyword args
-            will be locked.
+            are locked.
 
             Default: False
 
@@ -956,7 +956,7 @@ class ConfigSettingsView(SettingsView):
 
         Parameters
         ----------
-        cfg_file : str | Path
+        cfg_file : str | pathlib.Path
             A settings config file to load settings from.
         """
         cfg_file = Path(cfg_file).with_suffix(".cfg").resolve()
@@ -971,7 +971,7 @@ class ConfigSettingsView(SettingsView):
 
         Parameters
         ----------
-        cfg_file : str | Path
+        cfg_file : str | pathlib.Path
             A settings config file to save the settings to.
         """
         cfg_file = Path(cfg_file).with_suffix(".cfg").resolve()
@@ -987,26 +987,26 @@ class ConfigSettingsView(SettingsView):
     ):
         """Use temporary settings in a context managed scope.
 
-        This will set values for the specified settings, and then re-set all
+        This sets values for the specified settings, and then resets all
         settings to their previous values on exit from a context managed block.
 
-        If `cfg_file` is given, then the settings are loaded from this file first. Then
+        If ``cfg_file`` is given, then the settings are loaded from this file first. Then
         any settings specified via keyword arguments are used. Note that any settings in
-        `kwargs` will override the corresponding settings in `cfg_file`.
+        ``kwargs`` override the corresponding settings in ``cfg_file``.
 
         Parameters
         ----------
         lock : bool | str | Iterable[str]
             Flag, setting name, or sequence of setting names to lock. If this
             is set to True, then all the settings specified via keyword args
-            will be locked.
+            are locked.
 
-            Any settings locked here, or further within the context block, will
-            be unlocked on exit from the block.
+            Any settings locked here, or further within the context block, are
+            unlocked on exit from the block.
 
             Default: False
 
-        cfg_file : str | Path
+        cfg_file : str | pathlib.Path
             A settings config file to load settings from.
 
             Default: None
@@ -1027,20 +1027,20 @@ class ConfigSettingsView(SettingsView):
     ):
         """Update the settings values as specified via keyword arguments.
 
-        If `cfg_file` is given, then the settings are loaded from this file first. Then
+        If ``cfg_file`` is given, then the settings are loaded from this file first. Then
         any settings specified via keyword arguments are used. Note that any settings in
-        `kwargs` will override the corresponding settings in `cfg_file`.
+        ``kwargs`` override the corresponding settings in ``cfg_file``.
 
         Parameters
         ----------
         lock : bool | str | Iterable[str]
             Flag, setting name, or sequence of setting names to lock. If this
             is set to True, then all the settings specified via keyword args
-            will be locked.
+            are locked.
 
             Default: False
 
-        cfg_file : str | Path
+        cfg_file : str | pathlib.Path
             A settings config file to load settings from.
 
             Default: None
@@ -1061,8 +1061,8 @@ class Task(abc.ABC):
 
     _only_enabled_for: ClassVar[str | None] = None
 
-    def __init__(self, opsys=None) -> None:
-        """Construct the task."""
+    def __init__(self, opsys: SeqSystem | NscSystem | str | None = None) -> None:
+        """Initialize the task."""
         from .launcher import get_zos
 
         opsys = resolve_opsys(opsys)
@@ -1155,7 +1155,7 @@ class Task(abc.ABC):
         """The :class:`.Solution` object associated with the task.
 
         If not ``None``, then any calls to :meth:`.Task.run` on this task
-        will result in the returned output being appended to the solution.
+        result in the returned output being appended to the solution.
         """
         return self.__solution
 
@@ -1191,9 +1191,17 @@ class Task(abc.ABC):
 
         Parameters
         ----------
-        solution : :class:`.OutputSolution`
+        solution : :class:`.OutputSolution` | None
             A solution object handle to use in this task. If not specified, a new
             solution instance is created and returned.
+
+            Default: None
+
+        name : str | None
+            The name to assign to the solution object if a new one is created. If a solution object is
+            passed, this argument is ignored.
+
+            Default: None, such that the solution object is named after the task if a new one is created.
 
         Returns
         -------
@@ -1236,7 +1244,7 @@ class Task(abc.ABC):
 
         Parameters
         ----------
-        json_file : str | Path
+        json_file : str | pathlib.Path
             The name (possibly including path) of the JSON file to write to.
         """
         self.settings_view.export_json(json_file)
@@ -1269,7 +1277,7 @@ class Task(abc.ABC):
 
         Parameters
         ----------
-        json_file : str | Path
+        json_file : str | pathlib.Path
             The name (possibly including path) of the JSON file to read and load settings from.
         """
         self.settings_view.import_json(json_file)
@@ -1284,7 +1292,7 @@ class Task(abc.ABC):
 
         .. note::
 
-            Any setting specified here will be reset to their values prior to this method call
+            Any settings specified here are reset to their values prior to this method call
             on completion. To keep setting values, use the :meth:`.Task.settings` method, or
             set corresponding attributes of the :attr:`.Task.settings_view`.
 
@@ -1318,7 +1326,7 @@ class Task(abc.ABC):
         lock : bool | str | Iterable[str]
             Flag, setting name, or sequence of setting names to lock. If this
             is set to True, then all the settings specified via keyword args
-            will be locked.
+            are locked.
 
             Default: False
 
@@ -1337,7 +1345,7 @@ class Task(abc.ABC):
     def temp_settings(self, lock: bool | str | Iterable[str] = False, **kwargs):
         """Use temporary settings in a context managed scope.
 
-        This will set values for the specified settings, and then re-set all
+        This sets values for the specified settings, and then resets all
         settings to their previous values on exit from a context managed block.
 
         Parameters
@@ -1345,10 +1353,10 @@ class Task(abc.ABC):
         lock : bool | str | Iterable[str]
             Flag, setting name, or sequence of setting names to lock. If this
             is set to True, then all the settings specified via keyword args
-            will be locked.
+            are locked.
 
-            Any settings locked here, or further within the context block, will
-            be unlocked on exit from the block.
+            Any settings locked here, or further within the context block, are
+            unlocked on exit from the block.
 
             Default: False
 

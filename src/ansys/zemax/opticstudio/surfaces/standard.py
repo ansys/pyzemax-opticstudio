@@ -73,11 +73,17 @@ class BiconicData(SurfaceData):
     """Data associated with a sequential biconic lens surface."""
 
     radius_x: RealQuantityTy = Quantity(math.inf, "mm")
+    """The radius of curvature along the x-axis."""
     radius_y: RealQuantityTy = Quantity(math.inf, "mm")
+    """The radius of curvature along the y-axis."""
     curv_x: RealQuantityTy = Quantity(0.0, "1/mm")
+    """The curvature (reciprocal of the radius of curvature) along the x-axis."""
     curv_y: RealQuantityTy = Quantity(0.0, "1/mm")
+    """The curvature (reciprocal of the radius of curvature) along the y-axis."""
     conic_x: RealQuantityTy = Quantity(0.0)
+    """The conic constant along the x-axis."""
     conic_y: RealQuantityTy = Quantity(0.0)
+    """The conic constant along the y-axis."""
 
     _surf_type = SurfaceType.Biconic
 
@@ -87,6 +93,7 @@ class BiconicData(SurfaceData):
 
     def __init__(
         self,
+        *,
         radius_x: ConvertableToRealScalarQuantityTy = math.inf,
         curv_x: ConvertableToRealScalarQuantityTy = 0.0,
         radius_y: ConvertableToRealScalarQuantityTy = math.inf,
@@ -99,7 +106,101 @@ class BiconicData(SurfaceData):
         clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
         tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the surface data."""
+        """Initialize the surface data.
+
+        Parameters
+        ----------
+        radius_x : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the surface along the x-axis.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        curv_x : :class:`pint.Quantity` | float | int | str
+            Curvature (reciprocal of radius of curvature) of the surface along the x-axis.
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0, meaning a flat surface.
+
+        radius_y : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the surface along the y-axis.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        curv_y : :class:`pint.Quantity` | float | int | str
+            Curvature (reciprocal of radius of curvature) of the surface along the y-axis.
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0, meaning a flat surface.
+
+        conic_x : float
+            Conic constant of the surface along the x-axis.
+
+            Default: 0.0, meaning a spherical surface.
+
+        conic_y : float
+            Conic constant of the surface along the y-axis.
+
+            Default: 0.0, meaning a spherical surface.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        mech_sdia : :class:`pint.Quantity` | float | int | str
+            Mechanical semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        chip_zone : :class:`pint.Quantity` | float | int | str
+            Chip zone semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tce : :class:`pint.Quantity` | float | int | str
+            Thermal coefficient of expansion of the surface.
+
+            If a value is specified without units, it is assumed to be in 1/MK.
+
+            Default: 0.0.
+        """
         super().__init__(
             thickness=thickness,
             material=material,

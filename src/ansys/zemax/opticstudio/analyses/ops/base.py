@@ -18,7 +18,7 @@
 
 import importlib
 import logging
-from typing import ClassVar, Generic, cast
+from typing import TYPE_CHECKING, ClassVar, Generic, cast
 import weakref
 
 from ..._typing import TypeVar
@@ -26,6 +26,9 @@ from ...enums.analyses import AnalysisType
 from ...opsys import NscSystem, OpticalSystem, SeqSystem
 from ...utilities.net import raise_if_owner_destroyed
 from ..analysis import Analysis
+
+if TYPE_CHECKING:
+    from ...results.outputs.analyses.generic import AnalysisOutput
 
 logger = logging.getLogger(__name__)
 
@@ -132,11 +135,10 @@ class Analyses:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to check. If not given then this will default to the
-            primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to check. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name or index.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -152,11 +154,10 @@ class Analyses:
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to close analyses on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to close analyses on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name or index.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -173,7 +174,7 @@ class Analyses:
         return num_analyses
 
     @classmethod
-    def open(cls, analysis_type: AnalysisType | str, opsys: SeqSystem | NscSystem | str | None = None):
+    def open(cls, analysis_type: AnalysisType | str, opsys: SeqSystem | NscSystem | str | None = None) -> Analysis:
         """Open a new analysis of the specified type.
 
         Use :meth:`.Analysis.close` to close the returned analysis object once you
@@ -184,7 +185,7 @@ class Analyses:
 
             This is a generic, catch-all method for opening any analysis type; returning
             a base :class:`.Analysis` instance. If a specific method exists for the analysis
-            type you need, then you should prefer to use that as you will then get a more
+            type you need, then you should use that as it provides a more
             tailored API for that analysis. For example, to open a FFT-MTF analysis you
             should call :meth:`.SeqAnalyses.open_fft_mtf` instead of calling this method
             with the corresponding type specified.
@@ -195,11 +196,10 @@ class Analyses:
             The type of analysis to open.
 
         opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -228,14 +228,16 @@ class Analyses:
         return Analysis(analysis_type, opsys=opsys)
 
     @classmethod
-    def run(cls, analysis_type: AnalysisType | str, opsys: SeqSystem | NscSystem | str | None = None, **kwargs):
+    def run(
+        cls, analysis_type: AnalysisType | str, opsys: SeqSystem | NscSystem | str | None = None, **kwargs
+    ) -> "AnalysisOutput":
         """Execute a new analysis of the specified type, with settings given via keyword arguments.
 
         .. note::
 
             This is a generic, catch-all method for running any analysis type. If a specific method
-            exists for the analysis type you need, then you should prefer to use that as you will then
-            get a more tailored API for that analysis. For example, to run a FFT-MTF analysis you
+            exists for the analysis type you need, then you should use that as it provides
+            a more tailored API for that analysis. For example, to run a FFT-MTF analysis you
             should call :meth:`.SeqAnalyses.run_fft_mtf` instead of calling this method with the
             corresponding type specified.
 
@@ -244,19 +246,18 @@ class Analyses:
         analysis_type : :class:`.AnalysisType` | str
             The type of analysis to open.
 
-        opsys : :class:`.SeqSystem` | :class:`.NscSystem`
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         kwargs : Keyword Arguments
             Settings to pass to the analysis before execution.
 
         Returns
         -------
-        out : :class:`.BaseOutput`
+        out : :class:`.AnalysisOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open(analysis_type, opsys=opsys) as an:
@@ -270,7 +271,13 @@ class SystemAnalyses(Generic[T_SystemType]):
     """An interface through which to open and run analyses on a specific optical system."""
 
     def __init__(self, opsys: T_SystemType):
-        """Construct an interface instance for a specific optical system."""
+        """Initialize an interface instance for a specific optical system.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem`
+            The optical system to associate with this analyses interface.
+        """
         self.__opsys = weakref.ref(opsys)
 
     @property
@@ -294,7 +301,7 @@ class SystemAnalyses(Generic[T_SystemType]):
         """
         return Analyses.close_all(opsys=self.opsys)
 
-    def open(self, analysis_type: AnalysisType | str):
+    def open(self, analysis_type: AnalysisType | str) -> Analysis:
         """Open a new analysis of the specified type.
 
         Use :meth:`.Analysis.close` to close the returned analysis object once you
@@ -305,7 +312,7 @@ class SystemAnalyses(Generic[T_SystemType]):
 
             This is a generic, catch-all method for opening any analysis type; returning
             a base :class:`.Analysis` instance. If a specific method exists for the analysis
-            type you need, then you should prefer to use that as you will then get a more
+            type you need, then you should use that as it provides a more
             tailored API for that analysis. For example, to open a FFT-MTF analysis you
             should call :meth:`.SeqSystemAnalyses.open_fft_mtf` instead of calling this method
             with the corresponding type specified.
@@ -322,14 +329,14 @@ class SystemAnalyses(Generic[T_SystemType]):
         """
         return Analyses.open(analysis_type, opsys=self.opsys)
 
-    def run(self, analysis_type: AnalysisType | str, **kwargs):
+    def run(self, analysis_type: AnalysisType | str, **kwargs) -> "AnalysisOutput":
         """Execute a new analysis of the specified type, with settings given via keyword arguments.
 
         .. note::
 
             This is a generic, catch-all method for running any analysis type. If a specific method
-            exists for the analysis type you need, then you should prefer to use that as you will then
-            get a more tailored API for that analysis. For example, to run a FFT-MTF analysis you
+            exists for the analysis type you need, then you should use that as it provides
+            a more tailored API for that analysis. For example, to run a FFT-MTF analysis you
             should call :meth:`.SeqSystemAnalyses.run_fft_mtf` instead of calling this method with the
             corresponding type specified.
 
@@ -343,19 +350,7 @@ class SystemAnalyses(Generic[T_SystemType]):
 
         Returns
         -------
-        out : :class:`.BaseOutput`
+        out : :class:`.AnalysisOutput`
             An object containing the results from the analysis execution.
-
-        Examples
-        --------
-        Run a FFT-MTF analysis, using only the primary wavelength and on-axis field:
-
-        .. code:: python
-
-            opsys = zos.primary_system
-            on_ax_fld = opsys.get_field(lambda f: f.x == 0 and f.y == 0)
-            assert on_ax_fld is not None
-
-            fft_out = opsys.analyses.run("FftMtf", wave=opsys.primary_wavelength, field=on_ax_fld)
         """
         return Analyses.run(analysis_type, opsys=self.opsys, **kwargs)

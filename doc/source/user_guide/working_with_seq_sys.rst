@@ -57,9 +57,13 @@ visualizing sequential and non-sequential systems with PyZemax tools and PyVista
 Use the :meth:`.SeqSystem.static_draw` method to generate a fixed layout diagram.
 Choose one of the following modes:
 
+.. vale off
+
 * ``"cross-section"``: Draws a side view that shows surface Y profiles and ray paths.
 * ``"3d layout"``: Draws a 3D layout that shows surface shapes and ray paths.
 * ``"shaded model"``: Draws a shaded 3D layout that shows surface shapes and ray paths.
+
+.. vale on
 
 .. container:: only-light
 
@@ -90,6 +94,8 @@ Container-style access and iteration
 
 You can use the following native Python container operations with sequential systems:
 
+.. vale off
+
 * ``len(opsys)``: Returns the number of surfaces.
 * ``opsys[i]``: Gets a surface by index.
 * ``opsys["alias"]``: Gets a surface by alias or comment.
@@ -97,6 +103,8 @@ You can use the following native Python container operations with sequential sys
 * ``reversed(opsys)``: Iterates backward from IMAGE.
 * ``max(opsys, key=func)``: Finds the surface with the maximum ``func(surf)`` value.
 * ``sorted(opsys, key=func)``: Sorts surfaces by their ``func(surf)`` values.
+
+.. vale on
 
 The following examples show these patterns. Indexing and iteration return full-featured
 objects of the :class:`.Surface` class with all their properties and methods available.
@@ -226,6 +234,8 @@ Use the :meth:`.Surface.temp_change_type` method to change a surface temporarily
 
         zmx.env.use_light_theme()
 
+.. vale off
+
     .. jupyter-execute::
 
         pv_plotter = opsys.front_surface.plot_sag(cmap="Blues_r",show=False)
@@ -243,6 +253,8 @@ Use the :meth:`.Surface.temp_change_type` method to change a surface temporarily
             opsys.tabulate(strip_zero_columns=True)
 
             opsys.front_surface.plot_sag(plotter=pv_plotter, cmap="Reds_r")
+
+.. vale on
 
 .. container:: only-dark
 
@@ -341,6 +353,8 @@ describe the system as a sequence of lens elements, gaps, and surfaces.
 
 This approach has the following advantages over sequential ``insert`` calls:
 
+.. vale off
+
 * **Readability:** The code shows the system topology and resembles an optical
   prescription.
 * **Element reuse:** You can parameterize and reuse multi-surface elements such as
@@ -350,6 +364,8 @@ This approach has the following advantages over sequential ``insert`` calls:
   places STOP and global reference surfaces automatically.
 * **AI-friendly:** Automated code generation tools can reason about declarative
   specifications more easily than index-based operations.
+
+.. vale on
 
 Build a simple telephoto system
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -17,14 +17,14 @@
 """Sequential analysis launchers and executors."""
 
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from ...opsys import SeqSystem
 from ...surfaces import Surface
 from ...sysdata.field import Field
 from ...sysdata.wavelength import Wavelength
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealValueOrQuantityTy
-from ..color import ChromaticFocalShiftAnalysis, ChromaticFocalShiftOutput, LateralColorAnalysis, LateralColorOutput
+from ..color import ChromaticFocalShiftAnalysis, LateralColorAnalysis
 from ..fans import (
     _TY_FFA_ABERRATION_TYPE,
     _TY_FFA_DECOMPOSITION,
@@ -32,43 +32,32 @@ from ..fans import (
     _TY_FFA_FIELD_SHAPE,
     _TY_FFA_PUPIL_SAMPLING,
     FullFieldAberrationAnalysis,
-    FullFieldAberrationOutput,
     OpticalPathFanAnalysis,
-    OpticalPathFanOutput,
     PupilAberrationFanAnalysis,
-    PupilAberrationFanOutput,
     RayFanAnalysis,
-    RayFanOutput,
 )
 from ..fieldcur import (
     _TY_DISTORTION_TYPE,
     FieldCurvatureAndDistortionAnalysis,
-    FieldCurvatureAndDistortionOutput,
 )
-from ..image_simulation import ImageSimulationAnalysis, ImageSimulationOutput
+from ..image_simulation import ImageSimulationAnalysis
 from ..image_simulation import _TY_ABERRATIONS as _TY_IMAGE_SIMULATION_ABERRATIONS
 from ..image_simulation import _TY_FLIP as _TY_IMAGE_SIMULATION_FLIP
 from ..image_simulation import _TY_IS_SAMPLING as _TY_IMAGE_SIMULATION_IS_SAMPLING
 from ..image_simulation import _TY_REFERENCE as _TY_IMAGE_SIMULATION_REFERENCE
 from ..image_simulation import _TY_ROTATION as _TY_IMAGE_SIMULATION_ROTATION
 from ..image_simulation import _TY_SAMPLING as _TY_IMAGE_SIMULATION_SAMPLING
-from ..longitudinal import LongitudinalAberrationAnalysis, LongitudinalAberrationOutput
+from ..longitudinal import LongitudinalAberrationAnalysis
 from ..mtf import (
     FftMtfAnalysis,
-    FftMtfOutput,
     FftMtfVsFieldAnalysis,
     FftThroughFocusMtfAnalysis,
-    FftThroughFocusMtfOutput,
     GeometricMtfAnalysis,
-    GeometricMtfOutput,
     GeometricMtfVsFieldAnalysis,
     GeometricThroughFocusMtfAnalysis,
-    GeometricThroughFocusMtfOutput,
     HuygensMtfAnalysis,
-    HuygensMtfOutput,
     HuygensMtfVsFieldAnalysis,
     HuygensThroughFocusAnalysis,
-    HuygensThroughFocusMtfOutput,
 )
 from ..mtf import _TY_SAMPLING as _TY_MTF_SAMPLING
 from ..mtf import _TY_SCAN_TYPE as _TY_MTF_SCAN_TYPE
@@ -76,16 +65,13 @@ from ..mtf import _TY_SCAN_TYPE_THEODOLITE as _TY_MTF_SCAN_TYPE_THEODOLITE
 from ..psf import (
     FftPsfAnalysis,
     FftPsfLineEdgeSpreadAnalysis,
-    FftPsfLineEdgeSpreadOutput,
-    FftPsfOutput,
     HuygensPsfAnalysis,
-    HuygensPsfOutput,
 )
 from ..psf import (
     _TY_AX_PSF_TYPE,
 )
 from ..psf import _TY_SAMPLING as _TY_PSF_SAMPLING
-from ..ri import RelativeIlluminationAnalysis, RelativeIlluminationOutput
+from ..ri import RelativeIlluminationAnalysis
 from ..ri import _TY_SCAN_TYPE as _TY_RI_SCAN_TYPE
 from ..ri import _TY_SCAN_TYPE_THEODOLITE as _TY_RI_SCAN_TYPE_THEODOLITE
 from ..rms import (
@@ -96,50 +82,78 @@ from ..rms import (
     _TY_WAVE_DENS,
     RmsFieldAnalysis,
     RmsFieldMapAnalysis,
-    RmsFieldMapOutput,
-    RmsFieldOutput,
     RmsFocusAnalysis,
-    RmsFocusOutput,
     RmsWavelengthAnalysis,
-    RmsWavelengthOutput,
 )
-from ..seidel import SeidelCoefficientsAnalysis, SeidelCoefficientsOutput
-from ..seqsrt import SingleRayTraceAnalysis, SingleRayTraceOutput
+from ..seidel import SeidelCoefficientsAnalysis
+from ..seqsrt import SingleRayTraceAnalysis
 from ..seqsrt import _TY_RAY_TRACE_TYPE as _TY_SINGLE_RAY_TRACE_TYPE
-from ..spot import StandardSpotAnalysis, StandardSpotOutput
+from ..spot import StandardSpotAnalysis
 from ..spot import _TY_PATTERN as _TY_SPOT_PATTERN
 from ..spot import _TY_REFER_TO as _TY_SPOT_REFER_TO
 from ..surface import (
     SurfaceCurvatureAnalysis,
     SurfaceCurvatureCrossAnalysis,
-    SurfaceCurvatureCrossOutput,
-    SurfaceCurvatureOutput,
     SurfacePhaseAnalysis,
     SurfacePhaseCrossAnalysis,
-    SurfacePhaseCrossOutput,
-    SurfacePhaseOutput,
     SurfacePhaseSlopeAnalysis,
     SurfacePhaseSlopeCrossAnalysis,
-    SurfacePhaseSlopeCrossOutput,
-    SurfacePhaseSlopeOutput,
     SurfaceSagAnalysis,
     SurfaceSagCrossAnalysis,
-    SurfaceSagCrossOutput,
-    SurfaceSagOutput,
     SurfaceSlopeAnalysis,
     SurfaceSlopeCrossAnalysis,
-    SurfaceSlopeCrossOutput,
-    SurfaceSlopeOutput,
 )
 from ..surface import (
     _TY_CROSS_SAMPLING,
     _TY_DATA,
 )
 from ..surface import _TY_SAMPLING as _TY_SF_SAMPLING
-from ..wavefront import WavefrontMapAnalysis, WavefrontMapOutput
+from ..wavefront import WavefrontMapAnalysis
 from ..wavefront import _TY_POLARIZATION as _TY_WM_POLARIZATION
 from ..wavefront import _TY_SAMPLING as _TY_WM_SAMPLING
 from .base import Analyses, SystemAnalyses
+
+if TYPE_CHECKING:
+    from ...results.outputs.analyses.color import ChromaticFocalShiftOutput, LateralColorOutput
+    from ...results.outputs.analyses.fans import (
+        FullFieldAberrationOutput,
+        OpticalPathFanOutput,
+        PupilAberrationFanOutput,
+        RayFanOutput,
+    )
+    from ...results.outputs.analyses.fieldcur import FieldCurvatureAndDistortionOutput
+    from ...results.outputs.analyses.image_simulation import ImageSimulationOutput
+    from ...results.outputs.analyses.longitudinal import LongitudinalAberrationOutput
+    from ...results.outputs.analyses.mtf import (
+        FftMtfOutput,
+        FftMtfVsFieldOutput,
+        FftThroughFocusMtfOutput,
+        GeometricMtfOutput,
+        GeometricMtfVsFieldOutput,
+        GeometricThroughFocusMtfOutput,
+        HuygensMtfOutput,
+        HuygensMtfVsFieldOutput,
+        HuygensThroughFocusMtfOutput,
+    )
+    from ...results.outputs.analyses.psf import FftPsfLineEdgeSpreadOutput, FftPsfOutput, HuygensPsfOutput
+    from ...results.outputs.analyses.ri import RelativeIlluminationOutput
+    from ...results.outputs.analyses.rms import RmsFieldMapOutput, RmsFieldOutput, RmsFocusOutput, RmsWavelengthOutput
+    from ...results.outputs.analyses.seidel import SeidelCoefficientsOutput
+    from ...results.outputs.analyses.seqsrt import SingleRayTraceOutput
+    from ...results.outputs.analyses.spot import StandardSpotOutput
+    from ...results.outputs.analyses.surface import (
+        SurfaceCurvatureCrossOutput,
+        SurfaceCurvatureOutput,
+        SurfacePhaseCrossOutput,
+        SurfacePhaseOutput,
+        SurfacePhaseSlopeCrossOutput,
+        SurfacePhaseSlopeOutput,
+        SurfaceSagCrossOutput,
+        SurfaceSagOutput,
+        SurfaceSlopeCrossOutput,
+        SurfaceSlopeOutput,
+    )
+    from ...results.outputs.analyses.wavefront import WavefrontMapOutput
 
 
 class SeqAnalyses(Analyses):
@@ -154,11 +168,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -173,43 +186,55 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str | Literal["arbitrary"] | None = None,
-        wave: Wavelength | int | str | None = "primary",
+        field: Field | str | int | Literal["arbitrary"] | None = None,
+        wave: Wavelength | str | int | None = "primary",
         use_global: bool = False,
         ray_trace_type: _TY_SINGLE_RAY_TRACE_TYPE = "DirectionCosines",
         hx: float | None = 0.0,
         hy: float | None = 0.0,
         px: float | None = 0.0,
         py: float | None = 1.0,
-    ) -> SingleRayTraceOutput:
+    ) -> "SingleRayTraceOutput":
         """Execute a new Single Ray Trace analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        field : :class:`.Field` | int | str | "arbitrary"
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, a string corresponding
-            to a field alias / name, or the literal string "arbitrary" to specify an arbitrary
-            field point via hx and hy.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None, such that an arbitrary field point specification is used via hx and hy.
+            Default: None
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        field : :class:`.Field` | str | int | {"arbitrary"}
+            The field to use for the analysis.
 
-            Default: "primary", such that the primary wavelength in the system is used.
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "arbitrary" to specify an arbitrary field point via ``hx`` and ``hy``
+
+            Default: None, such that an arbitrary field point is used.
+
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: "primary", such that the primary wavelength is used.
 
         use_global : bool
-            Whether ray coordinates will be given in global (vs local) coordinates.
+            Whether ray coordinates are given in global (vs local) coordinates.
 
             Default: False
 
@@ -220,15 +245,15 @@ class SeqAnalyses(Analyses):
 
         hx, hy : float
             The normalized field point coordinates for an arbitrary field point specification. These are only
-            considered if `field` is set to "arbitrary" or None.
+            considered if ``field`` is set to "arbitrary" or None.
 
-            Default: (0.0, 0.0)
+            Default: 0.0, 0.0
 
         px, py : float
-            The normalized pupil point coordinates. These are only considered if `ray_trace_type` is
+            The normalized pupil point coordinates. These are only considered if ``ray_trace_type`` is
             set to "DirectionCosines" or "TangentAngle".
 
-            Default: (0.0, 1.0), such that the ray trace is performed for a marginal ray.
+            Default: 0.0, 1.0
 
         Returns
         -------
@@ -259,11 +284,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -278,23 +302,33 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "primary",
-    ) -> SeidelCoefficientsOutput:
+        wave: Wavelength | str | int = "primary",
+    ) -> "SeidelCoefficientsOutput":
         """Execute a new Seidel coefficients analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength to use for the calculation.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: "primary", such that the primary wavelength setting is used.
+            Default: None
+
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: "primary", such that the primary wavelength is used.
 
         Returns
         -------
@@ -313,11 +347,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -332,45 +365,63 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        surf: Surface | str | int = "image",
+        field: Field | str | int | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         ray_density: int = 6,
         pattern: _TY_SPOT_PATTERN = "hexapolar",
         refer_to: _TY_SPOT_REFER_TO = "chief",
         use_direction_cosines: bool = False,
         use_pol: bool = False,
         scatter_rays: bool = False,
-    ) -> StandardSpotOutput:
+    ) -> "StandardSpotOutput":
         """Execute a new Standard Spot analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the spot is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the Spot analysis is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding to
-            a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -400,7 +451,7 @@ class SeqAnalyses(Analyses):
             Default: False
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays are statistically scattered where appropriate.
 
             Default: False
 
@@ -432,11 +483,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -451,42 +501,60 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        surf: Surface | str | int = "image",
+        field: Field | str | int | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         num_rays: int = 20,
         vignette_pupil: bool = True,
         check_aper: bool = True,
-    ) -> OpticalPathFanOutput:
+    ) -> "OpticalPathFanOutput":
         """Execute a new OPD Fan analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the OPD is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the OPD is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -496,7 +564,7 @@ class SeqAnalyses(Analyses):
             Default: 20, such that the pupil axis size is 41.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
             Default: True
 
@@ -528,11 +596,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -547,34 +614,48 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         num_rays: int = 20,
         vignette_pupil: bool = True,
         check_aper: bool = True,
-    ) -> PupilAberrationFanOutput:
+    ) -> "PupilAberrationFanOutput":
         """Execute a new Pupil Aberration Fan analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -584,7 +665,7 @@ class SeqAnalyses(Analyses):
             Default: 20, such that the pupil axis size is 41.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
             Default: True
 
@@ -615,8 +696,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
+
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -631,8 +714,8 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         field_shape: _TY_FFA_FIELD_SHAPE = "elliptical",
         x_field_width: ConvertableToRealScalarQuantityTy = "auto",
         y_field_width: ConvertableToRealScalarQuantityTy = "auto",
@@ -644,14 +727,98 @@ class SeqAnalyses(Analyses):
         maximum_term: int = 37,
         aberration_type: _TY_FFA_ABERRATION_TYPE = "defocus",
         aberration_number: int = 0,
-    ) -> FullFieldAberrationOutput:
+    ) -> "FullFieldAberrationOutput":
         """Execute a new Full Field Aberration analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
+
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Default: 1
+
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: "primary", such that the primary wavelength is used.
+
+        field_shape : {"rectangular", "elliptical"}
+            The shape of the sampled field region.
+
+            Default: "elliptical"
+
+        x_field_width : :class:`pint.Quantity` | float | int | str
+            The width of the sampled field region in the x direction.
+
+            Default: "auto"
+
+        y_field_width : :class:`pint.Quantity` | float | int | str
+            The width of the sampled field region in the y direction.
+
+            Default: "auto"
+
+        x_field_sampling : int
+            The number of samples in the x direction for the sampled field region.
+
+            Default: 11
+
+        y_field_sampling : int
+            The number of samples in the y direction for the sampled field region.
+
+            Default: 11
+
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Resolution of the ray grid used to sample the pupil.
+
+            Default: "32x32"
+
+        display : {"absolute", "relative", "average"}
+            Aberration display normalization type.
+
+            Default: "absolute"
+
+        decomposition : {"zernike_terms"}
+            Aberration decomposition basis.
+
+            Default: "zernike_terms"
+
+        maximum_term : int | None
+            The maximum Zernike term to include in the decomposition.
+
+            Default: 37
+
+        aberration_type : {"defocus", "primary_astigmatism", "primary_coma", "specified_term"}
+            The type of aberration to analyze.
+
+            Default: "defocus"
+
+        aberration_number : int | None
+            The specific aberration number to analyze when aberration_type is "specified_term".
+
+            Default: 0
 
         Returns
         -------
@@ -683,11 +850,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -702,44 +868,62 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        surf: Surface | str | int = "image",
+        field: Field | str | int | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         num_rays: int = 20,
         vignette_pupil: bool = True,
         check_aper: bool = True,
         tangential: Literal["x", "y"] = "y",
         sagittal: Literal["x", "y"] = "x",
-    ) -> RayFanOutput:
+    ) -> "RayFanOutput":
         """Execute a new Ray Aberration Fan analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the OPD is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the Ray Aberration Fan is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -749,7 +933,7 @@ class SeqAnalyses(Analyses):
             Default: 20, such that the pupil axis size is 41.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
             Default: True
 
@@ -797,11 +981,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -816,50 +999,71 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         orientation: Literal["-x", "+x", "-y", "+y"] = "+y",
         distortion_type: _TY_DISTORTION_TYPE = "ftan-theta",
         use_relative_distortion: bool = True,
         ignore_vignetting: bool = True,
-        reference_field: Field | int | str | None = None,
+        reference_field: Field | str | int | None = None,
         field_aspect_ratio: RealValueOrQuantityTy = 1.0,
-    ) -> FieldCurvatureAndDistortionOutput:
+    ) -> "FieldCurvatureAndDistortionOutput":
         """Execute a new field curvature and distortion analysis with the specified settings.
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str | "all"
-            Wavelength(s) to use. This can be a :class:`.Wavelength` instance, an integer corresponding
-            to the wave number, or a string corresponding to a wavelength alias / name. If "all", then
-            all wavelengths defined in the system will be analyzed.
+        opsys : :class:`.SeqSystem` | str
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            Default: "all", such that all wavelengths in the system are analyzed.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: "all", such that all wavelengths in the system are considered.
 
         orientation : {"-x", "+x", "-y", "+y"}
             Direction of field to analyze. "-x" and "+x" correspond to the horizontal direction, while
             "-y" and "+y" correspond to the vertical direction.
 
-            Default: "+y", such that the vertical positive field direction is analyzed.
+            Default: "+y"
 
-        distortion_type : {"ftan-theta", "ftheta", "calibrated-fthan-theta", "calibrated-ftheta", "smia-tv"}
+        distortion_type : {"ftan-theta", "ftheta", "calibrated-ftan-theta", "calibrated-ftheta", "smia-tv"}
             Type of distortion to analyze.
 
-            Default: "ftan-theta", such that the f*tan(theta) distortion type is analyzed.
+            Default: "ftan-theta"
 
         use_relative_distortion : bool
-            Whether to report distortion as a percentage of the field height. If False, distortion will be
+            Whether to report distortion as a percentage of the field height. If False, distortion is
             reported in the same units as the field curvature.
 
-            Default: True, such that distortion is reported as a percentage of the field height.
+            Default: True
 
         ignore_vignetting : bool
             Whether to ignore vignetted rays in the analysis.
 
             Default: True
 
-        reference_field : :class:`.Field` | int | str | None
-            The reference field to use for SMIA-TV distortion analysis. This can be a :class:`.Field` instance,
-            an integer corresponding to the field number, or a string corresponding to a field alias / name.
+        reference_field : :class:`.Field` | str | int | None
+            The reference field to use for SMIA-TV distortion analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
             This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
 
@@ -870,12 +1074,12 @@ class SeqAnalyses(Analyses):
 
             This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
 
-            Default: 1.0, such that the field of view is square.
+            Default: 1.0
 
         Returns
         -------
         out : :class:`.FieldCurvatureAndDistortionOutput`
-            The field curvature and distortion analysis results.
+            An object containing the results from the analysis execution.
         """
         with cls.open_field_curvature_and_distortion(opsys) as an:
             return an.run(
@@ -896,11 +1100,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -912,17 +1115,21 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_longitudinal_aberration(
         cls, opsys: SeqSystem | str | None = None, name: str | None = None
-    ) -> LongitudinalAberrationOutput:
+    ) -> "LongitudinalAberrationOutput":
         """Execute a new Longitudinal Aberration analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
 
         Returns
         -------
@@ -939,11 +1146,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -961,22 +1167,26 @@ class SeqAnalyses(Analyses):
         all_waves: bool = False,
         use_real_rays: bool = True,
         include_airy_disk: bool = True,
-    ) -> LateralColorOutput:
+    ) -> "LateralColorOutput":
         """Execute a new Lateral Color analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
 
         all_waves : bool
             Whether to compute lateral color for all wavelengths.
 
-            If False, then the difference between the shortest and longest wavelength rays will be used.
+            If False, then the difference between the shortest and longest wavelength rays is used.
 
             Default: False
 
@@ -1010,11 +1220,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1031,27 +1240,37 @@ class SeqAnalyses(Analyses):
         *,
         ref_wave: Wavelength | ConvertableToRealScalarQuantityTy | None = None,
         pupil_zone: float = 0.0,
-    ) -> ChromaticFocalShiftOutput:
+    ) -> "ChromaticFocalShiftOutput":
         """Execute a new Chromatic Focal Shift analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        ref_wave : :class:`.Wavelength` | float | str
-            The reference wavelength to use for the analysis. This can be a :class:`.Wavelength`
-            instance, a float corresponding to the wavelength in nanometers, or a string
-            corresponding to a wavelength alias / name.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None, meaning the current primary wavelength value will be used.
+            Default: None
+
+        ref_wave : :class:`.Wavelength` | :class:`pint.Quantity` | float | int | str
+            The reference wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - a value that converts to a :class:`pint.Quantity` representing a wavelength override, if no
+                  units are specified then microns are assumed.
+
+            Default: None, meaning the current primary wavelength value is used.
 
         pupil_zone : float
-            The normalized radius of the pupil zone to consider for the analysis.
+            The normalized radius of the pupil zone to consider for the analysis. Must be in the range [0, 1].
 
             Default: 0.0
 
@@ -1076,32 +1295,15 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
         analysis : :class:`.FftMtfAnalysis`
             The newly instantiated analysis object.
-
-        Examples
-        --------
-        Open a FFT-MTF analysis, run it individually on each system field, and close automatically:
-
-        .. code:: python
-
-            opsys = zos.primary_system
-            with zos.analyses.open_fft_mtf() as mtf_an:
-                # set some "global" settings for the analysis, to be commonly used
-                # for each execution below (unless overridden)
-                mtf_an.settings(wave=opsys.primary_wavelength, use_pol=True, sampling="512x512")
-
-                mtf_results = {}
-                for fld in opsys.system_data.fields:
-                    mtf_results[fld] = mtf_an.run(field=fld)
         """
         return FftMtfAnalysis(opsys)
 
@@ -1111,44 +1313,62 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        surf: Surface | str | int = "image",
+        field: Field | str | int | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = "modulation",
         sampling: _TY_MTF_SAMPLING = "128x128",
         show_diff_lim: bool = False,
         use_pol: bool = False,
         max_freq: ConvertableToRealScalarQuantityTy | None = None,
-    ) -> FftMtfOutput:
+    ) -> "FftMtfOutput":
         """Execute a new FFT-MTF analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the MTF is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the MTF is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding to
-            a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -1172,9 +1392,9 @@ class SeqAnalyses(Analyses):
 
             Default: False
 
-        max_freq : :class:`pint.Quantity` | float | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+        max_freq : :class:`pint.Quantity` | float | int | str
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: None, such that this is determined automatically.
@@ -1204,32 +1424,15 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
         analysis : :class:`.FftThroughFocusMtfAnalysis`
             The newly instantiated analysis object.
-
-        Examples
-        --------
-        Open a FFT Through Focus MTF analysis, run it individually on each system field, and close automatically:
-
-        .. code:: python
-
-            opsys = zos.primary_system
-            with zos.analyses.open_fft_tfm() as an:
-                # set some "global" settings for the analysis, to be commonly used
-                # for each execution below (unless overridden)
-                an.settings(wave=opsys.primary_wavelength, use_pol=True, sampling="512x512")
-
-                mtf_results = {}
-                for fld in opsys.system_data.fields:
-                    mtf_results[fld] = an.run(field=fld)
         """
         return FftThroughFocusMtfAnalysis(opsys)
 
@@ -1239,37 +1442,51 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = "modulation",
         sampling: _TY_MTF_SAMPLING = "128x128",
         use_pol: bool = False,
         delta_focus: ConvertableToRealScalarQuantityTy = 0.1,
         freq: ConvertableToRealScalarQuantityTy = 20.0,
         num_of_steps: int | str = 5,
-    ) -> FftThroughFocusMtfOutput:
+    ) -> "FftThroughFocusMtfOutput":
         """Execute a new FFT Through Focus MTF analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wave` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding to
-            a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -1288,15 +1505,15 @@ class SeqAnalyses(Analyses):
 
             Default: False
 
-        delta_focus: :class:`pint.Quantity` | float | str
+        delta_focus: :class:`pint.Quantity` | float | int | str
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
             Default: 0.1
 
-        freq : :class:`pint.Quantity` | float | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+        freq : :class:`pint.Quantity` | float | int | str
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: 20.0
@@ -1334,11 +1551,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1353,7 +1569,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         sampling: _TY_MTF_SAMPLING = "128x128",
         scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
         use_pol: bool = False,
@@ -1365,37 +1581,40 @@ class SeqAnalyses(Analyses):
         freq_4: ConvertableToRealScalarQuantityTy = 40.0,
         freq_5: ConvertableToRealScalarQuantityTy = 50.0,
         freq_6: ConvertableToRealScalarQuantityTy = 60.0,
-    ):
+    ) -> "FftMtfVsFieldOutput":
         """Execute a new FFT-MTF vs Field analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
-            Name to assign to the output.
+            Name to assign to the resulting output object.
 
             Default: None
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
-        scan_type : str
+        scan_type : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
             The scan type to use. Can be "+y", "+x", "-y", "-x" for standard systems, or
             "+Elevation", "+Azimuth", "-Elevation", "-Azimuth" for theodolite systems.
 
@@ -1416,38 +1635,38 @@ class SeqAnalyses(Analyses):
 
             Default: 10
 
-        freq_1 : :class:`pint.Quantity` | float | str
-            The first frequency to analyze. Value will be automatically converted to the
+        freq_1 : :class:`pint.Quantity` | float | int | str
+            The first frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 10.0
 
-        freq_2 : :class:`pint.Quantity` | float | str
-            The second frequency to analyze. Value will be automatically converted to the
+        freq_2 : :class:`pint.Quantity` | float | int | str
+            The second frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 20.0
 
-        freq_3 : :class:`pint.Quantity` | float | str
-            The third frequency to analyze. Value will be automatically converted to the
+        freq_3 : :class:`pint.Quantity` | float | int | str
+            The third frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 30.0
 
-        freq_4 : :class:`pint.Quantity` | float | str
-            The fourth frequency to analyze. Value will be automatically converted to the
+        freq_4 : :class:`pint.Quantity` | float | int | str
+            The fourth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 40.0
 
-        freq_5 : :class:`pint.Quantity` | float | str
-            The fifth frequency to analyze. Value will be automatically converted to the
+        freq_5 : :class:`pint.Quantity` | float | int | str
+            The fifth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 50.0
 
-        freq_6 : :class:`pint.Quantity` | float | str
-            The sixth frequency to analyze. Value will be automatically converted to the
+        freq_6 : :class:`pint.Quantity` | float | int | str
+            The sixth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 60.0
@@ -1481,11 +1700,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1500,36 +1718,50 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         image_sampling: _TY_MTF_SAMPLING = "128x128",
         pupil_sampling: _TY_MTF_SAMPLING = "128x128",
         image_delta: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         max_freq: ConvertableToRealScalarQuantityTy | None = None,
-    ) -> HuygensMtfOutput:
+    ) -> "HuygensMtfOutput":
         """Execute a new Huygens MTF analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -1543,7 +1775,7 @@ class SeqAnalyses(Analyses):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -1556,9 +1788,9 @@ class SeqAnalyses(Analyses):
 
             Default: False
 
-        max_freq : :class:`pint.Quantity` | float | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+        max_freq : :class:`pint.Quantity` | float | int | str
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: None, such that this is determined automatically.
@@ -1587,11 +1819,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1606,8 +1837,8 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         image_sampling: _TY_MTF_SAMPLING = "128x128",
         pupil_sampling: _TY_MTF_SAMPLING = "128x128",
         image_delta: ConvertableToRealScalarQuantityTy = 0,
@@ -1615,29 +1846,43 @@ class SeqAnalyses(Analyses):
         delta_focus: ConvertableToRealScalarQuantityTy = 0.1,
         freq: ConvertableToRealScalarQuantityTy = 20.0,
         num_of_steps: int | str = 5,
-    ) -> HuygensThroughFocusMtfOutput:
+    ) -> "HuygensThroughFocusMtfOutput":
         """Execute a new Huygens Through Focus MTF analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wave` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -1651,7 +1896,7 @@ class SeqAnalyses(Analyses):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -1664,15 +1909,15 @@ class SeqAnalyses(Analyses):
 
             Default: False
 
-        delta_focus: :class:`pint.Quantity` | float | str
+        delta_focus: :class:`pint.Quantity` | float | int | str
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
             Default: 0.1
 
-        freq : :class:`pint.Quantity` | float | str
-            The frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+        freq : :class:`pint.Quantity` | float | int | str
+            The frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: 20.0
@@ -1711,11 +1956,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -1730,7 +1974,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         sampling: _TY_MTF_SAMPLING = "64x64",
         image_delta: ConvertableToRealScalarQuantityTy = 0,
         scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
@@ -1743,47 +1987,50 @@ class SeqAnalyses(Analyses):
         freq_4: ConvertableToRealScalarQuantityTy = 40.0,
         freq_5: ConvertableToRealScalarQuantityTy = 50.0,
         freq_6: ConvertableToRealScalarQuantityTy = 60.0,
-    ):
+    ) -> "HuygensMtfVsFieldOutput":
         """Execute a new Huygens MTF vs Field analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
-            Name to assign to the output.
+            Name to assign to the resulting output object.
 
             Default: None
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "64x64"
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
             maximum allowed value and the full sampling grid is used.
 
-            Default: 0
+            Default: 0, such that a default spacing is used.
 
-        scan_type : str
-            The scan type to use. Can be "+y", "+x", "-y", or "-x" for standard systems, or
-            "+elevation", "+azimuth", "-elevation", or "-azimuth" for theodolite systems.
+        scan_type : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
+            The scan type to use. Can be "+y", "+x", "-y", "-x" for standard systems, or
+            "+Elevation", "+Azimuth", "-Elevation", "-Azimuth" for theodolite systems.
 
             Default: "+y"
 
@@ -1802,38 +2049,38 @@ class SeqAnalyses(Analyses):
 
             Default: 10
 
-        freq_1 : :class:`pint.Quantity` | float | str
-            The first frequency to analyze. Value will be automatically converted to the
+        freq_1 : :class:`pint.Quantity` | float | int | str
+            The first frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 10.0
 
-        freq_2 : :class:`pint.Quantity` | float | str
-            The second frequency to analyze. Value will be automatically converted to the
+        freq_2 : :class:`pint.Quantity` | float | int | str
+            The second frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 20.0
 
-        freq_3 : :class:`pint.Quantity` | float | str
-            The third frequency to analyze. Value will be automatically converted to the
+        freq_3 : :class:`pint.Quantity` | float | int | str
+            The third frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 30.0
 
-        freq_4 : :class:`pint.Quantity` | float | str
-            The fourth frequency to analyze. Value will be automatically converted to the
+        freq_4 : :class:`pint.Quantity` | float | int | str
+            The fourth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 40.0
 
-        freq_5 : :class:`pint.Quantity` | float | str
-            The fifth frequency to analyze. Value will be automatically converted to the
+        freq_5 : :class:`pint.Quantity` | float | int | str
+            The fifth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 50.0
 
-        freq_6 : :class:`pint.Quantity` | float | str
-            The sixth frequency to analyze. Value will be automatically converted to the
+        freq_6 : :class:`pint.Quantity` | float | int | str
+            The sixth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 60.0
@@ -1862,177 +2109,16 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_geometric_mtf_vs_field(opsys: SeqSystem | str | None = None) -> GeometricMtfVsFieldAnalysis:
-        """Open a new Geometric MTF vs Field analysis.
-
-        Parameters
-        ----------
-        opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
-
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
-
-        Returns
-        -------
-        analysis : :class:`.GeometricMtfVsFieldAnalysis`
-            The newly instantiated analysis object.
-        """
-        return GeometricMtfVsFieldAnalysis(opsys)
-
-    @classmethod
-    def run_geometric_mtf_vs_field(
-        cls,
-        opsys: SeqSystem | str | None = None,
-        name: str | None = None,
-        *,
-        wave: Wavelength | int | str = "all",
-        sampling: _TY_MTF_SAMPLING = "64x64",
-        multiply_by_diff_lim: bool = True,
-        scatter_rays: bool = False,
-        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
-        use_pol: bool = False,
-        remove_vignetting: bool = True,
-        field_density: int = 10,
-        freq_1: ConvertableToRealScalarQuantityTy = 10.0,
-        freq_2: ConvertableToRealScalarQuantityTy = 20.0,
-        freq_3: ConvertableToRealScalarQuantityTy = 30.0,
-        freq_4: ConvertableToRealScalarQuantityTy = 40.0,
-        freq_5: ConvertableToRealScalarQuantityTy = 50.0,
-        freq_6: ConvertableToRealScalarQuantityTy = 60.0,
-    ):
-        """Execute a new Geometric MTF vs Field analysis with the specified settings.
-
-        Parameters
-        ----------
-        opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
-
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
-
-        name : str
-            Name to assign to the output.
-
-            Default: None
-
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
-
-            Default: "all", such that all wavelengths in the system are considered.
-
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
-            Default: "64x64"
-
-        multiply_by_diff_lim : bool
-            Whether to multiply the MTF by the diffraction limit.
-
-            Default: True
-
-        scatter_rays : bool
-            Whether to scatter rays in the calculation.
-
-            Default: False
-
-        scan_type : str
-            The scan type to use. Can be "+y", "+x", or "star" for standard systems, or
-            "theodolite_+x" or "theodolite_+y" for theodolite systems.
-
-            Default: "+y"
-
-        use_pol : bool
-            Whether to enable polarization considerations in the calculations.
-
-            Default: False
-
-        remove_vignetting : bool
-            Whether vignetting is removed in the calculation.
-
-            Default: True
-
-        field_density : int
-            The field density, controlling the number of field points sampled.
-
-            Default: 10
-
-        freq_1 : :class:`pint.Quantity` | float | str
-            The first frequency to analyze. Value will be automatically converted to the
-            :attr:`.SystemUnits.mtf_units` of the associated optical system.
-
-            Default: 10.0
-
-        freq_2 : :class:`pint.Quantity` | float | str
-            The second frequency to analyze. Value will be automatically converted to the
-            :attr:`.SystemUnits.mtf_units` of the associated optical system.
-
-            Default: 20.0
-
-        freq_3 : :class:`pint.Quantity` | float | str
-            The third frequency to analyze. Value will be automatically converted to the
-            :attr:`.SystemUnits.mtf_units` of the associated optical system.
-
-            Default: 30.0
-
-        freq_4 : :class:`pint.Quantity` | float | str
-            The fourth frequency to analyze. Value will be automatically converted to the
-            :attr:`.SystemUnits.mtf_units` of the associated optical system.
-
-            Default: 40.0
-
-        freq_5 : :class:`pint.Quantity` | float | str
-            The fifth frequency to analyze. Value will be automatically converted to the
-            :attr:`.SystemUnits.mtf_units` of the associated optical system.
-
-            Default: 50.0
-
-        freq_6 : :class:`pint.Quantity` | float | str
-            The sixth frequency to analyze. Value will be automatically converted to the
-            :attr:`.SystemUnits.mtf_units` of the associated optical system.
-
-            Default: 60.0
-
-        Returns
-        -------
-        out : :class:`.GeometricMtfVsFieldOutput`
-            An object containing the results from the analysis execution.
-        """
-        with cls.open_geometric_mtf_vs_field(opsys) as an:
-            return an.run(
-                name=name,
-                wave=wave,
-                sampling=sampling,
-                multiply_by_diff_lim=multiply_by_diff_lim,
-                scatter_rays=scatter_rays,
-                scan_type=scan_type,
-                use_pol=use_pol,
-                remove_vignetting=remove_vignetting,
-                field_density=field_density,
-                freq_1=freq_1,
-                freq_2=freq_2,
-                freq_3=freq_3,
-                freq_4=freq_4,
-                freq_5=freq_5,
-                freq_6=freq_6,
-            )
-
-    @staticmethod
     def open_geometric_mtf(opsys: SeqSystem | str | None = None) -> GeometricMtfAnalysis:
         """Open a new Geometric MTF analysis.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -2047,36 +2133,50 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         sampling: _TY_MTF_SAMPLING = "128x128",
         multiply_by_diff_lim: bool = True,
         use_pol: bool = False,
         scatter_rays: bool = False,
         max_freq: ConvertableToRealScalarQuantityTy | None = None,
-    ) -> GeometricMtfOutput:
+    ) -> "GeometricMtfOutput":
         """Execute a new Geometric MTF analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -2086,7 +2186,7 @@ class SeqAnalyses(Analyses):
             Default: "128x128"
 
         multiply_by_diff_lim : bool
-            Whether MTF data will be scaled by diffraction-limited MTF.
+            Whether MTF data is scaled by diffraction-limited MTF.
 
             Default: True
 
@@ -2096,13 +2196,13 @@ class SeqAnalyses(Analyses):
             Default: False
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays is statistically scattered where appropriate.
 
             Default: False
 
-        max_freq : :class:`pint.Quantity` | float | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+        max_freq : :class:`pint.Quantity` | float | int | str
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: None, such that this is determined automatically.
@@ -2131,11 +2231,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -2150,8 +2249,8 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         sampling: _TY_MTF_SAMPLING = "128x128",
         multiply_by_diff_lim: bool = True,
         use_pol: bool = False,
@@ -2159,29 +2258,43 @@ class SeqAnalyses(Analyses):
         delta_focus: ConvertableToRealScalarQuantityTy = 0.1,
         freq: ConvertableToRealScalarQuantityTy = 20.0,
         num_of_steps: int | str = 5,
-    ) -> GeometricThroughFocusMtfOutput:
+    ) -> "GeometricThroughFocusMtfOutput":
         """Execute a new Geometric Through Focus MTF analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wave` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -2191,7 +2304,7 @@ class SeqAnalyses(Analyses):
             Default: "128x128"
 
         multiply_by_diff_lim : bool
-            Whether MTF data will be scaled by diffraction-limited MTF.
+            Whether MTF data is scaled by diffraction-limited MTF.
 
             Default: True
 
@@ -2201,19 +2314,19 @@ class SeqAnalyses(Analyses):
             Default: False
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays is statistically scattered where appropriate.
 
             Default: False
 
-        delta_focus: :class:`pint.Quantity` | float | str
+        delta_focus: :class:`pint.Quantity` | float | int | str
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
             Default: 0.1
 
-        freq : :class:`pint.Quantity` | float | str
-            The frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the
+        freq : :class:`pint.Quantity` | float | int | str
+            The frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 20.0
@@ -2245,6 +2358,169 @@ class SeqAnalyses(Analyses):
                 num_of_steps=num_of_steps,
             )
 
+    @staticmethod
+    def open_geometric_mtf_vs_field(opsys: SeqSystem | str | None = None) -> GeometricMtfVsFieldAnalysis:
+        """Open a new Geometric MTF vs Field analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
+
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+        Returns
+        -------
+        analysis : :class:`.GeometricMtfVsFieldAnalysis`
+            The newly instantiated analysis object.
+        """
+        return GeometricMtfVsFieldAnalysis(opsys)
+
+    @classmethod
+    def run_geometric_mtf_vs_field(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        wave: Wavelength | str | int | Literal["all"] = "all",
+        sampling: _TY_MTF_SAMPLING = "64x64",
+        multiply_by_diff_lim: bool = True,
+        scatter_rays: bool = False,
+        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
+        use_pol: bool = False,
+        remove_vignetting: bool = True,
+        field_density: int = 10,
+        freq_1: ConvertableToRealScalarQuantityTy = 10.0,
+        freq_2: ConvertableToRealScalarQuantityTy = 20.0,
+        freq_3: ConvertableToRealScalarQuantityTy = 30.0,
+        freq_4: ConvertableToRealScalarQuantityTy = 40.0,
+        freq_5: ConvertableToRealScalarQuantityTy = 50.0,
+        freq_6: ConvertableToRealScalarQuantityTy = 60.0,
+    ) -> "GeometricMtfVsFieldOutput":
+        """Execute a new Geometric MTF vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
+
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
+
+            Default: "64x64"
+
+        multiply_by_diff_lim : bool
+            Whether to multiply the MTF by the diffraction limit.
+
+            Default: True
+
+        scatter_rays : bool
+            Whether to scatter rays in the calculation.
+
+            Default: False
+
+        scan_type : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
+            The scan type to use. Can be "+y", "+x", "-y", "-x" for standard systems, or
+            "+Elevation", "+Azimuth", "-Elevation", "-Azimuth" for theodolite systems.
+
+            Default: "+y"
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        remove_vignetting : bool
+            Whether vignetting is removed in the calculation.
+
+            Default: True
+
+        field_density : int
+            The field density, controlling the number of field points sampled.
+
+            Default: 10
+
+        freq_1 : :class:`pint.Quantity` | float | int | str
+            The first frequency to analyze. Value is automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 10.0
+
+        freq_2 : :class:`pint.Quantity` | float | int | str
+            The second frequency to analyze. Value is automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 20.0
+
+        freq_3 : :class:`pint.Quantity` | float | int | str
+            The third frequency to analyze. Value is automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 30.0
+
+        freq_4 : :class:`pint.Quantity` | float | int | str
+            The fourth frequency to analyze. Value is automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 40.0
+
+        freq_5 : :class:`pint.Quantity` | float | int | str
+            The fifth frequency to analyze. Value is automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 50.0
+
+        freq_6 : :class:`pint.Quantity` | float | int | str
+            The sixth frequency to analyze. Value is automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 60.0
+
+        Returns
+        -------
+        out : :class:`.GeometricMtfVsFieldOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_geometric_mtf_vs_field(opsys) as an:
+            return an.run(
+                name=name,
+                wave=wave,
+                sampling=sampling,
+                multiply_by_diff_lim=multiply_by_diff_lim,
+                scatter_rays=scatter_rays,
+                scan_type=scan_type,
+                use_pol=use_pol,
+                remove_vignetting=remove_vignetting,
+                field_density=field_density,
+                freq_1=freq_1,
+                freq_2=freq_2,
+                freq_3=freq_3,
+                freq_4=freq_4,
+                freq_5=freq_5,
+                freq_6=freq_6,
+            )
+
     ##### PSF #####
 
     @staticmethod
@@ -2254,11 +2530,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -2273,45 +2548,62 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "all",
+        surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int | Literal["all"] = "all",
         psf_type: Literal["intensity", "phase", "real", "imag"] = "intensity",
         sampling: _TY_PSF_SAMPLING = "128x128",
         rotation: Literal[0, 90, 180, 270] = 0,
         image_delta: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         normalize: bool = False,
-    ) -> FftPsfOutput:
+    ) -> "FftPsfOutput":
         """Execute a new FFT-PSF analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the PSF is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
             Default: 1, such that the first field defined in the system is used.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -2325,7 +2617,7 @@ class SeqAnalyses(Analyses):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -2339,7 +2631,7 @@ class SeqAnalyses(Analyses):
             Default: False
 
         normalize : bool
-            Whether peak intensity will be normalized to unity.
+            Whether peak intensity is normalized to unity.
 
             Default: False
 
@@ -2369,11 +2661,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -2388,36 +2679,49 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int | Literal["all"] = "all",
         spread: Literal["line", "edge"] = "line",
         psf_type: _TY_AX_PSF_TYPE = "x-intensity",
         sampling: _TY_PSF_SAMPLING = "64x64",
         use_pol: bool = False,
         use_coherence: bool = False,
-    ) -> FftPsfLineEdgeSpreadOutput:
+    ) -> "FftPsfLineEdgeSpreadOutput":
         """Execute a new FFT-PSF line edge spread analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
             Default: 1, such that the first field defined in the system is used.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -2469,13 +2773,13 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int | Literal["all"] = "all",
         psf_type: _TY_AX_PSF_TYPE = "x-intensity",
         sampling: _TY_PSF_SAMPLING = "64x64",
         use_pol: bool = False,
         use_coherence: bool = False,
-    ) -> FftPsfLineEdgeSpreadOutput:
+    ) -> "FftPsfLineEdgeSpreadOutput":
         """Execute a new FFT-PSF line spread analysis with the specified settings.
 
         See :meth:`.run_fft_psf_line_edge_spread` for parameter and return value descriptions.
@@ -2498,13 +2802,13 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int | Literal["all"] = "all",
         psf_type: _TY_AX_PSF_TYPE = "x-intensity",
         sampling: _TY_PSF_SAMPLING = "64x64",
         use_pol: bool = False,
         use_coherence: bool = False,
-    ) -> FftPsfLineEdgeSpreadOutput:
+    ) -> "FftPsfLineEdgeSpreadOutput":
         """Execute a new FFT-PSF edge spread analysis with the specified settings.
 
         See :meth:`.run_fft_psf_line_edge_spread` for parameter and return value descriptions.
@@ -2528,11 +2832,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -2547,8 +2850,8 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int | Literal["all"] = "all",
         psf_type: Literal["intensity", "phase", "real", "imag"] = "intensity",
         image_sampling: _TY_PSF_SAMPLING = "128x128",
         pupil_sampling: _TY_PSF_SAMPLING = "128x128",
@@ -2557,29 +2860,42 @@ class SeqAnalyses(Analyses):
         use_pol: bool = False,
         normalize: bool = False,
         use_centroid: bool = False,
-    ) -> HuygensPsfOutput:
+    ) -> "HuygensPsfOutput":
         """Execute a new Huygens PSF analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
             Default: 1, such that the first field defined in the system is used.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -2598,7 +2914,7 @@ class SeqAnalyses(Analyses):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -2612,7 +2928,7 @@ class SeqAnalyses(Analyses):
             Default: False
 
         normalize : bool
-            Whether peak intensity will be normalized to unity.
+            Whether peak intensity is normalized to unity.
 
             Default: False
 
@@ -2650,11 +2966,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -2669,7 +2984,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         field_density: _TY_FLD_DENS = 75,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
@@ -2679,29 +2994,38 @@ class SeqAnalyses(Analyses):
         show_diff_lim: bool = False,
         use_pol: bool = False,
         remove_vign: bool = True,
-    ) -> RmsFieldOutput:
+    ) -> "RmsFieldOutput":
         """Execute a new RMS vs Field analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that polychromatic calculations are performed.
 
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
@@ -2713,10 +3037,10 @@ class SeqAnalyses(Analyses):
             Default: 75
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -2736,7 +3060,7 @@ class SeqAnalyses(Analyses):
             Default: "gauss_quad"
 
         orientation : {"-x", "+x", "-y", "+y"}
-            Field direction. Note the data will only be computed to the limits of the defined system fields
+            Field direction. Note the data is only computed to the limits of the defined system fields
             in the selected direction.
 
             Default: "+x"
@@ -2783,11 +3107,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -2802,7 +3125,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         focus_density: _TY_FOCUS_DENS = 15,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
@@ -2812,29 +3135,38 @@ class SeqAnalyses(Analyses):
         max_defocus: ConvertableToRealScalarQuantityTy = 0.01,
         show_diff_lim: bool = False,
         use_pol: bool = False,
-    ) -> RmsFocusOutput:
+    ) -> "RmsFocusOutput":
         """Execute a new RMS vs Focus analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that polychromatic calculations are performed.
 
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
@@ -2846,10 +3178,10 @@ class SeqAnalyses(Analyses):
             Default: 15
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -2868,12 +3200,12 @@ class SeqAnalyses(Analyses):
 
             Default: "gauss_quad"
 
-        min_defocus : :class:`pint.Quantity` | float | str
+        min_defocus : :class:`pint.Quantity` | float | int | str
             Minimum value by which to defocus.
 
             Default: -0.01 in :attr:`.OpticalSystem.lens_units`.
 
-        max_defocus : :class:`pint.Quantity` | float | str
+        max_defocus : :class:`pint.Quantity` | float | int | str
             Maximum value by which to defocus.
 
             Default: +0.01 in :attr:`.OpticalSystem.lens_units`.
@@ -2915,11 +3247,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -2934,7 +3265,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
+        field: Field | str | int | Literal["all"] = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         wave_density: _TY_WAVE_DENS = 75,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
@@ -2942,29 +3273,38 @@ class SeqAnalyses(Analyses):
         method: Literal["gauss_quad", "rect_array"] = "gauss_quad",
         show_diff_lim: bool = False,
         use_pol: bool = False,
-    ) -> RmsWavelengthOutput:
+    ) -> "RmsWavelengthOutput":
         """Execute a new RMS vs Field analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
@@ -2977,10 +3317,10 @@ class SeqAnalyses(Analyses):
             Default: 75
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -3034,11 +3374,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -3053,9 +3392,9 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
-        ref_field: Field | int | str = 1,
-        surf: Surface | int | str = "image",
+        wave: Wavelength | str | int | Literal["all"] = "all",
+        ref_field: Field | str | int = 1,
+        surf: Surface | str | int = "image",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
         x_field_size: ConvertableToRealScalarQuantityTy = "auto",
@@ -3067,65 +3406,83 @@ class SeqAnalyses(Analyses):
         show_diff_lim: bool = False,
         use_pol: bool = False,
         remove_vign: bool = True,
-    ) -> RmsFieldMapOutput:
+    ) -> "RmsFieldMapOutput":
         """Execute a new RMS vs Field Map analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that polychromatic calculations are performed.
 
-        ref_field : :class:`.Field` | int | str
-            Field number to be used as the reference field in the calculation. This can be a
-            :class:`.Field` instance, an integer corresponding to the field number, or a string
-            corresponding to a field alias / name.
+        ref_field : :class:`.Field` | str | int
+            The field to use for the analysis.
 
-            Default: 1, meaning the first field will be used as the reference.
+            This can be given as:
 
-        surf : :class:`.Surface` | int | str
-            Surface number at which RMS data are evaluated. This can be a :class:`.Surface` instance,
-            an integer corresponding to the surface number, or a string corresponding to a surface alias / name.
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
-            Default: "image", meaning the image surface will be used.
+            Default: 1, meaning the first field is used as the reference.
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the RMS metric is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
+
+            Default: "image", meaning the image surface is used.
 
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
             Default: 10
 
-        x_field_size : :class:`pint.Quantity` | float | str
+        x_field_size : :class:`pint.Quantity` | float | int | str
             Half-width of the field in the X direction.
 
-            Default: "auto", meaning this setting will be automatically determined.
+            Default: "auto", meaning this setting is automatically determined.
 
-        y_field_size : :class:`pint.Quantity` | float | str
+        y_field_size : :class:`pint.Quantity` | float | int | str
             Half-width of the field in the Y direction.
 
-            Default: "auto", meaning this setting will be automatically determined.
+            Default: "auto", meaning this setting is automatically determined.
 
         x_field_sampling : int
             Number of field samples in the X direction.
@@ -3148,7 +3505,7 @@ class SeqAnalyses(Analyses):
         method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
-            Default: "gauss_quad", meaning Gaussian Quadrature will be used.
+            Default: "gauss_quad", meaning Gaussian Quadrature is used.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
@@ -3193,11 +3550,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -3212,9 +3568,9 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         sampling: _TY_WM_SAMPLING = "128x128",
         polarization: _TY_WM_POLARIZATION | None = None,
         ref_to_primary: bool = False,
@@ -3223,38 +3579,54 @@ class SeqAnalyses(Analyses):
         subaper_x: float = 0,
         subaper_y: float = 0,
         subaper_r: float = 1,
-    ) -> WavefrontMapOutput:
+    ) -> "WavefrontMapOutput":
         """Execute a new Wavefront Map analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the wavefront is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
 
-            Default: 1, such that the first field defined in the system is used.
+            This can be given as:
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
-            Default: "primary", such that the primary wavelength (:attr:`.OpticalSystem.primary_wavelength`) is used.
+            Default: 1, meaning the first field defined in the system is used.
+
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: "primary", such that the primary wavelength is used.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
@@ -3326,11 +3698,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -3345,44 +3716,51 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ) -> SurfaceSagOutput:
-        """Execute the Surface Sag analysis with the specified settings.
+    ) -> "SurfaceSagOutput":
+        """Execute a new Surface Sag analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
         sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSagAnalysis.sampling` is used.
+            Default: "129x129"
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -3399,26 +3777,30 @@ class SeqAnalyses(Analyses):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the
-            removed sag is the smallest.
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
+
+            Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
+            the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
+            otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -3445,11 +3827,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -3464,29 +3845,37 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ) -> SurfaceSagCrossOutput:
-        """Execute the Surface Sag Cross analysis with the specified settings.
+    ) -> "SurfaceSagCrossOutput":
+        """Execute a new Surface Sag Cross analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
@@ -3495,19 +3884,18 @@ class SeqAnalyses(Analyses):
 
             Default: "129"
 
-        angle : :class:`pint.Quantity` | float | str
+        angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -3524,26 +3912,30 @@ class SeqAnalyses(Analyses):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
-            is the smallest.
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
+
+            Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
+            the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
+            otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -3571,11 +3963,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -3590,29 +3981,37 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         data: _TY_DATA = "tangential",
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ) -> SurfaceSlopeOutput:
-        """Execute the Surface Slope analysis with the specified settings.
+    ) -> "SurfaceSlopeOutput":
+        """Execute a new Surface Slope analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the Slope is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the surface slope is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
@@ -3628,13 +4027,12 @@ class SeqAnalyses(Analyses):
             Default: "tangential"
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -3651,26 +4049,30 @@ class SeqAnalyses(Analyses):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
-            is the smallest.
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
+
+            Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
+            the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
+            otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -3698,11 +4100,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -3717,7 +4118,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         data: _TY_DATA = "tangential",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
@@ -3725,22 +4126,30 @@ class SeqAnalyses(Analyses):
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ) -> SurfaceSlopeCrossOutput:
-        """Execute the Surface Slope Cross analysis with the specified settings.
+    ) -> "SurfaceSlopeCrossOutput":
+        """Execute a new Surface Slope Cross analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the Slope is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
@@ -3755,19 +4164,18 @@ class SeqAnalyses(Analyses):
 
             Default: "tangential"
 
-        angle : :class:`pint.Quantity` | float | str
+        angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -3784,26 +4192,30 @@ class SeqAnalyses(Analyses):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
-            is the smallest.
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
+
+            Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
+            the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
+            otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -3832,11 +4244,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -3851,29 +4262,37 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         data: _TY_DATA = "tangential",
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ) -> SurfaceCurvatureOutput:
-        """Execute the Surface Curvature analysis with the specified settings.
+    ) -> "SurfaceCurvatureOutput":
+        """Execute a new Surface Curvature analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the Curvature is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
@@ -3889,13 +4308,12 @@ class SeqAnalyses(Analyses):
             Default: "tangential"
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -3910,29 +4328,32 @@ class SeqAnalyses(Analyses):
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceCurvatureAnalysis.remove_option` is used.
+            Default: "none", which means not to remove any sag values.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceCurvatureAnalysis.criterion`
-            is used.
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
+
+            Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
+            the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
+            otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -3960,11 +4381,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -3979,7 +4399,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         data: _TY_DATA = "tangential",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
@@ -3987,22 +4407,30 @@ class SeqAnalyses(Analyses):
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ) -> SurfaceCurvatureCrossOutput:
-        """Execute the Surface Curvature Cross analysis with the specified settings.
+    ) -> "SurfaceCurvatureCrossOutput":
+        """Execute a new Surface Curvature Cross analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the Curvature is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
@@ -4017,19 +4445,18 @@ class SeqAnalyses(Analyses):
 
             Default: "tangential"
 
-        angle : :class:`pint.Quantity` | float | str
+        angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -4046,26 +4473,30 @@ class SeqAnalyses(Analyses):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
-            is the smallest.
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
+
+            Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
+            the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
+            otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -4094,11 +4525,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -4113,28 +4543,36 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         remove_piston: bool = False,
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
         remove_power: bool = False,
-    ) -> SurfacePhaseOutput:
+    ) -> "SurfacePhaseOutput":
         """Execute a new Surface Phase analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
@@ -4186,11 +4624,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -4205,29 +4642,37 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_piston: bool = False,
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
         remove_power: bool = False,
-    ) -> SurfacePhaseCrossOutput:
-        """Execute a new Surface Phase analysis with the specified settings.
+    ) -> "SurfacePhaseCrossOutput":
+        """Execute a new Surface Phase Cross analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
@@ -4236,7 +4681,7 @@ class SeqAnalyses(Analyses):
 
             Default: "129"
 
-        angle : :class:`pint.Quantity` | float | str
+        angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -4285,11 +4730,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -4304,29 +4748,37 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         data: _TY_DATA = "tangential",
         remove_piston: bool = False,
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
         remove_power: bool = False,
-    ) -> SurfacePhaseSlopeOutput:
-        """Execute a new Surface Phase analysis with the specified settings.
+    ) -> "SurfacePhaseSlopeOutput":
+        """Execute a new Surface Phase Slope analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the Phase Slope is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
@@ -4384,11 +4836,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -4403,7 +4854,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
         data: _TY_DATA = "tangential",
@@ -4411,31 +4862,39 @@ class SeqAnalyses(Analyses):
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
         remove_power: bool = False,
-    ) -> SurfacePhaseSlopeCrossOutput:
-        """Execute a new Surface Phase analysis with the specified settings.
+    ) -> "SurfacePhaseSlopeCrossOutput":
+        """Execute a new Surface Phase Slope Cross analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the Phase Slope is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
         sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: "129x129"
+            Default: "129"
 
-        angle : :class:`pint.Quantity` | float | str
+        angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -4490,11 +4949,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -4509,33 +4967,42 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "primary",
+        wave: Wavelength | str | int = "primary",
         scan_type: _TY_RI_SCAN_TYPE | _TY_RI_SCAN_TYPE_THEODOLITE = "+y",
         ray_density: int = 10,
         field_density: int = 20,
-        used_pol: bool = False,
+        use_pol: bool = False,
         remove_vignetting: bool = True,
-    ) -> RelativeIlluminationOutput:
+    ) -> "RelativeIlluminationOutput":
         """Execute a new Relative Illumination analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength to use. This can be a :class:`.Wavelength` instance, an integer corresponding
-            to the wave number, or a string corresponding to a wavelength alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
 
             Default: "primary", such that the primary wavelength defined in the system is used.
 
-        scan_type : {"+y", "+x", "-y", "-x", "+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
+        scan_type : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
             Direction of field scan. For theodolite angle field types, use
-            {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"} instead.
+            {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}.
 
             Default: "+y", such that the positive Y field direction is scanned.
 
@@ -4550,7 +5017,7 @@ class SeqAnalyses(Analyses):
 
             Default: 20
 
-        used_pol : bool
+        use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
             Default: False
@@ -4572,7 +5039,7 @@ class SeqAnalyses(Analyses):
                 scan_type=scan_type,
                 ray_density=ray_density,
                 field_density=field_density,
-                used_pol=used_pol,
+                use_pol=use_pol,
                 remove_vignetting=remove_vignetting,
             )
 
@@ -4583,8 +5050,10 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
+
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         Returns
         -------
@@ -4601,8 +5070,8 @@ class SeqAnalyses(Analyses):
         *,
         cache_image_data: bool = True,
         input_file: str | Path = "GRID_OF_LINES.BMP",
-        wavelength: Wavelength | int | str = "rgb",
-        field: Field | int | str = 1,
+        wavelength: Wavelength | str | int = "rgb",
+        field: Field | str | int = 1,
         field_height: ConvertableToRealScalarQuantityTy = "auto",
         flip_source: _TY_IMAGE_SIMULATION_FLIP = "none",
         rotation_source: _TY_IMAGE_SIMULATION_ROTATION = 0,
@@ -4623,46 +5092,58 @@ class SeqAnalyses(Analyses):
         ypixels: int = 0,
         suppress_frame: bool = False,
         output_file: Path | str = "temp",
-    ) -> ImageSimulationOutput:
+    ) -> "ImageSimulationOutput":
         """Execute a new Image Simulation analysis with the specified settings.
 
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will default to the primary system as
-            given by :attr:`.ZOS.primary_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            Default: None.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
-        name : str | None
-            Optional name to assign to the returned output object.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None.
+            Default: None
 
         cache_image_data : bool
-            Whether to cache the image data in memory. If False, the image data will not be cached and will be read
+            Whether to cache the image data in memory. If False, the image data is not cached and is read
             from the output file each time it is accessed.
 
-            If output_file is set to "temp", then this will be automatically set to True as the temporary file will
-            be deleted after the analysis is complete.
+            If output_file is set to "temp", then this is automatically set to True as the temporary file is
+            deleted after the analysis is complete.
 
         input_file : str | pathlib.Path
-            Input image file name or path.
+            Input image file name or path. A file name is resolved by OpticStudio against its image file locations.
 
-            Default: ``"GRID_OF_LINES.BMP"``.
+            Default: "GRID_OF_LINES.BMP"
 
-        wavelength : :class:`.Wavelength` | int | str
-            Wavelength mode or wavelength to use. Use ``"rgb"``, ``"123"``, or a single wavelength number, alias, or
-            object.
+        wavelength : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
 
-            Default: ``"rgb"``.
+            This can be given as:
 
-        field : :class:`.Field` | int | str
-            Field to use in the calculation.
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - a string representing a wavelength group (for example, "rgb" or "123")
 
-            Default: 1.
+            Default: "rgb"
 
-        field_height : float | int | str | :class:`.Quantity`
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Default: 1, such that the first field defined in the system is used.
+
+        field_height : :class:`pint.Quantity` | float | int | str
             Field height for the source image, interpreted in the system field units when no units are supplied. Use
             ``"auto"`` to keep the current OpticStudio default for the opened analysis.
 
@@ -4746,12 +5227,12 @@ class SeqAnalyses(Analyses):
         xpixels : int
             Number of pixels in the x direction.
 
-            Default: 0, which will fallback to the number of x pixels in the input image file.
+            Default: 0, which defaults to the number of x pixels in the input image file.
 
         ypixels : int
             Number of pixels in the y direction.
 
-            Default: 0, which will fallback to the number of y pixels in the input image file.
+            Default: 0, which defaults to the number of y pixels in the input image file.
 
         suppress_frame : bool
             Whether to suppress the image frame.
@@ -4764,7 +5245,7 @@ class SeqAnalyses(Analyses):
             Use:
 
             - ``"default"`` to save the image to the default output file path based on current project file name.
-            - ``"temp"`` to save the image to a temporary file, which will be deleted when the output object
+            - ``"temp"`` to save the image to a temporary file, which is deleted when the output object
             is deleted.
 
             Default: ``"temp"``.
@@ -4827,36 +5308,49 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str | Literal["arbitrary"] | None = None,
-        wave: Wavelength | int | str | None = "primary",
+        field: Field | str | int | Literal["arbitrary"] | None = None,
+        wave: Wavelength | str | int | None = "primary",
         use_global: bool = False,
         ray_trace_type: _TY_SINGLE_RAY_TRACE_TYPE = "DirectionCosines",
         hx: float | None = 0.0,
         hy: float | None = 0.0,
         px: float | None = 0.0,
         py: float | None = 1.0,
-    ) -> SingleRayTraceOutput:
+    ) -> "SingleRayTraceOutput":
         """Execute a new Single Ray Trace analysis with the specified settings.
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str | "arbitrary"
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, a string corresponding
-            to a field alias / name, or the literal string "arbitrary" to specify an arbitrary
-            field point via hx and hy.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None, such that an arbitrary field point specification is used via hx and hy.
+            Default: None
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        field : :class:`.Field` | str | int | {"arbitrary"}
+            The field to use for the analysis.
 
-            Default: "primary", such that the primary wavelength in the system is used.
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "arbitrary" to specify an arbitrary field point via ``hx`` and ``hy``
+
+            Default: None, such that an arbitrary field point is used.
+
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: "primary", such that the primary wavelength is used.
 
         use_global : bool
-            Whether ray coordinates will be given in global (vs local) coordinates.
+            Whether ray coordinates are given in global (vs local) coordinates.
 
             Default: False
 
@@ -4867,15 +5361,15 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         hx, hy : float
             The normalized field point coordinates for an arbitrary field point specification. These are only
-            considered if `field` is set to "arbitrary" or None.
+            considered if ``field`` is set to "arbitrary" or None.
 
-            Default: (0.0, 0.0)
+            Default: 0.0, 0.0
 
         px, py : float
-            The normalized pupil point coordinates. These are only considered if `ray_trace_type` is
+            The normalized pupil point coordinates. These are only considered if ``ray_trace_type`` is
             set to "DirectionCosines" or "TangentAngle".
 
-            Default: (0.0, 1.0), such that the ray trace is performed for a marginal ray.
+            Default: 0.0, 1.0
 
         Returns
         -------
@@ -4911,16 +5405,27 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "primary",
-    ) -> SeidelCoefficientsOutput:
+        wave: Wavelength | str | int = "primary",
+    ) -> "SeidelCoefficientsOutput":
         """Execute a new Seidel coefficients analysis with the specified settings.
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str
-            Wavelength to use for the calculation.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: "primary", such that the primary wavelength setting is used.
+            Default: None
+
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: "primary", such that the primary wavelength is used.
 
         Returns
         -------
@@ -4945,38 +5450,57 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        surf: Surface | str | int = "image",
+        field: Field | str | int | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         ray_density: int = 6,
         pattern: _TY_SPOT_PATTERN = "hexapolar",
         refer_to: _TY_SPOT_REFER_TO = "chief",
         use_direction_cosines: bool = False,
         use_pol: bool = False,
         scatter_rays: bool = False,
-    ) -> StandardSpotOutput:
+    ) -> "StandardSpotOutput":
         """Execute a new Standard Spot analysis with the specified settings.
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
-            Surface at which the spot is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the Spot analysis is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding to
-            a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -5006,7 +5530,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: False
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays are statistically scattered where appropriate.
 
             Default: False
 
@@ -5045,35 +5569,54 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        surf: Surface | str | int = "image",
+        field: Field | str | int | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         num_rays: int = 20,
         vignette_pupil: bool = True,
         check_aper: bool = True,
-    ) -> OpticalPathFanOutput:
+    ) -> "OpticalPathFanOutput":
         """Execute a new OPD Fan analysis with the specified settings.
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
-            Surface at which the OPD is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the OPD is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -5083,7 +5626,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: 20, such that the pupil axis size is 41.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
             Default: True
 
@@ -5122,27 +5665,42 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         num_rays: int = 20,
         vignette_pupil: bool = True,
         check_aper: bool = True,
-    ) -> PupilAberrationFanOutput:
-        """Execute the Pupil Aberration Fan analysis with the specified settings.
+    ) -> "PupilAberrationFanOutput":
+        """Execute a new Pupil Aberration Fan analysis with the specified settings.
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -5152,7 +5710,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: 20, such that the pupil axis size is 41.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
             Default: True
 
@@ -5190,8 +5748,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         field_shape: _TY_FFA_FIELD_SHAPE = "elliptical",
         x_field_width: ConvertableToRealScalarQuantityTy = "auto",
         y_field_width: ConvertableToRealScalarQuantityTy = "auto",
@@ -5203,8 +5761,92 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         maximum_term: int = 37,
         aberration_type: _TY_FFA_ABERRATION_TYPE = "defocus",
         aberration_number: int = 0,
-    ) -> FullFieldAberrationOutput:
-        """Execute the Full Field Aberration analysis with the specified settings.
+    ) -> "FullFieldAberrationOutput":
+        """Execute a new Full Field Aberration analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Default: 1
+
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: "primary", such that the primary wavelength is used.
+
+        field_shape : {"rectangular", "elliptical"}
+            The shape of the sampled field region.
+
+            Default: "elliptical"
+
+        x_field_width : :class:`pint.Quantity` | float | int | str
+            The width of the sampled field region in the x direction.
+
+            Default: "auto"
+
+        y_field_width : :class:`pint.Quantity` | float | int | str
+            The width of the sampled field region in the y direction.
+
+            Default: "auto"
+
+        x_field_sampling : int
+            The number of samples in the x direction for the sampled field region.
+
+            Default: 11
+
+        y_field_sampling : int
+            The number of samples in the y direction for the sampled field region.
+
+            Default: 11
+
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Resolution of the ray grid used to sample the pupil.
+
+            Default: "32x32"
+
+        display : {"absolute", "relative", "average"}
+            Aberration display normalization type.
+
+            Default: "absolute"
+
+        decomposition : {"zernike_terms"}
+            Aberration decomposition basis.
+
+            Default: "zernike_terms"
+
+        maximum_term : int | None
+            The maximum Zernike term to include in the decomposition.
+
+            Default: 37
+
+        aberration_type : {"defocus", "primary_astigmatism", "primary_coma", "specified_term"}
+            The type of aberration to analyze.
+
+            Default: "defocus"
+
+        aberration_number : int | None
+            The specific aberration number to analyze when aberration_type is "specified_term".
+
+            Default: 0
 
         Returns
         -------
@@ -5243,37 +5885,56 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        surf: Surface | str | int = "image",
+        field: Field | str | int | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         num_rays: int = 20,
         vignette_pupil: bool = True,
         check_aper: bool = True,
         tangential: Literal["x", "y"] = "y",
         sagittal: Literal["x", "y"] = "x",
-    ) -> RayFanOutput:
+    ) -> "RayFanOutput":
         """Execute a new Ray Aberration Fan analysis with the specified settings.
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
-            Surface at which the OPD is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the Ray Aberration Fan is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -5283,7 +5944,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: 20, such that the pupil axis size is 41.
 
         vignette_pupil : bool
-            Whether the pupil data will be scaled to the unvignetted pupil.
+            Whether the pupil data is scaled to the unvignetted pupil.
 
             Default: True
 
@@ -5336,50 +5997,65 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         orientation: Literal["-x", "+x", "-y", "+y"] = "+y",
         distortion_type: _TY_DISTORTION_TYPE = "ftan-theta",
         use_relative_distortion: bool = True,
         ignore_vignetting: bool = True,
-        reference_field: Field | int | str | None = None,
+        reference_field: Field | str | int | None = None,
         field_aspect_ratio: RealValueOrQuantityTy = 1.0,
-    ) -> FieldCurvatureAndDistortionOutput:
+    ) -> "FieldCurvatureAndDistortionOutput":
         """Execute a new field curvature and distortion analysis with the specified settings.
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str | "all"
-            Wavelength(s) to use. This can be a :class:`.Wavelength` instance, an integer corresponding
-            to the wave number, or a string corresponding to a wavelength alias / name. If "all", then
-            all wavelengths defined in the system will be analyzed.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: "all", such that all wavelengths in the system are analyzed.
+            Default: None
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: "all", such that all wavelengths in the system are considered.
 
         orientation : {"-x", "+x", "-y", "+y"}
             Direction of field to analyze. "-x" and "+x" correspond to the horizontal direction, while
             "-y" and "+y" correspond to the vertical direction.
 
-            Default: "+y", such that the vertical positive field direction is analyzed.
+            Default: "+y"
 
-        distortion_type : {"ftan-theta", "ftheta", "calibrated-fthan-theta", "calibrated-ftheta", "smia-tv"}
+        distortion_type : {"ftan-theta", "ftheta", "calibrated-ftan-theta", "calibrated-ftheta", "smia-tv"}
             Type of distortion to analyze.
 
-            Default: "ftan-theta", such that the f*tan(theta) distortion type is analyzed.
+            Default: "ftan-theta"
 
         use_relative_distortion : bool
-            Whether to report distortion as a percentage of the field height. If False, distortion will be
+            Whether to report distortion as a percentage of the field height. If False, distortion is
             reported in the same units as the field curvature.
 
-            Default: True, such that distortion is reported as a percentage of the field height.
+            Default: True
 
         ignore_vignetting : bool
             Whether to ignore vignetted rays in the analysis.
 
             Default: True
 
-        reference_field : :class:`.Field` | int | str | None
-            The reference field to use for SMIA-TV distortion analysis. This can be a :class:`.Field` instance,
-            an integer corresponding to the field number, or a string corresponding to a field alias / name.
+        reference_field : :class:`.Field` | str | int | None
+            The reference field to use for SMIA-TV distortion analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
             This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
 
@@ -5390,12 +6066,12 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
 
-            Default: 1.0, such that the field of view is square.
+            Default: 1.0
 
         Returns
         -------
         out : :class:`.FieldCurvatureAndDistortionOutput`
-            The field curvature and distortion analysis results.
+            An object containing the results from the analysis execution.
         """
         return SeqAnalyses.run_field_curvature_and_distortion(
             self.opsys,
@@ -5419,8 +6095,15 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         """
         return SeqAnalyses.open_longitudinal_aberration(self.opsys)
 
-    def run_longitudinal_aberration(self, name: str | None = None) -> LongitudinalAberrationOutput:
+    def run_longitudinal_aberration(self, name: str | None = None) -> "LongitudinalAberrationOutput":
         """Execute a new Longitudinal Aberration analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
 
         Returns
         -------
@@ -5446,15 +6129,20 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         all_waves: bool = False,
         use_real_rays: bool = True,
         include_airy_disk: bool = True,
-    ) -> LateralColorOutput:
+    ) -> "LateralColorOutput":
         """Execute a new Lateral Color analysis with the specified settings.
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         all_waves : bool
             Whether to compute lateral color for all wavelengths.
 
-            If False, then the difference between the shortest and longest wavelength rays will be used.
+            If False, then the difference between the shortest and longest wavelength rays is used.
 
             Default: False
 
@@ -5497,20 +6185,31 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         *,
         ref_wave: Wavelength | ConvertableToRealScalarQuantityTy | None = None,
         pupil_zone: float = 0.0,
-    ) -> ChromaticFocalShiftOutput:
+    ) -> "ChromaticFocalShiftOutput":
         """Execute a new Chromatic Focal Shift analysis with the specified settings.
 
         Parameters
         ----------
-        ref_wave : :class:`.Wavelength` | float | str
-            The reference wavelength to use for the analysis. This can be a :class:`.Wavelength`
-            instance, a float corresponding to the wavelength in nanometers, or a string
-            corresponding to a wavelength alias / name.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None, meaning the current primary wavelength value will be used.
+            Default: None
+
+        ref_wave : :class:`.Wavelength` | :class:`pint.Quantity` | float | int | str
+            The reference wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - a value that converts to a :class:`pint.Quantity` representing a wavelength override, if no
+                  units are specified then microns are assumed.
+
+            Default: None, meaning the current primary wavelength value is used.
 
         pupil_zone : float
-            The normalized radius of the pupil zone to consider for the analysis.
+            The normalized radius of the pupil zone to consider for the analysis. Must be in the range [0, 1].
 
             Default: 0.0
 
@@ -5542,37 +6241,56 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        surf: Surface | str | int = "image",
+        field: Field | str | int | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = "modulation",
         sampling: _TY_MTF_SAMPLING = "128x128",
         show_diff_lim: bool = False,
         use_pol: bool = False,
         max_freq: ConvertableToRealScalarQuantityTy | None = None,
-    ) -> FftMtfOutput:
+    ) -> "FftMtfOutput":
         """Execute a new FFT-MTF analysis with the specified settings.
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
-            Surface at which the MTF is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the MTF is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding to
-            a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -5596,9 +6314,9 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: False
 
-        max_freq : :class:`pint.Quantity` | float | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+        max_freq : :class:`pint.Quantity` | float | int | str
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: None, such that this is determined automatically.
@@ -5635,30 +6353,45 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = "modulation",
         sampling: _TY_MTF_SAMPLING = "128x128",
         use_pol: bool = True,
         delta_focus: ConvertableToRealScalarQuantityTy = 0.1,
         freq: ConvertableToRealScalarQuantityTy = 20.0,
         num_of_steps: int | str = 5,
-    ) -> FftThroughFocusMtfOutput:
+    ) -> "FftThroughFocusMtfOutput":
         """Execute a new FFT Through Focus MTF analysis with the specified settings.
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wave` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding to
-            a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -5677,15 +6410,15 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: False
 
-        delta_focus: :class:`pint.Quantity` | float
+        delta_focus: :class:`pint.Quantity` | float | int | str
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
             Default: 0.1
 
-        freq : :class:`pint.Quantity` | float
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+        freq : :class:`pint.Quantity` | float | int | str
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: 20.0
@@ -5700,7 +6433,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Returns
         -------
-        out : :class:`.FftMtfOutput`
+        out : :class:`.FftThroughFocusMtfOutput`
             An object containing the results from the analysis execution.
         """
         return SeqAnalyses.run_fft_tfm(
@@ -5730,7 +6463,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         sampling: _TY_MTF_SAMPLING = "128x128",
         scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
         use_pol: bool = False,
@@ -5742,30 +6475,34 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         freq_4: ConvertableToRealScalarQuantityTy = 40.0,
         freq_5: ConvertableToRealScalarQuantityTy = 50.0,
         freq_6: ConvertableToRealScalarQuantityTy = 60.0,
-    ):
+    ) -> "FftMtfVsFieldOutput":
         """Execute a new FFT-MTF vs Field analysis with the specified settings.
 
         Parameters
         ----------
         name : str
-            Name to assign to the output.
+            Name to assign to the resulting output object.
 
             Default: None
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
-        scan_type : str
+        scan_type : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
             The scan type to use. Can be "+y", "+x", "-y", "-x" for standard systems, or
             "+Elevation", "+Azimuth", "-Elevation", "-Azimuth" for theodolite systems.
 
@@ -5786,38 +6523,38 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: 10
 
-        freq_1 : :class:`pint.Quantity` | float | str
-            The first frequency to analyze. Value will be automatically converted to the
+        freq_1 : :class:`pint.Quantity` | float | int | str
+            The first frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 10.0
 
-        freq_2 : :class:`pint.Quantity` | float | str
-            The second frequency to analyze. Value will be automatically converted to the
+        freq_2 : :class:`pint.Quantity` | float | int | str
+            The second frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 20.0
 
-        freq_3 : :class:`pint.Quantity` | float | str
-            The third frequency to analyze. Value will be automatically converted to the
+        freq_3 : :class:`pint.Quantity` | float | int | str
+            The third frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 30.0
 
-        freq_4 : :class:`pint.Quantity` | float | str
-            The fourth frequency to analyze. Value will be automatically converted to the
+        freq_4 : :class:`pint.Quantity` | float | int | str
+            The fourth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 40.0
 
-        freq_5 : :class:`pint.Quantity` | float | str
-            The fifth frequency to analyze. Value will be automatically converted to the
+        freq_5 : :class:`pint.Quantity` | float | int | str
+            The fifth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 50.0
 
-        freq_6 : :class:`pint.Quantity` | float | str
-            The sixth frequency to analyze. Value will be automatically converted to the
+        freq_6 : :class:`pint.Quantity` | float | int | str
+            The sixth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 60.0
@@ -5858,29 +6595,44 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         image_sampling: _TY_MTF_SAMPLING = "128x128",
         pupil_sampling: _TY_MTF_SAMPLING = "128x128",
         image_delta: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         max_freq: ConvertableToRealScalarQuantityTy | None = None,
-    ) -> HuygensMtfOutput:
+    ) -> "HuygensMtfOutput":
         """Execute a new Huygens MTF analysis with the specified settings.
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -5894,7 +6646,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -5907,9 +6659,9 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: False
 
-        max_freq : :class:`pint.Quantity` | float | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+        max_freq : :class:`pint.Quantity` | float | int | str
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: None, such that this is determined automatically.
@@ -5945,8 +6697,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         image_sampling: _TY_MTF_SAMPLING = "128x128",
         pupil_sampling: _TY_MTF_SAMPLING = "128x128",
         image_delta: ConvertableToRealScalarQuantityTy = 0,
@@ -5954,22 +6706,37 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         delta_focus: ConvertableToRealScalarQuantityTy = 0.1,
         freq: ConvertableToRealScalarQuantityTy = 20.0,
         num_of_steps: int | str = 5,
-    ) -> HuygensThroughFocusMtfOutput:
+    ) -> "HuygensThroughFocusMtfOutput":
         """Execute a new Huygens Through Focus MTF analysis with the specified settings.
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wave` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -5983,7 +6750,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -5996,15 +6763,15 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: False
 
-        delta_focus: :class:`pint.Quantity` | float | str
+        delta_focus: :class:`pint.Quantity` | float | int | str
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
             Default: 0.1
 
-        freq : :class:`pint.Quantity` | float | str
-            The frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+        freq : :class:`pint.Quantity` | float | int | str
+            The frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: 20.0
@@ -6050,7 +6817,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         sampling: _TY_MTF_SAMPLING = "64x64",
         image_delta: ConvertableToRealScalarQuantityTy = 0,
         scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
@@ -6063,40 +6830,44 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         freq_4: ConvertableToRealScalarQuantityTy = 40.0,
         freq_5: ConvertableToRealScalarQuantityTy = 50.0,
         freq_6: ConvertableToRealScalarQuantityTy = 60.0,
-    ):
+    ) -> "HuygensMtfVsFieldOutput":
         """Execute a new Huygens MTF vs Field analysis with the specified settings.
 
         Parameters
         ----------
         name : str
-            Name to assign to the output.
+            Name to assign to the resulting output object.
 
             Default: None
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "64x64"
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
             maximum allowed value and the full sampling grid is used.
 
-            Default: 0
+            Default: 0, such that a default spacing is used.
 
-        scan_type : str
-            The scan type to use. Can be "+y", "+x", "-y", or "-x" for standard systems, or
-            "+elevation", "+azimuth", "-elevation", or "-azimuth" for theodolite systems.
+        scan_type : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
+            The scan type to use. Can be "+y", "+x", "-y", "-x" for standard systems, or
+            "+Elevation", "+Azimuth", "-Elevation", "-Azimuth" for theodolite systems.
 
             Default: "+y"
 
@@ -6115,38 +6886,38 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: 10
 
-        freq_1 : :class:`pint.Quantity` | float | str
-            The first frequency to analyze. Value will be automatically converted to the
+        freq_1 : :class:`pint.Quantity` | float | int | str
+            The first frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 10.0
 
-        freq_2 : :class:`pint.Quantity` | float | str
-            The second frequency to analyze. Value will be automatically converted to the
+        freq_2 : :class:`pint.Quantity` | float | int | str
+            The second frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 20.0
 
-        freq_3 : :class:`pint.Quantity` | float | str
-            The third frequency to analyze. Value will be automatically converted to the
+        freq_3 : :class:`pint.Quantity` | float | int | str
+            The third frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 30.0
 
-        freq_4 : :class:`pint.Quantity` | float | str
-            The fourth frequency to analyze. Value will be automatically converted to the
+        freq_4 : :class:`pint.Quantity` | float | int | str
+            The fourth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 40.0
 
-        freq_5 : :class:`pint.Quantity` | float | str
-            The fifth frequency to analyze. Value will be automatically converted to the
+        freq_5 : :class:`pint.Quantity` | float | int | str
+            The fifth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 50.0
 
-        freq_6 : :class:`pint.Quantity` | float | str
-            The sixth frequency to analyze. Value will be automatically converted to the
+        freq_6 : :class:`pint.Quantity` | float | int | str
+            The sixth frequency to analyze. Value is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 60.0
@@ -6174,148 +6945,6 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             freq_6=freq_6,
         )
 
-    def open_geometric_mtf_vs_field(self) -> GeometricMtfVsFieldAnalysis:
-        """Open a new Geometric MTF vs Field analysis.
-
-        Returns
-        -------
-        analysis : :class:`.GeometricMtfVsFieldAnalysis`
-            The newly instantiated analysis object.
-        """
-        return SeqAnalyses.open_geometric_mtf_vs_field(self.opsys)
-
-    def run_geometric_mtf_vs_field(
-        self,
-        name: str | None = None,
-        *,
-        wave: Wavelength | int | str = "all",
-        sampling: _TY_MTF_SAMPLING = "64x64",
-        multiply_by_diff_lim: bool = True,
-        scatter_rays: bool = False,
-        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
-        use_pol: bool = False,
-        remove_vignetting: bool = True,
-        field_density: int = 10,
-        freq_1: ConvertableToRealScalarQuantityTy = 10.0,
-        freq_2: ConvertableToRealScalarQuantityTy = 20.0,
-        freq_3: ConvertableToRealScalarQuantityTy = 30.0,
-        freq_4: ConvertableToRealScalarQuantityTy = 40.0,
-        freq_5: ConvertableToRealScalarQuantityTy = 50.0,
-        freq_6: ConvertableToRealScalarQuantityTy = 60.0,
-    ):
-        """Execute a new Geometric MTF vs Field analysis with the specified settings.
-
-        Parameters
-        ----------
-        name : str
-            Name to assign to the output.
-
-            Default: None
-
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
-
-            Default: "all", such that all wavelengths in the system are considered.
-
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
-
-            Default: "64x64"
-
-        multiply_by_diff_lim : bool
-            Whether to multiply the MTF by the diffraction limit.
-
-            Default: True
-
-        scatter_rays : bool
-            Whether to scatter rays in the calculation.
-
-            Default: False
-
-        scan_type : str
-            The scan type to use. Can be "+y", "+x", or "star" for standard systems, or
-            "theodolite_+x" or "theodolite_+y" for theodolite systems.
-
-            Default: "+y"
-
-        use_pol : bool
-            Whether to enable polarization considerations in the calculations.
-
-            Default: False
-
-        remove_vignetting : bool
-            Whether vignetting is removed in the calculation.
-
-            Default: True
-
-        field_density : int
-            The field density, controlling the number of field points sampled.
-
-            Default: 10
-
-        freq_1 : :class:`pint.Quantity` | float | str
-            The first frequency to analyze. Value will be automatically converted to the
-            :attr:`.SystemUnits.mtf_units` of the associated optical system.
-
-            Default: 10.0
-
-        freq_2 : :class:`pint.Quantity` | float | str
-            The second frequency to analyze. Value will be automatically converted to the
-            :attr:`.SystemUnits.mtf_units` of the associated optical system.
-
-            Default: 20.0
-
-        freq_3 : :class:`pint.Quantity` | float | str
-            The third frequency to analyze. Value will be automatically converted to the
-            :attr:`.SystemUnits.mtf_units` of the associated optical system.
-
-            Default: 30.0
-
-        freq_4 : :class:`pint.Quantity` | float | str
-            The fourth frequency to analyze. Value will be automatically converted to the
-            :attr:`.SystemUnits.mtf_units` of the associated optical system.
-
-            Default: 40.0
-
-        freq_5 : :class:`pint.Quantity` | float | str
-            The fifth frequency to analyze. Value will be automatically converted to the
-            :attr:`.SystemUnits.mtf_units` of the associated optical system.
-
-            Default: 50.0
-
-        freq_6 : :class:`pint.Quantity` | float | str
-            The sixth frequency to analyze. Value will be automatically converted to the
-            :attr:`.SystemUnits.mtf_units` of the associated optical system.
-
-            Default: 60.0
-
-        Returns
-        -------
-        out : :class:`.GeometricMtfVsFieldOutput`
-            An object containing the results from the analysis execution.
-        """
-        return SeqAnalyses.run_geometric_mtf_vs_field(
-            self.opsys,
-            name=name,
-            wave=wave,
-            sampling=sampling,
-            multiply_by_diff_lim=multiply_by_diff_lim,
-            scatter_rays=scatter_rays,
-            scan_type=scan_type,
-            use_pol=use_pol,
-            remove_vignetting=remove_vignetting,
-            field_density=field_density,
-            freq_1=freq_1,
-            freq_2=freq_2,
-            freq_3=freq_3,
-            freq_4=freq_4,
-            freq_5=freq_5,
-            freq_6=freq_6,
-        )
-
     def open_geometric_mtf(self) -> GeometricMtfAnalysis:
         """Open a new Geometric MTF analysis.
 
@@ -6330,29 +6959,44 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         sampling: _TY_MTF_SAMPLING = "128x128",
         multiply_by_diff_lim: bool = True,
         use_pol: bool = False,
         scatter_rays: bool = False,
         max_freq: ConvertableToRealScalarQuantityTy | None = None,
-    ) -> GeometricMtfOutput:
+    ) -> "GeometricMtfOutput":
         """Execute a new Geometric MTF analysis with the specified settings.
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -6362,7 +7006,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: "128x128"
 
         multiply_by_diff_lim : bool
-            Whether MTF data will be scaled by diffraction-limited MTF.
+            Whether MTF data is scaled by diffraction-limited MTF.
 
             Default: True
 
@@ -6372,13 +7016,13 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: False
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays is statistically scattered where appropriate.
 
             Default: False
 
-        max_freq : :class:`pint.Quantity` | float | str
-            The maximum frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+        max_freq : :class:`pint.Quantity` | float | int | str
+            The maximum frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
             Default: None, such that this is determined automatically.
@@ -6414,8 +7058,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         sampling: _TY_MTF_SAMPLING = "128x128",
         multiply_by_diff_lim: bool = True,
         use_pol: bool = False,
@@ -6423,22 +7067,37 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         delta_focus: ConvertableToRealScalarQuantityTy = 0.1,
         freq: ConvertableToRealScalarQuantityTy = 20.0,
         num_of_steps: int | str = 5,
-    ) -> GeometricThroughFocusMtfOutput:
+    ) -> "GeometricThroughFocusMtfOutput":
         """Execute a new Geometric Through Focus MTF analysis with the specified settings.
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wave` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -6448,7 +7107,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: "128x128"
 
         multiply_by_diff_lim : bool
-            Whether MTF data will be scaled by diffraction-limited MTF.
+            Whether MTF data is scaled by diffraction-limited MTF.
 
             Default: True
 
@@ -6458,19 +7117,19 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: False
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays is statistically scattered where appropriate.
 
             Default: False
 
-        delta_focus: :class:`pint.Quantity` | float | str
+        delta_focus: :class:`pint.Quantity` | float | int | str
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
             Default: 0.1
 
-        freq : :class:`pint.Quantity` | float | str
-            The frequency. If not given then this will be determined automatically. If a value is given
-            then it will automatically get converted to the
+        freq : :class:`pint.Quantity` | float | int | str
+            The frequency. If not given then this is determined automatically. If a value is given
+            then it is automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 20.0
@@ -6502,6 +7161,152 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             num_of_steps=num_of_steps,
         )
 
+    def open_geometric_mtf_vs_field(self) -> GeometricMtfVsFieldAnalysis:
+        """Open a new Geometric MTF vs Field analysis.
+
+        Returns
+        -------
+        analysis : :class:`.GeometricMtfVsFieldAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_geometric_mtf_vs_field(self.opsys)
+
+    def run_geometric_mtf_vs_field(
+        self,
+        name: str | None = None,
+        *,
+        wave: Wavelength | str | int | Literal["all"] = "all",
+        sampling: _TY_MTF_SAMPLING = "64x64",
+        multiply_by_diff_lim: bool = True,
+        scatter_rays: bool = False,
+        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
+        use_pol: bool = False,
+        remove_vignetting: bool = True,
+        field_density: int = 10,
+        freq_1: ConvertableToRealScalarQuantityTy = 10.0,
+        freq_2: ConvertableToRealScalarQuantityTy = 20.0,
+        freq_3: ConvertableToRealScalarQuantityTy = 30.0,
+        freq_4: ConvertableToRealScalarQuantityTy = 40.0,
+        freq_5: ConvertableToRealScalarQuantityTy = 50.0,
+        freq_6: ConvertableToRealScalarQuantityTy = 60.0,
+    ) -> "GeometricMtfVsFieldOutput":
+        """Execute a new Geometric MTF vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
+
+            Default: "64x64"
+
+        multiply_by_diff_lim : bool
+            Whether to multiply the MTF by the diffraction limit.
+
+            Default: True
+
+        scatter_rays : bool
+            Whether to scatter rays in the calculation.
+
+            Default: False
+
+        scan_type : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
+            The scan type to use. Can be "+y", "+x", "-y", "-x" for standard systems, or
+            "+Elevation", "+Azimuth", "-Elevation", "-Azimuth" for theodolite systems.
+
+            Default: "+y"
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        remove_vignetting : bool
+            Whether vignetting is removed in the calculation.
+
+            Default: True
+
+        field_density : int
+            The field density, controlling the number of field points sampled.
+
+            Default: 10
+
+        freq_1 : :class:`pint.Quantity` | float | int | str
+            The first frequency to analyze. Value is automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 10.0
+
+        freq_2 : :class:`pint.Quantity` | float | int | str
+            The second frequency to analyze. Value is automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 20.0
+
+        freq_3 : :class:`pint.Quantity` | float | int | str
+            The third frequency to analyze. Value is automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 30.0
+
+        freq_4 : :class:`pint.Quantity` | float | int | str
+            The fourth frequency to analyze. Value is automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 40.0
+
+        freq_5 : :class:`pint.Quantity` | float | int | str
+            The fifth frequency to analyze. Value is automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 50.0
+
+        freq_6 : :class:`pint.Quantity` | float | int | str
+            The sixth frequency to analyze. Value is automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 60.0
+
+        Returns
+        -------
+        out : :class:`.GeometricMtfVsFieldOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_geometric_mtf_vs_field(
+            self.opsys,
+            name=name,
+            wave=wave,
+            sampling=sampling,
+            multiply_by_diff_lim=multiply_by_diff_lim,
+            scatter_rays=scatter_rays,
+            scan_type=scan_type,
+            use_pol=use_pol,
+            remove_vignetting=remove_vignetting,
+            field_density=field_density,
+            freq_1=freq_1,
+            freq_2=freq_2,
+            freq_3=freq_3,
+            freq_4=freq_4,
+            freq_5=freq_5,
+            freq_6=freq_6,
+        )
+
     ##### PSF #####
 
     def open_fft_psf(self) -> FftPsfAnalysis:
@@ -6518,38 +7323,56 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "all",
+        surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int | Literal["all"] = "all",
         psf_type: Literal["intensity", "phase", "real", "imag"] = "intensity",
         sampling: _TY_PSF_SAMPLING = "128x128",
         rotation: Literal[0, 90, 180, 270] = 0,
         image_delta: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         normalize: bool = False,
-    ) -> FftPsfOutput:
+    ) -> "FftPsfOutput":
         """Execute a new FFT-PSF analysis with the specified settings.
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
-            Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the PSF is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
             Default: 1, such that the first field defined in the system is used.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -6563,7 +7386,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -6577,7 +7400,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: False
 
         normalize : bool
-            Whether peak intensity will be normalized to unity.
+            Whether peak intensity is normalized to unity.
 
             Default: False
 
@@ -6614,29 +7437,43 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int | Literal["all"] = "all",
         spread: Literal["line", "edge"] = "line",
         psf_type: _TY_AX_PSF_TYPE = "x-intensity",
         sampling: _TY_PSF_SAMPLING = "64x64",
         use_pol: bool = False,
         use_coherence: bool = False,
-    ) -> FftPsfLineEdgeSpreadOutput:
+    ) -> "FftPsfLineEdgeSpreadOutput":
         """Execute a new FFT-PSF line edge spread analysis with the specified settings.
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
             Default: 1, such that the first field defined in the system is used.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -6686,13 +7523,13 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int | Literal["all"] = "all",
         psf_type: _TY_AX_PSF_TYPE = "x-intensity",
         sampling: _TY_PSF_SAMPLING = "64x64",
         use_pol: bool = False,
         use_coherence: bool = False,
-    ) -> FftPsfLineEdgeSpreadOutput:
+    ) -> "FftPsfLineEdgeSpreadOutput":
         """Execute a new FFT-PSF line spread analysis with the specified settings.
 
         See :meth:`.run_fft_psf_line_edge_spread` for parameter descriptions.
@@ -6712,13 +7549,13 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int | Literal["all"] = "all",
         psf_type: _TY_AX_PSF_TYPE = "x-intensity",
         sampling: _TY_PSF_SAMPLING = "64x64",
         use_pol: bool = False,
         use_coherence: bool = False,
-    ) -> FftPsfLineEdgeSpreadOutput:
+    ) -> "FftPsfLineEdgeSpreadOutput":
         """Execute a new FFT-PSF edge spread analysis with the specified settings.
 
         See :meth:`.run_fft_psf_line_edge_spread` for parameter descriptions.
@@ -6748,8 +7585,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int | Literal["all"] = "all",
         psf_type: Literal["intensity", "phase", "real", "imag"] = "intensity",
         image_sampling: _TY_PSF_SAMPLING = "128x128",
         pupil_sampling: _TY_PSF_SAMPLING = "128x128",
@@ -6758,22 +7595,36 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         use_pol: bool = False,
         normalize: bool = False,
         use_centroid: bool = False,
-    ) -> HuygensPsfOutput:
+    ) -> "HuygensPsfOutput":
         """Execute a new Huygens PSF analysis with the specified settings.
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
             Default: 1, such that the first field defined in the system is used.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that all wavelengths in the system are considered.
 
@@ -6792,7 +7643,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -6806,7 +7657,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: False
 
         normalize : bool
-            Whether peak intensity will be normalized to unity.
+            Whether peak intensity is normalized to unity.
 
             Default: False
 
@@ -6851,7 +7702,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         field_density: _TY_FLD_DENS = 75,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
@@ -6861,22 +7712,32 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         show_diff_lim: bool = False,
         use_pol: bool = False,
         remove_vign: bool = True,
-    ) -> RmsFieldOutput:
+    ) -> "RmsFieldOutput":
         """Execute a new RMS vs Field analysis with the specified settings.
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that polychromatic calculations are performed.
 
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
@@ -6888,10 +7749,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: 75
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -6911,7 +7772,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: "gauss_quad"
 
         orientation : {"-x", "+x", "-y", "+y"}
-            Field direction. Note the data will only be computed to the limits of the defined system fields
+            Field direction. Note the data is only computed to the limits of the defined system fields
             in the selected direction.
 
             Default: "+x"
@@ -6965,7 +7826,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int | Literal["all"] = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         focus_density: _TY_FOCUS_DENS = 15,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
@@ -6975,22 +7836,32 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         max_defocus: ConvertableToRealScalarQuantityTy = 0.01,
         show_diff_lim: bool = False,
         use_pol: bool = False,
-    ) -> RmsFocusOutput:
+    ) -> "RmsFocusOutput":
         """Execute a new RMS vs Focus analysis with the specified settings.
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that polychromatic calculations are performed.
 
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
@@ -7002,10 +7873,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: 15
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -7024,12 +7895,12 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "gauss_quad"
 
-        min_defocus : :class:`pint.Quantity` | float | str
+        min_defocus : :class:`pint.Quantity` | float | int | str
             Minimum value by which to defocus.
 
             Default: -0.01 in :attr:`.OpticalSystem.lens_units`.
 
-        max_defocus : :class:`pint.Quantity` | float | str
+        max_defocus : :class:`pint.Quantity` | float | int | str
             Maximum value by which to defocus.
 
             Default: +0.01 in :attr:`.OpticalSystem.lens_units`.
@@ -7078,7 +7949,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
+        field: Field | str | int | Literal["all"] = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         wave_density: _TY_WAVE_DENS = 75,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
@@ -7086,22 +7957,32 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         method: Literal["gauss_quad", "rect_array"] = "gauss_quad",
         show_diff_lim: bool = False,
         use_pol: bool = False,
-    ) -> RmsWavelengthOutput:
+    ) -> "RmsWavelengthOutput":
         """Execute a new RMS vs Field analysis with the specified settings.
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: "all", such that all fields in the system are considered.
 
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
@@ -7114,10 +7995,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: 75
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
@@ -7178,9 +8059,9 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
-        ref_field: Field | int | str = 1,
-        surf: Surface | int | str = "image",
+        wave: Wavelength | str | int | Literal["all"] = "all",
+        ref_field: Field | str | int = 1,
+        surf: Surface | str | int = "image",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
         x_field_size: ConvertableToRealScalarQuantityTy = "auto",
@@ -7192,58 +8073,77 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         show_diff_lim: bool = False,
         use_pol: bool = False,
         remove_vign: bool = True,
-    ) -> RmsFieldMapOutput:
+    ) -> "RmsFieldMapOutput":
         """Execute a new RMS vs Field Map analysis with the specified settings.
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: "all", such that polychromatic calculations are performed.
 
-        ref_field : :class:`.Field` | int | str
-            Field number to be used as the reference field in the calculation. This can be a
-            :class:`.Field` instance, an integer corresponding to the field number, or a string
-            corresponding to a field alias / name.
+        ref_field : :class:`.Field` | str | int
+            The field to use for the analysis.
 
-            Default: 1, meaning the first field will be used as the reference.
+            This can be given as:
 
-        surf : :class:`.Surface` | int | str
-            Surface number at which RMS data are evaluated. This can be a :class:`.Surface` instance,
-            an integer corresponding to the surface number, or a string corresponding to a surface alias / name.
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
-            Default: "image", meaning the image surface will be used.
+            Default: 1, meaning the first field is used as the reference.
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the RMS metric is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
+
+            Default: "image", meaning the image surface is used.
 
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
-            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
             primary wavelength of the system.
 
             Default: "wavefront"
 
         ray_density : str | int
-            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
-            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
             Default: 10
 
-        x_field_size : :class:`pint.Quantity` | float | str
+        x_field_size : :class:`pint.Quantity` | float | int | str
             Half-width of the field in the X direction.
 
-            Default: "auto", meaning this setting will be automatically determined.
+            Default: "auto", meaning this setting is automatically determined.
 
-        y_field_size : :class:`pint.Quantity` | float | str
+        y_field_size : :class:`pint.Quantity` | float | int | str
             Half-width of the field in the Y direction.
 
-            Default: "auto", meaning this setting will be automatically determined.
+            Default: "auto", meaning this setting is automatically determined.
 
         x_field_sampling : int
             Number of field samples in the X direction.
@@ -7266,7 +8166,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
-            Default: "gauss_quad", meaning Gaussian Quadrature will be used.
+            Default: "gauss_quad", meaning Gaussian Quadrature is used.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
@@ -7318,9 +8218,9 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         sampling: _TY_WM_SAMPLING = "128x128",
         polarization: _TY_WM_POLARIZATION | None | None = None,
         ref_to_primary: bool = False,
@@ -7329,31 +8229,48 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         subaper_x: float = 0,
         subaper_y: float = 0,
         subaper_r: float = 1,
-    ) -> WavefrontMapOutput:
+    ) -> "WavefrontMapOutput":
         """Execute a new Wavefront Map analysis with the specified settings.
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
-            Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the wavefront is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
 
-            Default: 1, such that the first field defined in the system is used.
+            This can be given as:
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
-            Default: "primary", such that the primary wavelength (:attr:`.OpticalSystem.primary_wavelength`) is used.
+            Default: 1, meaning the first field defined in the system is used.
+
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: "primary", such that the primary wavelength is used.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
@@ -7432,21 +8349,30 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ) -> SurfaceSagOutput:
-        """Execute the Surface Sag analysis with the specified settings.
+    ) -> "SurfaceSagOutput":
+        """Execute a new Surface Sag analysis with the specified settings.
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
-            Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
@@ -7456,13 +8382,12 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: "129x129"
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -7479,26 +8404,30 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the
-            removed sag is the smallest.
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
+
+            Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
+            the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
+            otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -7532,22 +8461,31 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ) -> SurfaceSagCrossOutput:
-        """Execute the Surface Sag Cross analysis with the specified settings.
+    ) -> "SurfaceSagCrossOutput":
+        """Execute a new Surface Sag Cross analysis with the specified settings.
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
-            Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
@@ -7556,19 +8494,18 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "129"
 
-        angle : :class:`pint.Quantity` | float | str
+        angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -7585,26 +8522,30 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
-            is the smallest.
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
+
+            Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
+            the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
+            otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -7639,22 +8580,31 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         data: _TY_DATA = "tangential",
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ) -> SurfaceSlopeOutput:
-        """Execute the Surface Slope analysis with the specified settings.
+    ) -> "SurfaceSlopeOutput":
+        """Execute a new Surface Slope analysis with the specified settings.
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
-            Surface at which the Slope is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the surface slope is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
@@ -7670,13 +8620,12 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: "tangential"
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -7693,26 +8642,30 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
-            is the smallest.
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
+
+            Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
+            the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
+            otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -7747,7 +8700,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         data: _TY_DATA = "tangential",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
@@ -7755,15 +8708,24 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ) -> SurfaceSlopeCrossOutput:
-        """Execute the Surface Slope Cross analysis with the specified settings.
+    ) -> "SurfaceSlopeCrossOutput":
+        """Execute a new Surface Slope Cross analysis with the specified settings.
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
-            Surface at which the Slope is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
@@ -7778,19 +8740,18 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "tangential"
 
-        angle : :class:`pint.Quantity` | float | str
+        angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -7807,26 +8768,30 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
-            is the smallest.
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
+
+            Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
+            the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
+            otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -7862,22 +8827,31 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         data: _TY_DATA = "tangential",
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ) -> SurfaceCurvatureOutput:
-        """Execute the Surface Curvature analysis with the specified settings.
+    ) -> "SurfaceCurvatureOutput":
+        """Execute a new Surface Curvature analysis with the specified settings.
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
-            Surface at which the curvature is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
@@ -7888,18 +8862,17 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
-            of the slope vector.
+            of the curvature vector.
 
             Default: "tangential"
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -7916,26 +8889,30 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
-            is the smallest.
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
+
+            Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
+            the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
+            otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -7970,7 +8947,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         data: _TY_DATA = "tangential",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
@@ -7978,15 +8955,24 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ) -> SurfaceCurvatureCrossOutput:
-        """Execute the Surface Curvature Cross analysis with the specified settings.
+    ) -> "SurfaceCurvatureCrossOutput":
+        """Execute a new Surface Curvature Cross analysis with the specified settings.
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
-            Surface at which the Curvature is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
@@ -8001,19 +8987,18 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "tangential"
 
-        angle : :class:`pint.Quantity` | float | str
+        angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
-            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
-            current sag, and the difference will be reported.
+            If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+            current sag, and the difference is reported.
 
-            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
-            explain the options for Remove Best Fit Sphere.
+            If "bfs" is selected, then the ``criterion`` argument applies.
 
             If "Base Sag" is selected, the analysis displays:
 
@@ -8030,26 +9015,30 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
-            is the smallest.
+            When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+            subtracted from the surface.
+
+            Default: "minimum_volume", which means to remove the sag value where the volume between the surface and
+            the removed sag is the smallest. Note that this default only applies when the remove option is set to "bfs",
+            otherwise it is ignored.
 
         consider_off_axis_aperture : bool
-            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
-            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
-            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            If ``True``, the analysis considers any apertures associated with the surface.
+
+            The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+
+            Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
             Default: False
 
         reversed : bool
-            This will only be used when the criterion is "minimum_volume".
+            This is only used when the criterion is "minimum_volume".
 
             Default: False
 
@@ -8085,28 +9074,37 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         remove_piston: bool = False,
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
         remove_power: bool = False,
-    ) -> SurfacePhaseOutput:
+    ) -> "SurfacePhaseOutput":
         """Execute a new Surface Phase analysis with the specified settings.
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
-            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: "129"
+            Default: "129x129"
 
         remove_piston : bool
             Whether to remove piston from the data.
@@ -8158,22 +9156,31 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_piston: bool = False,
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
         remove_power: bool = False,
-    ) -> SurfacePhaseCrossOutput:
+    ) -> "SurfacePhaseCrossOutput":
         """Execute a new Surface Phase Cross analysis with the specified settings.
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
-            Surface at which the Surface Phase Cross is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
@@ -8182,7 +9189,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "129"
 
-        angle : :class:`pint.Quantity` | float | str
+        angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -8238,22 +9245,31 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         data: _TY_DATA = "tangential",
         remove_piston: bool = False,
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
         remove_power: bool = False,
-    ) -> SurfacePhaseSlopeOutput:
+    ) -> "SurfacePhaseSlopeOutput":
         """Execute a new Surface Phase Slope analysis with the specified settings.
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
-            Surface at which the Phase Slope is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
@@ -8318,7 +9334,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
         data: _TY_DATA = "tangential",
@@ -8326,22 +9342,24 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
         remove_power: bool = False,
-    ) -> SurfacePhaseSlopeCrossOutput:
+    ) -> "SurfacePhaseSlopeCrossOutput":
         """Execute a new Surface Phase Slope Cross analysis with the specified settings.
 
         Parameters
         ----------
-        opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+        name : str
+            Name to assign to the resulting output object.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: None
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the Phase Slope is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
@@ -8350,7 +9368,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "129"
 
-        angle : :class:`pint.Quantity` | float | str
+        angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -8412,26 +9430,36 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "primary",
+        wave: Wavelength | str | int = "primary",
         scan_type: _TY_RI_SCAN_TYPE | _TY_RI_SCAN_TYPE_THEODOLITE = "+y",
         ray_density: int = 10,
         field_density: int = 20,
-        used_pol: bool = False,
+        use_pol: bool = False,
         remove_vignetting: bool = True,
-    ) -> RelativeIlluminationOutput:
+    ) -> "RelativeIlluminationOutput":
         """Execute a new Relative Illumination analysis with the specified settings.
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str
-            Wavelength to use. This can be a :class:`.Wavelength` instance, an integer corresponding
-            to the wave number, or a string corresponding to a wavelength alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
 
             Default: "primary", such that the primary wavelength defined in the system is used.
 
-        scan_type : {"+y", "+x", "-y", "-x", "+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
+        scan_type : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
             Direction of field scan. For theodolite angle field types, use
-            {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"} instead.
+            {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}.
 
             Default: "+y", such that the positive Y field direction is scanned.
 
@@ -8446,7 +9474,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: 20
 
-        used_pol : bool
+        use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
             Default: False
@@ -8468,7 +9496,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             scan_type=scan_type,
             ray_density=ray_density,
             field_density=field_density,
-            used_pol=used_pol,
+            use_pol=use_pol,
             remove_vignetting=remove_vignetting,
         )
 
@@ -8488,8 +9516,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         *,
         cache_image_data: bool = True,
         input_file: str | Path = "GRID_OF_LINES.BMP",
-        wavelength: Wavelength | int | str = "rgb",
-        field: Field | int | str = 1,
+        wavelength: Wavelength | str | int = "rgb",
+        field: Field | str | int = 1,
         field_height: ConvertableToRealScalarQuantityTy = "auto",
         flip_source: _TY_IMAGE_SIMULATION_FLIP = "none",
         rotation_source: _TY_IMAGE_SIMULATION_ROTATION = 0,
@@ -8510,40 +9538,52 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         ypixels: int = 0,
         suppress_frame: bool = False,
         output_file: Path | str = "temp",
-    ) -> ImageSimulationOutput:
+    ) -> "ImageSimulationOutput":
         """Execute a new Image Simulation analysis with the specified settings.
 
         Parameters
         ----------
-        name : str | None
-            Optional name to assign to the returned output object.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None.
+            Default: None
 
         cache_image_data : bool
-            Whether to cache the image data in memory. If False, the image data will not be cached and will be read
+            Whether to cache the image data in memory. If False, the image data is not cached and is read
             from the output file each time it is accessed.
 
-            If output_file is set to "temp", then this will be automatically set to True as the temporary file will
-            be deleted after the analysis is complete.
+            If output_file is set to "temp", then this is automatically set to True as the temporary file is
+            deleted after the analysis is complete.
 
         input_file : str | pathlib.Path
-            Input image file name or path.
+            Input image file name or path. A file name is resolved by OpticStudio against its image file locations.
 
-            Default: ``"GRID_OF_LINES.BMP"``.
+            Default: "GRID_OF_LINES.BMP"
 
-        wavelength : :class:`.Wavelength` | int | str
-            Wavelength mode or wavelength to use. Use ``"rgb"``, ``"123"``, or a single wavelength number, alias, or
-            object.
+        wavelength : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
 
-            Default: ``"rgb"``.
+            This can be given as:
 
-        field : :class:`.Field` | int | str
-            Field to use in the calculation.
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - a string representing a wavelength group (for example, "rgb" or "123")
 
-            Default: 1.
+            Default: "rgb"
 
-        field_height : float | int | str | :class:`.Quantity`
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Default: 1, such that the first field defined in the system is used.
+
+        field_height : :class:`pint.Quantity` | float | int | str
             Field height for the source image, interpreted in the system field units when no units are supplied. Use
             ``"auto"`` to keep the current OpticStudio default for the opened analysis.
 
@@ -8627,12 +9667,12 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         xpixels : int
             Number of pixels in the x direction.
 
-            Default: 0, which will fallback to the number of x pixels in the input image file.
+            Default: 0, which defaults to the number of x pixels in the input image file.
 
         ypixels : int
             Number of pixels in the y direction.
 
-            Default: 0, which will fallback to the number of y pixels in the input image file.
+            Default: 0, which defaults to the number of y pixels in the input image file.
 
         suppress_frame : bool
             Whether to suppress the image frame.
@@ -8645,7 +9685,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Use:
 
             - ``"default"`` to save the image to the default output file path based on current project file name.
-            - ``"temp"`` to save the image to a temporary file, which will be deleted when the output object
+            - ``"temp"`` to save the image to a temporary file, which is deleted when the output object
             is deleted.
 
             Default: ``"temp"``.

@@ -80,7 +80,13 @@ class PythonNetBackend(ZOSConnectionBackend):
     """ZOS-API connection backend using Python.NET."""
 
     def initialize(self, api_path: Path) -> None:
-        """Load necessary DLLs/modules for the backend."""
+        """Load necessary DLLs/modules for the backend.
+
+        Parameters
+        ----------
+        api_path : pathlib.Path
+            The path to the ZOS-API installation directory.
+        """
         zosapi_path = api_path / "ZOSAPI.dll"
         if not zosapi_path.is_file():
             raise FileNotFoundError(f"Could not locate '{zosapi_path}'!")
@@ -144,7 +150,23 @@ class PythonNetBackend(ZOSConnectionBackend):
             raise RuntimeError("Unable to initialize .NET connection to ZOSAPI")
 
     def create_standalone_application(self, timeout: ConvertableToRealScalarQuantityTy | None = None) -> Any:
-        """Launch a new OpticStudio application instance."""
+        """Launch a new OpticStudio application instance.
+
+        Parameters
+        ----------
+        timeout : :class:`pint.Quantity` | float | int | str | None
+            The maximum time to wait for the application instance to launch. If ``None``, the default
+            connection timeout is used.
+
+            If a value is specified without units, it is assumed to be in seconds.
+
+            Default: None
+
+        Returns
+        -------
+        app : Any
+            The newly created OpticStudio application instance.
+        """
         if timeout is not None:
             qtimeout = min(to_quantity(timeout, "s"), to_quantity(1, "hr")).to("s")
             if qtimeout.m > 0:
@@ -178,7 +200,21 @@ class PythonNetBackend(ZOSConnectionBackend):
         return app
 
     def connect_as_extension(self, instance_id: int | None = None) -> Any:
-        """Connect to a running OpticStudio instance."""
+        """Connect to a running OpticStudio instance.
+
+        Parameters
+        ----------
+        instance_id : int | None
+            The ID of the running OpticStudio instance to connect to. If ``None``, the default
+            instance ID of 0 is used.
+
+            Default: None
+
+        Returns
+        -------
+        app : Any
+            The connected OpticStudio application instance.
+        """
         zemax_id = int(0 if instance_id is None else instance_id)
         logger.info("Connecting to running OpticStudio instance with ID %d", zemax_id)
         dur, app = timed_op(lambda: self.connection.ConnectAsExtension(zemax_id))

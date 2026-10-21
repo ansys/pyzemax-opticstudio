@@ -32,7 +32,7 @@ class SeqSystemData(SystemData):
     """Sequential mode specific system explorer wrapper."""
 
     def __init__(self, TheSystemData, opsys: "SeqSystem"):
-        """Construct from the underlying `SystemData`."""
+        """Initialize from the underlying ``SystemData``."""
         super().__init__(TheSystemData, opsys)
         self.__fields = SystemFields(self.TheData.Fields, self)
         self.__aperture = SystemAperture(self.TheData.Aperture, self)

@@ -45,7 +45,7 @@ def to_quantity(value: DoubleArrayTy | DoubleArrayQuantityTy, units: str | Plain
 @overload
 def to_quantity(value: RealArrayTy | RealArrayQuantityTy, units: str | PlainUnit) -> RealArrayQuantityTy: ...
 def to_quantity(value, units: str | PlainUnit):
-    """Make a :class:`pint.Quantity` instance with specified `units`.
+    """Make a :class:`pint.Quantity` instance with specified ``units``.
 
     Parameters
     ----------
@@ -55,7 +55,7 @@ def to_quantity(value, units: str | PlainUnit):
     Returns
     -------
     q : :class:`pint.Quantity`
-        Quantity converted from `value`, in specified units.
+        Quantity converted from ``value``, in specified units.
     """
     if isinstance(value, Quantity):
         q = value
@@ -70,7 +70,7 @@ def to_quantity(value, units: str | PlainUnit):
 
 
 def to_array_quantity(value: RealFlexTy, units: str | PlainUnit) -> RealArrayQuantityTy:
-    """Make a :class:`pint.Quantity` instance with specified `units`, ensuring the magnitude is an array.
+    """Make a :class:`pint.Quantity` instance with specified ``units``, ensuring the magnitude is an array.
 
     Parameters
     ----------
@@ -80,7 +80,7 @@ def to_array_quantity(value: RealFlexTy, units: str | PlainUnit) -> RealArrayQua
     Returns
     -------
     q : :class:`pint.Quantity`
-        Quantity converted from `value`, in specified units, with a magnitude that is a :class:`numpy.ndarray`.
+        Quantity converted from ``value``, in specified units, with a magnitude that is a :class:`numpy.ndarray`.
     """
     q = to_quantity(value, units)
     if not isinstance(q.m, np.ndarray):
@@ -97,7 +97,7 @@ def dimensionless_quantity(value: RealArrayTy | RealArrayQuantityTy) -> RealArra
 def dimensionless_quantity(value):
     """Make a :class:`pint.Quantity` instance with no units.
 
-    This will raise a ``ValueError`` if the value passed in is a non-dimensionless
+    This raises a ``ValueError`` if the value passed in is a non-dimensionless
     quantity, or converts to a non-dimensionless quantity.
 
     Parameters
@@ -108,7 +108,7 @@ def dimensionless_quantity(value):
     Returns
     -------
     q : :class:`pint.Quantity`
-        Quantity converted from `value`.
+        Quantity converted from ``value``.
     """
     if isinstance(value, Quantity):
         q = value
@@ -127,8 +127,9 @@ def get_lens_units(opsys: Optional["OpticalSystem"] = None) -> PlainUnit:
     Parameters
     ----------
     opsys : :class:`.SeqSystem` | :class:`.NscSystem`
-        The optical system to open the analysis on. If not given then this will default
-        to the primary system as given by :attr:`.ZOS.primary_system`.
+        Optical system to use for retrieving lens units.
+
+        Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
     Returns
     -------
@@ -160,13 +161,14 @@ def lens_quantity(value, opsys: Optional["OpticalSystem"] = None):
         The value to convert to a quantity with lens units.
 
     opsys : :class:`.SeqSystem` | :class:`.NscSystem`
-        The optical system to open the analysis on. If not given then this will default
-        to the primary system as given by :attr:`.ZOS.primary_system`.
+        Optical system to use for retrieving lens units.
+
+        Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
     Returns
     -------
     q : :class:`pint.Quantity`
-        Quantity converted from `value`, in lens units.
+        Quantity converted from ``value``, in lens units.
     """
     return to_quantity(value, get_lens_units(opsys))
 
@@ -180,13 +182,14 @@ def array_lens_quantity(value: RealFlexTy, opsys: Optional["OpticalSystem"] = No
         The value to convert to a quantity with lens units.
 
     opsys : :class:`.SeqSystem` | :class:`.NscSystem`
-        The optical system to open the analysis on. If not given then this will default
-        to the primary system as given by :attr:`.ZOS.primary_system`.
+        Optical system to use for retrieving lens units.
+
+        Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
     Returns
     -------
     q : :class:`pint.Quantity`
-        Quantity converted from `value`, in lens units, with a magnitude that is a :class:`numpy.ndarray`.
+        Quantity converted from ``value``, in lens units, with a magnitude that is a :class:`numpy.ndarray`.
     """
     return to_array_quantity(value, get_lens_units(opsys))
 

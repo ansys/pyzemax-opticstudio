@@ -83,12 +83,19 @@ class NscObjectData(ComponentData, abc.ABC):
     """Data common to all non-sequential objects."""
 
     x: RealQuantityTy = Quantity(0.0, "mm")
+    """Local x coordinate of the object vertex."""
     y: RealQuantityTy = Quantity(0.0, "mm")
+    """Local y coordinate of the object vertex."""
     z: RealQuantityTy = Quantity(0.0, "mm")
+    """Local z coordinate of the object vertex."""
     tx: RealQuantityTy = Quantity(0.0, "deg")
+    """Tilt angle about the local x axis."""
     ty: RealQuantityTy = Quantity(0.0, "deg")
+    """Tilt angle about the local y axis."""
     tz: RealQuantityTy = Quantity(0.0, "deg")
+    """Tilt angle about the local z axis."""
     material: str = ""
+    """Material name applied to the object."""
 
     _obj_type: ClassVar[Optional[NscObjectType]] = None
 
@@ -101,15 +108,69 @@ class NscObjectData(ComponentData, abc.ABC):
 
     def __init__(
         self,
-        material: str = "",
+        *,
         x: ConvertableToRealScalarQuantityTy = 0.0,
         y: ConvertableToRealScalarQuantityTy = 0.0,
         z: ConvertableToRealScalarQuantityTy = 0.0,
         tx: ConvertableToRealScalarQuantityTy = 0.0,
         ty: ConvertableToRealScalarQuantityTy = 0.0,
         tz: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
     ):
-        """Construct the object data."""
+        """Initialize the object data.
+
+        Parameters
+        ----------
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the object.
+
+            Default: "", meaning no material is applied.
+        """
         # Note: have to use use object.__setattr__ here to bypass immutability
         #       otherwise enforced by using frozen=True in dataclass declaration
         object.__setattr__(self, "x", lens_quantity(x))
@@ -168,7 +229,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     def _attr_name(cls):
         return "Object"
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Make a string representation of the NSC object."""
         nominal = super().__str__()
         if ref_obj := self.ref_object:
@@ -254,7 +315,13 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
     @property
     def ref_object(self) -> Union["NscObject", None]:
-        """The :class:`.NscObject` that this NSC object references, if any."""
+        """The :class:`.NscObject` that this NSC object references, if any.
+
+        When setting this property, the value can be given as:
+            - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+            - a string representing the object name (for example, "Front Lens")
+            - an integer object number (1-based indexing)
+        """
         ref_objnum = int(self.TheNCERow.RefObject)
         if ref_objnum < 0:
             ref_objnum = self.number + ref_objnum
@@ -282,7 +349,13 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
     @property
     def inside_object(self) -> Union["NscObject", None]:
-        """The :class:`.NscObject` that this NSC object is inside of, if any."""
+        """The :class:`.NscObject` that this NSC object is inside of, if any.
+
+        When setting this property, the value can be given as:
+            - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+            - a string representing the object name (for example, "Front Lens")
+            - an integer object number (1-based indexing)
+        """
         ref_objnum = int(self.TheNCERow.InsideOf)
         if ref_objnum < 0:
             ref_objnum = self.number + ref_objnum
@@ -447,7 +520,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
         for type hinting purposes. For example, if you have a NSC object that you know is actually a
         :class:`.StopEllipticalObject` but is currently typed as a :class:`.NscObject`, you can call
         ``obj.infer_as(zmx.NscObjectType.StopElliptical)`` to get an object of type :class:`.StopEllipticalObject`
-        which will have the appropriate type hints for stop-elliptical-specific parameters and methods.
+        which has the appropriate type hints for stop-elliptical-specific parameters and methods.
 
         Parameters
         ----------
@@ -457,7 +530,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
         Returns
         -------
         object : :class:`.NscObject`
-            This NSC object (`self`), but with type hints corresponding to the inferred object type.
+            This NSC object (``self``), but with type hints corresponding to the inferred object type.
         """
         return self
 
@@ -537,10 +610,10 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
         .. note::
 
-            This will dynamically change the class of the instance to the type corresponding
+            This dynamically changes the class of the instance to the type corresponding
             to the new object type. For example, if ``obj`` is a :class:`.NullObject` instance,
-            and you call ``obj.change_type(zmx.NscObjectType.StandardLens)`` then ``obj`` will
-            become a :class:`.StandardLensObject` instance on completion of the call.
+            and you call ``obj.change_type(zmx.NscObjectType.StandardLens)`` then ``obj``
+            becomes a :class:`.StandardLensObject` instance on completion of the call.
 
         Parameters
         ----------
@@ -723,7 +796,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
         .. note::
 
             This is intended as a "one-off" operation to quickly set the position and orientation
-            of an object to match another. If the other object is moved later, this object will not
+            of an object to match another. If the other object is moved later, this object does not
             follow. To have this object follow another, set the :attr:`.ref_object` property
             instead.
 
@@ -731,6 +804,12 @@ class NscObject(Component[T_NscObjData], abc.ABC):
         ----------
         other : :class:`.NscObject` | str | int
             The other NSC object, or its name or number, to which to colocate this object.
+
+            This can be given as:
+
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Front Lens")
+                - an integer object number (1-based indexing)
         """
         if isinstance(other, NscObject):
             other_obj = other
@@ -778,12 +857,12 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
         Parameters
         ----------
-        R : array_like
+        R : :class:`~numpy.ndarray`
             A 3x3 rotation matrix, e.g., as returned by :attr:`.Component.global_rotation`.
 
         Returns
         -------
-        tilts : :class:`pint.Quantity`[:class:`~numpy.ndarray`]
+        tilts : pint.Quantity
             The set of tilt angles (tx, ty, tz) in degrees.
         """
         if not isinstance(R, np.ndarray):
@@ -807,10 +886,24 @@ class ProxyNscObjectData(NscObjectData):
     """Data associated with a not-yet-implemented NSC object class."""
 
     data_type: NscObjectType
+    """The type of the NSC object."""
     proxy_data: dict[str, Any] = field(default_factory=dict)
+    """Dictionary of data specific to this NSC object type."""
 
     def __init__(self, data_type: NscObjectType, proxy_data: dict[str, Any], **kwargs):
-        """Construct the proxy NSC object data."""
+        """Initialize the proxy NSC object data.
+
+        Parameters
+        ----------
+        data_type : :class:`.NscObjectType`
+            The type of the NSC object.
+
+        proxy_data : dict[str, Any]
+            Dictionary of data specific to this NSC object type.
+
+        **kwargs
+            Additional keyword arguments passed to the base class initializer.
+        """
         super().__init__(**kwargs)
         object.__setattr__(self, "data_type", data_type)
         object.__setattr__(self, "proxy_data", proxy_data)
@@ -820,7 +913,7 @@ class ProxyNscObject(NscObject[ProxyNscObjectData]):
     """A proxy NSC object class for objects that are not yet implemented.
 
     This allows for the creation of NSC objects for all object types, even if a specific object class has not
-    yet been implemented for a given NSC object type. The proxy NSC object will have limited functionality, but
+    yet been implemented for a given NSC object type. The proxy NSC object has limited functionality, but
     can be used for basic operations such as changing object types and accessing common properties.
     """
 

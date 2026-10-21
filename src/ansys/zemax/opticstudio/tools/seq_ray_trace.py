@@ -89,7 +89,7 @@ class BatchRayTraceBase(Tool):
         return self.__wave
 
     @wave.setter
-    def wave(self, value: Wavelength | int | str | Literal["all"]):
+    def wave(self, value: Wavelength | str | int | Literal["all"]):
         self.__wave = _WavelengthSettingInfo("Wave")._validate_wave(value, self.opsys)
 
 
@@ -113,11 +113,11 @@ class BatchRayTracePupilBase(BatchRayTraceBase):
 
     @property
     def field(self) -> Field | None:
-        """The field for which the ray trace will be performed, if applicable."""
+        """The field for which the ray trace is performed, if applicable."""
         return self.__field
 
     @field.setter
-    def field(self, value: Field | int | str | None):
+    def field(self, value: Field | str | int | None):
         if value is None or (isinstance(value, int) and value == -1):
             self.__field = None
         else:
@@ -234,9 +234,9 @@ class BatchRayTracePupilUnpolarized(BatchRayTracePupilBase):
         *,
         show_progress: bool = False,
         ray_trace_type: Literal["real", "paraxial"] | None = None,
-        wave: Wavelength | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
+        wave: Wavelength | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
         hx: RealMaybeArrayTy | None = None,
         hy: RealMaybeArrayTy | None = None,
         px: RealMaybeArrayTy | None = None,
@@ -247,40 +247,74 @@ class BatchRayTracePupilUnpolarized(BatchRayTracePupilBase):
 
         Parameters
         ----------
-        name : str | None
-            An optional name for the results of this ray trace run.
+        name : str
+            Name to assign to the resulting output object.
 
-        ray_trace_type : Literal["real", "paraxial"] | None
-            The type of rays to trace for the batch ray trace. If None, will use the value of the `ray_trace_type`
-            property of the tool instance.
+            Default: None
 
-        wave : Wavelength | int | str | None
-            The wavelength for the batch ray trace. Can be given as a Wavelength object or as an integer or string
-            corresponding to a wavelength defined in the system. If None, will use the value of the `wave` property.
+        show_progress : bool
+            Whether to display a progress bar of the ray trace progress.
 
-        end_surf : Surface | int | str | None
-            The ending surface for the batch ray trace. Can be given as a Surface object or as an integer or string
-            corresponding to a surface defined in the system. If None, will use the value of the `end_surf` property.
+            Default: False
 
-        field : Field | int | str | None
-            The field for which the ray trace will be performed. Can be given as a Field object or as an integer or
-            string corresponding to a field defined in the system. If None, will use the value of the `field` property.
+        ray_trace_type : {"real", "paraxial"} | None
+            The type of rays to trace for the batch ray trace.
 
-        hx : RealMaybeArrayTy | None
-            The normalized object height in X for the batch ray trace. Must be in the range [-1, 1]. If None, will use
-            the value of the `hx` property.
+            Default: None, such that the current value of this setting is used.
 
-        hy : RealMaybeArrayTy | None
-            The normalized object height in Y for the batch ray trace. Must be in the range [-1, 1]. If None, will use
-            the value of the `hy` property.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength(s) to use for the batch ray trace.
 
-        px : RealMaybeArrayTy | None
-            The normalized pupil coordinate in X for the batch ray trace. Must be in the range [-1, 1]. If None, will
-            use the value of the `px` property.
+            This can be given as:
 
-        py : RealMaybeArrayTy | None
-            The normalized pupil coordinate in Y for the batch ray trace. Must be in the range [-1, 1]. If None, will
-            use the value of the `py` property.
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, such that the current value of this setting is used.
+
+        end_surf : :class:`.Surface` | str | int
+            The last surface of the lens group to be included in the batch ray trace.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
+
+            Default: None, such that the current value of this setting is used.
+
+        field : :class:`.Field` | str | int |
+            The field(s) to use for the export.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Default: None, such that the current value of this setting is used.
+
+        hx : float | int | numpy.ndarray
+            The normalized object height in X for the batch ray trace. Must be in the range [-1, 1].
+
+            Default: None, such that the current value of this setting is used.
+
+        hy : float | int | numpy.ndarray
+            The normalized object height in Y for the batch ray trace. Must be in the range [-1, 1].
+
+            Default: None, such that the current value of this setting is used.
+
+        px : float | int | numpy.ndarray
+            The normalized pupil coordinate in X for the batch ray trace. Must be in the range [-1, 1].
+
+            Default: None, such that the current value of this setting is used.
+
+        py : float | int | numpy.ndarray
+            The normalized pupil coordinate in Y for the batch ray trace. Must be in the range [-1, 1].
+
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -311,7 +345,7 @@ class BatchRayTracePupilUnpolarized(BatchRayTracePupilBase):
 
         _ray_trace_type = _get_setting("ray_trace_type").capitalize()
         TraceType = get_zosapi_symbol(f"Tools.RayTrace.RaysType.{_ray_trace_type}")
-        to_surf: Surface | int | str = _get_setting("end_surf")
+        to_surf: Surface | str | int = _get_setting("end_surf")
         if isinstance(to_surf, (str, int)):
             to_surf = opsys[to_surf]
 
@@ -453,9 +487,9 @@ class BatchRayTracePupilPolarized(BatchRayTracePupilBase):
         *,
         show_progress: bool = False,
         ray_trace_type: Literal["real", "paraxial"] | None = None,
-        wave: Wavelength | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
+        wave: Wavelength | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
         hx: RealMaybeArrayTy | None = None,
         hy: RealMaybeArrayTy | None = None,
         px: RealMaybeArrayTy | None = None,
@@ -471,60 +505,99 @@ class BatchRayTracePupilPolarized(BatchRayTracePupilBase):
 
         Parameters
         ----------
-        name : str | None
-            An optional name for the results of this ray trace run.
+        name : str
+            Name to assign to the resulting output object.
 
-        ray_trace_type : Literal["real", "paraxial"] | None
-            The type of rays to trace for the batch ray trace. If None, will use the value of the `ray_trace_type`
-            property of the tool instance.
+            Default: None
 
-        wave : Wavelength | int | str | None
-            The wavelength for the batch ray trace. Can be given as a Wavelength object or as an integer or string
-            corresponding to a wavelength defined in the system. If None, will use the value of the `wave` property.
+        show_progress : bool
+            Whether to display a progress bar of the ray trace progress.
 
-        end_surf : Surface | int | str | None
-            The ending surface for the batch ray trace. Can be given as a Surface object or as an integer or string
-            corresponding to a surface defined in the system. If None, will use the value of the `end_surf` property.
+            Default: False
 
-        field : Field | int | str | None
-            The field for which the ray trace will be performed. Can be given as a Field object or as an integer or
-            string corresponding to a field defined in the system. If None, will use the value of the `field` property.
+        ray_trace_type : {"real", "paraxial"} | None
+            The type of rays to trace for the batch ray trace.
 
-        hx : RealMaybeArrayTy | None
-            The normalized object height in X for the batch ray trace. Must be in the range [-1, 1]. If None, will use
-            the value of the `hx` property.
+            Default: None, such that the current value of this setting is used.
 
-        hy : RealMaybeArrayTy | None
-            The normalized object height in Y for the batch ray trace. Must be in the range [-1, 1]. If None, will use
-            the value of the `hy` property.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength(s) to use for the batch ray trace.
 
-        px : RealMaybeArrayTy | None
-            The normalized pupil coordinate in X for the batch ray trace. Must be in the range [-1, 1]. If None, will
-            use the value of the `px` property.
+            This can be given as:
 
-        py : RealMaybeArrayTy | None
-            The normalized pupil coordinate in Y for the batch ray trace. Must be in the range [-1, 1]. If None, will
-            use the value of the `py` property.
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, such that the current value of this setting is used.
+
+        end_surf : :class:`.Surface` | str | int
+            The last surface of the lens group to be included in the batch ray trace.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
+
+            Default: None, such that the current value of this setting is used.
+
+        field : :class:`.Field` | str | int
+            The field(s) to use for the batch ray trace.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Default: None, such that the current value of this setting is used.
+
+        hx : float | int | numpy.ndarray
+            The normalized object height in X for the batch ray trace. Must be in the range [-1, 1].
+
+            Default: None, such that the current value of this setting is used.
+
+        hy : float | int | numpy.ndarray
+            The normalized object height in Y for the batch ray trace. Must be in the range [-1, 1].
+
+            Default: None, such that the current value of this setting is used.
+
+        px : float | int | numpy.ndarray
+            The normalized pupil coordinate in X for the batch ray trace. Must be in the range [-1, 1].
+
+            Default: None, such that the current value of this setting is used.
+
+        py : float | int | numpy.ndarray
+            The normalized pupil coordinate in Y for the batch ray trace. Must be in the range [-1, 1].
+
+            Default: None, such that the current value of this setting is used.
 
         jx : complex | float | None
-            The X component of the Jones vector for the rays to be traced. If None, will use the value of the `jx`
-            property.
+            The X component of the Jones vector for the rays to be traced.
+
+            Default: None, such that the current value of this setting is used.
 
         jy : complex | float | None
-            The Y component of the Jones vector for the rays to be traced. If None, will use the value of the `jy`
-            property.
+            The Y component of the Jones vector for the rays to be traced.
 
-        ex : ComplexMaybeArrayTy | None
-            The X component of the electric field for the rays to be traced. If None, will use the value of
-            the `ex` property.
+            Default: None, such that the current value of this setting is used.
 
-        ey : ComplexMaybeArrayTy | None
-            The Y component of the electric field for the rays to be traced. If None, will use the value of
-            the `ey` property.
+        ex : complex | float | numpy.ndarray
+            The X component of the electric field for the rays to be traced.
 
-        ez : ComplexMaybeArrayTy | None
-            The Z component of the electric field for the rays to be traced. If None, will use the value of
-            the `ez` property.
+            Default: None, such that the current value of this setting is used.
+
+        ey : complex | float | numpy.ndarray
+            The Y component of the electric field for the rays to be traced.
+
+            Default: None, such that the current value of this setting is used.
+
+        ez : complex | float | numpy.ndarray
+            The Z component of the electric field for the rays to be traced.
+
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -560,7 +633,7 @@ class BatchRayTracePupilPolarized(BatchRayTracePupilBase):
 
         _ray_trace_type = _get_setting("ray_trace_type").capitalize()
         TraceType = get_zosapi_symbol(f"Tools.RayTrace.RaysType.{_ray_trace_type}")
-        to_surf: Surface | int | str = _get_setting("end_surf")
+        to_surf: Surface | str | int = _get_setting("end_surf")
         if isinstance(to_surf, (str, int)):
             to_surf = opsys[to_surf]
 
@@ -639,7 +712,7 @@ class BatchRayTraceDirectBase(BatchRayTraceBase):
 
     @property
     def start_surf(self) -> Surface:
-        """The starting surface from which rays will be traced."""
+        """The starting surface from which rays are traced."""
         return self.__start_surf
 
     @property
@@ -734,9 +807,9 @@ class BatchRayTraceDirectUnpolarized(BatchRayTraceDirectBase):
         *,
         show_progress: bool = False,
         ray_trace_type: Literal["real", "paraxial"] | None = None,
-        wave: Wavelength | int | str | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
+        wave: Wavelength | str | int | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
         x: RealFlexTy | None = None,
         y: RealFlexTy | None = None,
         z: RealFlexTy | None = None,
@@ -749,48 +822,93 @@ class BatchRayTraceDirectUnpolarized(BatchRayTraceDirectBase):
 
         Parameters
         ----------
-        name : str | None
-            An optional name for the results of this ray trace run.
+        name : str
+            Name to assign to the resulting output object.
 
-        ray_trace_type : Literal["real", "paraxial"] | None
-            The type of rays to trace for the batch ray trace. If None, will use the value of the `ray_trace_type`
-            property of the tool instance.
+            Default: None
 
-        wave : Wavelength | int | str | None
-            The wavelength for the batch ray trace. Can be given as a Wavelength object or as an integer or string
-            corresponding to a wavelength defined in the system. If None, will use the value of the `wave` property.
+        show_progress : bool
+            Whether to display a progress bar of the ray trace progress.
 
-        start_surf : Surface | int | str | None
-            The starting surface for the batch ray trace. Can be given as a Surface object or as an integer or string
-            corresponding to a surface defined in the system. If None, will use the value of the `start_surf` property.
+            Default: False
 
-        end_surf : Surface | int | str | None
-            The ending surface for the batch ray trace. Can be given as a Surface object or as an integer or string
-            corresponding to a surface defined in the system. If None, will use the value of the `end_surf` property.
+        ray_trace_type : {"real", "paraxial"} | None
+            The type of rays to trace for the batch ray trace.
 
-        x : RealFlexTy | None
-            The X coordinate(s) of the ray intersection on the starting surface for the batch ray trace. Can be given
-            as a single value or as an array of values. If None, will use the value of the `x` property.
+            Default: None, such that the current value of this setting is used.
 
-        y : RealFlexTy | None
-            The Y coordinate(s) of the ray intersection on the starting surface for the batch ray trace. Can be given
-            as a single value or as an array of values. If None, will use the value of the `y` property.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength(s) to use for the batch ray trace.
 
-        z : RealFlexTy | None
-            The Z coordinate(s) of the ray intersection on the starting surface for the batch ray trace. Can be given
-            as a single value or as an array of values. If None, will use the value of the `z` property.
+            This can be given as:
 
-        l : RealMaybeArrayTy | None
-            The direction cosine(s) in X of the ray for the batch ray trace. Can be given as a single value or as an
-            array of values. If None, will use the value of the `l` property.
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
-        m : RealMaybeArrayTy | None
-            The direction cosine(s) in Y of the ray for the batch ray trace. Can be given as a single value or as an
-            array of values. If None, will use the value of the `m` property.
+            Default: None, such that the current value of this setting is used.
 
-        n : RealMaybeArrayTy | None
-            The direction cosine(s) in Z of the ray for the batch ray trace. Can be given as a single value or as an
-            array of values. If None, will use the value of the `n` property.
+        start_surf : :class:`.Surface` | str | int
+            The first surface of the lens group to be included in the batch ray trace.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[0]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
+
+            Default: None, such that the current value of this setting is used.
+
+        end_surf : :class:`.Surface` | str | int
+            The last surface of the lens group to be included in the batch ray trace.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
+
+            Default: None, such that the current value of this setting is used.
+
+        x : :class:`pint.Quantity` | float | int | numpy.ndarray
+            The X coordinate(s) of the ray intersection on the starting surface for the batch ray trace.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the system associated with this tool instance.
+
+            Default: None, such that the current value of this setting is used.
+
+        y : :class:`pint.Quantity` | float | int | numpy.ndarray
+            The Y coordinate(s) of the ray intersection on the starting surface for the batch ray trace.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the system associated with this tool instance.
+
+            Default: None, such that the current value of this setting is used.
+
+        z : :class:`pint.Quantity` | float | int | numpy.ndarray
+            The Z coordinate(s) of the ray intersection on the starting surface for the batch ray trace.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the system associated with this tool instance.
+
+            Default: None, such that the current value of this setting is used.
+
+        l : float | int | numpy.ndarray
+            The direction cosine(s) in X of the ray for the batch ray trace.
+
+            Default: None, such that the current value of this setting is used.
+
+        m : float | int | numpy.ndarray
+            The direction cosine(s) in Y of the ray for the batch ray trace.
+
+            Default: None, such that the current value of this setting is used.
+
+        n : float | int | numpy.ndarray
+            The direction cosine(s) in Z of the ray for the batch ray trace.
+
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -913,9 +1031,9 @@ class BatchRayTraceDirectPolarized(BatchRayTraceDirectBase):
         *,
         show_progress: bool = False,
         ray_trace_type: Literal["real", "paraxial"] | None = None,
-        wave: Wavelength | int | str | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
+        wave: Wavelength | str | int | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
         x: RealFlexTy | None = None,
         y: RealFlexTy | None = None,
         z: RealFlexTy | None = None,
@@ -930,56 +1048,103 @@ class BatchRayTraceDirectPolarized(BatchRayTraceDirectBase):
 
         Parameters
         ----------
-        name : str | None
-            An optional name for the results of this ray trace run.
+        name : str
+            Name to assign to the resulting output object.
 
-        ray_trace_type : Literal["real", "paraxial"] | None
-            The type of rays to trace for the batch ray trace. If None, will use the value of the `ray_trace_type`
-            property of the tool instance.
+            Default: None
 
-        wave : Wavelength | int | str | None
-            The wavelength for the batch ray trace. Can be given as a Wavelength object or as an integer or string
-            corresponding to a wavelength defined in the system. If None, will use the value of the `wave` property.
+        show_progress : bool
+            Whether to display a progress bar of the ray trace progress.
 
-        start_surf : Surface | int | str | None
-            The starting surface for the batch ray trace. Can be given as a Surface object or as an integer or string
-            corresponding to a surface defined in the system. If None, will use the value of the `start_surf` property.
+            Default: False
 
-        end_surf : Surface | int | str | None
-            The ending surface for the batch ray trace. Can be given as a Surface object or as an integer or string
-            corresponding to a surface defined in the system. If None, will use the value of the `end_surf` property.
+        ray_trace_type : {"real", "paraxial"} | None
+            The type of rays to trace for the batch ray trace.
 
-        x : RealFlexTy | None
-            The X coordinate(s) of the ray intersection on the starting surface for the batch ray trace. Can be given
-            as a single value or as an array of values. If None, will use the value of the `x` property.
+            Default: None, such that the current value of this setting is used.
 
-        y : RealFlexTy | None
-            The Y coordinate(s) of the ray intersection on the starting surface for the batch ray trace. Can be given
-            as a single value or as an array of values. If None, will use the value of the `y` property.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength(s) to use for the batch ray trace.
 
-        z : RealFlexTy | None
-            The Z coordinate(s) of the ray intersection on the starting surface for the batch ray trace. Can be given
-            as a single value or as an array of values. If None, will use the value of the `z` property.
+            This can be given as:
 
-        l : RealMaybeArrayTy | None
-            The direction cosine(s) in X of the ray for the batch ray trace. Can be given as a single value or as an
-            array of values. If None, will use the value of the `l` property.
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
-        m : RealMaybeArrayTy | None
-            The direction cosine(s) in Y of the ray for the batch ray trace. Can be given as a single value or as an
-            array of values. If None, will use the value of the `m` property.
+            Default: None, such that the current value of this setting is used.
 
-        n : RealMaybeArrayTy | None
-            The direction cosine(s) in Z of the ray for the batch ray trace. Can be given as a single value or as an
-            array of values. If None, will use the value of the `n` property.
+        start_surf : :class:`.Surface` | str | int
+            The first surface of the lens group to be included in the batch ray trace.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[0]``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
+
+            Default: None, such that the current value of this setting is used.
+
+        end_surf : :class:`.Surface` | str | int
+            The last surface of the lens group to be included in the batch ray trace.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+                - a string representing the surface name (for example, "back")
+                - an integer surface number (0-based indexing)
+
+            Default: None, such that the current value of this setting is used.
+
+        x : :class:`pint.Quantity` | float | int | numpy.ndarray
+            The X coordinate(s) of the ray intersection on the starting surface for the batch ray trace.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the system associated with this tool instance.
+
+            Default: None, such that the current value of this setting is used.
+
+        y : :class:`pint.Quantity` | float | int | numpy.ndarray
+            The Y coordinate(s) of the ray intersection on the starting surface for the batch ray trace.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the system associated with this tool instance.
+
+            Default: None, such that the current value of this setting is used.
+
+        z : :class:`pint.Quantity` | float | int | numpy.ndarray
+            The Z coordinate(s) of the ray intersection on the starting surface for the batch ray trace.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the system associated with this tool instance.
+
+            Default: None, such that the current value of this setting is used.
+
+        l : float | int | numpy.ndarray
+            The direction cosine(s) in X of the ray for the batch ray trace.
+
+            Default: None, such that the current value of this setting is used.
+
+        m : float | int | numpy.ndarray
+            The direction cosine(s) in Y of the ray for the batch ray trace.
+
+            Default: None, such that the current value of this setting is used.
+
+        n : float | int | numpy.ndarray
+            The direction cosine(s) in Z of the ray for the batch ray trace.
+
+            Default: None, such that the current value of this setting is used.
 
         jx : complex | float | None
-            The X component of the Jones vector for the rays to be traced. If None, will use the value of the `jx`
-            property.
+            The X component of the Jones vector for the rays to be traced.
+
+            Default: None, such that the current value of this setting is used.
 
         jy : complex | float | None
-            The Y component of the Jones vector for the rays to be traced. If None, will use the value of the `jy`
-            property.
+            The Y component of the Jones vector for the rays to be traced.
+
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------

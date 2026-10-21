@@ -57,6 +57,7 @@ class BaseSingleRayTraceRaySegment(BaseFrozenData):
     """Base class for ray segment data in a single ray trace."""
 
     surf: np.int32
+    """The surface number of the ray segment."""
 
 
 @dataclass(frozen=True, eq=False)
@@ -64,16 +65,27 @@ class SingleRayTraceCosinesRealRaySegment(BaseSingleRayTraceRaySegment):
     """Data for a single ray segment in a real ray trace."""
 
     x: DoubleQuantityTy
+    """The x-coordinate of the ray segment."""
     y: DoubleQuantityTy
+    """The y-coordinate of the ray segment."""
     z: DoubleQuantityTy
+    """The z-coordinate of the ray segment."""
     l: np.float64
+    """The direction cosine along the x-axis."""
     m: np.float64
+    """The direction cosine along the y-axis."""
     n: np.float64
+    """The direction cosine along the z-axis."""
     xnorm: np.float64
+    """The x-normal component of the surface normal."""
     ynorm: np.float64
+    """The y-normal component of the surface normal."""
     znorm: np.float64
+    """The z-normal component of the surface normal."""
     angle: DoubleQuantityTy
+    """The angle of incidence of the ray segment."""
     path_length: DoubleQuantityTy
+    """The path length of the ray segment."""
 
 
 @dataclass(frozen=True, eq=False)
@@ -81,11 +93,17 @@ class SingleRayTraceCosinesParaxialRaySegment(BaseSingleRayTraceRaySegment):
     """Data for a single ray segment in a paraxial ray trace."""
 
     x: DoubleQuantityTy
+    """The x-coordinate of the ray segment."""
     y: DoubleQuantityTy
+    """The y-coordinate of the ray segment."""
     z: DoubleQuantityTy
+    """The z-coordinate of the ray segment."""
     l: np.float64
+    """The direction cosine along the x-axis."""
     m: np.float64
+    """The direction cosine along the y-axis."""
     n: np.float64
+    """The direction cosine along the z-axis."""
 
 
 @dataclass(frozen=True, eq=False)
@@ -93,10 +111,15 @@ class SingleRayTraceTangentsRaySegment(BaseSingleRayTraceRaySegment):
     """Data for a single ray segment in a tangent angle ray trace."""
 
     x: DoubleQuantityTy
+    """The x-coordinate of the ray segment."""
     y: DoubleQuantityTy
+    """The y-coordinate of the ray segment."""
     z: DoubleQuantityTy
+    """The z-coordinate of the ray segment."""
     tan_x: np.float64
+    """The tangent of the angle along the x-axis."""
     tan_y: np.float64
+    """The tangent of the angle along the y-axis."""
 
 
 @dataclass(frozen=True, eq=False)
@@ -104,9 +127,13 @@ class SingleRayTraceYmUmYcUcRaySegment(BaseSingleRayTraceRaySegment):
     """Data for a single ray segment in a YmUmYcUc ray trace."""
 
     Ym: DoubleQuantityTy
+    """The Y-marginal coordinate of the ray segment."""
     Um: np.float64
+    """The U-marginal coordinate of the ray segment."""
     Yc: DoubleQuantityTy
+    """The Y-chief coordinate of the ray segment."""
     Uc: np.float64
+    """The U-chief coordinate of the ray segment."""
 
 
 T_Segment = TypeVar("T_Segment", bound=BaseSingleRayTraceRaySegment)
@@ -146,7 +173,20 @@ class StructuredSingleRayTraceRayData(Generic[T_Segment], np.ndarray):  # pyrigh
     # fmt: on
 
     def __getitem__(self, key):  # type: ignore
-        """Override to provide more specific return types based on the key."""
+        """Get an item from the structured ray data.
+
+        Parameters
+        ----------
+        key : int | slice | array-like | {"surf", "x", "y", "z", "angle", "path_length", "Ym", "Yc",
+            "l", "m", "n", "xnorm", "ynorm", "znorm", "tan_x", "tan_y", "Um", "Uc"}
+            The index, slice, or field name to retrieve from the structured ray data.
+
+        Returns
+        -------
+        :class:`.BaseSingleRayTraceRaySegment` | :class:`.StructuredSingleRayTraceRayData`
+            | pint.Quantity | :class:`numpy.ndarray`
+            The ray segment or array corresponding to the specified key.
+        """
         x = super().__getitem__(key)
 
         if isinstance(key, int):
@@ -275,8 +315,8 @@ class StructuredSingleRayTraceRayData(Generic[T_Segment], np.ndarray):  # pyrigh
 
         Returns
         -------
-        out : :class:`PlainUnit` | None
-            The units of the specified field, or `None` if the field is not a physical quantity.
+        out : :class:`pint.Unit` | None
+            The units of the specified field, or ``None`` if the field is not a physical quantity.
         """
         return self._units_map.get(key)
 
@@ -293,14 +333,25 @@ class SingleRayTraceExecMetadata(BaseExecMetadata):
     """Execution metadata for a single ray trace analysis execution."""
 
     field: FieldData | None
+    """The field used for the analysis.
+
+    This is ``None`` if an arbitrary field point was selected via hx, hy when running the analysis."""
     wavelength: WavelengthData
+    """The wavelength used for the analysis."""
     in_global_coords: bool
+    """Whether ray data are expressed in global coordinates."""
     ray_trace_type: Literal["DirectionCosines", "TangentAngle", "YmUmYcUc"]
+    """The type of ray trace performed."""
     hx: float | None
+    """The horizontal field coordinate used for the analysis, if applicable."""
     hy: float | None
+    """The vertical field coordinate used for the analysis, if applicable."""
     px: float | None
+    """The horizontal pupil coordinate used for the analysis, if applicable."""
     py: float | None
+    """The vertical pupil coordinate used for the analysis, if applicable."""
     lens_units: PlainUnit
+    """The lens units of the underlying system that the analysis was executed on."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -578,9 +629,8 @@ class SingleRayTraceOutput(AnalysisOutput[SingleRayTraceExecMetadata]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -596,28 +646,28 @@ class SingleRayTraceOutput(AnalysisOutput[SingleRayTraceExecMetadata]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
+            Name of a colormap, or a colormap object itself. This is sampled from
             to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         plot_type : "ray" | tuple[str, str]
             The type of plot to generate. If "ray", a 3D plot of both the real (solid) and paraxial (dashed)
-            ray paths will be generated. Otherwise, if a tuple of field names, a 2D plot of the specified fields
-            against each other will be generated (first element of the tuple is x-axis, second element is y-axis).
+            ray paths is generated. Otherwise, if a tuple of field names, a 2D plot of the specified fields
+            against each other is generated (first element of the tuple is x-axis, second element is y-axis).
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes3D` | :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.Axes3D` | :class:`matplotlib.axes.Axes`
             The corresponding axes object.
         """
         from matplotlib.axes import Axes

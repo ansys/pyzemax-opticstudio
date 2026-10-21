@@ -16,7 +16,7 @@
 
 """System explorer NSC named filters wrapper."""
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Generator
 import weakref
 
 from ..utilities.misc import PrintableBase
@@ -34,7 +34,7 @@ class SystemNamedFilters(PrintableBase):
     """
 
     def __init__(self, TheNamedFilters, owner: "NscSystemData"):
-        """Construct from the underlying `ISDNamedFilters`."""
+        """Initialize from the underlying ``ISDNamedFilters``."""
         self.__TheNamedFilters = TheNamedFilters
         self.__owner = weakref.ref(owner)
 
@@ -48,7 +48,23 @@ class SystemNamedFilters(PrintableBase):
         return s.strip()
 
     def __getitem__(self, key: str) -> str:
-        """Get a named filter definition by name."""
+        """Get a named filter definition by name.
+
+        Parameters
+        ----------
+        key : str
+            Name of the named filter.
+
+        Returns
+        -------
+        definition : str
+            The definition of the named filter.
+
+        Raises
+        ------
+        KeyError
+            If the named filter with the specified name is not found.
+        """
         full_block = self.text
         for line in full_block.splitlines():
             if line.startswith(key + ";"):
@@ -56,7 +72,16 @@ class SystemNamedFilters(PrintableBase):
         raise KeyError(f'Named filter "{key}" not found.')
 
     def __setitem__(self, key: str, value: str):
-        """Set a named filter definition by name."""
+        """Set a named filter definition by name.
+
+        Parameters
+        ----------
+        key : str
+            Name of the named filter.
+
+        value : str
+            The definition of the named filter.
+        """
         value = str(value).strip()
         full_block = self.text
         lines = full_block.splitlines()
@@ -127,7 +152,7 @@ class SystemNamedFilters(PrintableBase):
         """
         return self.__TheNamedFilters
 
-    def _ipython_key_completions_(self):
+    def _ipython_key_completions_(self) -> tuple[str, ...]:
         """Get the list of named filter names for IPython tab completion."""
         return tuple(self.keys())
 
@@ -136,14 +161,46 @@ class SystemNamedFilters(PrintableBase):
         self.TheNamedFilters.NamedFilters = ""
 
     def get(self, key: str, default=None) -> str | None:
-        """Get a named filter definition by name, or a default value if not found."""
+        """Get a named filter definition by name, or a default value if not found.
+
+        Parameters
+        ----------
+        key : str
+            Name of the named filter.
+
+        default : str | None
+            The value to return if the named filter is not found.
+
+            Default: None
+
+        Returns
+        -------
+        definition : str | None
+            The definition of the named filter, or the default value if not found.
+        """
         try:
             return self[key]
         except KeyError:
             return default
 
-    def pop(self, key: str, default=None) -> str:
-        """Get and remove a named filter definition by name, or a default value if not found."""
+    def pop(self, key: str, default=None) -> str | None:
+        """Get and remove a named filter definition by name, or a default value if not found.
+
+        Parameters
+        ----------
+        key : str
+            Name of the named filter.
+
+        default : str | None
+            The value to return if the named filter is not found.
+
+            Default: None
+
+        Returns
+        -------
+        definition : str | None
+            The definition of the named filter, or the default value if not found.
+        """
         try:
             value = self[key]
             del self[key]
@@ -153,24 +210,45 @@ class SystemNamedFilters(PrintableBase):
                 return default
             raise
 
-    def keys(self):
-        """Get an iterator over the named filter names."""
+    def keys(self) -> Generator[str, None, None]:
+        """Get an iterator over the named filter names.
+
+        Yields
+        ------
+        name : str
+            The name of the named filter.
+        """
         full_block = self.text
         for line in full_block.splitlines():
             if ";" in line:
                 name, _ = line.split(";", 1)
                 yield name.strip()
 
-    def items(self):
-        """Get an iterator over the named filter (name, definition) pairs."""
+    def items(self) -> Generator[tuple[str, str], None, None]:
+        """Get an iterator over the named filter (name, definition) pairs.
+
+        Yields
+        ------
+        name : str
+            The name of the named filter.
+
+        definition : str
+            The definition of the named filter.
+        """
         full_block = self.text
         for line in full_block.splitlines():
             if ";" in line:
                 name, definition = line.split(";", 1)
                 yield name.strip(), definition.strip()
 
-    def values(self):
-        """Get an iterator over the named filter definitions."""
+    def values(self) -> Generator[str, None, None]:
+        """Get an iterator over the named filter definitions.
+
+        Yields
+        ------
+        definition : str
+            The definition of the named filter.
+        """
         full_block = self.text
         for line in full_block.splitlines():
             if ";" in line:

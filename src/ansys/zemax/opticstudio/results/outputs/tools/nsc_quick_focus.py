@@ -31,18 +31,31 @@ class NscQuickFocusExecMetadata(BaseExecMetadata):
     """NSC quick focus execution metadata."""
 
     detector: int
+    """Detector object number used in the NSC quick focus execution."""
     sequence: str
+    """Sequence used in the NSC quick focus execution."""
     snap_to_sequence: str
+    """The snap-to sequence used in the NSC quick focus execution."""
     enable_first_ray_snapping: bool
+    """Whether first ray snapping is enabled in the NSC quick focus execution."""
     criterion: str
+    """Criterion used in the NSC quick focus execution."""
     wavelength: int | str
+    """Wavelength used in the NSC quick focus execution."""
     sampling: str
+    """Number of rays per source used in the NSC quick focus execution."""
     initial_detector_position: DoubleArrayQuantityTy
+    """Initial position of the detector before the NSC quick focus execution."""
     initial_detector_tilt: DoubleArrayQuantityTy
+    """Initial tilt of the detector before the NSC quick focus execution."""
     final_detector_position: DoubleArrayQuantityTy
+    """Final position of the detector after the NSC quick focus execution."""
     final_detector_tilt: DoubleArrayQuantityTy
+    """Final tilt of the detector after the NSC quick focus execution."""
     initial_detector_rotation: DoubleArrayTy
+    """Initial rotation matrix of the detector before the NSC quick focus execution."""
     final_detector_rotation: DoubleArrayTy
+    """Final rotation matrix of the detector after the NSC quick focus execution."""
 
     _exclude_from_auto_str = ("initial_detector_rotation", "final_detector_rotation")
 
@@ -51,7 +64,7 @@ class NscQuickFocusOutput(ToolOutput[NscQuickFocusExecMetadata]):
     """Results from the execution of :meth:`.NscQuickFocus.run`."""
 
     def __init__(self, metadata: NscQuickFocusExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(ToolType.NSCQuickFocus, metadata, *args, **kwargs)
 
     @property

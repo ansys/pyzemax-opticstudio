@@ -43,7 +43,9 @@ class ImageSimulationExecMetadata(BaseExecMetadata):
     """Image Simulation analysis execution metadata."""
 
     image_file: Path | None
+    """The image file produced by the analysis."""
     image_shape: tuple[int, ...]
+    """The shape of the image as a tuple of integers."""
 
     _value_formatter = {
         **BaseExecMetadata._value_formatter,
@@ -60,7 +62,7 @@ class ImageSimulationOutput(AnalysisOutput[ImageSimulationExecMetadata]):
     def __init__(
         self, TheResults, metadata: ImageSimulationExecMetadata, cache_image_data: bool | Path, *args, **kwargs
     ):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, AnalysisType.ImageSimulation, metadata, *args, **kwargs)
         self._image_data: Optional[UInt8ArrayTy] = None
         if cache_image_data:
@@ -86,14 +88,20 @@ class ImageSimulationOutput(AnalysisOutput[ImageSimulationExecMetadata]):
 
     @property
     def image_data(self) -> UInt8ArrayTy:
-        """The image data as a NumPy array of dtype uint8."""
+        """The image data as a :class:`~numpy.ndarray` array of dtype uint8."""
         if self._image_data is None:
             assert self.metadata.image_file is not None, "Cannot read image data when image_file is None."
             return self._read_image_data_from_file(self.metadata.image_file)
         return self._image_data.copy()
 
     def read_image_data(self) -> UInt8ArrayTy:
-        """Read the stored image data into a NumPy array."""
+        """Read the stored image data into a :class:`~numpy.ndarray` array.
+
+        Returns
+        -------
+        :class:`~numpy.ndarray`
+            The image data as a NumPy array of dtype uint8.
+        """
         if self._image_data is not None:
             return self._image_data.copy()
 
@@ -101,7 +109,13 @@ class ImageSimulationOutput(AnalysisOutput[ImageSimulationExecMetadata]):
         return self._read_image_data_from_file(self.metadata.image_file)
 
     def delete_image_file(self) -> bool:
-        """Delete the output image file."""
+        """Delete the output image file.
+
+        Returns
+        -------
+        bool
+            True if the image file existed and was successfully deleted, False otherwise.
+        """
         if self.image_file is None:
             logger.warning("Image file was temporary and has already been deleted.")
             return False
@@ -135,7 +149,45 @@ class ImageSimulationOutput(AnalysisOutput[ImageSimulationExecMetadata]):
         invert: bool = False,
         **_,
     ) -> tuple["Figure", "Axes"]:
-        """Plot the Image Simulation output image."""
+        """Plot the Image Simulation output image.
+
+        Parameters
+        ----------
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
+
+            Default: True
+
+        invert : bool
+            Whether to invert the image colors.
+
+            Default: False
+
+        Returns
+        -------
+        fig : :class:`matplotlib.figure.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.axes.Axes`
+            The corresponding axes object.
+        """
         from matplotlib.axes import Axes
 
         if fig is not None:

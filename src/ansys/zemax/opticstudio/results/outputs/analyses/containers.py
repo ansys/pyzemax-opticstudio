@@ -41,7 +41,7 @@ class DataSeries:
     """
 
     def __init__(self, TheSeries, description: str):
-        """Construct the series."""
+        """Initialize the series."""
         self.__TheSeries = TheSeries
         self.__xdata: DoubleArrayTy = np.array(self.TheSeries.XData.Data)
         self.__ydata: DoubleArrayTy = np.array(self.TheSeries.YData.Data)
@@ -154,9 +154,8 @@ class DataSeries:
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -172,8 +171,8 @@ class DataSeries:
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
@@ -190,16 +189,16 @@ class DataSeries:
             Default: None, such that the original labels are not modified.
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
@@ -248,7 +247,7 @@ class DataGrid:
     """Data container for grid results."""
 
     def __init__(self, TheGrid, description: str):
-        """Construct the grid."""
+        """Initialize the grid."""
         self.__TheGrid = TheGrid
         self.__values = np.array(self.TheGrid.Values)
 
@@ -394,9 +393,8 @@ class DataGrid:
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -412,8 +410,8 @@ class DataGrid:
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
@@ -434,10 +432,10 @@ class DataGrid:
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
 
         """

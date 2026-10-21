@@ -19,7 +19,7 @@
 from contextlib import contextmanager
 import logging
 import math
-from typing import Iterable, Literal
+from typing import Generator, Iterable, Literal
 
 import numpy as np
 
@@ -222,7 +222,7 @@ class NscQuickFocusTool(Tool):
     _only_enabled_for = "nsc"
 
     def __init__(self, opsys=None):
-        """Construct the tool."""
+        """Initialize the tool."""
         super().__init__(ToolType.NSCQuickFocus, opsys)
 
     @property
@@ -231,7 +231,7 @@ class NscQuickFocusTool(Tool):
         return self.settings_view.detector
 
     @detector.setter
-    def detector(self, value: NscObject | int | str):
+    def detector(self, value: NscObject | str | int):
         self.settings_view.detector = value
 
     @property
@@ -294,7 +294,7 @@ class NscQuickFocusTool(Tool):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        detector: NscObject | int | str | None = None,
+        detector: NscObject | str | int | None = None,
         sequence: _TY_SEQUENCE_TYPE | None = None,
         snap_to_sequence: _TY_SNAP_TO_SEQUENCE_TYPE | None = None,
         enable_first_ray_snapping: bool | None = None,
@@ -307,29 +307,44 @@ class NscQuickFocusTool(Tool):
 
         Parameters
         ----------
-        detector : :class:`NscObject` | int | str | None
-            The detector to optimize. This can be given as an :class:`NscObject` instance, the detector number as an
-            integer (corresponding to the object number in the NCE), or the detector name as a str.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        detector : :class:`.NscObject` | str | int
+            Detector to use in the calculation.
+
+            This can be given as:
+
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
 
             Default: None, which uses the currently selected detector.
 
-        sequence : str | None
+        sequence : :class:`.NscSequence` | :class:`.NscSequenceGroup` | str | int
             The sequence, or sequence group, to use for the quick focus.
 
             Default: None, which uses the currently selected sequence / sequence group.
 
-        snap_to_sequence : bool | None
+        snap_to_sequence : :class:`.NscSequence` | str | int
             Which sequence within the selected group (if a group is selected) to snap the detector rotation to. If a
-            single sequence is selected, then this will automatically snap to that sequence.
+            single sequence is selected, then this automatically snaps to that sequence.
 
             Default: None, which uses the currently selected snap to sequence within the group.
 
-        enable_first_ray_snapping : bool | None
+        enable_first_ray_snapping : bool
             Whether to enable first ray snapping during the quick focus.
 
             Default: None, which uses the currently selected setting for first ray snapping.
 
-        criterion : {"spot", "xspot", "yspot"} | None
+        criterion : {"spot", "xspot", "yspot"}
             The optimization criterion.
 
             Options are:
@@ -340,12 +355,19 @@ class NscQuickFocusTool(Tool):
 
             Default: None, which uses the currently selected criterion.
 
-        wavelength : :class:`Wavelength` | str | int | None
+        wavelength : :class:`Wavelength` | str | int | {"all"}
             The wavelength to use for the quick focus. Use "all" to indicate all wavelengths.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: None, which uses the currently selected wavelength.
 
-        sampling : int | str | None
+        sampling : int | str
             The sampling to use for the quick focus.
 
             Can be any of: 257, 513, 1025, 2049, 4097, 8193, 16385, 32769, 65537, 131073.
@@ -409,7 +431,7 @@ class NscQuickFocusTool(Tool):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        detector: NscObject | int | str | None = None,
+        detector: NscObject | str | int | None = None,
         sequence: _TY_SEQUENCE_TYPE | None = None,
         snap_to_sequence: _TY_SNAP_TO_SEQUENCE_TYPE | None = None,
         enable_first_ray_snapping: bool | None = None,
@@ -422,29 +444,37 @@ class NscQuickFocusTool(Tool):
 
         Parameters
         ----------
-        detector : :class:`NscObject` | int | str | None
-            The detector to optimize. This can be given as an :class:`NscObject` instance, the detector number as an
-            integer (corresponding to the object number in the NCE), or the detector name as a str.
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
 
-            Default: None, meaning this setting will not be updated.
+        detector : :class:`.NscObject` | str | int
+            Detector to use in the calculation.
 
-        sequence : str | None
+            This can be given as:
+
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
+
+            Default: None, meaning this setting is not updated.
+
+        sequence : :class:`.NscSequence` | :class:`.NscSequenceGroup` | str | int
             The sequence, or sequence group, to use for the quick focus.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        snap_to_sequence : bool | None
+        snap_to_sequence : :class:`.NscSequence` | str | int
             Which sequence within the selected group (if a group is selected) to snap the detector rotation to. If a
-            single sequence is selected, then this will automatically snap to that sequence.
+            single sequence is selected, then this automatically snaps to that sequence.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        enable_first_ray_snapping : bool | None
+        enable_first_ray_snapping : bool
             Whether to enable first ray snapping during the quick focus.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        criterion : {"spot", "xspot", "yspot"} | None
+        criterion : {"spot", "xspot", "yspot"}
             The optimization criterion.
 
             Options are:
@@ -453,19 +483,26 @@ class NscQuickFocusTool(Tool):
             - "xspot": Spot size X only
             - "yspot": Spot size Y only
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        wavelength : :class:`Wavelength` | str | int | None
+        wavelength : :class:`Wavelength` | str | int | {"all"}
             The wavelength to use for the quick focus. Use "all" to indicate all wavelengths.
 
-            Default: None, meaning this setting will not be updated.
+            This can be given as:
 
-        sampling : int | str | None
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, meaning this setting is not updated.
+
+        sampling : int | str
             The sampling to use for the quick focus.
 
             Can be any of: 257, 513, 1025, 2049, 4097, 8193, 16385, 32769, 65537, 131073.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -489,7 +526,7 @@ class NscQuickFocusTool(Tool):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        detector: NscObject | int | str | None = None,
+        detector: NscObject | str | int | None = None,
         sequence: _TY_SEQUENCE_TYPE | None = None,
         snap_to_sequence: _TY_SNAP_TO_SEQUENCE_TYPE | None = None,
         enable_first_ray_snapping: bool | None = None,
@@ -497,34 +534,42 @@ class NscQuickFocusTool(Tool):
         wavelength: Wavelength | str | int | Literal["all"] | None = None,
         sampling: _TY_SAMPLING_TYPE | str | None = None,
         **_,
-    ):
+    ) -> Generator[SettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
         ----------
-        detector : :class:`NscObject` | int | str | None
-            The detector to optimize. This can be given as an :class:`NscObject` instance, the detector number as an
-            integer (corresponding to the object number in the NCE), or the detector name as a str.
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.temp_settings`.
 
-            Default: None, meaning this setting will not be updated.
+        detector : :class:`.NscObject` | str | int
+            Detector to use in the calculation.
 
-        sequence : str | None
+            This can be given as:
+
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
+
+            Default: None, meaning this setting is not updated.
+
+        sequence : :class:`.NscSequence` | :class:`.NscSequenceGroup` | str | int
             The sequence, or sequence group, to use for the quick focus.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        snap_to_sequence : bool | None
+        snap_to_sequence : :class:`.NscSequence` | str | int
             Which sequence within the selected group (if a group is selected) to snap the detector rotation to. If a
-            single sequence is selected, then this will automatically snap to that sequence.
+            single sequence is selected, then this automatically snaps to that sequence.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        enable_first_ray_snapping : bool | None
+        enable_first_ray_snapping : bool
             Whether to enable first ray snapping during the quick focus.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        criterion : {"spot", "xspot", "yspot"} | None
+        criterion : {"spot", "xspot", "yspot"}
             The optimization criterion.
 
             Options are:
@@ -533,19 +578,31 @@ class NscQuickFocusTool(Tool):
             - "xspot": Spot size X only
             - "yspot": Spot size Y only
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        wavelength : :class:`Wavelength` | str | int | None
+        wavelength : :class:`Wavelength` | str | int | {"all"}
             The wavelength to use for the quick focus. Use "all" to indicate all wavelengths.
 
-            Default: None, meaning this setting will not be updated.
+            This can be given as:
 
-        sampling : int | str | None
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, meaning this setting is not updated.
+
+        sampling : int | str
             The sampling to use for the quick focus.
 
             Can be any of: 257, 513, 1025, 2049, 4097, 8193, 16385, 32769, 65537, 131073.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
+
+        Yields
+        ------
+        :class:`.SettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,

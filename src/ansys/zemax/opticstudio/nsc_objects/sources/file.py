@@ -39,6 +39,7 @@ class _FileBackedSourceObjectData(SourceObjectData):
     """Base data associated with a file-backed non-sequential source object."""
 
     filepath: Path | None = None
+    """Path to the file backing the source object."""
 
     _value_formatter = {
         **SourceObjectData._value_formatter,
@@ -47,19 +48,108 @@ class _FileBackedSourceObjectData(SourceObjectData):
 
     def __init__(
         self,
+        *,
+        num_analysis_rays: int = 0,
+        num_layout_rays: int = 0,
+        power: ConvertableToRealScalarQuantityTy = 1.0,
+        wave_number: int = 0,
+        filepath: Path | str | None = None,
         x: ConvertableToRealScalarQuantityTy = 0.0,
         y: ConvertableToRealScalarQuantityTy = 0.0,
         z: ConvertableToRealScalarQuantityTy = 0.0,
         tx: ConvertableToRealScalarQuantityTy = 0.0,
         ty: ConvertableToRealScalarQuantityTy = 0.0,
         tz: ConvertableToRealScalarQuantityTy = 0.0,
-        num_analysis_rays: int = 0,
-        num_layout_rays: int = 0,
-        power: ConvertableToRealScalarQuantityTy = 1.0,
-        wave_number: int = 0,
-        filepath: Path | str | None = None,
     ):
-        """Construct the file-backed source object data."""
+        """Initialize the file-backed source object data.
+
+        Parameters
+        ----------
+        num_analysis_rays : int
+            Number of analysis rays for the source.
+
+            Default: 0.
+
+        num_layout_rays : int
+            Number of layout rays for the source.
+
+            Default: 0.
+
+        power : :class:`pint.Quantity` | float | int | str
+            Optical power of the source.
+
+            If a value is specified without units, it is assumed to be in watts.
+
+            Default: 1.0.
+
+        wave_number : int
+            Wavelength number of the source.
+
+            This corresponds to the number (1-based indexing) of the system wavelength. A value of 0
+            indicates randomized wavelength selection for each ray.
+
+            Default: 0.
+
+        filepath : pathlib.Path | str | None
+            Path to the source file.
+
+            If a value is specified as a string, it is converted to a :class:`pathlib.Path` object.
+
+            Default: None.
+
+                x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+        """
         super().__init__(
             x=x,
             y=y,
@@ -129,7 +219,9 @@ class SourceImportedObjectData(_FileBackedSourceObjectData):
     """Data associated with a non-sequential imported source object."""
 
     scale: float = 1.0
+    """Dimensionless scale factor for the full imported source geometry."""
     cos_factor: float = 1.0
+    """Cosine factor for the imported source distribution."""
 
     _obj_type = NscObjectType.SourceImported
 
@@ -142,12 +234,7 @@ class SourceImportedObjectData(_FileBackedSourceObjectData):
 
     def __init__(
         self,
-        x: ConvertableToRealScalarQuantityTy = 0.0,
-        y: ConvertableToRealScalarQuantityTy = 0.0,
-        z: ConvertableToRealScalarQuantityTy = 0.0,
-        tx: ConvertableToRealScalarQuantityTy = 0.0,
-        ty: ConvertableToRealScalarQuantityTy = 0.0,
-        tz: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         num_analysis_rays: int = 0,
         num_layout_rays: int = 0,
         power: ConvertableToRealScalarQuantityTy = 1.0,
@@ -155,8 +242,104 @@ class SourceImportedObjectData(_FileBackedSourceObjectData):
         filepath: Path | str | None = None,
         scale: float = 1.0,
         cos_factor: float = 1.0,
+        x: ConvertableToRealScalarQuantityTy = 0.0,
+        y: ConvertableToRealScalarQuantityTy = 0.0,
+        z: ConvertableToRealScalarQuantityTy = 0.0,
+        tx: ConvertableToRealScalarQuantityTy = 0.0,
+        ty: ConvertableToRealScalarQuantityTy = 0.0,
+        tz: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the imported source object data."""
+        """Initialize the imported source object data.
+
+        Parameters
+        ----------
+        num_analysis_rays : int
+            Number of analysis rays for the source.
+
+            Default: 0.
+
+        num_layout_rays : int
+            Number of layout rays for the source.
+
+            Default: 0.
+
+        power : :class:`pint.Quantity` | float | int | str
+            Optical power of the source.
+
+            If a value is specified without units, it is assumed to be in watts.
+
+            Default: 1.0.
+
+        wave_number : int
+            Wavelength number of the source.
+
+            This corresponds to the number (1-based indexing) of the system wavelength. A value of 0
+            indicates randomized wavelength selection for each ray.
+
+            Default: 0.
+
+        filepath : pathlib.Path | str | None
+            Path to the source file.
+
+            If a value is specified as a string, it is converted to a :class:`pathlib.Path` object.
+
+            Default: None.
+
+        scale : float
+            Scale factor for the source file.
+
+            Default: 1.0.
+
+        cos_factor : float
+            Cosine factor for the source file.
+
+            Default: 1.0.
+
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+        """
         super().__init__(
             x=x,
             y=y,
@@ -304,7 +487,7 @@ class _FileBackedSourceObject(SourceObject[T_FileBackedSourceObjectData]):
 
         Yields
         ------
-        filepath : Path
+        filepath : pathlib.Path
              The path to an available source file.
         """
         for d in self._get_file_directories():
@@ -356,15 +539,15 @@ class SourceFileObject(_FileBackedSourceObject[SourceFileObjectData]):
 
         Parameters
         ----------
-        num_rays : int | None, optional
+        num_rays : int | None
             The number of rays to read when determining the wavelength range.
 
             Default: None, which uses the current number of analysis rays specified for the object.
 
         Returns
         -------
-        tuple[RealQuantityTy, RealQuantityTy]
-            The minimum and maximum wavelengths of the source file.
+        tuple[pint.Quantity, pint.Quantity]
+            The minimum and maximum wavelengths of the source file, respectively.
         """
         with tighten_log_level("WARNING"):
             initial_num_rays = self.num_analysis_rays.value

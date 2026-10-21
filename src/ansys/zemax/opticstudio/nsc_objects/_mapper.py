@@ -52,7 +52,7 @@ logger = logging.getLogger(__name__)
 
 
 def get_nsc_object_class(obj_type: NscObjectType):
-    """Get the derived :class:`.NscObject` type corresponding to `obj_type`."""
+    """Get the derived :class:`.NscObject` type corresponding to ``obj_type``."""
     match obj_type:
         case NscObjectType.Annulus:
             return AnnulusObject

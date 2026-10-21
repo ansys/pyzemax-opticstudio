@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, Optional, Sequence, Union, cast, overload
 
 import numpy as np
+from pint.facets.plain import PlainUnit
 
 from ... import Quantity, Unit
 from ...enums import NscObjectType
@@ -87,11 +88,17 @@ class DetectorPolarObjectData(DetectorObjectData):
     """Data associated with a non-sequential detector polar object."""
 
     max_angle: RealQuantityTy = Quantity(180.0, "degrees")
+    """Maximum angle of the polar detector."""
     radial_size: RealQuantityTy = Quantity(10.0, "mm")
+    """Radial size of the polar detector."""
     num_angular_pixels: int = 180
+    """Number of angular pixels of the polar detector."""
     num_radial_pixels: int = 181
+    """Number of radial pixels of the polar detector."""
     mirroring: MirrMode = MirrMode.OFF
+    """Mirroring mode of the polar detector."""
     mirroring_conserve_energy: bool = True
+    """Whether to conserve energy when mirroring is applied."""
 
     _obj_type = NscObjectType.DetectorPolar
 
@@ -109,6 +116,13 @@ class DetectorPolarObjectData(DetectorObjectData):
 
     def __init__(
         self,
+        *,
+        max_angle: ConvertableToRealScalarQuantityTy = 180.0,
+        radial_size: ConvertableToRealScalarQuantityTy = 10.0,
+        num_angular_pixels: int = 180,
+        num_radial_pixels: int = 181,
+        mirroring: MirrMode | _TY_MIRRORING_MODE = MirrMode.OFF,
+        mirroring_conserve_energy: bool = True,
         x: ConvertableToRealScalarQuantityTy = 0.0,
         y: ConvertableToRealScalarQuantityTy = 0.0,
         z: ConvertableToRealScalarQuantityTy = 0.0,
@@ -116,14 +130,96 @@ class DetectorPolarObjectData(DetectorObjectData):
         ty: ConvertableToRealScalarQuantityTy = 0.0,
         tz: ConvertableToRealScalarQuantityTy = 0.0,
         material: str = "",
-        max_angle: ConvertableToRealScalarQuantityTy = 180.0,
-        radial_size: ConvertableToRealScalarQuantityTy = 10.0,
-        num_angular_pixels: int = 180,
-        num_radial_pixels: int = 181,
-        mirroring: MirrMode | _TY_MIRRORING_MODE = MirrMode.OFF,
-        mirroring_conserve_energy: bool = True,
     ):
-        """Construct the detector polar data."""
+        """Construct the detector polar data.
+
+        Parameters
+        ----------
+        max_angle : :class:`pint.Quantity` | float | int | str
+            Maximum polar angle.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 180.0.
+
+        radial_size : :class:`pint.Quantity` | float | int | str
+            Radial size of the detector.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
+        num_angular_pixels : int
+            Number of angular pixels of the polar detector.
+
+            Default: 180.
+
+        num_radial_pixels : int
+            Number of radial pixels of the polar detector.
+
+            Default: 181.
+
+        mirroring : str | :class:`.DetectorMirroringMode`
+            Mirroring mode of the detector.
+
+            Default: :attr:`.DetectorMirroringMode.OFF`.
+
+        mirroring_conserve_energy : bool
+            Whether to conserve energy when mirroring is applied.
+
+            Default: True.
+
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the object.
+
+            Default: "", meaning no material is applied.
+        """
         super().__init__(material=material, x=x, y=y, z=z, tx=tx, ty=ty, tz=tz)
 
         mirroring = MirrMode.from_string(mirroring) if isinstance(mirroring, str) else mirroring
@@ -276,7 +372,7 @@ class DetectorPolarObject(DetectorObject[DetectorPolarObjectData]):
         "CIE 1976 u'v'", "CIE 1931 tristimulus xyz"}
             The type of polar data to extract.
 
-        from_file : str or Path, optional
+        from_file : str | pathlib.Path | None
             A file containing detector data to temporarily load before extracting the polar data. This allows
             for the extraction of polar data from a file on disk without permanently altering the state of the
             detector object.
@@ -285,7 +381,7 @@ class DetectorPolarObject(DetectorObject[DetectorPolarObjectData]):
 
         Returns
         -------
-        out : :class:`numpy.ndarray` | :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : :class:`numpy.ndarray` | pint.Quantity
             A numpy array containing the requested polar data from the detector.
         """
 
@@ -327,7 +423,7 @@ class DetectorPolarObject(DetectorObject[DetectorPolarObjectData]):
             if not isinstance(ddt, tuple):
                 ddt = (ddt,)
 
-            data_arrays = []
+            data_arrays: list[DoubleArrayTy] = []
             for dt in ddt:
                 raw_data = self.owner.NCE.GetAllPolarDetectorDataSafe(self.number, dt)
                 if raw_data is None:
@@ -340,7 +436,7 @@ class DetectorPolarObject(DetectorObject[DetectorPolarObjectData]):
             data = np.stack(data_arrays) if len(data_arrays) > 1 else data_arrays[0]
             if units is None:
                 return data
-            return to_quantity(data, units)
+            return to_quantity(data, cast(PlainUnit, units))
 
         if from_file is not None:
             with self.temp_load_data(from_file):
@@ -364,37 +460,58 @@ class DetectorPolarObject(DetectorObject[DetectorPolarObjectData]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
-            A pre-existing figure to plot the results onto.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
+
+            Default: None, such that a new figure is created.
 
         header : str | bool
             A custom Figure super-title, or flag indicating whether to use default header.
 
+            Default: True, such that the default header is used.
+
         title : str | bool
             A custom Axes title string, or flag indicating whether to use default title.
 
-        data_type : str
-            The type of polar detector data to plot.
+            Default: True, such that the default title is used.
 
-        from_file : str | Path | None
-            Optional detector data file to temporarily load before plotting.
+        data_type : {"power", "power / solid angle", "lumens", "lumens / solid angle", "CIE 1931 xy",
+        "CIE 1976 u'v'", "CIE 1931 tristimulus xyz"}
+            The type of polar data to plot.
+
+            Default: "power"
+
+        from_file : str | pathlib.Path | None
+            A file containing detector data to temporarily load before extracting and plotting the polar
+            data. This allows for the plotting of polar data from a file on disk without permanently altering
+            the state of the detector object.
+
+            Default: None, such that the currently loaded detector data is used for plotting.
 
         log : bool
-            Whether to apply logarithmic color normalization.
+            Whether to apply a logarithmic normalization to the data values before plotting.
+
+            Default: False
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Colormap for the image.
+            Name of a colormap, or a colormap object itself.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         show : bool
-            Whether to display the resulting figure.
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
+
+            Default: True
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : Sequence[:class:`matplotlib.axes.Axes`]
-            The corresponding polar axes object(s).
+        ax : list[:class:`matplotlib.axes.Axes`]
+            The corresponding axes objects.
         """
         from matplotlib.axes import Axes
         from matplotlib.colors import LogNorm

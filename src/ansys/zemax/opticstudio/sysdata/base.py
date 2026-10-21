@@ -38,7 +38,7 @@ class SystemData(abc.ABC, PrintableBase):
     """Base class for wrapped system explorer data."""
 
     def __init__(self, TheSystemData, opsys: Union["NscSystem", "SeqSystem"]):
-        """Construct from the underlying `SystemData`."""
+        """Initialize from the underlying ``SystemData``."""
         self.__opsys = weakref.ref(opsys)
 
         self.__TheData = TheSystemData

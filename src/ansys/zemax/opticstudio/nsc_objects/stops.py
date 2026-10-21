@@ -41,9 +41,13 @@ class StopEllipticalObjectData(NscObjectData):
     """Data for an elliptical stop object."""
 
     clear_sdia_x: RealQuantityTy = Quantity(0.0, "mm")
+    """Clear semi-diameter in X direction."""
     clear_sdia_y: RealQuantityTy = Quantity(0.0, "mm")
+    """Clear semi-diameter in Y direction."""
     mech_sdia_x: RealQuantityTy = Quantity(1.0, "mm")
+    """Mechanical semi-diameter in X direction."""
     mech_sdia_y: RealQuantityTy = Quantity(1.0, "mm")
+    """Mechanical semi-diameter in Y direction."""
 
     _obj_type = NscObjectType.StopElliptical
 
@@ -57,6 +61,11 @@ class StopEllipticalObjectData(NscObjectData):
 
     def __init__(
         self,
+        *,
+        clear_sdia_x: ConvertableToRealScalarQuantityTy = 0.0,
+        clear_sdia_y: ConvertableToRealScalarQuantityTy = 0.0,
+        mech_sdia_x: ConvertableToRealScalarQuantityTy = 1.0,
+        mech_sdia_y: ConvertableToRealScalarQuantityTy = 1.0,
         x: ConvertableToRealScalarQuantityTy = 0,
         y: ConvertableToRealScalarQuantityTy = 0,
         z: ConvertableToRealScalarQuantityTy = 0,
@@ -64,12 +73,93 @@ class StopEllipticalObjectData(NscObjectData):
         ty: ConvertableToRealScalarQuantityTy = 0,
         tz: ConvertableToRealScalarQuantityTy = 0,
         material: str = "ABSORB",
-        clear_sdia_x: ConvertableToRealScalarQuantityTy = 0.0,
-        clear_sdia_y: ConvertableToRealScalarQuantityTy = 0.0,
-        mech_sdia_x: ConvertableToRealScalarQuantityTy = 1.0,
-        mech_sdia_y: ConvertableToRealScalarQuantityTy = 1.0,
     ):
-        """Construct the stop elliptical object data."""
+        """Initialize the stop elliptical object data.
+
+        Parameters
+        ----------
+        clear_sdia_x : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter in the X direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        clear_sdia_y : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter in the Y direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        mech_sdia_x : :class:`pint.Quantity` | float | int | str
+            Mechanical semi-diameter in the X direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
+        mech_sdia_y : :class:`pint.Quantity` | float | int | str
+            Mechanical semi-diameter in the Y direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the object.
+
+            Default: "ABSORB"
+        """
         super().__init__(
             material=material,
             x=x,
@@ -152,14 +242,23 @@ class StopRectangularObjectData(NscObjectData):
     """Data for a rectangular stop object."""
 
     clear_half_width_x: RealQuantityTy = Quantity(0.0, "mm")
+    """Clear half-width in the X direction."""
     clear_half_width_y: RealQuantityTy = Quantity(0.0, "mm")
+    """Clear half-width in the Y direction."""
     mech_half_width_x: RealQuantityTy = Quantity(1.0, "mm")
+    """Mechanical half-width in the X direction."""
     mech_half_width_y: RealQuantityTy = Quantity(1.0, "mm")
+    """Mechanical half-width in the Y direction."""
 
     _obj_type = NscObjectType.StopRectangular
 
     def __init__(
         self,
+        *,
+        clear_half_width_x: ConvertableToRealScalarQuantityTy = 0.0,
+        clear_half_width_y: ConvertableToRealScalarQuantityTy = 0.0,
+        mech_half_width_x: ConvertableToRealScalarQuantityTy = 1.0,
+        mech_half_width_y: ConvertableToRealScalarQuantityTy = 1.0,
         x: ConvertableToRealScalarQuantityTy = 0,
         y: ConvertableToRealScalarQuantityTy = 0,
         z: ConvertableToRealScalarQuantityTy = 0,
@@ -167,12 +266,93 @@ class StopRectangularObjectData(NscObjectData):
         ty: ConvertableToRealScalarQuantityTy = 0,
         tz: ConvertableToRealScalarQuantityTy = 0,
         material: str = "ABSORB",
-        clear_half_width_x: ConvertableToRealScalarQuantityTy = 0.0,
-        clear_half_width_y: ConvertableToRealScalarQuantityTy = 0.0,
-        mech_half_width_x: ConvertableToRealScalarQuantityTy = 1.0,
-        mech_half_width_y: ConvertableToRealScalarQuantityTy = 1.0,
     ):
-        """Construct the stop rectangular object data."""
+        """Initialize the stop rectangular object data.
+
+        Parameters
+        ----------
+        clear_half_width_x : :class:`pint.Quantity` | float | int | str
+            Clear half-width in the X direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        clear_half_width_y : :class:`pint.Quantity` | float | int | str
+            Clear half-width in the Y direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        mech_half_width_x : :class:`pint.Quantity` | float | int | str
+            Mechanical half-width in the X direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
+        mech_half_width_y : :class:`pint.Quantity` | float | int | str
+            Mechanical half-width in the Y direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the object.
+
+            Default: "ABSORB"
+        """
         super().__init__(
             material=material,
             x=x,

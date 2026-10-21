@@ -56,8 +56,11 @@ class SessionMetadata(BaseFrozenData):
     """Meta-data associated with the PyZemax session."""
 
     platform_version: str
+    """Platform version of the running environment."""
     python_version: Version
+    """Python version of the running environment."""
     pyzemax_version: Version
+    """PyZemax version of the running environment."""
 
     _name_formatter = {
         **BaseFrozenData._name_formatter,
@@ -156,14 +159,14 @@ class _ZOSSession:
     def zos(self) -> ZOS | None:
         """The :class:`.ZOS` object associated with the session.
 
-        This will be `None` if :attr:`._ZOSSession.active` is False.
+        This is ``None`` if :attr:`._ZOSSession.active` is False.
         """
         return self.__zos
 
     @property
     @raise_if_disconnected
     def ZOSAPI(self) -> ModuleType:
-        """A handle to the underlying `ZOSAPI` namespace / module.
+        """A handle to the underlying ``ZOSAPI`` namespace / module.
 
         Type: ``ZOSAPI``
         """

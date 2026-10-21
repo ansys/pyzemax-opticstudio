@@ -31,16 +31,23 @@ class LongitudinalAberrationAnalysis(Analysis[LongitudinalAberrationOutput]):
     _only_enabled_for = "seq"
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the analysis."""
+        """Initialize the Longitudinal Aberration analysis."""
         super().__init__(AnalysisType.LongitudinalAberration, opsys, **kwargs)
 
     @Task._wraps_run
     def run(self, name: str | None = None, *, show_progress: bool = False, **_) -> LongitudinalAberrationOutput:
         """Execute the Longitudinal Aberration analysis with the specified settings.
 
+        Parameters
+        ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         Returns
         -------
-        out : :class:`LongitudinalAberrationOutput`
+        out : :class:`.LongitudinalAberrationOutput`
             An object containing the results from the analysis execution.
         """
         TheResults, base_meta = self._base_run(show_progress=show_progress)

@@ -21,7 +21,7 @@ from dataclasses import dataclass
 import logging
 import math
 from pathlib import Path
-from typing import TYPE_CHECKING, ClassVar, Generic, Literal, Union, overload
+from typing import TYPE_CHECKING, ClassVar, Generator, Generic, Literal, Union, overload
 import weakref
 
 from pint.facets.plain import PlainQuantity
@@ -56,8 +56,11 @@ class ParameterSolveResults(BaseFrozenData, Generic[T_ParValueType]):
     """Base parameter solve results."""
 
     old_value: T_ParValueType
+    """The value of the parameter before solving."""
     new_value: T_ParValueType
+    """The value of the parameter after solving."""
     exec_time: RealQuantityTy
+    """The time taken to execute the solve."""
 
     _name_formatter = {
         **BaseFrozenData._name_formatter,
@@ -206,7 +209,7 @@ class BaseParameterSolver(Generic[T_ParValueType]):
         """Apply a solve to the parameter, but do not keep the solve type on the parameter after applying it.
 
         This is a convenience method that uses the :meth:`.temp_solve` context manager to apply the solve only
-        temporarily, so that the parameter's original solve type will be restored after applying the solve, even
+        temporarily, so that the parameter's original solve type is restored after applying the solve, even
         if an error occurs.
 
         Parameters
@@ -257,13 +260,15 @@ class BaseParameterSolver(Generic[T_ParValueType]):
         return self.owner.TheCell.IsSolveTypeSupported(TheSolveType)
 
     @contextmanager
-    def temp_solve(self, solve_type: ParameterSolveType | str, reset_value: bool = False, **kwargs):
+    def temp_solve(
+        self, solve_type: ParameterSolveType | str, reset_value: bool = False, **kwargs
+    ) -> Generator["ParameterSolveResults", None, None]:
         """Context manager to temporarily apply a solve to the parameter.
 
-        The given solve will apply only within the context, and the parameter will be reset to its
+        The given solve applies only within the context, and the parameter is reset to its
         original solve after exiting the context, even if an error occurs within the context. Or, if
-        `reset_value` is True, the parameter value will be reset to its original value after exiting
-        the context and the solve will be cleared from the parameter.
+        ``reset_value`` is True, the parameter value is reset to its original value after exiting
+        the context and the solve is cleared from the parameter.
 
         Parameters
         ----------
@@ -273,12 +278,17 @@ class BaseParameterSolver(Generic[T_ParValueType]):
 
         reset_value : bool, optional
             Whether to reset the parameter value to its original value after exiting the context. This
-            will also clear the solve from the parameter, rather than restoring the original solve type.
+            also clears the solve from the parameter, rather than restoring the original solve type.
 
             Default: False
 
         **kwargs
             Additional keyword arguments specifying settings for the solve.
+
+        Yields
+        ------
+        results : :class:`.ParameterSolveResults`
+            The results of the temporary solve applied within the context.
         """
         curr_value = self.owner.value
         curr_solve_data: "BaseParameterSolveSettingsData" = self.settings.getdata()
@@ -354,7 +364,28 @@ class CommonParameterSolver(BaseParameterSolver[T_ParValueType]):
         scale_factor: float | None = 1.0,
         offset: ConvertableToRealScalarQuantityTy | None = 0,
     ) -> ParameterSolveResults[T_ParValueType]:
-        """Pickup the parameter value from another parameter."""
+        """Pickup the parameter value from another parameter.
+
+        Parameters
+        ----------
+        from_param : :class:`.NumericParameter`
+            The parameter to pick up the value from.
+
+        scale_factor : float | None
+            The scale factor to apply when picking up the value.
+
+            Default: 1.0.
+
+        offset : :class:`pint.Quantity` | float | int | str
+            The offset to apply when picking up the value.
+
+            Default: 0.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of the pickup operation.
+        """
         from .settings._mapper import _wrap_solve_settings
 
         TheSolveType = get_zosapi_symbol(f"Editors.SolveType.{self._map_alias_solve_type('pickup').name}")
@@ -370,7 +401,18 @@ class CommonParameterSolver(BaseParameterSolver[T_ParValueType]):
         return self.solve("Pickup", pickup_param=from_param, scale_factor=scale_factor, offset=offset)
 
     def apply_macro(self, macro_file: Path | str) -> ParameterSolveResults[T_ParValueType]:
-        """Apply a ZPL macro to the parameter."""
+        """Apply a ZPL macro to the parameter.
+
+        Parameters
+        ----------
+        macro_file : pathlib.Path | str
+            The path to the ZPL macro file to apply.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of applying the ZPL macro.
+        """
         return self.solve(ParameterSolveType.ZPLMacro, filename=macro_file)
 
 

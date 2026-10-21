@@ -147,10 +147,15 @@ class SeqFirstOrderData(BaseFrozenData):
     """First order data describing a sequential lens system."""
 
     efl: RealQuantityTy
+    """Effective focal length of the system."""
     parax_wfnum: float
+    """Paraxial working f/# of the system."""
     real_wfnum: float
+    """Real working f/# of the system."""
     parax_im_height: RealQuantityTy
+    """Paraxial image height of the system."""
     parax_magnif: float
+    """Paraxial magnification of the system."""
 
     _name_formatter = {
         **BaseFrozenData._name_formatter,
@@ -176,13 +181,21 @@ class SeqPupilData(BaseFrozenData):
     """Pupil data describing a sequential lens system."""
 
     aperture_type: SystemApertureType
+    """Type of the system aperture."""
     aperture_value: RealQuantityTy
+    """Value of the system aperture."""
     entrance_diameter: RealQuantityTy
+    """Diameter of the entrance pupil."""
     entrance_position: RealQuantityTy
+    """Position of the entrance pupil."""
     exit_diameter: RealQuantityTy
+    """Diameter of the exit pupil."""
     exit_position: RealQuantityTy
+    """Position of the exit pupil."""
     apodization_type: PupilApodizationType | None
+    """Type of the pupil apodization, if any."""
     apodization_factor: float
+    """Factor of the pupil apodization."""
 
     _name_formatter = {
         **BaseFrozenData._name_formatter,
@@ -204,13 +217,23 @@ class SeqDrawRayTraceOptionsBase(BaseFrozenData):
     """Base options for the automatic ray trace visualization in :meth:`.SeqSystem.draw`."""
 
     field: Field | Literal["all"] = "all"
+    """Field for the ray trace, or 'all' for all fields."""
     wave: Wavelength | Literal["all", "primary"] = "primary"
+    """Wavelength for the ray trace, or 'all' for all wavelengths, or 'primary' for the primary wavelength."""
     ray_trace_type: Literal["real", "paraxial"] = "real"
+    """Type of the ray trace, either 'real' or 'paraxial'."""
     use_polarization: bool = False
+    """Whether to use polarization in the ray trace."""
 
     @abstractmethod
     def generate_pupil_arrays(self) -> tuple[DoubleArrayTy, DoubleArrayTy]:
-        """Generate the pupil coordinate arrays for the ray trace pattern."""
+        """Generate the pupil coordinate arrays for the ray trace pattern.
+
+        Returns
+        -------
+        tuple[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
+            The x and y coordinate arrays of the pupil for the ray trace pattern.
+        """
         ...
 
 
@@ -219,10 +242,18 @@ class SeqDrawHexapolarRayTraceOptions(SeqDrawRayTraceOptionsBase):
     """Options for the hexapolar ray trace visualization in :meth:`.SeqSystem.draw`."""
 
     num_rings: int = 6
+    """Number of rings in the hexapolar ray trace pattern."""
     rays_per_ring: int = 6
+    """Number of rays per ring in the hexapolar ray trace pattern."""
 
     def generate_pupil_arrays(self) -> tuple[DoubleArrayTy, DoubleArrayTy]:
-        """Generate the pupil coordinate arrays for the hexapolar ray trace pattern."""
+        """Generate the pupil coordinate arrays for the hexapolar ray trace pattern.
+
+        Returns
+        -------
+        tuple[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
+            The x and y coordinate arrays of the pupil for the ray trace pattern.
+        """
         rings = np.arange(1, self.num_rings + 1)
         rays_per_ring = self.rays_per_ring * rings
         radii = rings / self.num_rings
@@ -238,9 +269,16 @@ class SeqDrawXYFanRayTraceOptions(SeqDrawRayTraceOptionsBase):
     """Options for the xy-fan ray trace visualization in :meth:`.SeqSystem.draw`."""
 
     num_rays_per_axis: int = 11
+    """Number of rays per axis in the xy-fan ray trace pattern."""
 
     def generate_pupil_arrays(self) -> tuple[DoubleArrayTy, DoubleArrayTy]:
-        """Generate the pupil coordinate arrays for the xy-fan ray trace pattern."""
+        """Generate the pupil coordinate arrays for the xy-fan ray trace pattern.
+
+        Returns
+        -------
+        tuple[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
+            The x and y coordinate arrays of the pupil for the ray trace pattern.
+        """
         axis_coords = np.linspace(-1, 1, self.num_rays_per_axis)
         px = np.concatenate([axis_coords, np.zeros_like(axis_coords)])
         py = np.concatenate([np.zeros_like(axis_coords), axis_coords])
@@ -252,9 +290,16 @@ class SeqDrawXFanRayTraceOptions(SeqDrawRayTraceOptionsBase):
     """Options for the x-fan ray trace visualization in :meth:`.SeqSystem.draw`."""
 
     num_rays: int = 21
+    """Number of rays in the x-fan ray trace pattern."""
 
     def generate_pupil_arrays(self) -> tuple[DoubleArrayTy, DoubleArrayTy]:
-        """Generate the pupil coordinate arrays for the x-fan ray trace pattern."""
+        """Generate the pupil coordinate arrays for the x-fan ray trace pattern.
+
+        Returns
+        -------
+        tuple[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
+            The x and y coordinate arrays of the pupil for the ray trace pattern.
+        """
         px = np.linspace(-1, 1, self.num_rays)
         py = np.zeros_like(px)
         return px, py
@@ -265,9 +310,16 @@ class SeqDrawYFanRayTraceOptions(SeqDrawRayTraceOptionsBase):
     """Options for the y-fan ray trace visualization in :meth:`.SeqSystem.draw`."""
 
     num_rays: int = 21
+    """Number of rays in the y-fan ray trace pattern."""
 
     def generate_pupil_arrays(self) -> tuple[DoubleArrayTy, DoubleArrayTy]:
-        """Generate the pupil coordinate arrays for the y-fan ray trace pattern."""
+        """Generate the pupil coordinate arrays for the y-fan ray trace pattern.
+
+        Returns
+        -------
+        tuple[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
+            The x and y coordinate arrays of the pupil for the ray trace pattern.
+        """
         py = np.linspace(-1, 1, self.num_rays)
         px = np.zeros_like(py)
         return px, py
@@ -278,9 +330,16 @@ class SeqDrawRingRayTraceOptions(SeqDrawRayTraceOptionsBase):
     """Options for the ring ray trace visualization in :meth:`.SeqSystem.draw`."""
 
     num_rays: int = 30
+    """Number of rays in the ring ray trace pattern."""
 
     def generate_pupil_arrays(self) -> tuple[DoubleArrayTy, DoubleArrayTy]:
-        """Generate the pupil coordinate arrays for the ring ray trace pattern."""
+        """Generate the pupil coordinate arrays for the ring ray trace pattern.
+
+        Returns
+        -------
+        tuple[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
+            The x and y coordinate arrays of the pupil for the ray trace pattern.
+        """
         angles = np.linspace(0, 2 * np.pi, self.num_rays, endpoint=False)
         px = np.cos(angles)
         py = np.sin(angles)
@@ -292,12 +351,19 @@ class SeqDrawListRayTraceOptions(SeqDrawRayTraceOptionsBase):
     """Options for the list ray trace visualization in :meth:`.SeqSystem.draw`."""
 
     pupilxy: Optional[DoubleArrayTy] = None
+    """Pupil coordinates for the ray trace pattern, if any."""
     x0: Optional[DoubleArrayQuantityTy] = None
+    """Starting x coordinates for the rays, if any."""
     y0: Optional[DoubleArrayQuantityTy] = None
+    """Starting y coordinates for the rays, if any."""
     z0: Optional[DoubleArrayQuantityTy] = None
+    """Starting z coordinates for the rays, if any."""
     l0: Optional[DoubleArrayTy] = None
+    """Starting l direction cosines for the rays, if any."""
     m0: Optional[DoubleArrayTy] = None
+    """Starting m direction cosines for the rays, if any."""
     n0: Optional[DoubleArrayTy] = None
+    """Starting n direction cosines for the rays, if any."""
 
     def __init__(
         self,
@@ -311,7 +377,37 @@ class SeqDrawListRayTraceOptions(SeqDrawRayTraceOptionsBase):
         n0: Optional[RealMaybeArrayTy] = None,
         **kwargs,
     ):
-        """Initialize the list ray trace options, converting inputs to the appropriate array and quantity types."""
+        """Initialize the list ray trace options, converting inputs to the appropriate array and quantity types.
+
+        Parameters
+        ----------
+        pupilxy : :class:`numpy.ndarray` | None
+            Pupil coordinates for the ray trace pattern, as a 2xN array with the first row being the x coordinates
+            and the second row being the y coordinates.
+
+            Default: None
+
+        x0 : :class:`pint.Quantity` | float | int | :class:`~numpy.ndarray` | None
+            Starting x coordinates for the rays, if any.
+
+        y0 : :class:`pint.Quantity` | float | int | :class:`~numpy.ndarray` | None
+            Starting y coordinates for the rays, if any.
+
+        z0 : :class:`pint.Quantity` | float | int | :class:`~numpy.ndarray` | None
+            Starting z coordinates for the rays, if any.
+
+        l0 : float | int | :class:`~numpy.ndarray` | None
+            Starting l direction cosines for the rays, if any.
+
+        m0 : float | int | :class:`~numpy.ndarray` | None
+            Starting m direction cosines for the rays, if any.
+
+        n0 : float | int | :class:`~numpy.ndarray` | None
+            Starting n direction cosines for the rays, if any.
+
+        **kwargs : Any
+            Additional keyword arguments passed to the base class initializer.
+        """
         super().__init__(**kwargs)
         if pupilxy is not None:
             _pupilxy = np.atleast_2d(np.asarray(pupilxy))
@@ -332,7 +428,13 @@ class SeqDrawListRayTraceOptions(SeqDrawRayTraceOptionsBase):
         object.__setattr__(self, "n0", np.atleast_1d(n0) if n0 is not None else None)
 
     def generate_pupil_arrays(self) -> tuple[DoubleArrayTy, DoubleArrayTy]:
-        """Generate the pupil coordinate arrays for the list ray trace pattern."""
+        """Generate the pupil coordinate arrays for the list ray trace pattern.
+
+        Returns
+        -------
+        tuple[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
+            The x and y coordinate arrays of the pupil for the ray trace pattern.
+        """
         if self.pupilxy is not None:
             px, py = self.pupilxy
         else:
@@ -343,7 +445,16 @@ class SeqDrawListRayTraceOptions(SeqDrawRayTraceOptionsBase):
     def generate_direct_arrays(
         self,
     ) -> tuple[DoubleArrayTy, DoubleArrayTy, DoubleArrayTy, DoubleArrayTy, DoubleArrayTy, DoubleArrayTy]:
-        """Generate the direct ray definition arrays for the list ray trace pattern."""
+        """Generate the direct ray definition arrays for the list ray trace pattern.
+
+        Returns
+        -------
+        tuple[
+            :class:`numpy.ndarray`, :class:`numpy.ndarray`, :class:`numpy.ndarray`,
+            :class:`numpy.ndarray`, :class:`numpy.ndarray`, :class:`numpy.ndarray`,
+        ]
+            The starting x, y, z coordinates and l, m, n direction cosines of the direct rays for the ray trace pattern.
+        """
         x0 = self.x0.m if self.x0 is not None else np.array([])
         y0 = self.y0.m if self.y0 is not None else np.array([])
         z0 = self.z0.m if self.z0 is not None else np.array([])
@@ -358,9 +469,16 @@ class SeqDrawRandomRayTraceOptions(SeqDrawRayTraceOptionsBase):
     """Options for the random ray trace visualization in :meth:`.SeqSystem.draw`."""
 
     num_rays: int = 100
+    """The number of random rays to generate for the ray trace pattern."""
 
     def generate_pupil_arrays(self) -> tuple[DoubleArrayTy, DoubleArrayTy]:
-        """Generate the pupil coordinate arrays for the random ray trace pattern."""
+        """Generate the pupil coordinate arrays for the random ray trace pattern.
+
+        Returns
+        -------
+        tuple[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
+            The x and y coordinates of the pupil for the random ray trace pattern.
+        """
         px = np.random.uniform(-1, 1, self.num_rays)
         py = np.random.uniform(-1, 1, self.num_rays)
         return px, py
@@ -371,9 +489,16 @@ class SeqDrawGridRayTraceOptions(SeqDrawRayTraceOptionsBase):
     """Options for the grid ray trace visualization in :meth:`.SeqSystem.draw`."""
 
     num_rays_per_axis: int = 11
+    """The number of rays to generate along each axis for the grid ray trace pattern."""
 
     def generate_pupil_arrays(self) -> tuple[DoubleArrayTy, DoubleArrayTy]:
-        """Generate the pupil coordinate arrays for the grid ray trace pattern."""
+        """Generate the pupil coordinate arrays for the grid ray trace pattern.
+
+        Returns
+        -------
+        tuple[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
+            The x and y coordinates of the pupil for the grid ray trace pattern.
+        """
         axis_coords = np.linspace(-1, 1, self.num_rays_per_axis)
         px, py = np.meshgrid(axis_coords, axis_coords)
         return px.flatten(), py.flatten()
@@ -536,14 +661,19 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
     @property
     def global_ref_surface(self) -> Surface:
-        """Get the surface that is currently set as the global reference surface."""
+        """Get or set the surface that is currently set as the global reference surface.
+
+        When setting this property, the value can be given as:
+            - a :class:`.Surface` instance directly (for example, ``opsys.stop_surface``)
+            - a string representing the surface name (for example, "stop")
+            - an integer surface number (0-based indexing)
+        """
         GCRS = self.system_data.aperture.TheAperture.GCRS
         selected_surface_number = int(GCRS.GetSelectedSurface())
         return self[selected_surface_number]
 
     @global_ref_surface.setter
-    def global_ref_surface(self, surface: Surface | int | str):
-        """Set the surface that is currently set as the global reference surface."""
+    def global_ref_surface(self, surface: Surface | str | int):
         if isinstance(surface, Surface):
             surf = surface
         elif isinstance(surface, (int, str)):
@@ -807,19 +937,23 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     ) -> Surface:
         """Append a new surface at the end of the optical system.
 
-        If neither `surf_type` nor `data` are specified, then the surface type of the added
-        surface will default to a :class:`.Standard` surface.
+        If neither ``surf_type`` nor ``data`` are specified, then the surface type of the added
+        surface defaults to a :class:`.Standard` surface.
 
         Parameters
         ----------
-        surf_type : :class:`.SurfaceType` | str
-            Optional type of surface to add. Use this alongside the relevant `kwargs` to
+        surf_type : :class:`.SurfaceType` | str | None
+            Optional type of surface to add. Use this alongside the relevant ``kwargs`` to
             add a specific surface.
 
-        data : :class:`.SurfaceData`
-            Optional surface specific data. Specifying this will change the added surface
+            Default: None, which results in a :class:`.Standard` surface being added if ``data`` is also None.
+
+        data : :class:`.SurfaceData` | None
+            Optional surface specific data. Specifying this changes the added surface
             type to correspond to the type associated with the surface data. This is an
-            alternative to giving `surf_type` and `kwargs`.
+            alternative to giving ``surf_type`` and ``kwargs``.
+
+            Default: None
 
         before_image : bool
             Whether to insert the new surface before the Image surface (default) or after it (such that
@@ -827,11 +961,13 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
             Default: True
 
-        key : str, optional
+        key : str | None
             Optional alias / key to assign to the surface.
 
+            Default: None
+
         kwargs : Keyword Arguments
-            Keyword arguments to use alongside the specified `surf_type` for setting
+            Keyword arguments to use alongside the specified ``surf_type`` for setting
             surface specific data for the added surface.
 
         Returns
@@ -842,7 +978,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         Raises
         ------
         ValueError
-            If both `surf_type` and `data` are given as not-None arguments.
+            If both ``surf_type`` and ``data`` are given as not-None arguments.
 
         RuntimeError
             If the surface could not be added via the underlying ZOS-API.
@@ -919,12 +1055,18 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         ----------
         surf : :class:`.Surface` | str | int
             The surface to be made a fold mirror. This should be a dummy surface already located at the
-            desired fold position in the system. The surface can be specified by its object, name, or number.
+            desired fold position in the system.
 
-        tilt_about : Literal["x", "y"]
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "dummy fold")
+                - an integer surface number (0-based indexing)
+
+        tilt_about : {"x", "y"}
             The axis about which the mirror is tilted.
 
-        reflect_angle : ConvertableToRealScalarQuantityTy
+        reflect_angle : :class:`pint.Quantity` | float | int | str
             The angle between the incident and reflected beam.
         """
         if isinstance(surf, Surface):
@@ -966,7 +1108,13 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         Parameters
         ----------
         surf : :class:`.Surface` | str | int
-            The surface to remove the fold mirror from. The surface can be specified by its object, name, or number.
+            The surface to remove the fold mirror from.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "dummy fold")
+                - an integer surface number (0-based indexing)
         """
         if isinstance(surf, Surface):
             surf = surf.number
@@ -995,8 +1143,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         ----------
         coating_name : str | None
             The name of the coating to apply. Must be one of the coatings returned by
-            :attr:`.available_coatings`. If None or empty string is given, then any
-            existing coatings will be removed.
+            :attr:`.available_coatings`. If ``None`` or empty string is given, then any
+            existing coatings are removed.
 
         Returns
         -------
@@ -1049,6 +1197,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
     def remove_coatings(self) -> list[Surface]:
         """Remove coatings from all surfaces with air-glass boundaries in the system.
+
+        .. note::
+
+            This method is equivalent to calling :meth:`.apply_coating` with ``None`` as the argument.
 
         Returns
         -------
@@ -1282,8 +1434,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         Returns
         -------
-        field : :class:`.Field`
-            The field object, or ``None`` if `key` was invalid.
+        field : :class:`.Field` | None
+            The field object, or ``None`` if ``key`` was invalid.
         """
         return self.system_data.fields.get(key)
 
@@ -1428,27 +1580,33 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     ) -> Surface:
         """Insert a new surface at the specified index of the optical system.
 
-        If neither `surf_type` nor `data` are specified, then the surface type of the inserted
-        surface will default to a :class:`.Standard` surface.
+        If neither ``surf_type`` nor ``data`` are specified, then the surface type of the inserted
+        surface defaults to a :class:`.Standard` surface.
 
         Parameters
         ----------
         index : int
             Surface number at which to insert the new surface.
 
-        surf_type : :class:`.SurfaceType` | str
-            Optional type of surface to add. Use this alongside the relevant `kwargs` to
+        surf_type : :class:`.SurfaceType` | str | None
+            Optional type of surface to add. Use this alongside the relevant ``kwargs`` to
             add a specific surface.
 
-        data : :class:`.SurfaceData`
-            Optional surface specific data. Specifying this will change the inserted surface
+            Default: None, which results in a :class:`.Standard` surface being added if ``data`` is also None.
+
+        data : :class:`.SurfaceData` | None
+            Optional surface specific data. Specifying this changes the inserted surface
             type to correspond to the type associated with the surface data.
 
-        key : str, optional
+            Default: None
+
+        key : str | None
             Optional alias / key to assign to the surface.
 
+            Default: None
+
         kwargs : Keyword Arguments
-            Keyword arguments to use alongside the specified `surf_type` for setting
+            Keyword arguments to use alongside the specified ``surf_type`` for setting
             surface specific data for the added surface.
 
         Returns
@@ -1459,9 +1617,9 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         Raises
         ------
         ValueError
-            If `index` is a number which is not in the expected range.
+            If ``index`` is a number which is not in the expected range.
 
-            If both `surf_type` and `data` are given as not-None arguments.
+            If both ``surf_type`` and ``data`` are given as not-None arguments.
 
         RuntimeError
             If the surface could not be inserted via the underlying ZOS-API.
@@ -1633,11 +1791,51 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         return tuple(created)
 
     def append_many(self, *items: _Ty_Constructable) -> tuple[Surface, ...]:
-        """Append a mixed stream of construction items before the Image surface."""
+        """Append a mixed stream of construction items before the Image surface.
+
+        Parameters
+        ----------
+        items : :class:`.SurfaceData` | :class:`.BaseCementedLensElementSpec` | :class:`.FlatStopElement`
+        | :class:`.GapSpec` | :class:`pint.Quantity` | float | int | str
+            Ordered construction items.
+
+            Valid value types include:
+                - :class:`.SurfaceData`: inserts a single surface.
+                - Subclass of :class:`.BaseCementedLensElementSpec`: inserts a multi-surface lens element.
+                - :class:`.FlatStopElement`: inserts a flat standard surface which is set as the stop.
+                - :class:`.GapSpec`: updates the thickness of the previously existing or newly created surface.
+                - :class:`pint.Quantity` | float | int | str: interpreted as a gap thickness and updates the
+                  previously existing or newly created surface.
+
+        Returns
+        -------
+        surfaces : tuple[:class:`.Surface`, ...]
+            The surfaces created for the construction items.
+        """
         return self._insert_construction_items(self.image_surface.number, items)
 
     def insert_many(self, index: int, *items: _Ty_Constructable) -> tuple[Surface, ...]:
-        """Insert a mixed stream of construction items at a specific index."""
+        """Insert a mixed stream of construction items at a specific index.
+
+        Parameters
+        ----------
+        items : :class:`.SurfaceData` | :class:`.BaseCementedLensElementSpec` | :class:`.FlatStopElement`
+        | :class:`.GapSpec` | :class:`pint.Quantity` | float | int | str
+            Ordered construction items.
+
+            Valid value types include:
+                - :class:`.SurfaceData`: inserts a single surface.
+                - Subclass of :class:`.BaseCementedLensElementSpec`: inserts a multi-surface lens element.
+                - :class:`.FlatStopElement`: inserts a flat standard surface which is set as the stop.
+                - :class:`.GapSpec`: updates the thickness of the previously existing or newly created surface.
+                - :class:`pint.Quantity` | float | int | str: interpreted as a gap thickness and updates the
+                  previously existing or newly created surface.
+
+        Returns
+        -------
+        surfaces : tuple[:class:`.Surface`, ...]
+            The surfaces created for the construction items.
+        """
         return self._insert_construction_items(index, items)
 
     # fmt: off
@@ -1649,17 +1847,17 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def append_element(self, element: BaseCementedLensElementSpec) -> tuple[Surface, ...]: ...
     # fmt: on
 
-    def append_element(self, element):
+    def append_element(self, element) -> tuple[Surface, ...]:
         """Append a multi-surface lens element before the Image surface.
 
         Parameters
         ----------
-        element : BaseCementedLensElementSpec
+        element : :class:`.BaseCementedLensElementSpec`
             The lens element to append.
 
         Returns
         -------
-        surfaces : tuple[Surface, ...]
+        surfaces : tuple[:class:`.Surface`, ...]
             The surfaces created for the lens element.
         """
         return self.append_many(element)
@@ -1673,19 +1871,20 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def insert_element(self, index: int, element: BaseCementedLensElementSpec) -> tuple[Surface, ...]: ...
     # fmt: on
 
-    def insert_element(self, index, element):
-        """Insert a two-surface lens element at a specific index.
+    def insert_element(self, index, element) -> tuple[Surface, ...]:
+        """Insert a multi-surface lens element at a specific index.
 
         Parameters
         ----------
         index : int
             The index at which to insert the lens element.
-        element : BaseCementedLensElementSpec
+
+        element : :class:`.BaseCementedLensElementSpec`
             The lens element to insert.
 
         Returns
         -------
-        surfaces : tuple[Surface, ...]
+        surfaces : tuple[:class:`.Surface`, ...]
             The surfaces created for the lens element.
         """
         return self.insert_many(index, element)
@@ -1695,33 +1894,41 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         .. note::
 
-            This method will remove all surfaces between the Object and Image surfaces before
-            constructing the new stack, effectively replacing the existing optical system. The
-            Object and Image surfaces will remain unchanged.
+            This method removes all surfaces between the Object and Image surfaces before
+            constructing the new stack, effectively replacing the existing optical system.
+            The Object and Image surfaces remain unchanged.
 
             If you want to construct a stack without removing existing surfaces, use :meth:`insert_many`
             or :meth:`append_many` instead.
 
         Parameters
         ----------
-        items : SurfaceData | BaseCementedLensElementSpec | FlatStopElement | GapSpec | quantity-like
-            Ordered construction items. Gap-like values update the thickness of the
-            previously existing or newly created surface.
+        items : :class:`.SurfaceData` | :class:`.BaseCementedLensElementSpec` | :class:`.FlatStopElement`
+        | :class:`.GapSpec` | :class:`pint.Quantity` | float | int | str
+            Ordered construction items.
+
+            Valid value types include:
+                - :class:`.SurfaceData`: inserts a single surface.
+                - Subclass of :class:`.BaseCementedLensElementSpec`: inserts a multi-surface lens element.
+                - :class:`.FlatStopElement`: inserts a flat standard surface which is set as the stop.
+                - :class:`.GapSpec`: updates the thickness of the previously existing or newly created surface.
+                - :class:`pint.Quantity` | float | int | str: interpreted as a gap thickness and updates the
+                  previously existing or newly created surface.
 
         global_ref : str | int | None
             Optional reference for the global coordinate system. If ``"auto"``, the global
-            coordinate system will be set to the first surface of the stack if the system has
+            coordinate system is set to the first surface of the stack if the system has
             an infinite conjugate, or to the Object surface otherwise. If an integer is provided,
-            it will be interpreted as an index into the newly created surfaces. If a string is
-            provided, it will be interpreted as a key for one of the newly created surfaces.
+            it is interpreted as an index into the newly created surfaces. If a string is
+            provided, it is interpreted as a key for one of the newly created surfaces.
 
-            If ``None``, the global coordinate system will not be changed.
+            If ``None``, the global coordinate system is not changed.
 
             Default: ``"auto"``
 
         Returns
         -------
-        stack : tuple[Surface, ...]
+        stack : tuple[:class:`.Surface`, ...]
             The created surfaces.
         """
         with tighten_log_level("WARNING"):
@@ -1743,7 +1950,13 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         Parameters
         ----------
         mirror_surf : :class:`.Surface` | str | int
-            The surface to place the mirror at. Can be specified as a surface object, a key, or an index.
+            The surface to place the mirror at.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "mirror surf")
+                - an integer surface number (0-based indexing)
 
         Raises
         ------
@@ -1775,7 +1988,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         Parameters
         ----------
-        focal_length : :class:`pint.Quantity` | float | str
+        focal_length : :class:`pint.Quantity` | float | int | str
             The desired focal length.
 
         Raises
@@ -1805,14 +2018,14 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         .. note::
 
-            This method will dynamically convert this :class:`.SeqSystem` object to a :class:`.NscSystem` object, as
-            the underlying system will be in non-sequential mode.
+            This method dynamically converts this :class:`.SeqSystem` object to a :class:`.NscSystem` object, as
+            the underlying system is in non-sequential mode.
 
         Parameters
         ----------
-        save_before_convert : bool | "auto", optional
+        save_before_convert : bool | "auto"
             Whether to save the system before converting. If ``"auto"``, the system
-            will be saved if it has unsaved changes.
+            is saved if it has unsaved changes.
 
             Default: "auto"
 
@@ -1826,7 +2039,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
             Default: False
 
-        stop_mech_hwidth : Quantity | str | 'auto' | 'none'
+        stop_mech_hwidth : Quantity | str | {"auto", "none"}
             The mechanical half-width of the stop in the NSC system.
 
             Default: "auto", which sets the stop mechanical half-width to 1.1x the
@@ -1837,10 +2050,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
             Default: 1.0
 
-        high_fidelity_resolution : {'33x33', '65x65', '129x129', '257x257', '513x513', '1025x1025', '2049x2049'}
+        high_fidelity_resolution : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049"}
             The high fidelity resolution for surface to Grid Sag Surface object conversion.
 
-            Default: '65x65'
+            Default: "65x65"
 
         Returns
         -------
@@ -1901,7 +2114,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         nx: int = 129,
         ny: int = 129,
         plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
         show: bool = True,
         **surface_kwargs,
     ):
@@ -1909,43 +2122,47 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.figure.Figure`, optional
-            Figure in which to plot the apodization map. If ``None``, a new figure will be created.
+        fig : :class:`matplotlib.figure.Figure` | None
+            Figure in which to plot the apodization map. If ``None``, a new figure is created.
 
-        header : str | bool, optional
-            Header text to display above the plot. If ``True``, a default header will be used.
-            If ``False``, no header will be displayed.
+            Default: None
 
-            Default: ``True``
-
-        title : str | bool, optional
-            Title for the plot. If ``True``, a default title will be used.
-            If ``False``, no title will be displayed.
+        header : str | bool
+            Header text to display above the plot. If ``True``, a default header is used.
+            If ``False``, no header is displayed.
 
             Default: ``True``
 
-        nx : int, optional
+        title : str | bool
+            Title for the plot. If ``True``, a default title is used.
+            If ``False``, no title is displayed.
+
+            Default: ``True``
+
+        nx : int
             Number of points in the x-direction.
 
             Default: 129
 
-        ny : int, optional
+        ny : int
             Number of points in the y-direction.
 
             Default: 129
 
-        plot_type : {"image", "surface", "contour", "contourf"}, optional
+        plot_type : {"image", "surface", "contour", "contourf"}
             Type of plot to create.
 
             Default: "image"
 
-        cmap : str, optional
-            Colormap to use for the plot.
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            Name of a colormap, or a colormap object itself.
 
-            Default: None, which uses the default colormap for the plotting library.
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
-        show : bool, optional
-            Whether to display the figure immediately.
+        show : bool
+            Whether to display the figure immediately. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: ``True``
 
@@ -2026,7 +2243,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         Raises
         ------
         ValueError
-            If `surface` is a number which is not in the expected range.
+            If ``surface`` is a number which is not in the expected range.
 
         RuntimeError
             If the surface could not be removed via the underlying ZOS-API.
@@ -2162,8 +2379,20 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         first : :class:`.Surface` | str | int
             First surface in range to reverse.
 
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "lens a")
+                - an integer surface number (0-based indexing)
+
         last : :class:`.Surface` | str | int
             Last surface in range to reverse.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "lens b")
+                - an integer surface number (0-based indexing)
 
         Raises
         ------
@@ -2216,8 +2445,20 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         first : :class:`.Surface` | str | int
             First surface in range to transform.
 
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "lens a")
+                - an integer surface number (0-based indexing)
+
         last : :class:`.Surface` | str | int
             Last surface in range to transform.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+                - a string representing the surface name (for example, "lens b")
+                - an integer surface number (0-based indexing)
 
         order : {"decenter -> tilt", "tilt -> decenter"}
             Order of coordinate transformation operations.
@@ -2229,50 +2470,71 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
             Default: False
 
-        dec_x : :class:`pint.Quantity` | float | str
+        dec_x : :class:`pint.Quantity` | float | int | str
             Decenter in x-direction.
 
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of this optical system.
+
             Default: 0
 
-        dec_y : :class:`pint.Quantity` | float | str
+        dec_y : :class:`pint.Quantity` | float | int | str
             Decenter in y-direction.
 
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of this optical system.
+
             Default: 0
 
-        tilt_x : :class:`pint.Quantity` | float | str
+        tilt_x : :class:`pint.Quantity` | float | int | str
             Tilt angle about the x-axis.
 
+            If a value is specified without units, it is assumed to be in degrees.
+
             Default: 0
 
-        tilt_y : :class:`pint.Quantity` | float | str
+        tilt_y : :class:`pint.Quantity` | float | int | str
             Tilt angle about the y-axis.
 
+            If a value is specified without units, it is assumed to be in degrees.
+
             Default: 0
 
-        tilt_z : :class:`pint.Quantity` | float | str
+        tilt_z : :class:`pint.Quantity` | float | int | str
             Tilt angle about the z-axis.
 
-            Default: 0
-
-        pivot_x : :class:`pint.Quantity` | float | str
-            Point of rotation x-coordinate (either local or global depending on `global_coords`).
+            If a value is specified without units, it is assumed to be in degrees.
 
             Default: 0
 
-        pivot_y : :class:`pint.Quantity` | float | str
-            Point of rotation y-coordinate (either local or global depending on `global_coords`).
+        pivot_x : :class:`pint.Quantity` | float | int | str
+            Point of rotation x-coordinate (either local or global depending on ``global_coords``).
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of this optical system.
 
             Default: 0
 
-        pivot_z : :class:`pint.Quantity` | float | str
-            Point of rotation z-coordinate (either local or global depending on `global_coords`).
+        pivot_y : :class:`pint.Quantity` | float | int | str
+            Point of rotation y-coordinate (either local or global depending on ``global_coords``).
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of this optical system.
+
+            Default: 0
+
+        pivot_z : :class:`pint.Quantity` | float | int | str
+            Point of rotation z-coordinate (either local or global depending on ``global_coords``).
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of this optical system.
 
             Default: 0
 
         Raises
         ------
         ValueError
-            If `order` is not one of the expected options.
+            If ``order`` is not one of the expected options.
 
         RuntimeError
             If the execution of the Tilt/Decenter Element tool failed.
@@ -2388,10 +2650,14 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     ) -> "Plotter":
         """Visualize the optical system using a mesh export of the shaded model triangles.
 
+        .. hint::
+
+            See :ref:`visualize_seq_systems` for more details and examples on using this method.
+
         Parameters
         ----------
-        plotter : :class:`pyvista.Plotter`, optional
-            The plotter instance to use for visualization. If None, a new plotter will be created.
+        plotter : :class:`pyvista.Plotter` | None
+            The plotter instance to use for visualization. If None, a new plotter is created.
 
             Default: None
 
@@ -2401,20 +2667,20 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Default: True
 
         color : str | None
-            The color to use for the surface meshes. Ignored if `color_by` is specified.
+            The color to use for the surface meshes. Ignored if ``color_by`` is specified.
 
             Default: "gray"
 
         color_by : {"surface", "object"} | None
             The attribute to color surface meshes by.
 
-            Default: None, which colors all meshes the same color specified by `color`.
+            Default: None, which colors all meshes the same color specified by ``color``.
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            The colormap to use for surface mesh coloring. Ignored if `color_by` is None. The default
+            The colormap to use for surface mesh coloring. Ignored if ``color_by`` is None. The default
             colormap is defined by the underlying plotting library.
 
-            Default: None
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         surface_opacity : float | dict[int, float] | None
             The opacity of the surfaces.
@@ -2426,22 +2692,26 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Default: 0.85
 
         rays : ray-like data or ray trace options
-            The rays to visualize. This can be either:
+            The rays to visualize. This can be any of the following:
 
             - A single :class:`StructuredMultiRayCollection` or :class:`StructuredRaySegmentArray`.
             - A sequence of :class:`StructuredMultiRayCollection` or :class:`StructuredRaySegmentArray` objects, for
               visualizing multiple ray sets in the same plot.
-            - A subclass instance of :class:`SeqDrawRayTraceOptionsBase`, which will be used to generate rays via
+            - A subclass instance of :class:`SeqDrawRayTraceOptionsBase`, which is used to generate rays via
               an automatic ray trace of the system using the specified options.
             - Or ``None``, to only visualize the system geometry without any rays.
+
+            .. hint::
+
+                See section "Specify ray patterns" in :ref:`visualize_seq_systems` for more details and examples.
 
             Default: A hexapolar ray trace with 6 rings and 6 rays per ring, generated via
             :class:`SeqDrawHexapolarRayTraceOptions`.
 
         ray_color : str
-            The color of the rays. Ignored if `ray_color_by` is specified.
+            The color of the rays. Ignored if ``ray_color_by`` is specified.
 
-            Default: "gold", though this is ignored if `ray_color_by` is not changed from the default "segment".
+            Default: "gold", though this is ignored if ``ray_color_by`` is not changed from the default "segment".
 
         ray_color_by : {"segment", "wavelength", "field"} | None
             The attribute to color rays by.
@@ -2450,10 +2720,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             at each surface interaction.
 
         ray_cmap : str | :class:`matplotlib.colors.Colormap` | None
-            The colormap to use for rays. Ignored if `ray_color_by` is None. The default colormap is defined
+            The colormap to use for rays. Ignored if ``ray_color_by`` is None. The default colormap is defined
             by the underlying plotting library.
 
-            Default: None
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         ray_opacity : float
             The opacity of the rays.
@@ -2697,8 +2967,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         fig: Optional["Figure"] = None,
         resolution: tuple[int, int] = (1280, 720),
         num_rays: int = 7,
-        field: Field | str | int = "all",
-        wave: Wavelength | str | int = "primary",
+        field: Field | str | int | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "primary",
         fletch_rays: bool = False,
         delete_vignetted: bool = False,
         surf_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
@@ -2714,8 +2984,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.figure.Figure`, optional
-            The figure in which to plot the layout. If ``None``, a new figure will be created.
+        fig : :class:`matplotlib.figure.Figure` | None
+            The figure in which to plot the layout. If ``None``, a new figure is created.
 
             Default: None
 
@@ -2729,17 +2999,29 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
             Default: 7
 
-        wave : :class:`.Wavelength` | int | str | Literal["all"]
-            The wavelength to use for the layout export. Can be given as a wavelength object, wavelength number,
-            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
 
-            Default: "all"
+            This can be given as:
 
-        field : :class:`.Field` | int | str | Literal["all"]
-            The field to use for the layout export. Can be given as a field object, field number, or field name.
-            If "all" (case-insensitive) is given, rays for all fields will be included.
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
-            Default: "all"
+            Default: "all", such that all fields in the system are considered.
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: "primary", such that the primary wavelength in the system is used.
 
         fletch_rays : bool
             Whether to fletch rays in the layout export.
@@ -2766,15 +3048,15 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
             Default: "fields"
 
-        invert : bool | Literal["auto"]
-            Whether to automatically invert the layout image colors. If "auto", the image will
-            be inverted if the plotting mode is set to "dark" in matplotlib.
+        invert : bool | "auto"
+            Whether to automatically invert the layout image colors. If "auto", the image is
+            inverted if the plotting mode is set to "dark" in matplotlib.
 
             Default: "auto"
 
-        save_path : Path | str, optional
+        save_path : pathlib.Path | str
             Optional path at which to save the generated layout image. If ``None``, the
-            image will not be saved to disk.
+            image is not saved to disk.
 
             Default: None
 
@@ -2784,7 +3066,9 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Default: True, such that the default title is used.
 
         show : bool
-            Whether to display the generated plot immediately.
+            Whether to display the generated plot immediately. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
@@ -2896,7 +3180,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Default: True
 
         strip_zero_columns : bool
-            Whether to remove columns which contain only zero values from the tables.
+            Whether to remove columns which contain only zero values, across all rows, from the tables.
 
             Default: False
 
@@ -2905,11 +3189,11 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
             Default: "fold"
 
-        row_styler : Callable[[:class:`.Surface`], str], optional
+        row_styler : Callable[[:class:`.Surface`], str] | None
             A function which takes a :class:`.Surface` instance and returns a string
             representing the style to apply to the corresponding row in each table.
 
-            If ``None``, a default styling scheme will be used, where the Object,
+            If ``None``, a default styling scheme is used, where the Object,
             Image, and Stop surfaces are highlighted.
 
             Default: None

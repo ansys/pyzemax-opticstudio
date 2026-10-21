@@ -134,7 +134,7 @@ class SurfacePolynomialCoeffParameter(QuantityParameter[CommonParameterSolver[Pl
 
     @property
     def axis(self) -> Literal["x", "y"]:
-        """The axis associated with this term."""
+        """The axis associated with this term, either 'x' or 'y'."""
         return self.__axis
 
     @property

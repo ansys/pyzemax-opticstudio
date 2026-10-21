@@ -52,13 +52,21 @@ class RaySegmentCommon(BaseFrozenData):
     """Basic segment data held by all rays."""
 
     level: np.int32
+    """The hierarchical level of the ray segment."""
     parent: np.int32
+    """The parent segment index of the ray segment."""
     hit_obj: np.int32
+    """The object number that the ray segment hit."""
     status: RayStatus
+    """The status of the ray segment."""
     x: FloatPQuantityTy
+    """The x-coordinate of the ray segment."""
     y: FloatPQuantityTy
+    """The y-coordinate of the ray segment."""
     z: FloatPQuantityTy
+    """The z-coordinate of the ray segment."""
     intensity: FloatPQuantityTy
+    """The intensity of the ray segment."""
 
     # Whether the float values are single or double precision
     _has_dbl_prec: ClassVar[bool] = True
@@ -71,7 +79,7 @@ class RaySegmentCommon(BaseFrozenData):
         ----------
         quantity_as_float : bool
             If set to True then any fields which are of type :class:`.Quantity`
-            will be interpreted as having type ``float`` instead of ``object``.
+            is interpreted as having type ``float`` instead of ``object``.
 
             Default: False
 
@@ -139,7 +147,18 @@ class StructuredRaySegmentArray(  # pyright: ignore[reportGeneralTypeIssues]
     # fmt: on
 
     def __getitem__(self, key):  # type: ignore
-        """Get the specific data in a named column, or all segment data at a given row / slice."""
+        """Get the specific data in a named column, or all segment data at a given row / slice.
+
+        Parameters
+        ----------
+        key : int | slice | array-like | {"level", "parent", "hit_obj", "status", "x", "y", "z", "intensity"}
+            The index, slice, array of indices, or column name to access.
+
+        Returns
+        -------
+        :class:`.StructuredRaySegmentArray` | pint.Quantity | :class:`numpy.ndarray`
+            The data corresponding to the specified key.
+        """
         x = super().__getitem__(key)
 
         if isinstance(key, str):
@@ -193,7 +212,7 @@ class StructuredRaySegmentArray(  # pyright: ignore[reportGeneralTypeIssues]
 
     @property
     def num_segments(self) -> int:
-        """Number of segments held, equivalent to `size` attribute."""
+        """Number of segments held, equivalent to ``size`` attribute."""
         return self.size
 
     @property
@@ -242,7 +261,7 @@ class StructuredRaySegmentArray(  # pyright: ignore[reportGeneralTypeIssues]
 
         Parameters
         ----------
-        title : str, optional
+        title : str | None
             Title for the table.
 
             Default: None
@@ -276,7 +295,7 @@ class StructuredMultiRayCollection(Generic[T_SegmentArray, T_Segment]):
         wavelengths: FloatArrayQuantityTy,
         units_map: dict[str, PlainUnit],
     ):
-        """Construct the ray data object from the segment data array."""
+        """Initialize the ray data object from the segment data array."""
         assert segs_per_ray.size == wavelengths.m.size
 
         self._data: StructArrayTy = data
@@ -355,7 +374,7 @@ class StructuredMultiRayCollection(Generic[T_SegmentArray, T_Segment]):
         func: _Ty_SegmentPredicate[T_SegmentArray] | Sequence[_Ty_SegmentPredicate[T_SegmentArray]],
         unique: bool = True,
     ) -> Int64ArrayTy:
-        """Retrieve unique indices of the rays for which `func` applied to the segments is true.
+        """Retrieve unique indices of the rays for which ``func`` applied to the segments is true.
 
         Parameters
         ----------
@@ -368,14 +387,14 @@ class StructuredMultiRayCollection(Generic[T_SegmentArray, T_Segment]):
 
         unique : bool
             Whether to return only unique ray indices, or all ray indices for which the segment
-            data satisfies `func`.
+            data satisfies ``func``.
 
             Default: True
 
         Returns
         -------
         indices : :class:`numpy.ndarray`
-            The indices of the rays which contain the segment data for which `func` is true.
+            The indices of the rays which contain the segment data for which ``func`` is true.
         """
         funcs: list[_Ty_SegmentPredicate] = []
         if not isinstance(func, Sequence):
@@ -410,7 +429,7 @@ class StructuredMultiRayCollection(Generic[T_SegmentArray, T_Segment]):
     def count_where(
         self, func: _Ty_SegmentPredicate[T_SegmentArray] | Sequence[_Ty_SegmentPredicate[T_SegmentArray]]
     ) -> int:
-        """Count the number of rays for which `func` applied to the segments is true.
+        """Count the number of rays for which ``func`` applied to the segments is true.
 
         .. note::
 
@@ -428,20 +447,20 @@ class StructuredMultiRayCollection(Generic[T_SegmentArray, T_Segment]):
         Returns
         -------
         size : int
-            Number of rays which contain the segment data for which `func` is true.
+            Number of rays which contain the segment data for which ``func`` is true.
         """
         return self.indices_where(func).size
 
     def rays_where(
         self, func: _Ty_SegmentPredicate[T_SegmentArray] | Sequence[_Ty_SegmentPredicate[T_SegmentArray]]
     ) -> "StructuredMultiRayCollection[T_SegmentArray, T_Segment]":
-        """Construct a new block consisting of rays for which `func` applied to the segments is true.
+        """Construct a new block consisting of rays for which ``func`` applied to the segments is true.
 
         .. note::
 
-            This method will *copy* the underlying segment data to the new data block. If memory constraints
+            This method copies the underlying segment data to the new data block. If memory constraints
             are a concern, then you can instead use :meth:`.StructuredMultiRayCollection.each_ray_where` to yield
-            each ray via a generator expression; each yielded ray object will then be a view of the underlying
+            each ray via a generator expression; each yielded ray object is then a view of the underlying
             data in this block, instead of a copy.
 
         Parameters
@@ -469,7 +488,7 @@ class StructuredMultiRayCollection(Generic[T_SegmentArray, T_Segment]):
     def each_ray_where(
         self, func: _Ty_SegmentPredicate[T_SegmentArray] | Sequence[_Ty_SegmentPredicate[T_SegmentArray]]
     ):
-        """Yield the unique ray segment blocks for which `func` applied to the segments is true.
+        """Yield the unique ray segment blocks for which ``func`` applied to the segments is true.
 
         Parameters
         ----------

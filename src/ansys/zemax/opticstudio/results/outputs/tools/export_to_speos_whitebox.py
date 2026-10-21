@@ -31,8 +31,11 @@ class ExportToSpeosWhiteboxExecMetadata(BaseExecMetadata):
     """Execution metadata for Export to Speos Whitebox tool executions."""
 
     output_file: Path
+    """Path to the exported Whitebox file."""
     output_file_size: RealQuantityTy
+    """Size of the exported Whitebox file."""
     error_code: int
+    """Error code returned by the export operation."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -52,7 +55,7 @@ class ExportToSpeosWhiteboxOutput(ToolOutput[ExportToSpeosWhiteboxExecMetadata])
     """Output for Export to Speos Whitebox tool executions."""
 
     def __init__(self, metadata: ExportToSpeosWhiteboxExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(ToolType.ExportToSpeosWhitebox, metadata, *args, **kwargs)
 
     @property
@@ -66,7 +69,7 @@ class ExportToSpeosWhiteboxOutput(ToolOutput[ExportToSpeosWhiteboxExecMetadata])
         Returns
         -------
         success : bool
-            True if the file was deleted, False otherwise.
+            True if the file existed and was deleted, False otherwise.
         """
         if not self.metadata.output_file.is_file():
             return False

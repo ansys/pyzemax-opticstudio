@@ -18,7 +18,7 @@
 
 from contextlib import contextmanager
 import logging
-from typing import Iterable, Literal
+from typing import Generator, Iterable, Literal, cast
 
 import numpy as np
 
@@ -119,25 +119,25 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
         return self.settings_view.surf
 
     @surf.setter
-    def surf(self, value: Surface | int | str):
+    def surf(self, value: Surface | str | int):
         self.settings_view.surf = value
 
     @property
-    def field(self) -> Field:
+    def field(self) -> Field | Literal["all"]:
         """Field used in the calculation."""
         return self.settings_view.field
 
     @field.setter
-    def field(self, value: Field | int | str):
+    def field(self, value: Field | str | int | Literal["all"]):
         self.settings_view.field = value
 
     @property
-    def wave(self) -> Wavelength:
+    def wave(self) -> Wavelength | Literal["all"]:
         """Wavelength used in the calculation."""
         return self.settings_view.wave
 
     @wave.setter
-    def wave(self, value: Wavelength | int | str):
+    def wave(self, value: Wavelength | str | int | Literal["all"]):
         self.settings_view.wave = value
 
     @property
@@ -187,7 +187,7 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
 
     @property
     def scatter_rays(self) -> bool:
-        """Whether rays will be statistically scattered where appropriate."""
+        """Whether rays are statistically scattered where appropriate."""
         return self.settings_view.scatter_rays
 
     @scatter_rays.setter
@@ -200,9 +200,9 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        surf: Surface | str | int | None = None,
+        field: Field | str | int | Literal["all"] | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         ray_density: int | None = None,
         pattern: _TY_PATTERN | None = None,
         refer_to: _TY_REFER_TO | None = None,
@@ -215,57 +215,75 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
-            Surface at which the spot is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None, such that the current value as given by :attr:`.StandardSpotAnalysis.surf` is used.
+            Default: None
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the Spot analysis is to be evaluated.
 
-            Default: None, such that the current value as given by :attr:`.StandardSpotAnalysis.field` is used.
+            This can be given as:
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-            Default: None, such that the current value as given by :attr:`.StandardSpotAnalysis.wave` is used.
+            Default: None, such that the current value of this setting is used.
+
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
+
+            Default: None, such that the current value of this setting is used.
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, such that the current value of this setting is used.
 
         ray_density : int
             Density / sampling of the ray grid.
 
-            Default: None, such that the current value as given by :attr:`.StandardSpotAnalysis.ray_density` is used.
+            Default: None, such that the current value of this setting is used.
 
         pattern : {"square", "hexapolar", "dithered"}
             The pattern of rays as they appear in a pupil plane.
 
-            Default: None, such that the current value as given by :attr:`.StandardSpotAnalysis.pattern` is used.
+            Default: None, such that the current value of this setting is used.
 
         refer_to : {"chief", "centroid", "middle", "vertex"}
             The reference point for the calculations.
 
-            Default: None, such that the current value as given by :attr:`.StandardSpotAnalysis.refer_to` is used.
+            Default: None, such that the current value of this setting is used.
 
         use_direction_cosines : bool
             Whether to compute ray direction cosines instead of spatial coordinates.
 
-            Default: None, such that the current value as given by :attr:`.StandardSpotAnalysis.use_direction_cosines`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, such that the current value as given by :attr:`.StandardSpotAnalysis.use_pol` is used.
+            Default: None, such that the current value of this setting is used.
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays are statistically scattered where appropriate.
 
-            Default: None, such that the current value as given by :attr:`.StandardSpotAnalysis.scatter_rays` is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -366,9 +384,9 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        surf: Surface | str | int | None = None,
+        field: Field | str | int | Literal["all"] | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         ray_density: int | None = None,
         pattern: _TY_PATTERN | None = None,
         refer_to: _TY_REFER_TO | None = None,
@@ -384,74 +402,91 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the spot is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the Spot analysis is to be evaluated.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
+
+            Default: None, meaning this setting is not updated.
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, meaning this setting is not updated.
 
         ray_density : int
             Density / sampling of the ray grid.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         pattern : {"square", "hexapolar", "dithered"}
             The pattern of rays as they appear in a pupil plane.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         refer_to : {"chief", "centroid", "middle", "vertex"}
             The reference point for the calculations.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         use_direction_cosines : bool
             Whether to compute ray direction cosines instead of spatial coordinates.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays are statistically scattered where appropriate.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock=lock,
-            **filter_none_to_dict(
-                surf=surf,
-                field=field,
-                wave=wave,
-                ray_density=ray_density,
-                pattern=pattern,
-                refer_to=refer_to,
-                use_direction_cosines=use_direction_cosines,
-                use_pol=use_pol,
-                scatter_rays=scatter_rays,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock=lock,
+                **filter_none_to_dict(
+                    surf=surf,
+                    field=field,
+                    wave=wave,
+                    ray_density=ray_density,
+                    pattern=pattern,
+                    refer_to=refer_to,
+                    use_direction_cosines=use_direction_cosines,
+                    use_pol=use_pol,
+                    scatter_rays=scatter_rays,
+                ),
             ),
         )
 
@@ -459,9 +494,9 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        surf: Surface | str | int | None = None,
+        field: Field | str | int | Literal["all"] | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         ray_density: int | None = None,
         pattern: _TY_PATTERN | None = None,
         refer_to: _TY_REFER_TO | None = None,
@@ -469,64 +504,78 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
         use_pol: bool | None = None,
         scatter_rays: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
         ----------
         lock : bool | str | Iterable[str]
-            See :meth:`.Task.settings`.
+            See :meth:`.Task.temp_settings`.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the spot is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the Spot analysis is to be evaluated.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
+
+            Default: None, meaning this setting is not updated.
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, meaning this setting is not updated.
 
         ray_density : int
             Density / sampling of the ray grid.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         pattern : {"square", "hexapolar", "dithered"}
             The pattern of rays as they appear in a pupil plane.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         refer_to : {"chief", "centroid", "middle", "vertex"}
             The reference point for the calculations.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         use_direction_cosines : bool
             Whether to compute ray direction cosines instead of spatial coordinates.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         scatter_rays : bool
-            Whether rays will be statistically scattered where appropriate.
+            Whether rays are statistically scattered where appropriate.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
         """
         with super().temp_settings(
             lock=lock,
@@ -542,4 +591,4 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
                 scatter_rays=scatter_rays,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)

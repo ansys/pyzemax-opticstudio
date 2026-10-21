@@ -57,9 +57,13 @@ class VersionInfo:
     """Version number data for an Ansys Zemax OpticStudio application."""
 
     epoch: int
+    """Release year of the OpticStudio version."""
     major: int
+    """Major release number of the OpticStudio version."""
     patch: int
+    """Patch release number of the OpticStudio version."""
     pre: tuple[Literal["ALPHA", "BETA"], date] | tuple
+    """Pre-release information of the OpticStudio version, if any."""
 
     def __str__(self) -> str:
         """Make a string representation of the version info."""
@@ -257,18 +261,46 @@ SUPPORTED_OPTICSTUDIO_MAX = AZOSVersion(_SUPPORTED_AZOS_MAX_VERSION_STR)
 
 
 def get_supported_opticstudio_version_range() -> tuple[AZOSVersion, AZOSVersion]:
-    """Return the inclusive OpticStudio version window supported by this PyZemax release."""
+    """Return the inclusive OpticStudio version window supported by this PyZemax release.
+
+    Returns
+    -------
+    tuple[:class:`.AZOSVersion`, :class:`.AZOSVersion`]
+        The first element is the minimum supported version, and the second element is the maximum supported version.
+    """
     return SUPPORTED_OPTICSTUDIO_MIN, SUPPORTED_OPTICSTUDIO_MAX
 
 
 def is_supported_opticstudio_version(version: AZOSVersion) -> bool:
-    """Whether `version` lies within the supported OpticStudio version window."""
+    """Whether ``version`` lies within the supported OpticStudio version window.
+
+    Parameters
+    ----------
+    version : :class:`.AZOSVersion`
+        The OpticStudio version to check.
+
+    Returns
+    -------
+    bool
+        True if the version is within the supported range, False otherwise.
+    """
     min_version, max_version = get_supported_opticstudio_version_range()
     return min_version <= version <= max_version
 
 
 def get_unsupported_opticstudio_version_warning(version: AZOSVersion) -> str:
-    """Build the warning message for an out-of-window OpticStudio version."""
+    """Build the warning message for an out-of-window OpticStudio version.
+
+    Parameters
+    ----------
+    version : :class:`.AZOSVersion`
+        The OpticStudio version that is out of the supported range.
+
+    Returns
+    -------
+    str
+        A warning message indicating that the specified version is not officially supported.
+    """
     from . import __version__
 
     min_version, max_version = get_supported_opticstudio_version_range()

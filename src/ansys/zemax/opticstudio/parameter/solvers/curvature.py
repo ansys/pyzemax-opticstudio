@@ -128,52 +128,163 @@ class SeqCurvatureParameterSolver(CommonParameterSolver[PlainQuantity[float]]):
         self,
         angle: ConvertableToRealScalarQuantityTy = 0.0,
     ) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Solve the curvature parameter to achieve a specified marginal ray angle."""
+        """Solve the curvature parameter to achieve a specified marginal ray angle.
+
+        Parameters
+        ----------
+        angle : :class:`pint.Quantity` | float | int | str
+            The desired marginal ray angle.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of solving for the specified marginal ray angle.
+        """
         return self.solve(ParameterSolveType.MarginalRayAngle, angle=angle)
 
     def chief_ray_angle(
         self,
         angle: ConvertableToRealScalarQuantityTy = 0.0,
     ) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Solve the curvature parameter to achieve a specified chief ray angle."""
+        """Solve the curvature parameter to achieve a specified chief ray angle.
+
+        Parameters
+        ----------
+        angle : :class:`pint.Quantity` | float | int | str
+            The desired chief ray angle.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of solving for the specified chief ray angle.
+        """
         return self.solve(ParameterSolveType.ChiefRayAngle, angle=angle)
 
     def marginal_ray_normal(self) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Solve the curvature parameter to make the marginal ray normal to the surface."""
+        """Solve the curvature parameter to make the marginal ray normal to the surface.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of solving for the marginal ray normal condition.
+        """
         return self.solve(ParameterSolveType.MarginalRayNormal)
 
     def chief_ray_normal(self) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Solve the curvature parameter to make the chief ray normal to the surface."""
+        """Solve the curvature parameter to make the chief ray normal to the surface.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of solving for the chief ray normal condition.
+        """
         return self.solve(ParameterSolveType.ChiefRayNormal)
 
     def aplanatic(self) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Solve the curvature parameter to make the surface aplanatic."""
+        """Solve the curvature parameter to make the surface aplanatic.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of solving for the aplanatic condition.
+        """
         return self.solve(ParameterSolveType.Aplanatic)
 
     def conserve_power(
         self,
         power: ConvertableToRealScalarQuantityTy = 0.0,
     ) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Solve the curvature parameter to achieve a specified element power."""
+        """Solve the curvature parameter to achieve a specified element power.
+
+        Parameters
+        ----------
+        power : :class:`pint.Quantity` | float | int | str
+            The desired element power.
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the optical system associated with this parameter.
+
+            Default: 0.0.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of solving for the specified element power.
+        """
         return self.solve(ParameterSolveType.ElementPower, power=power)
 
     def concentric_to_surface(
         self,
         surf: Union["Surface", str, int],
     ) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Solve the curvature parameter to make the surface concentric with another surface."""
+        """Solve the curvature parameter to make the surface concentric with another surface.
+
+        Parameters
+        ----------
+        surf : :class:`.Surface` | str | int
+            The reference surface to make concentric with.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of solving for the concentric condition with the specified surface.
+        """
         return self.solve(ParameterSolveType.ConcentricSurface, surf=surf)
 
     def concentric_with_radius(
         self,
         surf: Union["Surface", str, int],
     ) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Solve the curvature parameter to make the surface concentric with another surface at a specified radius."""
+        """Solve the curvature parameter to make the surface concentric with another surface at a specified radius.
+
+        Parameters
+        ----------
+        surf : :class:`.Surface` | str | int
+            The reference surface to make concentric with at the specified radius.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of solving for the concentric condition with the specified surface at the specified radius.
+        """
         return self.solve(ParameterSolveType.ConcentricRadius, surf=surf)
 
     def f_number(
         self,
         f_number: float = 1.0,
     ) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Solve the curvature parameter to achieve a specified f/#."""
+        """Solve the curvature parameter to achieve a specified f/#.
+
+        Parameters
+        ----------
+        f_number : float
+            The desired f/#.
+
+            Default: 1.0.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of solving for the specified f/#.
+        """
         return self.solve(ParameterSolveType.FNumber, f_number=f_number)
