@@ -15,12 +15,11 @@
 .. vale off
 
 `Installation <using/installation.html>`_ |
-
-.. vale on
-
 `Quick reference <quickref.html>`_ |
 `Source code <https://github.com/ansys/pyzemax-opticstudio>`_ |
 `Issues <https://github.com/ansys/pyzemax-opticstudio/issues>`_
+
+.. vale on
 
 PyZemax wraps the Ansys Zemax OpticStudio (AZOS) API (ZOS-API) so that you can
 use more Pythonic workflows and integrate with popular Python libraries.
