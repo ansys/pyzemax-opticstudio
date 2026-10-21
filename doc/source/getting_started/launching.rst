@@ -32,15 +32,15 @@ Launch
 Standalone mode
 ~~~~~~~~~~~~~~~
 
-To connect to the ZOS-API and launch a new AZOS app in standalone mode,
+To connect to the ZOS-API and launch a new Ansys Zemax OpticStudio application in standalone mode,
 call the :func:`.launch_zos` function.
 
 .. jupyter-execute::
 
     zos = zmx.launch_zos()
 
-The function returns an instance of the :class:`.ZOS` class that wraps the app.
-When you finish your tasks, call the :func:`.close_zos` function to close the app
+The function returns an instance of the :class:`.ZOS` class that wraps the application.
+When you finish your tasks, call the :func:`.close_zos` function to close the application
 and disconnect from the ZOS-API.
 
 You can also use the launch function as a context manager:
@@ -50,7 +50,7 @@ You can also use the launch function as a context manager:
     with zmx.launch_zos() as zos:
         # Perform tasks...
 
-    # The app closes automatically here.
+    # The application closes automatically here.
 
 .. note::
 
@@ -60,8 +60,8 @@ You can also use the launch function as a context manager:
 Interactive mode
 ~~~~~~~~~~~~~~~~
 
-To connect to the ZOS-API and link to an existing AZOS app, put the
-app in interactive mode and call the :func:`.link_zos` function.
+To connect to the ZOS-API and link to an existing Ansys Zemax OpticStudio application instance, put the
+application in interactive mode and call the :func:`.link_zos` function.
 
 .. code:: python
 
@@ -78,7 +78,7 @@ You can also use a context manager:
     # The connection closes here.
 
 The function returns an instance of the :class:`.ZOS` class in both modes. The only difference
-is whether you launch a new app or link to an existing one.
+is whether you launch a new application or link to an existing one.
 
 .. hint::
 
@@ -263,7 +263,7 @@ Print a report of the system explorer data and settings with the
 Close the connection
 --------------------
 
-To close the ZOS-API connection and the app when you launched it in
+To close the ZOS-API connection and the application when you launched it in
 standalone mode, call the :meth:`.ZOS.close` method or the :func:`.close_zos` function:
 
 .. jupyter-execute::
