@@ -21,7 +21,7 @@ import logging
 import os
 from pathlib import Path
 import tempfile
-from typing import TYPE_CHECKING, Iterable, Literal, Mapping
+from typing import TYPE_CHECKING, Generator, Iterable, Literal, Mapping
 
 from .. import Quantity
 from .._setting_info import _SettingInfo, _validate_num_cores
@@ -155,7 +155,7 @@ class NscRayTraceTool(Tool):
     _only_enabled_for = "nsc"
 
     def __init__(self, opsys=None):
-        """Construct the tool."""
+        """Initialize the tool."""
         super().__init__(ToolType.NSCRayTrace, opsys)
 
     @property
@@ -187,7 +187,7 @@ class NscRayTraceTool(Tool):
 
     @property
     def split_rays(self) -> bool:
-        """Whether rays will split according to the interface properties."""
+        """Whether rays are split according to the interface properties."""
         return self.settings_view.split_rays
 
     @split_rays.setter
@@ -196,7 +196,7 @@ class NscRayTraceTool(Tool):
 
     @property
     def scatter_rays(self) -> bool:
-        """Whether rays will scatter according to the scatter properties of the interface."""
+        """Whether rays are scattered according to the scatter properties of the interface."""
         return self.settings_view.scatter_rays
 
     @scatter_rays.setter
@@ -205,7 +205,7 @@ class NscRayTraceTool(Tool):
 
     @property
     def rayfile(self) -> ZRDFileOption | SourceFileOption:
-        """Optional file to which ray data will be saved."""
+        """Optional file to which ray data are saved."""
         return self.settings_view.rayfile
 
     @rayfile.setter
@@ -219,7 +219,7 @@ class NscRayTraceTool(Tool):
 
     @property
     def pathfile(self) -> str:
-        """Optional file to which ray path data will be saved."""
+        """Optional file to which ray path data are saved."""
         return self.settings_view.pathfile
 
     @pathfile.setter
@@ -292,10 +292,15 @@ class NscRayTraceTool(Tool):
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool | "auto"
             Whether to display a progress bar of the NSC Ray Trace progress. If set to "auto",
-            then a progress bar will be displayed if the total number of rays to trace is
-            equal to or above the threshold of 1E6 rays.
+            then a progress bar is displayed if the total number of rays to trace is
+            equal to or above the threshold of 1E6 rays, or if ray splitting and / or scattering is enabled.
 
             Default: "auto"
 
@@ -308,9 +313,9 @@ class NscRayTraceTool(Tool):
             Optional override for the number of rays to use per source object defined in the system. If given
             as an integer, all sources with launch this many rays. If specified as a mapping (for example as a
             dict) then this is interpreted as the source name to number of rays for each source - any sources
-            left out from the mapping will default to using their currently defined
-            :attr:`.SourceObject.num_analysis_rays`. Including the wildcard, ``"*"``, key in the mapping will
-            result in any sources (excluded from the mapping) taking on the corresponding number of rays instead.
+            left out from the mapping default to using their currently defined
+            :attr:`.SourceObject.num_analysis_rays`. Including the wildcard, ``"*"``, key in the mapping results
+            in any sources (excluded from the mapping) taking on the corresponding number of rays instead.
 
             Default: None, such that each source uses its currently defined :attr:`.SourceObject.num_analysis_rays`.
 
@@ -320,65 +325,71 @@ class NscRayTraceTool(Tool):
             .. warning::
 
                 Use of this argument is recommended only for investigating a few specific rays, rather than for
-                tracing a large number of rays in a regular pattern. This is because each explicit ray is traced
-                from its own temporary source ray object which is created for the purpose of the ray trace, and so
-                performance will be significantly worse than using the standard source objects defined in the system.
+                tracing a large number of rays. This is because each explicit ray is traced from its own temporary
+                source ray object which is created for the purpose of the ray trace, and so performance is
+                significantly worse than using the standard source objects defined in the system.
 
-            Default: None
+                If you need to trace a regular pattern of rays, you can add a :class:`.SourceRayObject` to the system
+                and configure it to emit the desired pattern of rays via :meth:`.SourceObject.change_array_settings`.
+
+            Default: None, such that no explicit rays are included by default.
 
         num_cores : int | "auto"
             Number of CPU cores to use for the ray trace. If set to "auto", then
             the CPU count as determined by ``os.cpu_count()`` is used.
 
-            Default: None, such that the current value as given by :attr:`.NscRayTraceTool.num_cores` is used.
+            Default: None, such that the current value of this setting is used.
 
         use_pol : bool
-            Whether to enable polarization calculations. This will automatically be set
-            to True if `split_rays` is switched on.
+            Whether to enable polarization calculations. This is automatically set
+            to True if ``split_rays`` is switched on.
 
-            Default: None, such that the current value as given by :attr:`.NscRayTraceTool.use_pol` is used.
+            Default: None, such that the current value of this setting is used.
 
         ignore_err : bool
             Whether errors generated by ray tracing are to be ignored.
 
-            Default: None, such that the current value as given by :attr:`.NscRayTraceTool.ignore_err` is used.
+            Default: None, such that the current value of this setting is used.
 
         split_rays : bool
-            Whether rays will split according to the interface properties.
+            Whether rays are split according to the interface properties.
 
-            Default: None, such that the current value as given by :attr:`.NscRayTraceTool.split_rays` is used.
+            Default: None, such that the current value of this setting is used.
 
         scatter_rays : bool
-            Whether rays will scatter according to the scatter properties of the interface.
+            Whether rays are scattered according to the scatter properties of the interface.
 
-            Default: None, such that the current value as given by :attr:`.NscRayTraceTool.scatter_rays` is used.
+            Default: None, such that the current value of this setting is used.
 
         rayfile : str | bool | :class:`.ZRDFileOption` | :class:`.SourceFileOption`
             Optional filename to which to save rays. This can be of a few different types as shown in the signature
-            above. If set to ``False``, then saving rays will be switched off. If set to ``True`` then rays will be
+            above. If set to ``False``, then saving rays is switched off. If set to ``True`` then rays are
             saved to a ZRD file with name equivalent to the lens file, by default; note that this is equivalent to
-            setting this arg to a default-constructed :class:`.ZRDFileOption` instance.
+            setting this argument to a default-constructed :class:`.ZRDFileOption` instance.
 
             If you need to change the ZRD format type of the generated ZRD file (if saving to a ZRD), use the
             :class:`.ZRDFileOption` as that class has a ``format_type`` field for this purpose.
 
-            Default: None, such that the current value as given by :attr:`.NscRayTraceTool.rayfile` is used.
+            Default: None, such that the current value of this setting is used.
 
         pathfile : str | bool
-            Optional filename to which to save ray paths. Similarly to `rayfile`, set this to ``False`` to switch
+            Optional filename to which to save ray paths. Similarly to ``rayfile``, set this to ``False`` to switch
             path file saving off.
 
-            Default: None, such that the current value as given by :attr:`.NscRayTraceTool.pathfile` is used.
+            Default: None, such that the current value of this setting is used.
 
         ray_filter : str
-            Optional filter to apply to ray trees when saving rays. This gets applied to each ray tree traced, and
-            then only if the tree passes the given filter will it get saved to the :attr:`NscRayTraceTool.rayfile`.
+            Optional filter to apply to ray trees when saving rays. This gets applied to each ray tree traced, only
+            saving the tree to the rayfile if it passes the filter.
 
-            Default: None, such that the current value as given by :attr:`.NscRayTraceTool.ray_filter` is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
-        out : :class:`NscRayTraceOutput` | :class:`NscRayTraceZRDOutput` | :class:`NscRayTraceSourceOutput`
+        out : (
+            :class:`.NscRayTraceOutput` | :class:`.NscRayTraceExplicitRaysOutput` |
+            :class:`.NscRayTraceZRDOutput` | :class:`.NscRayTraceSourceOutput`
+        )
             Output object containing information about the ray trace.
         """
         from ..launcher import get_zos
@@ -433,6 +444,7 @@ class NscRayTraceTool(Tool):
 
             logger.info("%d explicit rays will be traced from temporary source ray object(s).", num_explicit_rays)
 
+        is_show_progress_auto = show_progress == "auto"
         restore_ray_values: dict["Parameter", int] | None = None
         if all_sources := tuple(opsys.filter_sources()):
             if num_rays_per_source is not None:
@@ -458,7 +470,7 @@ class NscRayTraceTool(Tool):
 
             if sources := tuple(src for src in all_sources if src.num_analysis_rays.value > 0):
                 total_rays = sum(src.total_num_analysis_rays for src in sources)
-                if show_progress == "auto":
+                if is_show_progress_auto:
                     show_progress = total_rays >= int(1e6)
 
                 implicit_sources = tuple(
@@ -486,6 +498,10 @@ class NscRayTraceTool(Tool):
         else:
             msg = f"No sources defined in system '{opsys.name}'. Cannot perform ray trace."
             raise RuntimeError(msg)
+
+        if is_show_progress_auto:
+            show_progress |= split_rays if split_rays is not None else self.split_rays
+            show_progress |= scatter_rays if scatter_rays is not None else self.scatter_rays
 
         base_meta = self._base_run(
             show_progress=show_progress,
@@ -590,56 +606,56 @@ class NscRayTraceTool(Tool):
         Parameters
         ----------
         lock : bool | str | Iterable[str]
-            See :meth:`.Task.temp_settings`.
+            See :meth:`.Task.settings`.
 
-        num_cores : int | Literal["auto"]
+        num_cores : int | "auto"
             Number of CPU cores to use for the ray trace.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
-            Whether to enable polarization calculations. This will automatically be set
-            to True if `split_rays` is switched on.
+            Whether to enable polarization calculations. This is automatically set
+            to True if ``split_rays`` is switched on.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         ignore_err : bool
             Whether errors generated by ray tracing are to be ignored.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         split_rays : bool
-            Whether rays will split according to the interface properties.
+            Whether rays are split according to the interface properties.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         scatter_rays : bool
-            Whether rays will scatter according to the scatter properties of the interface.
+            Whether rays are scattered according to the scatter properties of the interface.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         rayfile : str | bool | :class:`.ZRDFileOption` | :class:`.SourceFileOption`
             Optional filename to which to save rays. This can be of a few different types as shown in the signature
-            above. If set to ``False``, then saving rays will be switched off. If set to ``True`` then rays will be
+            above. If set to ``False``, then saving rays is switched off. If set to ``True`` then rays are
             saved to a ZRD file with name equivalent to the lens file, by default; note that this is equivalent to
-            setting this arg to a default-constructed :class:`.ZRDFileOption` instance.
+            setting this argument to a default-constructed :class:`.ZRDFileOption` instance.
 
             If you need to change the ZRD format type of the generated ZRD file (if saving to a ZRD), use the
             :class:`.ZRDFileOption` as that class has a ``format_type`` field for this purpose.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         pathfile : str | bool
-            Optional filename to which to save ray paths. Similarly to `rayfile`, set this to ``False`` to switch
+            Optional filename to which to save ray paths. Similarly to ``rayfile``, set this to ``False`` to switch
             path file saving off.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         ray_filter : str
-            Optional filter to apply to ray trees when saving rays. This gets applied to each ray tree traced, and
-            then only if the tree passes the given filter will it get saved to the :attr:`NscRayTraceTool.rayfile`.
+            Optional filter to apply to ray trees when saving rays. This gets applied to each ray tree traced, only
+            saving the tree to the rayfile if it passes the filter.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -661,7 +677,7 @@ class NscRayTraceTool(Tool):
         )
 
     def set_random_seed(self, seed: int):
-        """Set a specific random `seed`, in order to trace a reproducible set of rays.
+        """Set a specific random ``seed``, in order to trace a reproducible set of rays.
 
         Parameters
         ----------
@@ -683,7 +699,7 @@ class NscRayTraceTool(Tool):
         pathfile: str | bool | None = None,
         ray_filter: str | None = None,
         **_,
-    ):
+    ) -> Generator[SettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -691,54 +707,59 @@ class NscRayTraceTool(Tool):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        num_cores : int | Literal["auto"]
+        num_cores : int | "auto"
             Number of CPU cores to use for the ray trace.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         use_pol : bool
-            Whether to enable polarization calculations. This will automatically be set
-            to True if `split_rays` is switched on.
+            Whether to enable polarization calculations. This is automatically set
+            to True if ``split_rays`` is switched on.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         ignore_err : bool
             Whether errors generated by ray tracing are to be ignored.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         split_rays : bool
-            Whether rays will split according to the interface properties.
+            Whether rays are split according to the interface properties.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         scatter_rays : bool
-            Whether rays will scatter according to the scatter properties of the interface.
+            Whether rays are scattered according to the scatter properties of the interface.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         rayfile : str | bool | :class:`.ZRDFileOption` | :class:`.SourceFileOption`
             Optional filename to which to save rays. This can be of a few different types as shown in the signature
-            above. If set to ``False``, then saving rays will be switched off. If set to ``True`` then rays will be
+            above. If set to ``False``, then saving rays is switched off. If set to ``True`` then rays is
             saved to a ZRD file with name equivalent to the lens file, by default; note that this is equivalent to
             setting this arg to a default-constructed :class:`.ZRDFileOption` instance.
 
             If you need to change the ZRD format type of the generated ZRD file (if saving to a ZRD), use the
             :class:`.ZRDFileOption` as that class has a ``format_type`` field for this purpose.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         pathfile : str | bool
-            Optional filename to which to save ray paths. Similarly to `rayfile`, set this to ``False`` to switch
+            Optional filename to which to save ray paths. Similarly to ``rayfile``, set this to ``False`` to switch
             path file saving off.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         ray_filter : str
-            Optional filter to apply to ray trees when saving rays. This gets applied to each ray tree traced, and
-            then only if the tree passes the given filter will it get saved to the :attr:`NscRayTraceTool.rayfile`.
+            Optional filter to apply to ray trees when saving rays. This gets applied to each ray tree traced, only
+            saving the tree to the rayfile if it passes the filter.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
+
+        Yields
+        ------
+        :class:`.SettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,

@@ -50,11 +50,17 @@ class ShadedModelVisualizationExportExecMetadata(BaseExecMetadata):
     """Execution metadata for shaded model visualization export tool executions."""
 
     start_surface: int
+    """The starting surface for the shaded model visualization export."""
     end_surface: int
+    """The ending surface for the shaded model visualization export."""
     object_number: int
+    """The object number for the shaded model visualization export."""
     number_of_triangles: int
+    """The number of triangles in the shaded model visualization export."""
     number_of_surfaces: int
+    """The number of surfaces in the shaded model visualization export."""
     total_number_of_objects: int
+    """The total number of objects in the shaded model visualization export."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -87,7 +93,7 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
         *args,
         **kwargs,
     ):
-        """Construct the output from triangle coordinate and normal arrays."""
+        """Initialize the output from triangle coordinate and normal arrays."""
         super().__init__(ToolType.ShadedModelVisualizationExport, metadata, *args, **kwargs)
 
         self._validate_arrays(coords.m, normals, surface_index, object_index, metadata)
@@ -233,7 +239,7 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
         Parameters
         ----------
         plotter : :class:`pyvista.Plotter`, optional
-            The plotter instance to use for visualization. If None, a new plotter will be created.
+            The plotter instance to use for visualization. If None, a new plotter is created.
 
             Default: None
 
@@ -243,17 +249,17 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
             Default: True
 
         color : str | None
-            The color to use for the surface meshes. Ignored if `color_by` is specified.
+            The color to use for the surface meshes. Ignored if ``color_by`` is specified.
 
             Default: "gray"
 
         color_by : {"object"} | None
             The attribute to color surface meshes by.
 
-            Default: None, which colors all meshes the same color specified by `color`.
+            Default: None, which colors all meshes the same color specified by ``color``.
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            The colormap to use for surface mesh coloring. Ignored if `color_by` is None. The default
+            The colormap to use for surface mesh coloring. Ignored if ``color_by`` is None. The default
             colormap is defined by the underlying plotting library.
 
             Default: None
@@ -282,9 +288,9 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
             Default: True, which means to perform an automatic ray trace with default options.
 
         ray_color : str
-            The color of the rays. Ignored if `ray_color_by` is specified.
+            The color of the rays. Ignored if ``ray_color_by`` is specified.
 
-            Default: "gold", though this is ignored if `ray_color_by` is not changed from the default "segment".
+            Default: "gold", though this is ignored if ``ray_color_by`` is not changed from the default "segment".
 
         ray_color_by : {"segment", "wavelength", "source"} | None
             The attribute to color rays by.
@@ -293,7 +299,7 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
             at each surface interaction.
 
         ray_cmap : str | :class:`matplotlib.colors.Colormap` | None
-            The colormap to use for rays. Ignored if `ray_color_by` is None. The default colormap is defined
+            The colormap to use for rays. Ignored if ``ray_color_by`` is None. The default colormap is defined
             by the underlying plotting library.
 
             Default: None

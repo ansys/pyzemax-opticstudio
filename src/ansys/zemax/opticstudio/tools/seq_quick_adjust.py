@@ -18,7 +18,7 @@
 
 from contextlib import contextmanager
 import logging
-from typing import Iterable, Literal
+from typing import Generator, Iterable, Literal
 
 from .._setting_info import _SettingInfo, _SurfaceSettingInfo
 from ..enums.tools import ToolType
@@ -116,7 +116,7 @@ class SeqQuickAdjustTool(Tool):
     _only_enabled_for = "seq"
 
     def __init__(self, opsys=None):
-        """Construct the tool."""
+        """Initialize the tool."""
         super().__init__(ToolType.QuickAdjust, opsys)
 
     @property
@@ -153,7 +153,7 @@ class SeqQuickAdjustTool(Tool):
         return self.settings_view.evaluation_surface
 
     @evaluation_surface.setter
-    def evaluation_surface(self, value: Surface | int | str):
+    def evaluation_surface(self, value: Surface | str | int):
         self.settings_view.evaluation_surface = value
 
     @Task._wraps_run
@@ -164,13 +164,18 @@ class SeqQuickAdjustTool(Tool):
         show_progress: bool = False,
         parameter: SeqRadiusOfCurvParameter | ThicknessParameter | None = None,
         criterion: _TY_CRITERION_TYPE | None = None,
-        evaluation_surface: Surface | int | str | None = None,
+        evaluation_surface: Surface | str | int | None = None,
         **_,
     ) -> SeqQuickAdjustOutput:
         """Execute the Quick Adjust with the specified settings.
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar of the progress.
 
@@ -179,7 +184,7 @@ class SeqQuickAdjustTool(Tool):
         parameter : :class:`.SeqRadiusOfCurvParameter` | :class:`.ThicknessParameter`
             The parameter to be adjusted.
 
-            Default: None, such that the current value as given by :attr:`.SeqQuickAdjustTool.parameter` is used.
+            Default: None, such that the current value of this setting is used.
 
         criterion : {'spot', 'xspot', 'yspot', 'angular', 'xangular', 'yangular'}
             The optimization criterion.
@@ -192,13 +197,18 @@ class SeqQuickAdjustTool(Tool):
               - "xangular": Angular size X only
               - "yangular": Angular size Y only
 
-            Default: None, such that the current value as given by :attr:`.SeqQuickAdjustTool.criterion` is used.
+            Default: None, such that the current value of this setting is used.
 
-        evaluation_surface : :class:`.Surface` | int | str
+        evaluation_surface : :class:`.Surface` | str | int
             The evaluation surface for the quick adjust calculation.
 
-            Default: None, such that the current value as given by :attr:`.SeqQuickAdjustTool.evaluation_surface`
-            is used.
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
+
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -232,22 +242,22 @@ class SeqQuickAdjustTool(Tool):
         lock: bool | str | Iterable[str] = False,
         parameter: SeqRadiusOfCurvParameter | ThicknessParameter | None = None,
         criterion: _TY_CRITERION_TYPE | None = None,
-        evaluation_surface: Surface | int | str | None = None,
+        evaluation_surface: Surface | str | int | None = None,
         **_,
     ) -> SettingsView:
         """Specify / retrieve values for the Quick Adjust settings.
 
         Parameters
         ----------
-        lock : bool | str | Iterable[str], optional
+        lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
         parameter : :class:`.SeqRadiusOfCurvParameter` | :class:`.ThicknessParameter`
             The parameter to be adjusted.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        criterion : {'spot', 'xspot', 'yspot', 'angular', 'xangular', 'yangular'}, optional
+        criterion : {'spot', 'xspot', 'yspot', 'angular', 'xangular', 'yangular'}
             The optimization criterion.
 
             Options are:
@@ -258,12 +268,18 @@ class SeqQuickAdjustTool(Tool):
               - "xangular": Angular size X only
               - "yangular": Angular size Y only
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        evaluation_surface : :class:`.Surface` | int | str, optional
+        evaluation_surface : :class:`.Surface` | str | int
             The evaluation surface for the quick adjust calculation.
 
-            Default: None, meaning this setting will not be updated.
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
+
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -285,22 +301,22 @@ class SeqQuickAdjustTool(Tool):
         lock: bool | str | Iterable[str] = False,
         parameter: SeqRadiusOfCurvParameter | ThicknessParameter | None = None,
         criterion: _TY_CRITERION_TYPE | None = None,
-        evaluation_surface: Surface | int | str | None = None,
+        evaluation_surface: Surface | str | int | None = None,
         **_,
-    ):
+    ) -> Generator[SettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
         ----------
-        lock : bool | str | Iterable[str], optional
+        lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
         parameter : :class:`.SeqRadiusOfCurvParameter` | :class:`.ThicknessParameter`
             The parameter to be adjusted.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        criterion : {'spot', 'xspot', 'yspot', 'angular', 'xangular', 'yangular'}, optional
+        criterion : {'spot', 'xspot', 'yspot', 'angular', 'xangular', 'yangular'}
             The optimization criterion.
 
             Options are:
@@ -311,12 +327,23 @@ class SeqQuickAdjustTool(Tool):
               - "xangular": Angular size X only
               - "yangular": Angular size Y only
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        evaluation_surface : :class:`.Surface` | int | str, optional
+        evaluation_surface : :class:`.Surface` | str | int
             The evaluation surface for the quick adjust calculation.
 
-            Default: None, meaning this setting will not be updated.
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
+
+            Default: None, meaning this setting is not updated.
+
+        Yields
+        ------
+        :class:`.SettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,

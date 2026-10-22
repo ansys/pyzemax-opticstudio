@@ -58,12 +58,11 @@ extensions = [
 # Intersphinx mapping
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
-    "numpy": ("https://numpy.org/devdocs", None),
+    "numpy": ("https://numpy.org/doc/stable/", None),
     "matplotlib": ("https://matplotlib.org/stable", None),
-    "scipy": ("https://docs.scipy.org/doc/scipy", None),
-    # TODO: uncomment (and adjust links) when these support intersphinx mappings
-    # "pint": ("https://pint.readthedocs.io/en/stable/api", None),
-    # "rich": ("https://rich.readthedocs.io/en/stable/reference", None),
+    "scipy": ("http://docs.scipy.org/doc/scipy/reference", None),
+    "pint": ("https://pint.readthedocs.io/en/stable/", None),
+    "rich": ("https://rich.readthedocs.io/en/stable/", None),
 }
 
 # numpydoc configuration

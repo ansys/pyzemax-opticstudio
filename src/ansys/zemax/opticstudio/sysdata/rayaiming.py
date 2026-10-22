@@ -50,7 +50,7 @@ class SystemRayAimingSettings(PrintableBase):
     """Wrapper for system explorer ray aiming settings."""
 
     def __init__(self, TheRayAimingSettings, owner: "SeqSystemData"):
-        """Construct from the underlying `ISDRayAimingData`."""
+        """Initialize from the underlying ``ISDRayAimingData``."""
         self.__TheRayAimingSettings = TheRayAimingSettings
         self.__owner = weakref.ref(owner)
 
@@ -368,20 +368,20 @@ class SystemRayAimingSettings(PrintableBase):
         Parameters
         ----------
         to_mode : {"paraxial", "real"} | None
-            The mode to switch to. If None, the mode will not be changed; unless ray aiming
-            is currently switched off in which case it will be set to "paraxial".
+            The mode to switch to. If None, the mode is not changed; unless ray aiming
+            is currently switched off in which case it is set to "paraxial".
 
-        pupil_shift_x : :class:`pint.Quantity` | float | str | None
-            The pupil shift in the X direction.
-        pupil_shift_y : :class:`pint.Quantity` | float | str | None
-            The pupil shift in the Y direction.
-        pupil_shift_z : :class:`pint.Quantity` | float | str | None
-            The pupil shift in the Z direction.
+            Default: None
 
-        pupil_compress_x : float | None
-            The pupil compression in the X direction.
-        pupil_compress_y : float | None
-            The pupil compression in the Y direction.
+        pupil_shift_x, pupil_shift_y, pupil_shift_z : :class:`pint.Quantity` | float | int | str | None
+            The pupil shift in the X, Y, and Z directions, respectively.
+
+            Default: None
+
+        pupil_compress_x, pupil_compress_y : float | None
+            The pupil compression in the X and Y directions, respectively.
+
+            Default: None
         """
         if to_mode is not None:
             self.mode = to_mode
@@ -420,20 +420,18 @@ class SystemRayAimingSettings(PrintableBase):
         Parameters
         ----------
         to_mode : {"paraxial", "real"} | None
-            The mode to switch to. If None, the mode will not be changed; unless ray aiming
-            is currently switched off in which case it will be set to "paraxial".
+            The mode to switch to. If None, the mode is not changed; unless ray aiming
+            is currently switched off in which case it is set to "paraxial".
 
-        pupil_shift_x : :class:`pint.Quantity` | float | str | None
-            The pupil shift in the X direction.
-        pupil_shift_y : :class:`pint.Quantity` | float | str | None
-            The pupil shift in the Y direction.
-        pupil_shift_z : :class:`pint.Quantity` | float | str | None
-            The pupil shift in the Z direction.
+        pupil_shift_x, pupil_shift_y, pupil_shift_z : :class:`pint.Quantity` | float | int | str | None
+            The pupil shift in the X, Y, and Z directions, respectively.
 
-        pupil_compress_x : float | None
-            The pupil compression in the X direction.
-        pupil_compress_y : float | None
-            The pupil compression in the Y direction.
+            Default: None
+
+        pupil_compress_x, pupil_compress_y : float | None
+            The pupil compression in the X and Y directions, respectively.
+
+            Default: None
 
         use_advanced_convergence : bool
             Whether to use advanced convergence techniques.

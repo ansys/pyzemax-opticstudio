@@ -46,12 +46,19 @@ class AtmosphericData(SurfaceData):
     """Data associated with an atmospheric surface."""
 
     zenith: RealQuantityTy = Quantity(0.0, "degrees")
+    """Observed zenith angle of the source."""
     height: RealQuantityTy = Quantity(0.0, "m")
+    """Height of the observer above the Earth's surface."""
     temperature: RealQuantityTy = Quantity(293.0, "K")
+    """Temperature of the atmosphere at the observer's location."""
     pressure: RealQuantityTy = Quantity(1013.0, "millibar")
+    """Pressure of the atmosphere at the observer's location."""
     humidity: RealQuantityTy = Quantity(0.5)
+    """Relative humidity of the atmosphere at the observer's location."""
     latitude: RealQuantityTy = Quantity(0.0, "degrees")
+    """Latitude of the observer's location."""
     is_absolute: bool = False
+    """Indicates whether the atmospheric parameters are absolute values."""
 
     _surf_type = SurfaceType.Atmospheric
 
@@ -59,8 +66,7 @@ class AtmosphericData(SurfaceData):
 
     def __init__(
         self,
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         zenith: ConvertableToRealScalarQuantityTy = 0.0,
         height: ConvertableToRealScalarQuantityTy = 0.0,
         temperature: ConvertableToRealScalarQuantityTy = 293.0,
@@ -68,8 +74,74 @@ class AtmosphericData(SurfaceData):
         humidity: RealValueOrQuantityTy = 0.5,
         latitude: ConvertableToRealScalarQuantityTy = 0.0,
         is_absolute: bool = False,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the atmospheric surface data."""
+        """Initialize the atmospheric surface data.
+
+        Parameters
+        ----------
+        zenith : :class:`pint.Quantity` | float | int | str
+            Observed zenith angle.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        height : :class:`pint.Quantity` | float | int | str
+            Observer height above sea level.
+
+            If a value is specified without units, it is assumed to be in meters.
+
+            Default: 0.0.
+
+        temperature : :class:`pint.Quantity` | float | int | str
+            Ambient observer temperature.
+
+            If a value is specified without units, it is assumed to be in Kelvin.
+
+            Default: 293.0.
+
+        pressure : :class:`pint.Quantity` | float | int | str
+            Atmospheric pressure at the observer.
+
+            If a value is specified without units, it is assumed to be in millibar.
+
+            Default: 1013.0.
+
+        humidity : float | :class:`pint.Quantity`
+            Relative humidity of the atmosphere at the observer's location.
+
+            Default: 0.5.
+
+        latitude : :class:`pint.Quantity` | float | int | str
+            Latitude of the observer's location.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        is_absolute : bool
+            Indicates whether the atmospheric parameters are absolute values.
+
+            Default: False.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+        """
         super().__init__(thickness=thickness, clear_sdia=clear_sdia)
         object.__setattr__(self, "zenith", to_quantity(zenith, "degrees"))
         object.__setattr__(self, "height", to_quantity(height, "m"))

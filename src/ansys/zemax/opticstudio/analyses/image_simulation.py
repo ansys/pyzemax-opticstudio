@@ -20,7 +20,7 @@ from contextlib import contextmanager
 from pathlib import Path
 import shutil
 import tempfile
-from typing import Generator, Iterable, Literal
+from typing import Generator, Iterable, Literal, cast
 from uuid import uuid4
 
 from .._setting_info import (
@@ -345,13 +345,19 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
     _only_enabled_for = "seq"
 
     def __init__(self, opsys=None, **kwargs):
-        """Initialize the analysis."""
+        """Initialize the Image Simulation analysis."""
         super().__init__(AnalysisType.ImageSimulation, opsys=opsys, **kwargs)
         self.output_file = "default"
 
     @property
     def available_input_files(self) -> list[Path]:
-        """Get the available input image files for the analysis."""
+        """Get the available input image files for the analysis.
+
+        Returns
+        -------
+        list[pathlib.Path]
+            A list of available input image files for the analysis.
+        """
         return list(_available_image_files(self.opsys))
 
     @property
@@ -372,10 +378,10 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
             return "123"
 
         wave_num = int(self.TheSettings.GetWavelengthNumber())
-        return self.opsys.get_wavelength(wave_num)
+        return self.opsys.get_wavelength(wave_num)  # pyright: ignore[reportReturnType]
 
     @wavelength.setter
-    def wavelength(self, value: Wavelength | int | str):
+    def wavelength(self, value: Wavelength | str | int):
         value = _validate_wavelength(value, self.opsys, self.settings_view)
         if value == "rgb":
             self.TheSettings.SetWavelengthRGB()
@@ -390,7 +396,7 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
         return self.settings_view.field
 
     @field.setter
-    def field(self, value: Field | int | str):
+    def field(self, value: Field | str | int):
         self.settings_view.field = value
 
     @property
@@ -404,7 +410,14 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
 
     @property
     def flip_source(self) -> _TY_FLIP:
-        """How to flip the source image."""
+        """How to flip the source image.
+
+        Can be any of:
+        - "none"
+        - "top_bottom"
+        - "left_right"
+        - "top_bottom_left_right"
+        """
         return self.settings_view.flip_source
 
     @flip_source.setter
@@ -413,7 +426,7 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
 
     @property
     def rotation_source(self) -> _TY_ROTATION:
-        """Source image rotation in degrees."""
+        """Source image rotation in degrees, any of: 0, 90, 180, 270."""
         return self.settings_view.rotation_source
 
     @rotation_source.setter
@@ -458,7 +471,13 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
 
     @property
     def aberrations(self) -> _TY_ABERRATIONS:
-        """Aberration model used in the calculation."""
+        """Aberration model used in the calculation.
+
+        Can be any of:
+        - "none"
+        - "geometric"
+        - "diffraction"
+        """
         return self.settings_view.aberrations
 
     @aberrations.setter
@@ -512,7 +531,14 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
 
     @property
     def reference(self) -> _TY_REFERENCE:
-        """Reference point for the calculation."""
+        """Reference point for the calculation.
+
+        Can be any of:
+        - "chief_ray"
+        - "vertex"
+        - "primary_chief"
+        - "centroid"
+        """
         return self.settings_view.reference
 
     @reference.setter
@@ -521,7 +547,14 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
 
     @property
     def flip_image(self) -> _TY_FLIP:
-        """How to flip the simulated image."""
+        """How to flip the simulated image.
+
+        Can be any of:
+        - "none"
+        - "top_bottom"
+        - "left_right"
+        - "top_bottom_left_right"
+        """
         return self.settings_view.flip_image
 
     @flip_image.setter
@@ -578,7 +611,7 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
 
         Yields
         ------
-        filepath : Path
+        filepath : pathlib.Path
              The path to an available image file.
         """
         yield from _available_image_files(self.opsys)
@@ -591,8 +624,8 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
         show_progress: bool = False,
         cache_image_data: bool = True,
         input_file: str | Path | None = None,
-        wavelength: Wavelength | int | str | None = None,
-        field: Field | int | str | None = None,
+        wavelength: Wavelength | str | int | None = None,
+        field: Field | str | int | None = None,
         field_height: ConvertableToRealScalarQuantityTy | None = None,
         flip_source: _TY_FLIP | None = None,
         rotation_source: _TY_ROTATION | None = None,
@@ -619,136 +652,135 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
 
         Parameters
         ----------
-        name : str | None
-            Optional name to assign to the returned output object.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None.
+            Default: None
 
         input_file : str | pathlib.Path
             Input image file name or path. A file name is resolved by OpticStudio against its image file locations.
 
-            Default: None, such that the current value as given by :attr:`.ImageSimulationAnalysis.input_file` is used.
+            Default: None, such that the current value of this setting is used.
 
-        wavelength : :class:`.Wavelength` | int | str
-            Wavelength mode or wavelength to use. Use ``"rgb"`` for RGB wavelengths, ``"123"`` for wavelengths 1, 2,
-            and 3, or a wavelength number, alias, or :class:`.Wavelength` instance for a single wavelength.
+        wavelength : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
 
-            Default: None, such that the current value as given by :attr:`.ImageSimulationAnalysis.wavelength` is used.
+            This can be given as:
 
-        field : :class:`.Field` | int | str
-            Field to use in the calculation.
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - a string representing a wavelength group (for example, "rgb" or "123")
 
-            Default: None, such that the current value as given by :attr:`.ImageSimulationAnalysis.field` is used.
+            Default: None, such that the current value of this setting is used.
 
-        field_height : float | int | str | :class:`.Quantity`
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Default: None, such that the current value of this setting is used.
+
+        field_height : :class:`pint.Quantity` | float | int | str
             Field height for the source image, interpreted in the system field units when no units are supplied.
 
-            Default: None, such that the current value as given by :attr:`.ImageSimulationAnalysis.field_height`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         flip_source : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
             How to flip the source image.
 
-            Default: None, such that the current value as given by :attr:`.ImageSimulationAnalysis.flip_source`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         rotation_source : {0, 90, 180, 270}
             Source image rotation in degrees.
 
-            Default: None, such that the current value as given by :attr:`.ImageSimulationAnalysis.rotation_source`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         oversampling : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
             Source image oversampling factor.
 
-            Default: None, such that the current value as given by :attr:`.ImageSimulationAnalysis.oversampling`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         guard_band : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
             Source image guard-band factor.
 
-            Default: None, such that the current value as given by :attr:`.ImageSimulationAnalysis.guard_band` is used.
+            Default: None, such that the current value of this setting is used.
 
         pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096",
         "8192x8192", "16384x16384"}
             Resolution of ray grid used to sample the pupil.
 
-            Default: None, such that the current value as given by :attr:`.ImageSimulationAnalysis.pupil_sampling`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096",
         "8192x8192", "16384x16384"}
             Resolution used to sample the image.
 
-            Default: None, such that the current value as given by :attr:`.ImageSimulationAnalysis.image_sampling`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         aberrations : {"none", "geometric", "diffraction"}
             Aberration model used in the calculation.
 
-            Default: None, such that the current value as given by :attr:`.ImageSimulationAnalysis.aberrations`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         psf_x_points : int
             Number of PSF points in the x direction.
 
-            Default: None, such that the current value as given by :attr:`.ImageSimulationAnalysis.psf_x_points`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         psf_y_points : int
             Number of PSF points in the y direction.
 
-            Default: None, such that the current value as given by :attr:`.ImageSimulationAnalysis.psf_y_points`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         use_polarization : bool
             Whether polarization is considered in the calculation.
 
-            Default: None, such that the current value as given by :attr:`.ImageSimulationAnalysis.use_polarization`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         apply_fixed_apertures : bool
             Whether fixed apertures are applied in the calculation.
 
-            Default: None, such that the current value as given by
-            :attr:`.ImageSimulationAnalysis.apply_fixed_apertures` is used.
+            Default: None, such that the current value of this setting is used.
 
         use_relative_illumination : bool
             Whether relative illumination is applied in the calculation.
 
-            Default: None, such that the current value as given by
-            :attr:`.ImageSimulationAnalysis.use_relative_illumination` is used.
+            Default: None, such that the current value of this setting is used.
 
         reference : {"chief_ray", "vertex", "primary_chief", "centroid"}
             Reference point for the calculation.
 
-            Default: None, such that the current value as given by :attr:`.ImageSimulationAnalysis.reference` is used.
+            Default: None, such that the current value of this setting is used.
 
         flip_image : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
             How to flip the simulated image.
 
-            Default: None, such that the current value as given by :attr:`.ImageSimulationAnalysis.flip_image` is used.
+            Default: None, such that the current value of this setting is used.
 
-        pixel_size : float
+        pixel_size : :class:`pint.Quantity` | float | int | str
             Image pixel size.
 
-            Default: None, such that the current value as given by :attr:`.ImageSimulationAnalysis.pixel_size` is used.
+            Default: None, such that the current value of this setting is used.
 
         xpixels : int
             Number of pixels in the x direction.
 
-            Default: None, such that the current value as given by :attr:`.ImageSimulationAnalysis.xpixels` is used.
+            Default: None, such that the current value of this setting is used.
 
         ypixels : int
             Number of pixels in the y direction.
 
-            Default: None, such that the current value as given by :attr:`.ImageSimulationAnalysis.ypixels` is used.
+            Default: None, such that the current value of this setting is used.
 
         suppress_frame : bool
             Whether to suppress the image frame.
 
-            Default: None, such that the current value as given by :attr:`.ImageSimulationAnalysis.suppress_frame`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         output_file : pathlib.Path | str
             Final output image file path.
@@ -758,8 +790,7 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
             - ``"default"`` to use the default output file path based on the current project file name.
             - ``"temp"`` to use a temporary file path in the system temporary directory.
 
-            Default: None, such that the current value as given by :attr:`.ImageSimulationAnalysis.output_file`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -831,8 +862,8 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
         self,
         lock: bool | str | Iterable[str] = False,
         input_file: str | Path | None = None,
-        wavelength: Wavelength | int | str | None = None,
-        field: Field | int | str | None = None,
+        wavelength: Wavelength | str | int | None = None,
+        field: Field | str | int | None = None,
         field_height: ConvertableToRealScalarQuantityTy | None = None,
         flip_source: _TY_FLIP | None = None,
         rotation_source: _TY_ROTATION | None = None,
@@ -867,153 +898,168 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
         input_file : str | pathlib.Path
             Input image file name or path.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        wavelength : :class:`.Wavelength` | int | str
-            Wavelength mode or wavelength to use. Use ``"rgb"``, ``"123"``, or a single wavelength number, alias, or
-            object.
+        wavelength : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
 
-            Default: None, meaning this setting will not be updated.
+            This can be given as:
 
-        field : :class:`.Field` | int | str
-            Field to use in the calculation.
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - a string representing a wavelength group (for example, "rgb" or "123")
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        field_height : float | int | str | :class:`.Quantity`
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Default: None, meaning this setting is not updated.
+
+        field_height : :class:`pint.Quantity` | float | int | str
             Field height for the source image, interpreted in the system field units when no units are supplied.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         flip_source : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
             How to flip the source image.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         rotation_source : {0, 90, 180, 270}
             Source image rotation in degrees.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         oversampling : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
             Source image oversampling factor.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         guard_band : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
             Source image guard-band factor.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096",
         "8192x8192", "16384x16384"}
             Resolution of ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096",
         "8192x8192", "16384x16384"}
             Resolution used to sample the image.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         aberrations : {"none", "geometric", "diffraction"}
             Aberration model used in the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         psf_x_points : int
             Number of PSF points in the x direction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         psf_y_points : int
             Number of PSF points in the y direction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_polarization : bool
             Whether polarization is considered in the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         apply_fixed_apertures : bool
             Whether fixed apertures are applied in the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         use_relative_illumination : bool
             Whether relative illumination is applied in the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         reference : {"chief_ray", "vertex", "primary_chief", "centroid"}
             Reference point for the calculation.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         flip_image : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
             How to flip the simulated image.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        pixel_size : float
+        pixel_size : :class:`pint.Quantity` | float | int | str
             Image pixel size.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         xpixels : int
             Number of pixels in the x direction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         ypixels : int
             Number of pixels in the y direction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         suppress_frame : bool
             Whether to suppress the image frame.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         output_file : pathlib.Path | str
             Final output image file path. Use ``"default"`` to write to a temporary PNG in the OpticStudio image
             files folder.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock,
-            **filter_none_to_dict(
-                input_file=input_file,
-                wavelength=wavelength,
-                field=field,
-                field_height=field_height,
-                flip_source=flip_source,
-                rotation_source=rotation_source,
-                oversampling=oversampling,
-                guard_band=guard_band,
-                pupil_sampling=pupil_sampling,
-                image_sampling=image_sampling,
-                aberrations=aberrations,
-                psf_x_points=psf_x_points,
-                psf_y_points=psf_y_points,
-                use_polarization=use_polarization,
-                apply_fixed_apertures=apply_fixed_apertures,
-                use_relative_illumination=use_relative_illumination,
-                reference=reference,
-                flip_image=flip_image,
-                pixel_size=pixel_size,
-                xpixels=xpixels,
-                ypixels=ypixels,
-                suppress_frame=suppress_frame,
-                output_file=output_file,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock,
+                **filter_none_to_dict(
+                    input_file=input_file,
+                    wavelength=wavelength,
+                    field=field,
+                    field_height=field_height,
+                    flip_source=flip_source,
+                    rotation_source=rotation_source,
+                    oversampling=oversampling,
+                    guard_band=guard_band,
+                    pupil_sampling=pupil_sampling,
+                    image_sampling=image_sampling,
+                    aberrations=aberrations,
+                    psf_x_points=psf_x_points,
+                    psf_y_points=psf_y_points,
+                    use_polarization=use_polarization,
+                    apply_fixed_apertures=apply_fixed_apertures,
+                    use_relative_illumination=use_relative_illumination,
+                    reference=reference,
+                    flip_image=flip_image,
+                    pixel_size=pixel_size,
+                    xpixels=xpixels,
+                    ypixels=ypixels,
+                    suppress_frame=suppress_frame,
+                    output_file=output_file,
+                ),
             ),
         )
 
@@ -1022,8 +1068,8 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
         self,
         lock: bool | str | Iterable[str] = False,
         input_file: str | Path | None = None,
-        wavelength: Wavelength | int | str | None = None,
-        field: Field | int | str | None = None,
+        wavelength: Wavelength | str | int | None = None,
+        field: Field | str | int | None = None,
         field_height: ConvertableToRealScalarQuantityTy | None = None,
         flip_source: _TY_FLIP | None = None,
         rotation_source: _TY_ROTATION | None = None,
@@ -1045,139 +1091,151 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
         suppress_frame: bool | None = None,
         output_file: Path | str | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Temporarily specify values for the Image Simulation analysis settings.
 
         Parameters
         ----------
         lock : bool | str | Iterable[str]
-            See :meth:`.Task.temp_settings`.
+            See :meth:`.Task.settings`.
 
             Default: False.
 
         input_file : str | pathlib.Path
             Input image file name or path.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
-        wavelength : :class:`.Wavelength` | int | str
-            Wavelength mode or wavelength to use. Use ``"rgb"``, ``"123"``, or a single wavelength number, alias, or
-            object.
+        wavelength : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            This can be given as:
 
-        field : :class:`.Field` | int | str
-            Field to use in the calculation.
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - a string representing a wavelength group (for example, "rgb" or "123")
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
-        field_height : float | int | str | :class:`.Quantity`
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Default: None, meaning this setting is not updated.
+
+        field_height : :class:`pint.Quantity` | float | int | str
             Field height for the source image, interpreted in the system field units when no units are supplied.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
         flip_source : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
             How to flip the source image.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
         rotation_source : {0, 90, 180, 270}
             Source image rotation in degrees.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
         oversampling : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
             Source image oversampling factor.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
         guard_band : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
             Source image guard-band factor.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
         pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096",
         "8192x8192", "16384x16384"}
             Resolution of ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
         image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096",
         "8192x8192", "16384x16384"}
             Resolution used to sample the image.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
         aberrations : {"none", "geometric", "diffraction"}
             Aberration model used in the calculation.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
         psf_x_points : int
             Number of PSF points in the x direction.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
         psf_y_points : int
             Number of PSF points in the y direction.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
         use_polarization : bool
             Whether polarization is considered in the calculation.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
         apply_fixed_apertures : bool
             Whether fixed apertures are applied in the calculation.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
         use_relative_illumination : bool
             Whether relative illumination is applied in the calculation.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
         reference : {"chief_ray", "vertex", "primary_chief", "centroid"}
             Reference point for the calculation.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
         flip_image : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
             How to flip the simulated image.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
-        pixel_size : float
+        pixel_size : :class:`pint.Quantity` | float | int | str
             Image pixel size.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
         xpixels : int
             Number of pixels in the x direction.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
         ypixels : int
             Number of pixels in the y direction.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
         suppress_frame : bool
             Whether to suppress the image frame.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
         output_file : pathlib.Path | str
             Final output image file path. Use ``"default"`` to write to a temporary PNG in the OpticStudio image
             files folder.
 
-            Default: None, meaning this setting will not be changed temporarily.
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
         settings : :class:`.ConfigSettingsView`
-            Temporary settings view for the scoped setting changes.
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -1207,4 +1265,4 @@ class ImageSimulationAnalysis(Analysis[ImageSimulationOutput]):
                 output_file=output_file,
             ),
         ) as settings:
-            yield settings
+            yield cast(ConfigSettingsView, settings)

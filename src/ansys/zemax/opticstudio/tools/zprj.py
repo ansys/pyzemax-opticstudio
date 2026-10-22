@@ -19,7 +19,7 @@
 from contextlib import contextmanager
 import logging
 from pathlib import Path
-from typing import Iterable, Literal
+from typing import Generator, Iterable, Literal
 
 from .._setting_info import _SettingInfo
 from ..enums.file_manager import _CH_TY_KNOWN_FOLDERS, _TY_KNOWN_FOLDERS, FileSource, KnownFolder
@@ -51,7 +51,7 @@ class CreateZPRJTool(Tool):
     _unreadable_settings = ("zprj_file", "overwrite")
 
     def __init__(self, opsys=None):
-        """Construct the tool."""
+        """Initialize the tool."""
         super().__init__(ToolType.CreateProject, opsys, defer_sview_init=True)
         self.__overwrite = False
         self.__zprj_file = Path(self.TheTool.GetArchiveFileName())
@@ -124,28 +124,38 @@ class CreateZPRJTool(Tool):
         overwrite: bool | None = None,
         **_,
     ) -> CreateProjectArchiveOutput:
-        """Run the Create Zemax Project Archive tool.
+        """Execute the Zemax Archive Project tool with the specified settings.
 
         Parameters
         ----------
-        name : str, optional
-            Name for the output, by default None
+        name : str
+            Name to assign to the resulting output object.
 
-        show_progress : bool, optional
-            Whether to show progress during execution, by default False
+            Default: None
 
-        zprj_file : str | Path, optional
-            Path to the Zemax Archive file to create, by default None
+        show_progress : bool
+            Whether to display a progress bar of the tool progress.
 
-        use_data_compression : bool, optional
-            Whether to use data compression in the Zemax Archive file, by default None
+            Default: False
 
-        overwrite : bool, optional
-            Whether to overwrite the existing Zemax Archive file, by default None
+        zprj_file : str | pathlib.Path
+            Path to the Zemax Archive file to create.
+
+            Default: None, such that the current value of this setting is used.
+
+        use_data_compression : bool
+            Whether to use data compression in the Zemax Archive file.
+
+            Default: None, such that the current value of this setting is used.
+
+        overwrite : bool
+            Whether to overwrite the existing Zemax Archive file.
+
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
-        CreateProjectArchiveOutput
+        :class:`.CreateProjectArchiveOutput`
             The output associated with the Create Zemax Project Archive execution.
         """
         if overwrite is not None:
@@ -186,22 +196,22 @@ class CreateZPRJTool(Tool):
         Parameters
         ----------
         lock : bool | str | Iterable[str]
-            See :meth:`.Task.temp_settings`.
+            See :meth:`.Task.settings`.
 
-        zprj_file : str | Path, optional
+        zprj_file : str | pathlib.Path
             The Zemax Project Archive file path.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        use_data_compression : bool, optional
+        use_data_compression : bool
             Whether to use data compression in the Zemax Project Archive file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        overwrite : bool, optional
+        overwrite : bool
             Whether to overwrite the existing Zemax Project Archive file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -222,7 +232,7 @@ class CreateZPRJTool(Tool):
         use_data_compression: bool | None = None,
         overwrite: bool | None = None,
         **_,
-    ):
+    ) -> Generator[SettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -230,26 +240,25 @@ class CreateZPRJTool(Tool):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        zprj_file : str | Path, optional
+        zprj_file : str | pathlib.Path
             The Zemax Project Archive file path.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        use_data_compression : bool, optional
+        use_data_compression : bool
             Whether to use data compression in the Zemax Project Archive file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        overwrite : bool, optional
+        overwrite : bool
             Whether to overwrite the existing Zemax Project Archive file.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        Returns
-        -------
-        values : dict[str, Any]
-            A dict of all the setting names and their corresponding values. Includes aliases
-            as keys.
+        Yields
+        ------
+        :class:`.SettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -273,7 +282,7 @@ class RestoreZPRJTool(Tool):
     _unreadable_settings = ("zprj_file", "output_folder", "files_in_use", "additional_files", "all_to", "overwrite")
 
     def __init__(self, opsys=None):
-        """Construct the tool."""
+        """Initialize the tool."""
         super().__init__(ToolType.RestoreProject, opsys, defer_sview_init=True)
 
         self.__zprj_file = None
@@ -331,13 +340,13 @@ class RestoreZPRJTool(Tool):
     def zprj_file(self, value: str | Path | None):
         """ZPRJ file setter.
 
-        Note that setting the zprj file will automatically update the file information in the tool.
-        It will set all the file to be not overwritten by default, which can be changed by setting
+        Note that setting the zprj file automatically updates the file information in the tool.
+        It sets all the file to be not overwritten by default, which can be changed by setting
         the overwrite property or using the set_file_overwrite or set_group_overwrite methods.
 
         Parameters
         ----------
-        value : str | Path | None
+        value : str | pathlib.Path | None
             The path to the Zemax Project Archive file.
 
         Raises
@@ -370,7 +379,7 @@ class RestoreZPRJTool(Tool):
 
     @property
     def output_folder(self) -> Path | None:
-        """The output folder where the files will be restored."""
+        """The output folder where the files are restored."""
         return self.__output_folder
 
     @output_folder.setter
@@ -599,20 +608,30 @@ class RestoreZPRJTool(Tool):
 
         Parameters
         ----------
-        name : str | None, optional
-            The name of the output object.
+        name : str
+            Name to assign to the resulting output object.
 
-        show_progress : bool, optional
-            Whether to show the progress of the extraction operation.
+            Default: None
 
-        zprj_file : str | Path, optional
+        show_progress : bool
+            Whether to display a progress bar of the tool progress.
+
+            Default: False
+
+        zprj_file : str | pathlib.Path
             The Zemax Project Archive file path.
 
-        output_folder : str | Path, optional
-            The output folder where the files will be restored.
+            Default: None, such that the current value of this setting is used.
 
-        overwrite : ``'all'`` | ``'none'``, optional
+        output_folder : str | pathlib.Path
+            The output folder where the files are restored.
+
+            Default: None, such that the current value of this setting is used.
+
+        overwrite : {"all", "none"}
             Whether to overwrite existing files during extraction.
+
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -651,22 +670,22 @@ class RestoreZPRJTool(Tool):
         Parameters
         ----------
         lock : bool | str | Iterable[str]
-            See :meth:`.Task.temp_settings`.
+            See :meth:`.Task.settings`.
 
-        zprj_file : str | Path, optional
+        zprj_file : str | pathlib.Path
             The Zemax Project Archive file path.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        output_folder : str | Path, optional
-            The output folder where the files will be restored.
+        output_folder : str | pathlib.Path
+            The output folder where the files are restored.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        overwrite : ``'all'`` | ``'none'``, optional
+        overwrite : {"all", "none"}
             Whether to overwrite existing files during extraction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
@@ -695,26 +714,25 @@ class RestoreZPRJTool(Tool):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        zprj_file : str | Path, optional
+        zprj_file : str | pathlib.Path
             The Zemax Project Archive file path.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        output_folder : str | Path, optional
-            The output folder where the files will be restored.
+        output_folder : str | pathlib.Path
+            The output folder where the files are restored.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        overwrite : ``'all'`` | ``'none'``, optional
+        overwrite : {"all", "none"}
             Whether to overwrite existing files during extraction.
 
-            Default: None, meaning this setting will not be updated.
+            Default: None, meaning this setting is not updated.
 
-        Returns
-        -------
-        values : dict[str, Any]
-            A dict of all the setting names and their corresponding values. Includes aliases
-            as keys.
+        Yields
+        ------
+        :class:`.SettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,

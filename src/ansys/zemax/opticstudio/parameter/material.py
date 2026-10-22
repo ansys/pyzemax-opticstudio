@@ -34,10 +34,15 @@ class GlassData(BaseFrozenData):
     """Data associated with a glass material."""
 
     name: str
+    """The name of the glass material."""
     catalog: str
+    """The catalog in which the glass material is listed."""
     nd: float
+    """The refractive index of the glass material at the d-line."""
     vd: float
+    """The Abbe number of the glass material at the d-line."""
     dpgf: float
+    """The partial dispersion of the glass material (dPgF)."""
 
     _name_formatter = {
         **BaseFrozenData._name_formatter,
@@ -107,7 +112,7 @@ class MaterialParameter(StringParameter[MaterialParameterSolver]):
     def get_available(self) -> tuple[str, ...]:
         """Get all the available material name options that can be chosen.
 
-        This will consist of all the material names from the currently active material
+        This consists of all the material names from the currently active material
         catalogs. See :attr:`.MaterialCatalogs.active` for a dict mapping active catalog
         names to their materials. The material catalog data can be retrieved via the
         :attr:`.SystemData.material_catalogs` property which, in-turn, is accessed from

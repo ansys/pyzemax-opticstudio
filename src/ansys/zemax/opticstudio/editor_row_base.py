@@ -48,9 +48,13 @@ class BasicEditorRowInfo(BaseFrozenData):
     """Basic metadata associated with a row-like object."""
 
     number: int
+    """The row-number of the row-like object."""
     name: str
+    """The name of the row-like object."""
     label: str
+    """The label of the row-like object."""
     description: str
+    """A brief description of the row-like object."""
 
 
 class EditorRowBase(OpticalModelDependentBase[T_RowData, T_Owner], abc.ABC):
@@ -66,7 +70,7 @@ class EditorRowBase(OpticalModelDependentBase[T_RowData, T_Owner], abc.ABC):
         return cls.type_name
 
     def __init__(self, Row, owner: T_Owner):
-        """Construct the row base."""
+        """Initialize the row base."""
         self.__TheRow: Any = Row
         self.__alias: str | None = None
         self.__invalid = False

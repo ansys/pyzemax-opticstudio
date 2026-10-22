@@ -31,9 +31,9 @@ class ZRDFormatType(Enum):
     def from_str(
         name: Literal["UFD", "CBD", "CFD", "UncompressedFullData", "CompressedBasicData", "CompressedFullData"],
     ) -> "ZRDFormatType":
-        """Get a :class:`.ZRDFormatType` literal by string `name`.
+        """Get a :class:`.ZRDFormatType` literal by string ``name``.
 
-        The `name` can, in addition to being the string names of the enum literals,
+        The ``name`` can, in addition to being the string names of the enum literals,
         be "UFD", "CBD", or "CFD". These auto-translate to "UncompressedFullData",
         "CompressedBasicData", and "CompressedFullData", respectively.
 

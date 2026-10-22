@@ -30,7 +30,7 @@ class NscSystemData(SystemData):
     """Non-sequential mode specific system explorer wrapper."""
 
     def __init__(self, TheSystemData, opsys: "NscSystem"):
-        """Construct from the underlying `SystemData`."""
+        """Initialize from the underlying ``SystemData``."""
         super().__init__(TheSystemData, opsys)
         self.__nsc_settings = SystemNSCSettings(self.TheData.NonSequentialData, self)
         self.__named_filters = SystemNamedFilters(self.TheData.NamedFiltersData, self)

@@ -54,6 +54,7 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
+    from mpl_toolkits.mplot3d import Axes3D
     from pyvista import Plotter
     from pyvista.jupyter import JupyterBackendOptions
 
@@ -65,7 +66,9 @@ class BaseFanExecMetadata(BaseExecMetadata):
     """Base metadata for Fan analysis executions."""
 
     fields: dict[str, FieldData]
+    """The fields used in the fan analysis."""
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the fan analysis."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -89,7 +92,7 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
         *args,
         **kwargs,
     ):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type, metadata, *args, **kwargs)
         num_fields = len(self.metadata.fields)
         num_waves = len(self.metadata.waves)
@@ -144,9 +147,9 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
 
         Returns
         -------
-        data : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        data : pint.Quantity
             The requested data array(s) with appropriate units. If the key is a :class:`.Field` or :class:`.Wavelength`
-            object then then returned array will be a structured array containing all data columns for the given field
+            object then then returned array is a structured array containing all data columns for the given field
             or wavelength, respectively.
 
         Raises
@@ -271,9 +274,9 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
 
         Returns
         -------
-        data : :class:`pint.Quantity`[:class:`numpy.ndarray`] | None
+        data : pint.Quantity | None
             The requested data array(s) with appropriate units. If the key is a :class:`.Field` or :class:`.Wavelength`
-            object then then returned array will be a structured array containing all data columns for the given field
+            object then then returned array is a structured array containing all data columns for the given field
             or wavelength, respectively.
 
             If the specified key does not correspond to any existing data in the output, then None is returned.
@@ -325,7 +328,7 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
 
     @requires_package("scipy", opt_group="scientific")
     def make_spline(self, key: tuple[Field | str, Wavelength | str] | str, **kwargs):
-        """Construct an interpolating B-spline for the results corresponding to `key`.
+        """Construct an interpolating B-spline for the results corresponding to ``key``.
 
         Parameters
         ----------
@@ -437,9 +440,8 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -455,25 +457,25 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
+            Name of a colormap, or a colormap object itself. This is sampled from
             to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
         axes : :class:`matplotlib.axes.Axes` | Sequence[:class:`matplotlib.axes.Axes`]
@@ -554,6 +556,7 @@ class OpdFanExecMetadata(BaseFanExecMetadata):
     """OPD Fan analysis execution metadata."""
 
     surf_info: BasicEditorRowInfo
+    """Information about the surface at which the OPD fan was evaluated."""
 
     _name_formatter = {
         **BaseFanExecMetadata._name_formatter,
@@ -572,7 +575,7 @@ class OpticalPathFanOutput(BaseFanOutput[OpdFanExecMetadata]):
     """Analysis results class for OPD Fan analysis executions."""
 
     def __init__(self, TheResults, metadata: OpdFanExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.OpticalPathFan,
@@ -606,7 +609,7 @@ class PupilAberrationFanOutput(BaseFanOutput[PupilAberrFanExecMetadata]):
     """Analysis results class for Pupil Aberration Fan analysis executions."""
 
     def __init__(self, TheResults, metadata: PupilAberrFanExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.PupilAberrationFan,
@@ -634,8 +637,11 @@ class RayFanExecMetadata(BaseFanExecMetadata):
     """Ray Aberration Fan analysis execution metadata."""
 
     surf_info: BasicEditorRowInfo
+    """Information about the surface at which the ray fan was evaluated."""
     tangential: Literal["x", "y"]
+    """The tangential component of the ray fan, either 'x' or 'y'."""
     sagittal: Literal["x", "y"]
+    """The sagittal component of the ray fan, either 'x' or 'y'."""
 
     _name_formatter = {
         **BaseFanExecMetadata._name_formatter,
@@ -656,7 +662,7 @@ class RayFanOutput(BaseFanOutput[RayFanExecMetadata]):
     """Analysis results class for OPD Fan analysis executions."""
 
     def __init__(self, TheResults, metadata: RayFanExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type=AnalysisType.RayFan, metadata=metadata, *args, **kwargs)
 
     @property
@@ -683,12 +689,19 @@ class FullFieldAberrationExecMetadata(BaseExecMetadata):
     """Full Field Aberration analysis execution metadata."""
 
     field: dict[str, FieldData]
+    """The fields used in the full field aberration analysis."""
     wave: dict[str, WavelengthData]
+    """The wavelengths used in the full field aberration analysis."""
     field_shape: str
+    """The shape of the field used in the full field aberration analysis."""
     display: str
+    """The display mode for the full field aberration analysis."""
     aberration_type: str | None
+    """The type of aberration analyzed, if applicable."""
     aberration_number: int | None
+    """The number of the aberration analyzed, if applicable."""
     field_units: PlainUnit
+    """The units of the field used in the full field aberration analysis."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -717,7 +730,7 @@ class FullFieldAberrationOutput(AnalysisOutput[FullFieldAberrationExecMetadata])
     __zlabel = "Aberration"
 
     def __init__(self, TheResults, metadata: FullFieldAberrationExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, AnalysisType.FullFieldAberration, metadata, *args, **kwargs)
 
         Grids = tuple(self.TheResults.DataGrids)
@@ -920,12 +933,43 @@ class FullFieldAberrationOutput(AnalysisOutput[FullFieldAberrationExecMetadata])
         return Unit("")
 
     def get(self, component: str | int | None = None) -> DoubleArrayTy:
-        """Get the aberration data for a named component."""
+        """Get the aberration data for a named component.
+
+        Parameters
+        ----------
+        component : str | int | None
+            The component of the aberration data to access. Can be specified by name or index.
+            If None, the default component is used.
+
+            Default: None
+
+        Returns
+        -------
+        out : :class:`~numpy.ndarray`
+            The aberration data.
+        """
         return self.__z_by_component[self._resolve_component(component)]
 
     @requires_package("scipy", opt_group="scientific")
     def make_grid_interp(self, component: str | int | None = None, **kwargs):
-        """Construct an interpolator on the full-field aberration grid space."""
+        """Construct an interpolator on the full-field aberration grid space.
+
+        Parameters
+        ----------
+        component : str | int | None
+            The component of the aberration data to interpolate. Can be specified by name or index.
+            If None, the default component is used.
+
+            Default: None
+
+        kwargs : Keyword Arguments
+            Optional arguments to forward to :class:`scipy.interpolate.RegularGridInterpolator`.
+
+        Returns
+        -------
+        interp : :class:`scipy.interpolate.RegularGridInterpolator`
+            The grid interpolator object constructed from the wavefront error data.
+        """
         from scipy.interpolate import RegularGridInterpolator
 
         z = np.ma.masked_invalid(self.get(component)).filled(0)
@@ -957,7 +1001,7 @@ class FullFieldAberrationOutput(AnalysisOutput[FullFieldAberrationExecMetadata])
         log: bool = False,
         cmap: Optional[Union[str, "Colormap"]] = None,
         **_,
-    ) -> tuple["Figure", "Axes"]: ...
+    ) -> tuple["Figure", "Axes3D"]: ...
 
     @auto_process_figure()
     def plot(
@@ -972,7 +1016,61 @@ class FullFieldAberrationOutput(AnalysisOutput[FullFieldAberrationExecMetadata])
         cmap: Optional[Union[str, "Colormap"]] = None,
         **_,
     ):
-        """Plot the Full Field Aberration output results on a single figure."""
+        """Plot the Full Field Aberration output results on a single figure.
+
+        Parameters
+        ----------
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
+
+            Default: True
+
+        plot_type : Literal["image", "surface", "contour", "contourf"]
+            Type of plot to display.
+
+            Default: "image", such that :func:`matplotlib.pyplot.imshow` is used.
+
+        component : str | int | None
+            The component of the aberration data to plot. Can be specified by name or index.
+            If None, the default component is used.
+
+            Default: None
+
+        log : bool
+            Whether to apply a logarithmic normalization to the data values before plotting.
+
+            Default: False
+
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            Name of a colormap, or a colormap object itself.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        Returns
+        -------
+        fig : :class:`matplotlib.figure.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.axes.Axes` | :class:`mpl_toolkits.mplot3d.Axes3D`
+            The corresponding axes object(s).
+        """
         from matplotlib.axes import Axes
 
         fig, ax = get_fig_ax(fig)
@@ -1013,7 +1111,66 @@ class FullFieldAberrationOutput(AnalysisOutput[FullFieldAberrationExecMetadata])
         jupyter_backend: Optional["JupyterBackendOptions"] = None,
         **kwargs,
     ) -> "Plotter":
-        """Plot the Full Field Aberration results as a 3D surface using PyVista."""
+        """Plot the Full Field Aberration results as a 3D surface using PyVista.
+
+        Parameters
+        ----------
+        plotter : :class:`pyvista.Plotter` | None
+            An existing PyVista plotter to add the mesh to. If ``None``, a new plotter
+            is created.
+
+            Default: None
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        component : str | int | None
+            The component of the aberration data to plot. Can be specified by name or index.
+            If None, the default component is used.
+
+            Default: None
+
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            Name of a colormap, or a colormap object itself.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        show_edges : bool
+            Whether to show the mesh edges.
+
+            Default: False
+
+        show_scalar_bar : bool
+            Whether to display the scalar bar (colorbar).
+
+            Default: True
+
+        lighting : bool
+            Whether to enable lighting on the surface.
+
+            Default: True
+
+        off_screen : bool
+            Whether to create the plotter in off-screen mode.
+
+            Default: False
+
+        show : bool
+            Whether to display the plotter window. Set to ``False`` if you want to
+            further customise the plotter before displaying.
+
+            Default: True
+
+        kwargs : Keyword Arguments
+            Additional keyword arguments passed to :meth:`pyvista.Plotter.add_mesh`.
+
+        Returns
+        -------
+        plotter : :class:`pyvista.Plotter`
+            The PyVista plotter object.
+        """
         import pyvista as pv
 
         if plotter is None:

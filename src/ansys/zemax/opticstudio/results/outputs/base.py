@@ -59,12 +59,19 @@ class BaseExecMetadata(BaseFrozenData):
     """Base class for task execution meta-data."""
 
     zos_version: AZOSVersion
+    """The version of OpticStudio used for the execution."""
     zos_license: str
+    """The OpticStudio license used for the execution."""
     lens_file: Path
+    """The path to the lens file used for the execution."""
     system_title: str
+    """The title of the optical system."""
     system_author: str
+    """The author of the optical system."""
     system_descr: str
+    """The description of the optical system."""
     exec_time: RealQuantityTy
+    """The time taken to execute the task."""
 
     _name_formatter = {
         **BaseFrozenData._name_formatter,
@@ -93,7 +100,7 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
     """Base class for storing any kind of results."""
 
     def __init__(self, meta: T_ExecMetaData, name: str | None = None):
-        """Construct the output."""
+        """Initialize the output."""
         self._meta = meta
         self.__name = str(name) if name else None
 
@@ -238,9 +245,9 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
         return self.__name
 
     def save(self, filename: str | Path, **kwargs):
-        """Save the output to a file with a format selected based on `filename` extension.
+        """Save the output to a file with a format selected based on ``filename`` extension.
 
-        The mappings for the extension of `filename` to the serialization format
+        The mappings for the extension of ``filename`` to the serialization format
         used are given here:
 
         - ".json": output saved in JSON representation
@@ -248,14 +255,14 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
 
         Parameters
         ----------
-        filename : str | Path
+        filename : str | pathlib.Path
             Name, optionally including path, of file to save to. The extension
-            of this filename will be used to determine the format in which the
-            output will be saved (see above).
+            of this filename is used to determine the format in which the
+            output is saved (see above).
 
         kwargs : Keyword Arguments
             Arguments to forward to the relevant serialization function. The underlying
-            serialization function is dependent on the extension of `filename`:
+            serialization function is dependent on the extension of ``filename``:
 
             - ".json": :func:`json.dump`
             - ".pkl" | "": :func:`pickle.dump`
@@ -282,14 +289,14 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
 
     @requires_package("matplotlib", opt_group="graphics")
     def save_plot(self, filename: str | Path, **kwargs):
-        """Save the resulting figure from a :meth:`.Output.plot` call to `filename`.
+        """Save the resulting figure from a :meth:`.Output.plot` call to ``filename``.
 
         If the output does not have plotting functionality defined, then this method
-        will log an error and do nothing else.
+        logs an error and does nothing else.
 
         Parameters
         ----------
-        filename : str | Path
+        filename : str | pathlib.Path
             File to save the generated figure image to.
 
         kwargs : Keyword Arguments
@@ -317,7 +324,7 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
 
         Parameters
         ----------
-        filepath : Path
+        filepath : pathlib.Path
             The file path to save the plot to. The file format is inferred from the file extension.
 
         kwargs : Keyword Arguments
@@ -348,14 +355,13 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
 
         .. warning::
 
-            Calling this method will only issue a log error, stating that no plotting functionality
+            Calling this method only logs an error, stating that no plotting functionality
             has been defined for the output, if the method has not been overridden in a sub-class.
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -371,17 +377,17 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         logger.error("Output class %s has no plotting functionality defined.", type(self).__name__)
@@ -396,16 +402,15 @@ def export_json_outputs(
 
     Parameters
     ----------
-    filename : str | Path
+    filename : str | pathlib.Path
         Name, optionally including path, of file to save to. If the filename
-        does not have the extension ".json", then this will automatically be
-        added to it.
+        does not have the extension ".json", then this is automatically added to it.
 
     outputs : Iterable[:class:`.Output`] | dict[str, :class:`.Output`]
         A sequence of output objects to serialize to JSON format. If a dict
-        is given, then the keys will be the names of each output entry in
+        is given, then the keys are the names of each output entry in
         the resulting JSON file; otherwise, the :attr:`.Output.name` of each
-        output object will be used for these.
+        output object is used for these.
 
     kwargs : Keyword Arguments
         Arguments to forward to :func:`json.dump`.
@@ -430,9 +435,9 @@ def export_json_outputs(
 def import_json_outputs(filename: str | Path) -> list[Output]:
     """Load a JSON file potentially containing multiple output objects.
 
-    All objects loaded from `filename` which are of type :class:`.Output` will
-    be present in the list returned from this function. Any other data in the
-    file will be effectively ignored.
+    All objects loaded from ``filename`` which are of type :class:`.Output` are
+    present in the list returned from this function. Any other data in the
+    file is effectively ignored.
 
     .. hint::
 
@@ -442,10 +447,9 @@ def import_json_outputs(filename: str | Path) -> list[Output]:
 
     Parameters
     ----------
-    filename : str | Path
+    filename : str | pathlib.Path
         Name, optionally including path, of file to load from. If the filename
-        does not have the extension ".json", then this will automatically be
-        added to it.
+        does not have the extension ".json", then this is automatically added to it.
 
     Returns
     -------
@@ -471,7 +475,7 @@ def import_json_outputs(filename: str | Path) -> list[Output]:
 def load_output(filename: str | Path, searchname: str | None = None) -> Output:
     """Load a file containing an output object.
 
-    The mappings for the extension of `filename` to the de-serialization format
+    The mappings for the extension of ``filename`` to the de-serialization format
     used are given here:
 
     - ".json": output loaded from JSON representation
@@ -479,7 +483,7 @@ def load_output(filename: str | Path, searchname: str | None = None) -> Output:
 
     Parameters
     ----------
-    filename : str | Path
+    filename : str | pathlib.Path
         Name, optionally including path, of file to load from.
 
     searchname : str | None

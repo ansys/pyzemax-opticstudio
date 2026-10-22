@@ -41,8 +41,12 @@ Access ZOS-API symbols
 
 The ``zmx`` module provides two helper functions for accessing ZOS-API symbols:
 
+.. vale off
+
 * :func:`.get_zosapi_module`: Get a reference to the ZOS-API module or one of its subnamespaces. Call this function without arguments to get the module itself.
 * :func:`.get_zosapi_symbol`: Get a reference to a ZOS-API interface or class by providing its full name as a string.
+
+.. vale on
 
 .. hint::
 

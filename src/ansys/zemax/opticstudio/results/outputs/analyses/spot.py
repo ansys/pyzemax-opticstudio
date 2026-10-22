@@ -47,13 +47,21 @@ class StandardSpotExecMetadata(BaseExecMetadata):
     """Standard spot analysis execution metadata."""
 
     surf_info: BasicEditorRowInfo
+    """Information about the surface at which the spot was evaluated."""
     fields: dict[str, FieldData]
+    """The fields used in the analysis."""
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the analysis."""
     refer_to: Literal["chief", "centroid", "middle", "vertex"]
+    """The reference point used for the spot analysis."""
     used_dir_cosines: bool
+    """Whether direction cosines were used in the analysis."""
     used_pol: bool
+    """Whether polarization was used in the analysis."""
     spatial_units: PlainUnit
+    """The spatial units of the analysis results."""
     lens_units: PlainUnit
+    """The lens units of the underlying system that the analysis was executed on."""
 
     _exclude_from_auto_str = ("spatial_units", "lens_units")
 
@@ -74,7 +82,6 @@ class StandardSpotExecMetadata(BaseExecMetadata):
     _exclude_from_title: ClassVar[tuple[str, ...]] = _exclude_from_auto_str + ("used_dir_cosines", "surf_info")
 
 
-# TODO (sjr) Change this to dataclass inheriting from BaseFrozenData?
 class SpotResultInfo(PrintableBase):
     """Information about spot analysis results."""
 
@@ -89,7 +96,7 @@ class SpotResultInfo(PrintableBase):
         wave_name: str,
         wave: WavelengthData,
     ):
-        """Construct the info."""
+        """Initialize the info."""
         self.__trace_data = trace_data
         self.__field = field
         self.__field_name = field_name
@@ -167,7 +174,7 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
         *args,
         **kwargs,
     ):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, AnalysisType.StandardSpot, metadata, *args, **kwargs)
 
         self.__spot_info: dict[tuple[str, str], SpotResultInfo] = {}
@@ -200,16 +207,16 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
         ----------
         key : tuple[:class:`Field` | str, :class:`Wavelength` | str] | :class:`Field` | :class:`Wavelength`
             The key to retrieve the spot result info. Can be either a tuple of (field, wave)
-            or a single field or wavelength. If a single field is provided, will return results
+            or a single field or wavelength. If a single field is provided, returns results
             for all wavelengths corresponding to that field. If a single wavelength is provided,
-            will return results for all fields corresponding to that wavelength.
+            returns results for all fields corresponding to that wavelength.
 
         Returns
         -------
         out : :class:`SpotResultInfo` | tuple[:class:`SpotResultInfo`, ...]
             The spot result info for the given key. If a single field and wavelength are provided,
-            a single SpotResultInfo object will be returned. If only a field or wavelength is provided,
-            a tuple of SpotResultInfo objects will be returned corresponding to all results for that
+            a single SpotResultInfo object is returned. If only a field or wavelength is provided,
+            a tuple of SpotResultInfo objects is returned corresponding to all results for that
             field or wavelength.
 
         Raises
@@ -334,20 +341,20 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
         ----------
         key : tuple[:class:`Field` | str, :class:`Wavelength` | str] | :class:`Field` | :class:`Wavelength`
             The key to retrieve the spot result info. Can be either a tuple of (field, wave)
-            or a single field or wavelength. If a single field is provided, will return results
+            or a single field or wavelength. If a single field is provided, returns results
             for all wavelengths corresponding to that field. If a single wavelength is provided,
-            will return results for all fields corresponding to that wavelength.
+            returns results for all fields corresponding to that wavelength.
 
         Returns
         -------
         out : :class:`SpotResultInfo` | tuple[:class:`SpotResultInfo`, ...]
             The spot result info for the given key. If a single field and wavelength are provided,
-            a single SpotResultInfo object will be returned. If only a field or wavelength is provided,
-            a tuple of SpotResultInfo objects will be returned corresponding to all results for that
+            a single SpotResultInfo object is returned. If only a field or wavelength is provided,
+            a tuple of SpotResultInfo objects is returned corresponding to all results for that
             field or wavelength.
 
             If the key is not found in the spot result info, or if the key is not of the expected type,
-            None will be returned.
+            None is returned.
         """
         try:
             return self[key]
@@ -373,9 +380,8 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -391,22 +397,22 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
+            Name of a colormap, or a colormap object itself. This is sampled from
             to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         split : {'field', 'field + wave', 'wave + field'} | None
-            Whether to split the results into multiple subplots. If 'field', will create a subplot for each field,
-            with rays for all wavelengths overlaid on each field's subplot. If 'field + wave', will create a subplot
-            for each field and wavelength combination. If 'wave + field', will create a subplot for each wavelength
-            and field combination. If None, will plot all rays for all fields and wavelengths on a single plot.
+            Whether to split the results into multiple subplots. If 'field', creates a subplot for each field,
+            with rays for all wavelengths overlaid on each field's subplot. If 'field + wave', creates a subplot
+            for each field and wavelength combination. If 'wave + field', creates a subplot for each wavelength
+            and field combination. If None, plots all rays for all fields and wavelengths on a single plot.
 
             Default: 'field'
 
@@ -420,8 +426,8 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
             The marker style to use for the rays corresponding to each wavelength. Can be a single
             marker style string, or a dictionary mapping wavelength names to marker styles. If a
             dictionary is provided but does not contain an entry for a given wavelength, the marker
-            specified by the `'*'` key will be used if present; otherwise, the default marker `'.'`
-            will be used.
+            specified by the `'*'` key is used if present; otherwise, the default marker `'.'`
+            is used.
 
             Default: ``'.'`` (point marker)
 
@@ -429,14 +435,14 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
             The marker size to use for the rays corresponding to each wavelength. Can be a single
             marker size value, or a dictionary mapping wavelength names to marker sizes. If a
             dictionary is provided but does not contain an entry for a given wavelength, the marker
-            size specified by the `'*'` key will be used if present; otherwise, the default marker
-            size will be used.
+            size specified by the `'*'` key is used if present; otherwise, the default marker
+            size is used.
 
             Default: ``1.0`` (point marker size)
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
         axes : :class:`matplotlib.axes.Axes` | Sequence[:class:`matplotlib.axes.Axes`]

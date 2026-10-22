@@ -32,7 +32,9 @@ class NscSequenceGenerationExecMetadata(BaseExecMetadata):
     """Non-sequential sequence generation execution metadata."""
 
     num_sequences: int
+    """Number of sequences generated."""
     groups: list[str]
+    """List of names of groups generated."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -50,7 +52,7 @@ class NscSequenceGenerationOutput(ToolOutput[NscSequenceGenerationExecMetadata])
     """Results from the execution of sequence generation."""
 
     def __init__(self, metadata: NscSequenceGenerationExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(ToolType.SequenceSelector, metadata, *args, **kwargs)
 
     @property

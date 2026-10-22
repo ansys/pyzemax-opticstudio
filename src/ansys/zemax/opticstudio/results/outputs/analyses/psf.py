@@ -54,10 +54,15 @@ class BasePsfExecMetadata(BaseExecMetadata):
     """Base metadata for PSF analysis executions."""
 
     field: dict[str, FieldData]
+    """The field used in the analysis."""
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the analysis."""
     psf_type: Literal["intensity", "phase", "real", "imag"]
+    """The type of the PSF."""
     used_pol: bool
+    """Whether polarization was used in the analysis."""
     normalized: bool
+    """Whether the PSF data is normalized."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -88,7 +93,7 @@ class BasePsfOutput(AnalysisOutput[T_PsfExecMetaData]):
         *args,
         **kwargs,
     ):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type, metadata, *args, **kwargs)
 
         assert len(self.TheResults.DataGrids) == 1
@@ -292,9 +297,8 @@ class BasePsfOutput(AnalysisOutput[T_PsfExecMetaData]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -310,12 +314,12 @@ class BasePsfOutput(AnalysisOutput[T_PsfExecMetaData]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
-        plot_type : Literal["image", "surface", "contour", "contourf"]
+        plot_type : {"image", "surface", "contour", "contourf"}
             Type of plot to display.
 
             Default: "image", such that :func:`matplotlib.pyplot.imshow` is used.
@@ -332,10 +336,10 @@ class BasePsfOutput(AnalysisOutput[T_PsfExecMetaData]):
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes` | :class:`mpl_toolkits.mplot3d.Axes3D`
+        ax : :class:`matplotlib.axes.Axes` | :class:`mpl_toolkits.mplot3d.Axes3D`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
@@ -375,7 +379,7 @@ class BasePsfOutput(AnalysisOutput[T_PsfExecMetaData]):
         ----------
         plotter : :class:`pyvista.Plotter` | None
             An existing PyVista plotter to add the mesh to. If ``None``, a new plotter
-            will be created.
+            is created.
 
             Default: None
 
@@ -461,6 +465,7 @@ class FftPsfExecMetadata(BasePsfExecMetadata):
     """FFT-PSF analysis execution metadata."""
 
     surf_info: BasicEditorRowInfo
+    """Information about the surface at which the PSF was evaluated."""
 
     _name_formatter = {
         **BasePsfExecMetadata._name_formatter,
@@ -479,7 +484,7 @@ class FftPsfOutput(BasePsfOutput[FftPsfExecMetadata]):
     """Analysis results class for FFT-PSF analysis executions."""
 
     def __init__(self, TheResults, metadata: FftPsfExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.FftPsf,
@@ -494,21 +499,6 @@ class FftPsfOutput(BasePsfOutput[FftPsfExecMetadata]):
         surf = self.metadata.surf_info.label
         pre = "Normalized " if self.metadata.normalized else "Unnormalized "
         return pre + f"{'poly' if self.is_polychromatic else 'mono'}chromatic FFT-PSF at Surface: {surf}"
-
-    def make_grid_interp(self, **kwargs):
-        """Construct an interpolator on the PSF grid space.
-
-        Parameters
-        ----------
-        kwargs : Keyword Arguments
-            Optional arguments to forward to :class:`scipy.interpolate.RegularGridInterpolator`.
-
-        Returns
-        -------
-        interp : :class:`scipy.interpolate.RegularGridInterpolator`
-            The grid interpolator object constructed from the PSF data.
-        """
-        return super().make_grid_interp(**kwargs)
 
 
 ##### Huygens PSF #####
@@ -525,7 +515,7 @@ class HuygensPsfOutput(BasePsfOutput[HuygensPsfExecMetadata]):
     """Analysis results class for Huygens PSF analysis executions."""
 
     def __init__(self, TheResults, metadata: HuygensPsfExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.HuygensPsf,
@@ -549,8 +539,11 @@ class FftPsfLineEdgeSpreadExecMetadata(BaseExecMetadata):
     """FFT-PSF line/edge spread analysis execution metadata."""
 
     field: dict[str, FieldData]
+    """The field used in the analysis."""
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the analysis."""
     spread: Literal["line", "edge"]
+    """The type of spread analyzed (line or edge)."""
     psf_type: Literal[
         "x-intensity",
         "x-phase",
@@ -561,8 +554,11 @@ class FftPsfLineEdgeSpreadExecMetadata(BaseExecMetadata):
         "y-real",
         "y-imag",
     ]
+    """The type of the PSF (e.g., x-intensity, y-phase, etc.)."""
     used_pol: bool
+    """Whether polarization was used in the analysis."""
     use_coherence: bool
+    """Whether the PSF data is coherent."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -586,7 +582,7 @@ class FftPsfLineEdgeSpreadOutput(AnalysisOutput[FftPsfLineEdgeSpreadExecMetadata
     """Analysis results class for FFT-PSF line/edge spread executions."""
 
     def __init__(self, TheResults, metadata: FftPsfLineEdgeSpreadExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             AnalysisType.FftPsfLineEdgeSpread,
@@ -704,9 +700,8 @@ class FftPsfLineEdgeSpreadOutput(AnalysisOutput[FftPsfLineEdgeSpreadExecMetadata
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -722,8 +717,8 @@ class FftPsfLineEdgeSpreadOutput(AnalysisOutput[FftPsfLineEdgeSpreadExecMetadata
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
@@ -734,7 +729,7 @@ class FftPsfLineEdgeSpreadOutput(AnalysisOutput[FftPsfLineEdgeSpreadExecMetadata
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 
@@ -745,10 +740,10 @@ class FftPsfLineEdgeSpreadOutput(AnalysisOutput[FftPsfLineEdgeSpreadExecMetadata
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes

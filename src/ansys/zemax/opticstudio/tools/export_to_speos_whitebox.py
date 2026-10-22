@@ -40,7 +40,7 @@ class ExportToSpeosWhiteboxTool(Tool):
         reason="This may enable more streamlined workflows when using both OpticStudio and Speos together via Python.",
     )
     def __init__(self, opsys=None):
-        """Construct the tool."""
+        """Initialize the tool."""
         super().__init__(ToolType.ExportToSpeosWhitebox, opsys=opsys)
 
     @property
@@ -66,16 +66,21 @@ class ExportToSpeosWhiteboxTool(Tool):
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
             Whether to display a progress bar during execution.
 
             Default: False
 
-        output_file : Path | str
+        output_file : pathlib.Path | str
             Output file path for the exported Whitebox model. If set to "default", the output file
-            will be set to the current system file path with a ".ODX" extension.
+            is set to the current system file path with a ".ODX" extension.
 
-            Default: None, meaning this setting is not updated.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------

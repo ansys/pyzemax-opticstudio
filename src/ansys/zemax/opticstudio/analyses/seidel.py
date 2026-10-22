@@ -17,7 +17,7 @@
 """Sequential seidel coefficients analyses."""
 
 from contextlib import contextmanager
-from typing import Iterable
+from typing import Generator, Iterable, cast
 
 from .._setting_info import _WavelengthSettingInfo
 from ..enums.analyses import AnalysisType
@@ -38,7 +38,7 @@ class SeidelCoefficientsAnalysis(Analysis):
     _only_enabled_for = "seq"
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the Seidel coefficients analysis."""
+        """Initialize the Seidel coefficients analysis."""
         super().__init__(AnalysisType.SeidelCoefficients, opsys, **kwargs)
 
     @property
@@ -47,7 +47,7 @@ class SeidelCoefficientsAnalysis(Analysis):
         return self.settings_view.wave
 
     @wave.setter
-    def wave(self, value: Wavelength | int | str):
+    def wave(self, value: Wavelength | str | int):
         self.settings_view.wave = value
 
     @Task._wraps_run
@@ -56,17 +56,28 @@ class SeidelCoefficientsAnalysis(Analysis):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        wave: Wavelength | int | str | None = None,
+        wave: Wavelength | str | int | None = None,
         **_,
     ) -> SeidelCoefficientsOutput:
         """Execute the Seidel coefficients analysis with the specified settings.
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str
-            Wavelength to use for the calculation.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None, such that the current wavelength setting is used.
+            Default: None
+
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: None, such that the current value of this setting is used.
         """
         TheResults, base_meta = self._base_run(show_progress=show_progress, **filter_none_to_dict(wave=wave))
 
@@ -86,45 +97,63 @@ class SeidelCoefficientsAnalysis(Analysis):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        wave: Wavelength | int | str | None = None,
+        wave: Wavelength | str | int | None = None,
         **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Seidel coefficients analysis settings.
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str
-            Wavelength to use for the calculation.
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
 
-            Default: None, meaning this setting will not be updated.
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
-        out : :class:`.ConfigSettingsView`
-            A view of the analysis settings.
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
-        return super().settings(lock, **filter_none_to_dict(wave=wave))
+        return cast(ConfigSettingsView, super().settings(lock, **filter_none_to_dict(wave=wave)))
 
     @contextmanager
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        wave: Wavelength | int | str | None = None,
+        wave: Wavelength | str | int | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Temporarily specify / retrieve values for the Seidel coefficients analysis settings.
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str
-            Wavelength to use for the calculation.
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.temp_settings`.
 
-            Default: None, meaning this setting will not be updated.
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
-        out : :class:`.ConfigSettingsView`
-            A view of the analysis settings.
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(lock, **filter_none_to_dict(wave=wave)) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)

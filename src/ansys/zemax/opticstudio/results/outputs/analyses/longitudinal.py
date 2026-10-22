@@ -40,7 +40,9 @@ class LongitudinalAberrationExecMetadata(BaseExecMetadata):
     """Metadata for Longitudinal Aberration analysis executions."""
 
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the analysis."""
     units: Unit
+    """The units of the results data."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -59,7 +61,7 @@ class LongitudinalAberrationOutput(AnalysisOutput[LongitudinalAberrationExecMeta
     """Analysis results class for Longitudinal Aberration analysis executions."""
 
     def __init__(self, TheResults, metadata: LongitudinalAberrationExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             AnalysisType.LongitudinalAberration,
@@ -95,17 +97,17 @@ class LongitudinalAberrationOutput(AnalysisOutput[LongitudinalAberrationExecMeta
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : pint.Quantity
             The array containing the relevant data, as outlined above.
 
         Raises
         ------
         KeyError
-            If `key` is not a valid wavelength object or name corresponding to the data in this
+            If ``key`` is not a valid wavelength object or name corresponding to the data in this
             output.
 
         TypeError
-            If `key` is not a :class:`.Wavelength` or a string.
+            If ``key`` is not a :class:`.Wavelength` or a string.
         """
         if not isinstance(key, (Wavelength, str)):
             raise TypeError("Expected key to be a Wavelength object or a string.")
@@ -174,7 +176,7 @@ class LongitudinalAberrationOutput(AnalysisOutput[LongitudinalAberrationExecMeta
         -------
         out : :class:`numpy.ndarray` | None
             The array containing the relevant data, as outlined above. If the output does
-            not hold data corresponding to `key`, then `None` will be returned instead.
+            not hold data corresponding to ``key``, then ``None`` is returned instead.
         """
         try:
             return self[key]
@@ -243,9 +245,8 @@ class LongitudinalAberrationOutput(AnalysisOutput[LongitudinalAberrationExecMeta
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -261,28 +262,28 @@ class LongitudinalAberrationOutput(AnalysisOutput[LongitudinalAberrationExecMeta
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
+            Name of a colormap, or a colormap object itself. This is sampled from
             to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes

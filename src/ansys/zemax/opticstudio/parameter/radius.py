@@ -67,7 +67,7 @@ class CurvatureAuxParameter(QuantityParameter[T_SolverType]):
     """A curvature type parameter.
 
     This is effectively the reciprocal of a :class:`.RadiusOfCurvParameter`, in which
-    the same underlying cell will be used with the inversion operations applied
+    the same underlying cell is used with the inversion operations applied
     automatically in the value property getter / setter.
     """
 

@@ -39,11 +39,9 @@ class SystemAperture(PrintableBase):
     """A wrapper around the system explorer aperture data."""
 
     def __init__(self, TheAperture, owner: "SeqSystemData"):
-        """Construct the system aperture data wrapper."""
+        """Initialize the system aperture data wrapper."""
         self.__TheAperture = TheAperture
         self.__owner = weakref.ref(owner)
-
-    # TODO (sjr) Implement handling of the GCRS property of ISDApertureData, needs more thought
 
     # TODO (sjr) Implement handling of the various flags of ISDApertureData
 

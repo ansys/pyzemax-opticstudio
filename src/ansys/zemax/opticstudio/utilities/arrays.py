@@ -79,28 +79,33 @@ def rich_tabulate_array(
     arr : :class:`numpy.ndarray`
         Structured array to tabulate.
 
-    title : str, optional
+    title : str | None
         Title for the table.
 
         Default: None
 
-    apply_cmap : str or dict, optional
+    column_name_overrides : dict[str, str] | None
+        Dictionary mapping original column names to their display names in the table.
+
+        Default: None
+
+    apply_cmap : str | dict[str, str] | None
         Colormap to apply to numeric columns. Can be a single colormap name or a dictionary
         mapping column names to colormap names.
 
         Default: "auto", which uses a default colormap based on the current theme.
 
-    overflow : str, optional
+    overflow : {"fold", "crop", "ellipsis", "ignore"}
         The overflow handling method for each table column.
 
         Default: "fold"
 
-    show : bool, optional
+    show : bool
         Whether to immediately display the table using :func:`rich.print`.
 
         Default: True
 
-    double_fmt : str, optional
+    double_fmt : str
         Format specifier for floating point values in the table.
 
         Default: ".5g"

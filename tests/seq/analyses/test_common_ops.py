@@ -296,6 +296,60 @@ def test_close_all_open_analyses(seq_sys_for_analyses):
                 "remove_vignetting": True,
             },
         ),
+        (
+            "coating_reflection_vs_angle",
+            {
+                "surf": "opsys.stop_surface",
+                "wave": "opsys.primary_wavelength",
+                "min_angle": 10,
+                "max_angle": 80,
+            },
+        ),
+        (
+            "coating_transmission_vs_angle",
+            {
+                "surf": "opsys.stop_surface",
+                "wave": "opsys.primary_wavelength",
+                "min_angle": 5,
+                "max_angle": 70,
+            },
+        ),
+        (
+            "coating_absorption_vs_angle",
+            {
+                "surf": "opsys.stop_surface",
+                "wave": "opsys.primary_wavelength",
+                "min_angle": 15,
+                "max_angle": 75,
+            },
+        ),
+        (
+            "coating_reflection_vs_wavelength",
+            {
+                "surf": "opsys.stop_surface",
+                "min_wave": 0.45,
+                "max_wave": 0.65,
+                "angle": 20,
+            },
+        ),
+        (
+            "coating_transmission_vs_wavelength",
+            {
+                "surf": "opsys.stop_surface",
+                "min_wave": 0.42,
+                "max_wave": 0.68,
+                "angle": 15,
+            },
+        ),
+        (
+            "coating_absorption_vs_wavelength",
+            {
+                "surf": "opsys.stop_surface",
+                "min_wave": 0.4,
+                "max_wave": 0.7,
+                "angle": 10,
+            },
+        ),
     ),
 )
 def test_analysis_export_import_settings_json(seq_sys_for_analyses, analysis_name_settings, tmp_path, caplog):
@@ -408,6 +462,12 @@ def test_phase_analysis_export_import_settings_json(
         "surface_phase_slope",
         "surface_phase_slope_cross",
         "relative_illumination",
+        "coating_reflection_vs_angle",
+        "coating_transmission_vs_angle",
+        "coating_absorption_vs_angle",
+        "coating_reflection_vs_wavelength",
+        "coating_transmission_vs_wavelength",
+        "coating_absorption_vs_wavelength",
     ),
 )
 def test_analysis_output_metadata_str(seq_sys_for_slow_analyses, analysis_name, caplog):
@@ -489,6 +549,12 @@ def test_mtf_vs_field_analysis_output_metadata_str(seq_sys_for_analyses, analysi
         "surface_phase_slope",
         "surface_phase_slope_cross",
         "relative_illumination",
+        "coating_reflection_vs_angle",
+        "coating_transmission_vs_angle",
+        "coating_absorption_vs_angle",
+        "coating_reflection_vs_wavelength",
+        "coating_transmission_vs_wavelength",
+        "coating_absorption_vs_wavelength",
     ),
 )
 @pytest.mark.parametrize("ext", (".json", ".pkl"))
@@ -537,6 +603,12 @@ def test_analysis_output_serialize(seq_sys_for_analyses, analysis_name, ext, tmp
         "surface_phase_slope",
         "surface_phase_slope_cross",
         "relative_illumination",
+        "coating_reflection_vs_angle",
+        "coating_transmission_vs_angle",
+        "coating_absorption_vs_angle",
+        "coating_reflection_vs_wavelength",
+        "coating_transmission_vs_wavelength",
+        "coating_absorption_vs_wavelength",
     ),
 )
 def test_analysis_output_retrieve_results_text(seq_sys_for_analyses, analysis_name, caplog):
@@ -613,6 +685,12 @@ def test_fft_tfm_analysis_output_serialize(seq_sys_for_analyses, ext, tmp_path, 
         ("wavefront_map", {"plot_type": "contour"}),
         "relative_illumination",
         ("relative_illumination", {"logy": True}),
+        "coating_reflection_vs_angle",
+        "coating_transmission_vs_angle",
+        "coating_absorption_vs_angle",
+        "coating_reflection_vs_wavelength",
+        "coating_transmission_vs_wavelength",
+        "coating_absorption_vs_wavelength",
     ),
 )
 @pytest.mark.parametrize("ext", (".png",))

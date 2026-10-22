@@ -31,11 +31,17 @@ class ExportToSpeosLensSystemExecMetadata(BaseExecMetadata):
     """Execution metadata for Export to Speos Lens System tool executions."""
 
     output_file: Path
+    """Path to the exported Speos Lens System file."""
     output_file_size: RealQuantityTy
+    """Size of the exported Speos Lens System file."""
     sensor_width: RealQuantityTy
+    """Width of the sensor in the exported Speos Lens System file."""
     sensor_height: RealQuantityTy
+    """Height of the sensor in the exported Speos Lens System file."""
     configuration: int
+    """Configuration used for the export."""
     file_format_version: int
+    """Version of the file format used for the export."""
 
     _value_formatter = {
         **BaseExecMetadata._value_formatter,
@@ -50,7 +56,7 @@ class ExportToSpeosLensSystemOutput(ToolOutput[ExportToSpeosLensSystemExecMetada
     """Output for Export to Speos Lens System tool executions."""
 
     def __init__(self, metadata: ExportToSpeosLensSystemExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(ToolType.ExportToSpeosLensSystem, metadata, *args, **kwargs)
 
     @property
@@ -64,7 +70,7 @@ class ExportToSpeosLensSystemOutput(ToolOutput[ExportToSpeosLensSystemExecMetada
         Returns
         -------
         success : bool
-            True if the file was deleted, False otherwise.
+            True if the file existed and was deleted, False otherwise.
         """
         if not self.metadata.output_file.is_file():
             return False

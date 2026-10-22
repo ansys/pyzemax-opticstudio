@@ -40,7 +40,9 @@ class ABCDData(SurfaceData):
     """Data associated with an ABCD surface."""
 
     xmatrix: DoubleArrayTy = field(default_factory=lambda: np.eye(2, dtype=np.float64))
+    """The X-direction ABCD matrix."""
     ymatrix: DoubleArrayTy = field(default_factory=lambda: np.eye(2, dtype=np.float64))
+    """The Y-direction ABCD matrix."""
 
     _surf_type = SurfaceType.ABCD
 
@@ -54,14 +56,54 @@ class ABCDData(SurfaceData):
 
     def __init__(
         self,
+        *,
+        xmatrix: DoubleArrayTy = np.eye(2, dtype=np.float64),
+        ymatrix: DoubleArrayTy = np.eye(2, dtype=np.float64),
         thickness: ConvertableToRealScalarQuantityTy = 0.0,
         material: str = "",
         coating: str = "",
         clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        xmatrix: DoubleArrayTy = np.eye(2, dtype=np.float64),
-        ymatrix: DoubleArrayTy = np.eye(2, dtype=np.float64),
     ):
-        """Construct the ABCD surface data."""
+        """Initialize the ABCD surface data.
+
+        Parameters
+        ----------
+        xmatrix : numpy.ndarray
+            X-direction ABCD matrix.
+
+            Default: 2x2 identity matrix.
+
+        ymatrix : numpy.ndarray
+            Y-direction ABCD matrix.
+
+            Default: 2x2 identity matrix.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+        """
         super().__init__(
             thickness=thickness,
             material=material,
@@ -165,7 +207,7 @@ class ABCDSurface(Surface[ABCDData]):
 
     @property
     def xmatrix(self) -> DoubleArrayTy:
-        """Full x-direction ABCD matrix as a 2x2 real array."""
+        """Get or set the x-direction ABCD matrix as a 2x2 real array."""
         return np.array(
             [[self.ax.value.m, self.bx.value.m], [self.cx.value.m, self.dx.value.m]],
             dtype=np.float64,
@@ -184,7 +226,7 @@ class ABCDSurface(Surface[ABCDData]):
 
     @property
     def ymatrix(self) -> DoubleArrayTy:
-        """Full y-direction ABCD matrix as a 2x2 real array."""
+        """Get or set the y-direction ABCD matrix as a 2x2 real array."""
         return np.array(
             [[self.ay.value.m, self.by.value.m], [self.cy.value.m, self.dy.value.m]],
             dtype=np.float64,

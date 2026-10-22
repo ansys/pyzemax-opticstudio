@@ -18,7 +18,7 @@
 
 from contextlib import contextmanager
 import logging
-from typing import Iterable, Literal
+from typing import Generator, Iterable, Literal, cast
 
 from .. import Unit
 from .._setting_info import (
@@ -41,7 +41,7 @@ from .analysis import Analysis
 
 logger = logging.getLogger(__name__)
 
-_TY_DISTORTION_TYPE = Literal["ftan-theta", "ftheta", "calibrated-fthan-theta", "calibrated-ftheta", "smia-tv"]
+_TY_DISTORTION_TYPE = Literal["ftan-theta", "ftheta", "calibrated-ftan-theta", "calibrated-ftheta", "smia-tv"]
 _TY_ORIENTATION = Literal["-x", "+x", "-y", "+y"]
 
 
@@ -52,7 +52,7 @@ def _validate_distortion_type(value, _, sview):
                 return "F_TanTheta"
             case "ftheta" | "f_theta":
                 return "F_Theta"
-            case "calibrated-fthan-theta" | "cal_f_tantheta":
+            case "calibrated-ftan-theta" | "cal_f_tantheta":
                 return "Cal_F_TanTheta"
             case "calibrated-ftheta" | "cal_f_theta":
                 return "Cal_F_Theta"
@@ -72,7 +72,7 @@ def _convert_distortion_type(value, *_):
         case "F_Theta":
             return "ftheta"
         case "Cal_F_TanTheta":
-            return "calibrated-fthan-theta"
+            return "calibrated-ftan-theta"
         case "Cal_F_Theta":
             return "calibrated-ftheta"
         case "SMIA_TV":
@@ -199,17 +199,25 @@ class FieldCurvatureAndDistortionAnalysis(Analysis):
         super().__init__(AnalysisType.FieldCurvatureAndDistortion, opsys=opsys, **kwargs)
 
     @property
-    def wave(self) -> Wavelength:
+    def wave(self) -> Wavelength | Literal["all"]:
         """Wavelength to analyze."""
         return self.settings_view.wave
 
     @wave.setter
-    def wave(self, value: Wavelength | int | str):
+    def wave(self, value: Wavelength | str | int | Literal["all"]):
         self.settings_view.wave = value
 
     @property
     def distortion_type(self) -> _TY_DISTORTION_TYPE:
-        """Type of distortion to analyze."""
+        """Type of distortion to analyze.
+
+        Can be any of:
+        - "ftan-theta"
+        - "ftheta"
+        - "calibrated-ftan-theta"
+        - "calibrated-ftheta"
+        - "smia-tv"
+        """
         return self.settings_view.distortion_type
 
     @distortion_type.setter
@@ -227,7 +235,7 @@ class FieldCurvatureAndDistortionAnalysis(Analysis):
 
     @property
     def orientation(self) -> _TY_ORIENTATION:
-        """Direction of field."""
+        """Direction of field, any of: "-x", "+x", "-y", "+y"."""
         return self.settings_view.orientation
 
     @orientation.setter
@@ -249,7 +257,7 @@ class FieldCurvatureAndDistortionAnalysis(Analysis):
         return self.settings_view.reference_field
 
     @reference_field.setter
-    def reference_field(self, value: Field | int | str | None):
+    def reference_field(self, value: Field | str | int | None):
         self.settings_view.reference_field = value
 
     @property
@@ -270,12 +278,12 @@ class FieldCurvatureAndDistortionAnalysis(Analysis):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        wave: Wavelength | int | str | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         orientation: _TY_ORIENTATION | None = None,
         distortion_type: _TY_DISTORTION_TYPE | None = None,
         use_relative_distortion: bool | None = None,
         ignore_vignetting: bool | None = None,
-        reference_field: Field | int | str | None = None,
+        reference_field: Field | str | int | None = None,
         field_aspect_ratio: RealValueOrQuantityTy | None = None,
         **_,
     ) -> FieldCurvatureAndDistortionOutput:
@@ -283,61 +291,69 @@ class FieldCurvatureAndDistortionAnalysis(Analysis):
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str | "all"
-            Wavelength(s) to use. This can be a :class:`.Wavelength` instance, an integer corresponding
-            to the wave number, or a string corresponding to a wavelength alias / name. If "all", then
-            all wavelengths defined in the system will be analyzed.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None, such that the current value as given by
-            :attr:`.FieldCurvatureAndDistortionAnalysis.wave` is used.
+            Default: None
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, such that the current value of this setting is used.
 
         orientation : {"-x", "+x", "-y", "+y"}
             Direction of field to analyze. "-x" and "+x" correspond to the horizontal direction, while
             "-y" and "+y" correspond to the vertical direction.
 
-            Default: None, such that the current value as given by
-            :attr:`.FieldCurvatureAndDistortionAnalysis.orientation` is used.
+            Default: None, such that the current value of this setting is used.
 
-        distortion_type : {"ftan-theta", "ftheta", "calibrated-fthan-theta", "calibrated-ftheta", "smia-tv"}
+        distortion_type : {"ftan-theta", "ftheta", "calibrated-ftan-theta", "calibrated-ftheta", "smia-tv"}
             Type of distortion to analyze.
 
-            Default: None, such that the current value as given by
-            :attr:`.FieldCurvatureAndDistortionAnalysis.distortion_type` is used.
+            Default: None, such that the current value of this setting is used.
 
         use_relative_distortion : bool
-            Whether to report distortion as a percentage of the field height. If False, distortion will be
+            Whether to report distortion as a percentage of the field height. If False, distortion is
             reported in the same units as the field curvature.
 
-            Default: None, such that the current value as given by
-            :attr:`.FieldCurvatureAndDistortionAnalysis.use_relative_distortion` is used.
+            Default: None, such that the current value of this setting is used.
 
         ignore_vignetting : bool
             Whether to ignore vignetted rays in the analysis.
 
-            Default: None, such that the current value as given by
-            :attr:`.FieldCurvatureAndDistortionAnalysis.ignore_vignetting` is used.
+            Default: None, such that the current value of this setting is used.
 
-        reference_field : :class:`.Field` | int | str | None
-            The reference field to use for SMIA-TV distortion analysis. This can be a :class:`.Field` instance,
-            an integer corresponding to the field number, or a string corresponding to a field alias / name.
+        reference_field : :class:`.Field` | str | int | None
+            The reference field to use for SMIA-TV distortion analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
             This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
 
-            Default: None, such that the current value as given by
-            :attr:`.FieldCurvatureAndDistortionAnalysis.reference_field` is used.
+            Default: None, such that the current value of this setting is used.
 
         field_aspect_ratio : float
             The aspect ratio of the field of view, defined as the ratio of the field height to the field width.
 
             This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
 
-            Default: None, such that the current value as given by
-            :attr:`.FieldCurvatureAndDistortionAnalysis.field_aspect_ratio` is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
         out : :class:`.FieldCurvatureAndDistortionOutput`
-            The field curvature and distortion analysis results.
+            An object containing the results from the analysis execution.
         """
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
@@ -373,12 +389,12 @@ class FieldCurvatureAndDistortionAnalysis(Analysis):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        wave: Wavelength | int | str | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         orientation: _TY_ORIENTATION | None = None,
         distortion_type: _TY_DISTORTION_TYPE | None = None,
         use_relative_distortion: bool | None = None,
         ignore_vignetting: bool | None = None,
-        reference_field: Field | int | str | None = None,
+        reference_field: Field | str | int | None = None,
         field_aspect_ratio: RealValueOrQuantityTy | None = None,
         **_,
     ) -> ConfigSettingsView:
@@ -389,65 +405,78 @@ class FieldCurvatureAndDistortionAnalysis(Analysis):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        wave : :class:`.Wavelength` | int | str | "all"
-            Wavelength(s) to use. This can be a :class:`.Wavelength` instance, an integer corresponding
-            to the wave number, or a string corresponding to a wavelength alias / name. If "all", then
-            all wavelengths defined in the system will be analyzed.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, meaning this setting is not updated.
 
         orientation : {"-x", "+x", "-y", "+y"}
             Direction of field to analyze. "-x" and "+x" correspond to the horizontal direction, while
             "-y" and "+y" correspond to the vertical direction.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
-        distortion_type : {"ftan-theta", "ftheta", "calibrated-fthan-theta", "calibrated-ftheta", "smia-tv"}
+        distortion_type : {"ftan-theta", "ftheta", "calibrated-ftan-theta", "calibrated-ftheta", "smia-tv"}
             Type of distortion to analyze.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         use_relative_distortion : bool
-            Whether to report distortion as a percentage of the field height. If False, distortion will be
+            Whether to report distortion as a percentage of the field height. If False, distortion is
             reported in the same units as the field curvature.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         ignore_vignetting : bool
             Whether to ignore vignetted rays in the analysis.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
-        reference_field : :class:`.Field` | int | str | None
-            The reference field to use for SMIA-TV distortion analysis. This can be a :class:`.Field` instance,
-            an integer corresponding to the field number, or a string corresponding to a field alias / name.
+        reference_field : :class:`.Field` | str | int | None
+            The reference field to use for SMIA-TV distortion analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
             This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         field_aspect_ratio : float
             The aspect ratio of the field of view, defined as the ratio of the field height to the field width.
 
             This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock=lock,
-            **filter_none_to_dict(
-                wave=wave,
-                orientation=orientation,
-                distortion_type=distortion_type,
-                use_relative_distortion=use_relative_distortion,
-                ignore_vignetting=ignore_vignetting,
-                reference_field=reference_field,
-                field_aspect_ratio=field_aspect_ratio,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock=lock,
+                **filter_none_to_dict(
+                    wave=wave,
+                    orientation=orientation,
+                    distortion_type=distortion_type,
+                    use_relative_distortion=use_relative_distortion,
+                    ignore_vignetting=ignore_vignetting,
+                    reference_field=reference_field,
+                    field_aspect_ratio=field_aspect_ratio,
+                ),
             ),
         )
 
@@ -455,15 +484,15 @@ class FieldCurvatureAndDistortionAnalysis(Analysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        wave: Wavelength | int | str | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         orientation: _TY_ORIENTATION | None = None,
         distortion_type: _TY_DISTORTION_TYPE | None = None,
         use_relative_distortion: bool | None = None,
         ignore_vignetting: bool | None = None,
-        reference_field: Field | int | str | None = None,
+        reference_field: Field | str | int | None = None,
         field_aspect_ratio: RealValueOrQuantityTy | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -471,49 +500,64 @@ class FieldCurvatureAndDistortionAnalysis(Analysis):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        wave : :class:`.Wavelength` | int | str | "all"
-            Wavelength(s) to use. This can be a :class:`.Wavelength` instance, an integer corresponding
-            to the wave number, or a string corresponding to a wavelength alias / name. If "all", then
-            all wavelengths defined in the system will be analyzed.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, meaning this setting is not updated.
 
         orientation : {"-x", "+x", "-y", "+y"}
             Direction of field to analyze. "-x" and "+x" correspond to the horizontal direction, while
             "-y" and "+y" correspond to the vertical direction.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
-        distortion_type : {"ftan-theta", "ftheta", "calibrated-fthan-theta", "calibrated-ftheta", "smia-tv"}
+        distortion_type : {"ftan-theta", "ftheta", "calibrated-ftan-theta", "calibrated-ftheta", "smia-tv"}
             Type of distortion to analyze.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         use_relative_distortion : bool
-            Whether to report distortion as a percentage of the field height. If False, distortion will be
+            Whether to report distortion as a percentage of the field height. If False, distortion is
             reported in the same units as the field curvature.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         ignore_vignetting : bool
             Whether to ignore vignetted rays in the analysis.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
-        reference_field : :class:`.Field` | int | str | None
-            The reference field to use for SMIA-TV distortion analysis. This can be a :class:`.Field` instance,
-            an integer corresponding to the field number, or a string corresponding to a field alias / name.
+        reference_field : :class:`.Field` | str | int | None
+            The reference field to use for SMIA-TV distortion analysis.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
             This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
 
         field_aspect_ratio : float
             The aspect ratio of the field of view, defined as the ratio of the field height to the field width.
 
             This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting is not updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,
@@ -527,4 +571,4 @@ class FieldCurvatureAndDistortionAnalysis(Analysis):
                 field_aspect_ratio=field_aspect_ratio,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)

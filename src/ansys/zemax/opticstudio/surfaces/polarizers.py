@@ -41,6 +41,7 @@ class JonesMatrixSurfaceData(SurfaceData):
     """Data associated with a Jones matrix surface."""
 
     matrix: ComplexArrayTy = field(default_factory=lambda: np.eye(2, dtype=np.complex128))
+    """Jones matrix of the surface."""
 
     _surf_type = SurfaceType.JonesMatrix
 
@@ -48,13 +49,48 @@ class JonesMatrixSurfaceData(SurfaceData):
 
     def __init__(
         self,
+        matrix: ComplexArrayTy = np.eye(2, dtype=np.complex128),
+        *,
         thickness: ConvertableToRealScalarQuantityTy = 0.0,
         material: str = "",
         coating: str = "",
         clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        matrix: ComplexArrayTy = np.eye(2, dtype=np.complex128),
     ):
-        """Construct the Jones matrix surface data."""
+        """Initialize the Jones matrix surface data.
+
+        Parameters
+        ----------
+        matrix : numpy.ndarray
+            Jones matrix of the surface as a complex-valued 2x2 numpy array.
+
+            Default: 2x2 identity matrix.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+        """
         super().__init__(
             thickness=thickness,
             material=material,
@@ -246,7 +282,9 @@ class MuellerMatrixSurfaceData(SurfaceData):
     """Data associated with a Mueller matrix surface."""
 
     matrix: DoubleArrayTy = field(default_factory=lambda: np.eye(4, dtype=np.float64))
+    """Mueller matrix of the surface."""
     depolarize: bool = False
+    """Whether the surface depolarizes incident light."""
 
     _surf_type = SurfaceType.MuellerMatrix
 
@@ -254,14 +292,54 @@ class MuellerMatrixSurfaceData(SurfaceData):
 
     def __init__(
         self,
+        matrix: DoubleArrayTy = np.eye(4, dtype=np.float64),
+        *,
+        depolarize: bool = False,
         thickness: ConvertableToRealScalarQuantityTy = 0.0,
         material: str = "",
         coating: str = "",
         clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        matrix: DoubleArrayTy = np.eye(4, dtype=np.float64),
-        depolarize: bool = False,
     ):
-        """Construct the Mueller matrix surface data."""
+        """Initialize the Mueller matrix surface data.
+
+        Parameters
+        ----------
+        matrix : numpy.ndarray
+            Mueller matrix of the surface as a 4x4 numpy array of floats.
+
+            Default: 4x4 identity matrix.
+
+        depolarize : bool
+            Whether the surface depolarizes incident light.
+
+            Default: False.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the surface.
+
+            Default: "", meaning no material is applied.
+
+        coating : str
+            Coating name applied to the surface.
+
+            Default: "", meaning no coating is applied.
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+        """
         super().__init__(
             thickness=thickness,
             material=material,

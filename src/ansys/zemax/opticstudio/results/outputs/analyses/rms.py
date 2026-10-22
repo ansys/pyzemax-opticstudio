@@ -54,9 +54,13 @@ class BaseRmsExecMetadata(BaseExecMetadata):
     """Base metadata for RMS analysis executions."""
 
     data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+    """The type of RMS data (e.g., wavefront, spot, xspot, yspot, strehl)."""
     refer_to: Literal["chief", "centroid"]
+    """The reference used for the RMS calculation (e.g., chief ray or centroid)."""
     includes_diff_lim: bool
+    """Whether the RMS analysis includes diffraction-limited data."""
     used_pol: bool
+    """Whether polarization was used in the RMS analysis."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -88,7 +92,7 @@ class BaseRmsOutput(AnalysisOutput[T_RmsExecMetaData]):
         *args,
         **kwargs,
     ):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type, metadata, *args, **kwargs)
 
         assert len(self.TheResults.DataSeries) == 1
@@ -134,7 +138,7 @@ class BaseRmsOutput(AnalysisOutput[T_RmsExecMetaData]):
 
     @requires_package("scipy", opt_group="scientific")
     def make_spline(self, key, **kwargs):
-        """Construct an interpolating B-spline for the results corresponding to `key`.
+        """Construct an interpolating B-spline for the results corresponding to ``key``.
 
         Parameters
         ----------
@@ -160,6 +164,7 @@ class BaseRmsWithFieldKeyExecMetadata(BaseRmsExecMetadata):
     """Base execution metadata for RMS analyses with series by fields."""
 
     fields: dict[str, FieldData]
+    """The fields used in the analysis."""
 
     _exclude_from_title = (
         *BaseRmsExecMetadata._exclude_from_title,
@@ -185,7 +190,7 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
         *args,
         **kwargs,
     ):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type, metadata, *args, **kwargs)
         has_diff_lim = self.metadata.includes_diff_lim
 
@@ -218,13 +223,13 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : pint.Quantity
             The array containing the relevant data, as outlined above.
 
         Raises
         ------
         KeyError
-            If `key` is a string that does not correspond to any valid entry in the output.
+            If ``key`` is a string that does not correspond to any valid entry in the output.
         """
         if not isinstance(key, (Field, str)):
             raise TypeError("Expected key to be a Field object or a string.")
@@ -273,9 +278,9 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : pint.Quantity
             The array containing the relevant data, as outlined above. If the output does
-            not hold data corresponding to `key`, then `None` will be returned instead.
+            not hold data corresponding to ``key``, then ``None`` is returned instead.
         """
         try:
             return self[key]
@@ -346,9 +351,8 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -364,28 +368,28 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
+            Name of a colormap, or a colormap object itself. This is sampled from
             to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
@@ -428,7 +432,9 @@ class RmsFieldExecMetadata(BaseRmsExecMetadata):
     """RMS vs Field analysis execution metadata."""
 
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the analysis."""
     orientation: Literal["-x", "+x", "-y", "+y"]
+    """The orientation of the field in the analysis."""
 
     _name_formatter = {
         **BaseRmsExecMetadata._name_formatter,
@@ -444,7 +450,7 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
     """Analysis results class for RMS vs Field analysis executions."""
 
     def __init__(self, TheResults, metadata: RmsFieldExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type=AnalysisType.RMSField, metadata=metadata, *args, **kwargs)
         nwaves = len(self.metadata.waves)
         has_diff_lim = self.metadata.includes_diff_lim
@@ -481,15 +487,15 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : pint.Quantity
             The array containing the relevant data, as outlined above.
 
         Raises
         ------
         KeyError
-            If `key` is a string that does not correspond to any valid entry in the output.
+            If ``key`` is a string that does not correspond to any valid entry in the output.
         TypeError
-            If `key` is not a :class:`.Wavelength` object or a string.
+            If ``key`` is not a :class:`.Wavelength` object or a string.
         """
         if not isinstance(key, (Wavelength, str)):
             raise TypeError("Expected key to be a Wavelength object or a string.")
@@ -594,9 +600,9 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
 
         Returns
         -------
-        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+        out : pint.Quantity
             The array containing the relevant data, as outlined above. If the output does
-            not hold data corresponding to `key`, then `None` will be returned instead.
+            not hold data corresponding to ``key``, then ``None`` is returned instead.
         """
         try:
             return self[key]
@@ -626,7 +632,7 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
         return self.__y.m.dtype.names or ()
 
     def make_spline(self, key: Wavelength | str, **kwargs):
-        """Construct an interpolating B-spline for the results corresponding to `key`.
+        """Construct an interpolating B-spline for the results corresponding to ``key``.
 
         Parameters
         ----------
@@ -660,9 +666,8 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -678,28 +683,28 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
+            Name of a colormap, or a colormap object itself. This is sampled from
             to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+            See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes`
+        ax : :class:`matplotlib.axes.Axes`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
@@ -755,7 +760,7 @@ class RmsWavelengthOutput(BaseRmsFieldKeyOutput[RmsWaveExecMetadata]):
     """Analysis results class for RMS vs Wavelength analysis executions."""
 
     def __init__(self, TheResults, metadata: RmsWaveExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.RMSLambdaDiagram,
@@ -788,7 +793,9 @@ class RmsFocusExecMetadata(BaseRmsWithFieldKeyExecMetadata):
     """RMS vs Focus analysis execution metadata."""
 
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the analysis."""
     defocus_units: PlainUnit
+    """The units of the defocus values used in the RMS vs Focus analysis."""
 
     _name_formatter = {
         **BaseRmsWithFieldKeyExecMetadata._name_formatter,
@@ -804,7 +811,7 @@ class RmsFocusOutput(BaseRmsFieldKeyOutput[RmsFocusExecMetadata]):
     """Analysis results class for RMS vs Focus analysis executions."""
 
     def __init__(self, TheResults, metadata: RmsFocusExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.RMSFocus,
@@ -843,11 +850,17 @@ class RmsFieldMapExecMetadata(BaseExecMetadata):
     """Metadata for RMS vs Field Map analysis executions."""
 
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the analysis."""
     ref_field: dict[str, FieldData]
+    """The reference field used in the analysis."""
     data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+    """The type of RMS data (e.g., wavefront, spot, xspot, yspot, strehl)."""
     refer_to: Literal["chief", "centroid"]
+    """The reference used for the RMS calculation (e.g., chief ray or centroid)."""
     used_pol: bool
+    """Whether polarization was used in the RMS analysis."""
     field_units: PlainUnit
+    """The units of the field values used in the analysis."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -876,7 +889,7 @@ class RmsFieldMapOutput(AnalysisOutput[RmsFieldMapExecMetadata]):
         *args,
         **kwargs,
     ):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, AnalysisType.RMSFieldMap, metadata, *args, **kwargs)
 
         assert len(self.TheResults.DataGrids) == 1
@@ -1084,9 +1097,8 @@ class RmsFieldMapOutput(AnalysisOutput[RmsFieldMapExecMetadata]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure` | None
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
 
             Default: None, such that a new figure is created.
 
@@ -1102,12 +1114,12 @@ class RmsFieldMapOutput(AnalysisOutput[RmsFieldMapExecMetadata]):
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
 
             Default: True
 
-        plot_type : Literal["image", "surface", "contour", "contourf"]
+        plot_type : {"image", "surface", "contour", "contourf"}
             Type of plot to display.
 
             Default: "image", such that :func:`matplotlib.pyplot.imshow` is used.
@@ -1124,10 +1136,10 @@ class RmsFieldMapOutput(AnalysisOutput[RmsFieldMapExecMetadata]):
 
         Returns
         -------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.figure.Figure`
             The figure object.
 
-        ax : :class:`matplotlib.Axes` | :class:`mpl_toolkits.mplot3d.Axes3D`
+        ax : :class:`matplotlib.axes.Axes` | :class:`mpl_toolkits.mplot3d.Axes3D`
             The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
@@ -1167,7 +1179,7 @@ class RmsFieldMapOutput(AnalysisOutput[RmsFieldMapExecMetadata]):
         ----------
         plotter : :class:`pyvista.Plotter` | None
             An existing PyVista plotter to add the mesh to. If ``None``, a new plotter
-            will be created.
+            is created.
 
             Default: None
 

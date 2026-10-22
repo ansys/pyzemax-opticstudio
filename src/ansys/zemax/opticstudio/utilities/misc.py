@@ -117,12 +117,12 @@ class PrintableBase:
         end: str = "\n",
         file: Optional[IO[str]] = None,
     ):
-        r"""Print the string representation of this object to `file` (stdout by default).
+        r"""Print the string representation of this object to ``file`` (stdout by default).
 
         Parameters
         ----------
-        style: Literal["rich"] | None
-            Style to use for printing. Set to `None` to use the built-in Python print
+        style: {"rich"} | None
+            Style to use for printing. Set to ``None`` to use the built-in Python print
             function.
 
             Default: "rich", such that the function :func:`rich.print` is used.
@@ -165,11 +165,11 @@ def filter_none_to_dict(**kwargs) -> dict[str, Any]:
 
 
 def get_key(d: dict, value: Any | Callable[[Any], bool], default=None):
-    """Retrieve the key of a dict corresponding to a `value`.
+    """Retrieve the key of a dict corresponding to a ``value``.
 
-    The `value` can also be a unary predicate, taking in the value type and returning
-    a bool. In any case, this function will return the first key for which `value`
-    matches an entry in ``d.values()``; or `default` if there are no matches.
+    The ``value`` can also be a unary predicate, taking in the value type and returning
+    a bool. In any case, this function returns the first key for which ``value``
+    matches an entry in ``d.values()``; or ``default`` if there are no matches.
 
     Parameters
     ----------
@@ -203,7 +203,7 @@ def is_iterable(obj):
     Returns
     -------
     flag : bool
-        True if `obj` is iterable (and not a string), False otherwise.
+        True if ``obj`` is iterable (and not a string), False otherwise.
     """
     try:
         iter(obj)
@@ -218,13 +218,13 @@ def is_path_like(s: str | Path) -> bool:
 
     Parameters
     ----------
-    s : str
+    s : str | pathlib.Path
         An input string to check for path-like format.
 
     Returns
     -------
     flag : bool
-        True if `s` has a path component, False otherwise.
+        True if ``s`` has a path component, False otherwise.
     """
     try:
         path = Path(s)
@@ -238,13 +238,13 @@ def has_path(file: str | Path) -> bool:
 
     Parameters
     ----------
-    file : str
+    file : str | pathlib.Path
         An input filename / filepath. Note this doesn't have to exist.
 
     Returns
     -------
     flag : bool
-        True if `file` has a path component, False otherwise.
+        True if ``file`` has a path component, False otherwise.
     """
     head, _ = os.path.split(file)
     return head != ""
@@ -273,12 +273,12 @@ def timed_op(func: Callable[..., T_FuncReturn], **kwargs) -> tuple[RealQuantityT
         A function to execute and time.
 
     kwargs : Keyword Arguments
-        Optional keyword arguments to forward to `func`.
+        Optional keyword arguments to forward to ``func``.
 
     Returns
     -------
     timed_result : tuple[:class:`pint.Quantity`, Any]
-        The time, in seconds, to execute `func`, and the return value of this function call.
+        The time, in seconds, to execute ``func``, and the return value of this function call.
     """
     if not callable(func):
         raise TypeError("func must be a callable object")

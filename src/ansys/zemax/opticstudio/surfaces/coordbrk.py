@@ -40,11 +40,17 @@ class CoordinateBreakData(SurfaceData):
     """Data associated with a coordinate break surface."""
 
     xdec: RealQuantityTy = Quantity(0.0, "mm")
+    """Decenter along the X axis."""
     ydec: RealQuantityTy = Quantity(0.0, "mm")
+    """Decenter along the Y axis."""
     xtilt: RealQuantityTy = Quantity(0.0, "degrees")
+    """Tilt about the X axis."""
     ytilt: RealQuantityTy = Quantity(0.0, "degrees")
+    """Tilt about the Y axis."""
     ztilt: RealQuantityTy = Quantity(0.0, "degrees")
+    """Tilt about the Z axis."""
     order: Literal["decenter -> tilt", "tilt -> decenter"] = "decenter -> tilt"
+    """Order of transformations for the coordinate break."""
 
     _surf_type = SurfaceType.CoordinateBreak
 
@@ -76,15 +82,69 @@ class CoordinateBreakData(SurfaceData):
 
     def __init__(
         self,
-        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        *,
         xdec: ConvertableToRealScalarQuantityTy = 0.0,
         ydec: ConvertableToRealScalarQuantityTy = 0.0,
         xtilt: ConvertableToRealScalarQuantityTy = 0.0,
         ytilt: ConvertableToRealScalarQuantityTy = 0.0,
         ztilt: ConvertableToRealScalarQuantityTy = 0.0,
         order: Literal["decenter -> tilt", "tilt -> decenter"] = "decenter -> tilt",
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the coordinate break surface data."""
+        """Initialize the coordinate break surface data.
+
+        Parameters
+        ----------
+        xdec : :class:`pint.Quantity` | float | int | str
+            Decenter along the X axis.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        ydec : :class:`pint.Quantity` | float | int | str
+            Decenter along the Y axis.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        xtilt : :class:`pint.Quantity` | float | int | str
+            Tilt about the X axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ytilt : :class:`pint.Quantity` | float | int | str
+            Tilt about the Y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ztilt : :class:`pint.Quantity` | float | int | str
+            Tilt about the Z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        order : {"decenter -> tilt", "tilt -> decenter"}
+            Order of transformations for the coordinate break.
+
+            Default: "decenter -> tilt", such that the decenter is applied before the tilt.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+        """
         super().__init__(
             chip_zone=0,
             clear_sdia=0,
@@ -122,7 +182,10 @@ class CoordinateBreak(Surface[CoordinateBreakData]):
 
     @property
     def order(self) -> Literal["decenter -> tilt", "tilt -> decenter"]:
-        """Order of transformation."""
+        """Order of transformation.
+
+        This can be either "decenter -> tilt" or "tilt -> decenter".
+        """
         order = int(self.TheData.Order)
         match order:
             case 0:
@@ -188,7 +251,9 @@ class CoordinateBreak(Surface[CoordinateBreakData]):
         self._ztilt.value = value
 
     def sag(self, x: RealFlexTy | str, y: RealFlexTy | str) -> RealQuantityMaybeArrayTy:
-        """Sag of the coordinate break, will always return zero(es).
+        """Sag of the coordinate break.
+
+        This method always returns zero, as the coordinate break does not introduce any sag.
 
         See :meth:`.Surface.sag` for parameter and return object details.
         """

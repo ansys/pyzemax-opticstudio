@@ -36,6 +36,7 @@ class BlackBoxSurfaceData(SurfaceData):
     """Data associated with a black box lens surface."""
 
     filepath: Path | None = None
+    """Path to the black box lens file."""
 
     _surf_type = SurfaceType.BlackBoxLens
 
@@ -62,11 +63,36 @@ class BlackBoxSurfaceData(SurfaceData):
 
     def __init__(
         self,
-        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        thickness: ConvertableToRealScalarQuantityTy = math.inf,
+        *,
         filepath: Path | str | None = None,
+        thickness: ConvertableToRealScalarQuantityTy = math.inf,
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the black box lens surface data."""
+        """Initialize the black box lens surface data.
+
+        Parameters
+        ----------
+        filepath : pathlib.Path | str | None
+            Path to the black box lens file.
+
+            Default: None.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: inf
+
+        clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+        """
         super().__init__(clear_sdia=clear_sdia, thickness=thickness)
         object.__setattr__(self, "filepath", Path(filepath) if filepath else None)
 
@@ -177,7 +203,7 @@ class BlackBoxSurface(Surface[BlackBoxSurfaceData]):
 
         Yields
         ------
-        filepath : Path
+        filepath : pathlib.Path
              The path to an available black box lens file.
         """
         for d in self.__get_blackbox_directories():

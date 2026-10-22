@@ -67,7 +67,7 @@ class SeqLayoutExportToolBase(LayoutExportToolBase):
         return self.settings_view.start_surf
 
     @start_surf.setter
-    def start_surf(self, value: Surface | int | str):
+    def start_surf(self, value: Surface | str | int):
         self.settings_view.start_surf = value
 
     @property
@@ -76,7 +76,7 @@ class SeqLayoutExportToolBase(LayoutExportToolBase):
         return self.settings_view.end_surf
 
     @end_surf.setter
-    def end_surf(self, value: Surface | int | str):
+    def end_surf(self, value: Surface | str | int):
         self.settings_view.end_surf = value
 
     @property
@@ -94,7 +94,7 @@ class SeqLayoutExportToolBase(LayoutExportToolBase):
         return self.settings_view.wave
 
     @wave.setter
-    def wave(self, value: Wavelength | int | str):
+    def wave(self, value: Wavelength | str | int):
         self.settings_view.wave = value
 
     @property
@@ -103,7 +103,7 @@ class SeqLayoutExportToolBase(LayoutExportToolBase):
         return self.settings_view.field
 
     @field.setter
-    def field(self, value: Field | int | str):
+    def field(self, value: Field | str | int):
         self.settings_view.field = value
 
     @property

@@ -30,9 +30,13 @@ class ConvertToNscExecMetadata(BaseExecMetadata):
     """Sequential to non-sequential conversion execution metadata."""
 
     num_sources: int
+    """Number of source objects generated during the sequential to non-sequential conversion."""
     num_detectors: int
+    """Number of detector objects generated during the sequential to non-sequential conversion."""
     num_grid_sag_surfs: int
+    """Number of grid sag surfaces generated during the sequential to non-sequential conversion."""
     stop_object: BasicEditorRowInfo | None
+    """Information about a possible STOP object generated during the sequential to non-sequential conversion."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -46,7 +50,7 @@ class ConvertToNscOutput(ToolOutput[ConvertToNscExecMetadata]):
     """Results from the execution of :meth:`.ConvertToNSCTool.run`."""
 
     def __init__(self, opsys: NscSystem, metadata: ConvertToNscExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(ToolType.ConvertToNSCGroup, metadata, *args, **kwargs)
         self.__opsys = opsys
 

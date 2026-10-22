@@ -53,12 +53,12 @@ class _ApertureParameterMixin:
         super().__init__(*args, **kwargs)
 
     def _static_cell_proxy_setter(self, value):
-        AperData = self.owner.owner.TheRow.ApertureData
+        AperData = self.owner.owner.TheRow.ApertureData  # type: ignore
         SettingsObj = AperData.CurrentTypeSettings.__implementation__
-        setattr(SettingsObj, self._static_cell_proxy_attr, value)  # pyright: ignore[reportArgumentType]
+        setattr(SettingsObj, self._static_cell_proxy_attr, value)  # type: ignore
         if not AperData.ChangeApertureTypeSettings(SettingsObj):
             raise RuntimeError(
-                f"Failed to set '{self.name}' to {value}. The underlying ChangeApertureTypeSettings "
+                f"Failed to set '{self.name}' to {value}. The underlying ChangeApertureTypeSettings "  # type: ignore
                 "call did not succeed."
             )
 
