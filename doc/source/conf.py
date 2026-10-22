@@ -12,8 +12,8 @@ from ansys.zemax.opticstudio import __version__
 
 # Project information
 project = "ansys-zemax-opticstudio"
-copyright = f"(c) {datetime.now().year} Synopsys, Inc. and ANSYS, Inc. All rights reserved"
 author = "Synopsys, Inc. and ANSYS, Inc."
+copyright = f"(c) {datetime.now().year} {author} All rights reserved"
 release = version = __version__
 switcher_version = get_version_match(version)
 cname = os.getenv("DOCUMENTATION_CNAME", "docs.pyansys.com")
