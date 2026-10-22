@@ -81,6 +81,7 @@ class PhysicalOpticsPropagationExecMetadata(BaseExecMetadata):
         **BaseExecMetadata._value_formatter,
         "beam_type": lambda v: f"{v.replace('_', ' ').title()}",
         "data_type": lambda v: f"{v.replace('_', ' ').title()}",
+        "projection": lambda v: f"{v.replace('_', ' ').title()}",
     }
 
     _exclude_from_auto_str = ("lens_units", "power_units", "irradiance_units")
@@ -238,6 +239,10 @@ class PhysicalOpticsPropagationOutput(AnalysisOutput[PhysicalOpticsPropagationEx
     def title(self) -> str:
         """Title of the POP output."""
         s = super().title
+        if peak_irradiance := self.peak_irradiance:
+            s += f"\n    Peak irradiance: {peak_irradiance:.3f~#P}"
+        if total_power := self.total_power:
+            s += f"\n    Total power: {total_power:.3f~#P}"
         if pilot_beams := self.pilot_beams:
             if beam := pilot_beams.get("beam"):
                 s += f"\n    Pilot beam: {beam.description}"

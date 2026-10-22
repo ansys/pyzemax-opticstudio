@@ -152,6 +152,8 @@ def _convert_length(value, opsys, *_):
 
 
 def _validate_width(value, opsys, *_):
+    if value == "auto":
+        return 1.0  # arbitrary return as it will be auto-calculated later
     value = _validate_length(value, opsys)
     if value <= 0:
         raise ValueError("POP beam widths must be positive.")
@@ -773,14 +775,20 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         self.settings_view.tilt_about_y = value
 
     def auto_calculate_beam_sampling(self):
-        """Calculate initial array widths using the native automatic calculation.
-
-        Run this before selecting extended sampling, which the IAS interface
-        cannot represent.
-        """
+        """Calculate initial array widths using the native automatic calculation."""
         if self._extended_sampling:
-            raise ValueError("Automatic beam width calculation requires sampling of at most 16,384 per axis.")
-        self.TheSettings.AutoCalculateBeamSampling()
+            nx, ny = self.x_sampling, self.y_sampling
+            beam_parameters = self.beam_parameters
+            if (waist_x := beam_parameters.get("waist_x")) and (waist_y := beam_parameters.get("waist_y")):
+                self.settings_view.unlock("x_width", "y_width")
+                self.x_width = waist_x * math.sqrt(math.pi * nx)
+                self.y_width = waist_y * math.sqrt(math.pi * ny)
+            else:
+                raise ValueError(
+                    "Cannot auto-calculate array widths in high-sampling mode without beam waist parameters."
+                )
+        else:
+            self.TheSettings.AutoCalculateBeamSampling()
 
     def read_power_from_file(self):
         """Read total power and peak irradiance from the selected input beam file."""
@@ -2722,6 +2730,14 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
                 tilt_about_y=tilt_about_y,
             ),
         )
+        if x_width == "auto" or y_width == "auto":
+            prev_x_width = self.x_width
+            prev_y_width = self.y_width
+            self.auto_calculate_beam_sampling()
+            if x_width is not None and x_width != "auto":
+                self.x_width = prev_x_width
+            if y_width is not None and y_width != "auto":
+                self.y_width = prev_y_width
         return self.settings_view
 
     @overload
@@ -3623,4 +3639,13 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
                 tilt_about_y=tilt_about_y,
             ),
         ):
+            if x_width == "auto" or y_width == "auto":
+                prev_x_width = self.x_width
+                prev_y_width = self.y_width
+                self.auto_calculate_beam_sampling()
+                if x_width is not None and x_width != "auto":
+                    self.x_width = prev_x_width
+                if y_width is not None and y_width != "auto":
+                    self.y_width = prev_y_width
+
             yield self.settings_view

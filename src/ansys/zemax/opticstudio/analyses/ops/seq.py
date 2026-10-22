@@ -219,8 +219,8 @@ class SeqAnalyses(Analyses):
         use_disk_storage: bool = False,
         x_sampling: int | str = 256,
         y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
-        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
+        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
         use_total_power: bool = True,
         total_power: float = 1.0,
         use_peak_irradiance: bool = False,
@@ -269,8 +269,8 @@ class SeqAnalyses(Analyses):
         use_disk_storage: bool = False,
         x_sampling: int | str = 256,
         y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
-        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
+        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
         use_total_power: bool = True,
         total_power: float = 1.0,
         use_peak_irradiance: bool = False,
@@ -321,8 +321,8 @@ class SeqAnalyses(Analyses):
         use_disk_storage: bool = False,
         x_sampling: int | str = 256,
         y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
-        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
+        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
         use_total_power: bool = True,
         total_power: float = 1.0,
         use_peak_irradiance: bool = False,
@@ -371,8 +371,8 @@ class SeqAnalyses(Analyses):
         use_disk_storage: bool = False,
         x_sampling: int | str = 256,
         y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
-        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
+        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
         use_total_power: bool = True,
         total_power: float = 1.0,
         use_peak_irradiance: bool = False,
@@ -418,8 +418,8 @@ class SeqAnalyses(Analyses):
         use_disk_storage: bool = False,
         x_sampling: int | str = 256,
         y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
-        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
+        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
         use_total_power: bool = True,
         total_power: float = 1.0,
         use_peak_irradiance: bool = False,
@@ -466,8 +466,8 @@ class SeqAnalyses(Analyses):
         use_disk_storage: bool = False,
         x_sampling: int | str = 256,
         y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
-        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
+        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
         use_total_power: bool = True,
         total_power: float = 1.0,
         use_peak_irradiance: bool = False,
@@ -515,8 +515,8 @@ class SeqAnalyses(Analyses):
         use_disk_storage: bool = False,
         x_sampling: int | str = 256,
         y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
-        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
+        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
         use_total_power: bool = True,
         total_power: float = 1.0,
         use_peak_irradiance: bool = False,
@@ -568,8 +568,8 @@ class SeqAnalyses(Analyses):
         beam_file: str | Path | None = None,
         x_sampling: int | str = 256,
         y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
-        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
+        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
         use_total_power: bool = True,
         total_power: float = 1.0,
         use_peak_irradiance: bool = False,
@@ -615,8 +615,8 @@ class SeqAnalyses(Analyses):
         beam_file: str | Path | None = None,
         x_sampling: int | str = 256,
         y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
-        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
+        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
         use_total_power: bool = True,
         total_power: float = 1.0,
         use_peak_irradiance: bool = False,
@@ -662,8 +662,8 @@ class SeqAnalyses(Analyses):
         beam_parameters: _TY_POP_PARAMETERS | None = None,
         x_sampling: int | str = 256,
         y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
-        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
+        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
         use_total_power: bool = True,
         total_power: float = 1.0,
         use_peak_irradiance: bool = False,
@@ -804,17 +804,25 @@ class SeqAnalyses(Analyses):
 
             Default: 256
 
-        x_width : :class:`pint.Quantity` | float | str
+        x_width : :class:`pint.Quantity` | float | str | "auto"
             Positive initial X extent of the beam array, not the beam waist.
-            Bare numbers use lens units.
 
-            Default: "0.1 mm"
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of ``opsys``.
 
-        y_width : :class:`pint.Quantity` | float | str
+            A value of "auto" results in the width being calculated automatically.
+
+            Default: "auto"
+
+        y_width : :class:`pint.Quantity` | float | str | "auto"
             Positive initial Y extent of the beam array, not the beam waist.
-            Bare numbers use lens units.
 
-            Default: "0.1 mm"
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of ``opsys``.
+
+            A value of "auto" results in the width being calculated automatically.
+
+            Default: "auto"
 
         use_total_power : bool
             Whether initial beam normalization uses total power rather than
@@ -6303,8 +6311,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         use_disk_storage: bool = False,
         x_sampling: int | str = 256,
         y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
-        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
+        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
         use_total_power: bool = True,
         total_power: float = 1.0,
         use_peak_irradiance: bool = False,
@@ -6351,8 +6359,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         use_disk_storage: bool = False,
         x_sampling: int | str = 256,
         y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
-        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
+        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
         use_total_power: bool = True,
         total_power: float = 1.0,
         use_peak_irradiance: bool = False,
@@ -6401,8 +6409,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         use_disk_storage: bool = False,
         x_sampling: int | str = 256,
         y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
-        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
+        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
         use_total_power: bool = True,
         total_power: float = 1.0,
         use_peak_irradiance: bool = False,
@@ -6449,8 +6457,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         use_disk_storage: bool = False,
         x_sampling: int | str = 256,
         y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
-        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
+        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
         use_total_power: bool = True,
         total_power: float = 1.0,
         use_peak_irradiance: bool = False,
@@ -6494,8 +6502,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         use_disk_storage: bool = False,
         x_sampling: int | str = 256,
         y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
-        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
+        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
         use_total_power: bool = True,
         total_power: float = 1.0,
         use_peak_irradiance: bool = False,
@@ -6540,8 +6548,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         use_disk_storage: bool = False,
         x_sampling: int | str = 256,
         y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
-        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
+        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
         use_total_power: bool = True,
         total_power: float = 1.0,
         use_peak_irradiance: bool = False,
@@ -6587,8 +6595,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         use_disk_storage: bool = False,
         x_sampling: int | str = 256,
         y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
-        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
+        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
         use_total_power: bool = True,
         total_power: float = 1.0,
         use_peak_irradiance: bool = False,
@@ -6637,8 +6645,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         use_disk_storage: bool = False,
         x_sampling: int | str = 256,
         y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
-        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
+        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
         use_total_power: bool = True,
         total_power: float = 1.0,
         use_peak_irradiance: bool = False,
@@ -6682,8 +6690,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         beam_file: str | Path | None = None,
         x_sampling: int | str = 256,
         y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
-        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
+        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
         use_total_power: bool = True,
         total_power: float = 1.0,
         use_peak_irradiance: bool = False,
@@ -6727,8 +6735,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         beam_parameters: _TY_POP_PARAMETERS | None = None,
         x_sampling: int | str = 256,
         y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
-        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
+        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
         use_total_power: bool = True,
         total_power: float = 1.0,
         use_peak_irradiance: bool = False,
@@ -6863,17 +6871,25 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: 256
 
-        x_width : :class:`pint.Quantity` | float | str
+        x_width : :class:`pint.Quantity` | float | str | "auto"
             Positive initial X extent of the beam array, not the beam waist.
-            Bare numbers use lens units.
 
-            Default: "0.1 mm"
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of ``opsys``.
 
-        y_width : :class:`pint.Quantity` | float | str
+            A value of "auto" results in the width being calculated automatically.
+
+            Default: "auto"
+
+        y_width : :class:`pint.Quantity` | float | str | "auto"
             Positive initial Y extent of the beam array, not the beam waist.
-            Bare numbers use lens units.
 
-            Default: "0.1 mm"
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of ``opsys``.
+
+            A value of "auto" results in the width being calculated automatically.
+
+            Default: "auto"
 
         use_total_power : bool
             Whether initial beam normalization uses total power rather than
