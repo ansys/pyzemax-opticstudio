@@ -6,7 +6,7 @@ build-backend = "flit_core.buildapi"
 name = "ansys-zemax-opticstudio"
 version = "0.1.dev0"
 description = "A Python wrapper for the .NET based Ansys Zemax OpticStudio API"
-license = "Apache 2.0"
+license = "Apache-2.0"
 license-files = [ "LICENSE" ]
 authors = [
     {name = "Synopsys, Inc. and ANSYS, Inc.", email = "pyansys-core@synopsys.com"},
