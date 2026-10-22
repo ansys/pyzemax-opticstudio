@@ -37,6 +37,10 @@ class Analyses:
     """An interface through which to open and run analyses on any open optical system."""
 
     __specialized: ClassVar[dict[AnalysisType, tuple[str, str]]] = {
+        AnalysisType.PhysicalOpticsPropagation: (
+            "pop.PhysicalOpticsPropagationAnalysis",
+            "physical_optics_propagation",
+        ),
         AnalysisType.RayTrace: ("seqsrt.SingleRayTraceAnalysis", "single_ray_trace"),
         AnalysisType.SeidelCoefficients: ("seidel.SeidelCoefficientsAnalysis", "seidel_coefficients"),
         AnalysisType.SeidelDiagram: ("seidel.SeidelCoefficientsAnalysis", "seidel_coefficients"),

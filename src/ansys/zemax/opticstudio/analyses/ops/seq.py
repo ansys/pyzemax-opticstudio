@@ -17,13 +17,14 @@
 """Sequential analysis launchers and executors."""
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, overload
 
 from ...opsys import SeqSystem
 from ...surfaces import Surface
 from ...sysdata.field import Field
 from ...sysdata.wavelength import Wavelength
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealValueOrQuantityTy
+from ...utilities.misc import filter_none_to_dict
 from ..color import ChromaticFocalShiftAnalysis, LateralColorAnalysis
 from ..fans import (
     _TY_FFA_ABERRATION_TYPE,
@@ -62,6 +63,14 @@ from ..mtf import (
 from ..mtf import _TY_SAMPLING as _TY_MTF_SAMPLING
 from ..mtf import _TY_SCAN_TYPE as _TY_MTF_SCAN_TYPE
 from ..mtf import _TY_SCAN_TYPE_THEODOLITE as _TY_MTF_SCAN_TYPE_THEODOLITE
+from ..pop import PhysicalOpticsPropagationAnalysis, PhysicalOpticsPropagationOutput
+from ..pop import _BEAM_PARAMETERS as _POP_BEAM_PARAMETERS
+from ..pop import _TY_BEAM as _TY_POP_BEAM
+from ..pop import _TY_DATA as _TY_POP_DATA
+from ..pop import _TY_FIBER as _TY_POP_FIBER
+from ..pop import _TY_PARAMETERS as _TY_POP_PARAMETERS
+from ..pop import _TY_PROJECTION as _TY_POP_PROJECTION
+from ..pop import _TY_SHOW as _TY_POP_SHOW
 from ..psf import (
     FftPsfAnalysis,
     FftPsfLineEdgeSpreadAnalysis,
@@ -156,8 +165,982 @@ if TYPE_CHECKING:
     from ...results.outputs.analyses.wavefront import WavefrontMapOutput
 
 
+_POP_BEAM_PARAMETER_DEFAULTS = {
+    "waist_x": "5 um",
+    "waist_y": "5 um",
+    "decenter_x": 0,
+    "decenter_y": 0,
+    "aperture_x": 0,
+    "aperture_y": 0,
+    "order_x": 0,
+    "order_y": 0,
+    "angle_x": "1 deg",
+    "angle_y": "1 deg",
+    "size_x": "10 um",
+    "size_y": "10 um",
+    "seed": 1,
+    "scale": 1.0,
+    "waist_position_x": 0,
+    "waist_position_y": 0,
+}
+
+
 class SeqAnalyses(Analyses):
     """An interface through which to open and run sequential mode analyses on any open system."""
+
+    @staticmethod
+    def open_physical_optics_propagation(opsys: SeqSystem | str | None = None) -> PhysicalOpticsPropagationAnalysis:
+        """Open POP on the specified system, or on the primary system if omitted."""
+        return PhysicalOpticsPropagationAnalysis(opsys)
+
+    @overload
+    @classmethod
+    def run_physical_optics_propagation(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        beam_type: Literal["gaussian_waist"] = "gaussian_waist",
+        waist_x: ConvertableToRealScalarQuantityTy = "5 um",
+        waist_y: ConvertableToRealScalarQuantityTy = "5 um",
+        decenter_x: ConvertableToRealScalarQuantityTy = 0,
+        decenter_y: ConvertableToRealScalarQuantityTy = 0,
+        aperture_x: ConvertableToRealScalarQuantityTy = 0,
+        aperture_y: ConvertableToRealScalarQuantityTy = 0,
+        order_x: int = 0,
+        order_y: int = 0,
+        start_surf: Surface | int | str = 1,
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        separate_xy: bool = False,
+        use_disk_storage: bool = False,
+        x_sampling: int | str = 256,
+        y_sampling: int | str = 256,
+        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        use_total_power: bool = True,
+        total_power: float = 1.0,
+        use_peak_irradiance: bool = False,
+        peak_irradiance: float = 1.0,
+        show_as: _TY_POP_SHOW = "false_color",
+        data_type: _TY_POP_DATA = "irradiance",
+        projection: _TY_POP_PROJECTION = "along_beam",
+        contour_format: str = "",
+        plot_scale: float = 0,
+        log_scale: Literal[0, -5, -10, -15] = 0,
+        zoom: Literal[1, 2, 4, 8, 16] = 1,
+        row_or_column: int = 0,
+        zero_phase_level: float = 0.001,
+        save_output_beam: bool = False,
+        output_beam_file: str | Path = "pop.zbf",
+        save_beam_at_all_surfaces: bool = False,
+        compute_fiber_coupling: bool = False,
+        ignore_fiber_pol: bool = True,
+        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_POP_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
+        tilt_about_x: float = 0,
+        tilt_about_y: float = 0,
+    ) -> PhysicalOpticsPropagationOutput: ...
+
+    @overload
+    @classmethod
+    def run_physical_optics_propagation(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        beam_type: Literal["gaussian_angle"],
+        angle_x: ConvertableToRealScalarQuantityTy = "1 deg",
+        angle_y: ConvertableToRealScalarQuantityTy = "1 deg",
+        decenter_x: ConvertableToRealScalarQuantityTy = 0,
+        decenter_y: ConvertableToRealScalarQuantityTy = 0,
+        start_surf: Surface | int | str = 1,
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        separate_xy: bool = False,
+        use_disk_storage: bool = False,
+        x_sampling: int | str = 256,
+        y_sampling: int | str = 256,
+        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        use_total_power: bool = True,
+        total_power: float = 1.0,
+        use_peak_irradiance: bool = False,
+        peak_irradiance: float = 1.0,
+        show_as: _TY_POP_SHOW = "false_color",
+        data_type: _TY_POP_DATA = "irradiance",
+        projection: _TY_POP_PROJECTION = "along_beam",
+        contour_format: str = "",
+        plot_scale: float = 0,
+        log_scale: Literal[0, -5, -10, -15] = 0,
+        zoom: Literal[1, 2, 4, 8, 16] = 1,
+        row_or_column: int = 0,
+        zero_phase_level: float = 0.001,
+        save_output_beam: bool = False,
+        output_beam_file: str | Path = "pop.zbf",
+        save_beam_at_all_surfaces: bool = False,
+        compute_fiber_coupling: bool = False,
+        ignore_fiber_pol: bool = True,
+        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_POP_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
+        tilt_about_x: float = 0,
+        tilt_about_y: float = 0,
+    ) -> PhysicalOpticsPropagationOutput: ...
+
+    @overload
+    @classmethod
+    def run_physical_optics_propagation(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        beam_type: Literal["gaussian_size_angle"],
+        size_x: ConvertableToRealScalarQuantityTy = "10 um",
+        size_y: ConvertableToRealScalarQuantityTy = "10 um",
+        angle_x: ConvertableToRealScalarQuantityTy = "1 deg",
+        angle_y: ConvertableToRealScalarQuantityTy = "1 deg",
+        decenter_x: ConvertableToRealScalarQuantityTy = 0,
+        decenter_y: ConvertableToRealScalarQuantityTy = 0,
+        start_surf: Surface | int | str = 1,
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        separate_xy: bool = False,
+        use_disk_storage: bool = False,
+        x_sampling: int | str = 256,
+        y_sampling: int | str = 256,
+        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        use_total_power: bool = True,
+        total_power: float = 1.0,
+        use_peak_irradiance: bool = False,
+        peak_irradiance: float = 1.0,
+        show_as: _TY_POP_SHOW = "false_color",
+        data_type: _TY_POP_DATA = "irradiance",
+        projection: _TY_POP_PROJECTION = "along_beam",
+        contour_format: str = "",
+        plot_scale: float = 0,
+        log_scale: Literal[0, -5, -10, -15] = 0,
+        zoom: Literal[1, 2, 4, 8, 16] = 1,
+        row_or_column: int = 0,
+        zero_phase_level: float = 0.001,
+        save_output_beam: bool = False,
+        output_beam_file: str | Path = "pop.zbf",
+        save_beam_at_all_surfaces: bool = False,
+        compute_fiber_coupling: bool = False,
+        ignore_fiber_pol: bool = True,
+        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_POP_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
+        tilt_about_x: float = 0,
+        tilt_about_y: float = 0,
+    ) -> PhysicalOpticsPropagationOutput: ...
+
+    @overload
+    @classmethod
+    def run_physical_optics_propagation(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        beam_type: Literal["top_hat"],
+        waist_x: ConvertableToRealScalarQuantityTy = "5 um",
+        waist_y: ConvertableToRealScalarQuantityTy = "5 um",
+        decenter_x: ConvertableToRealScalarQuantityTy = 0,
+        decenter_y: ConvertableToRealScalarQuantityTy = 0,
+        start_surf: Surface | int | str = 1,
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        separate_xy: bool = False,
+        use_disk_storage: bool = False,
+        x_sampling: int | str = 256,
+        y_sampling: int | str = 256,
+        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        use_total_power: bool = True,
+        total_power: float = 1.0,
+        use_peak_irradiance: bool = False,
+        peak_irradiance: float = 1.0,
+        show_as: _TY_POP_SHOW = "false_color",
+        data_type: _TY_POP_DATA = "irradiance",
+        projection: _TY_POP_PROJECTION = "along_beam",
+        contour_format: str = "",
+        plot_scale: float = 0,
+        log_scale: Literal[0, -5, -10, -15] = 0,
+        zoom: Literal[1, 2, 4, 8, 16] = 1,
+        row_or_column: int = 0,
+        zero_phase_level: float = 0.001,
+        save_output_beam: bool = False,
+        output_beam_file: str | Path = "pop.zbf",
+        save_beam_at_all_surfaces: bool = False,
+        compute_fiber_coupling: bool = False,
+        ignore_fiber_pol: bool = True,
+        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_POP_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
+        tilt_about_x: float = 0,
+        tilt_about_y: float = 0,
+    ) -> PhysicalOpticsPropagationOutput: ...
+
+    @overload
+    @classmethod
+    def run_physical_optics_propagation(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        beam_type: Literal["file"],
+        beam_file: str | Path | None = None,
+        start_surf: Surface | int | str = 1,
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        separate_xy: bool = False,
+        use_disk_storage: bool = False,
+        x_sampling: int | str = 256,
+        y_sampling: int | str = 256,
+        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        use_total_power: bool = True,
+        total_power: float = 1.0,
+        use_peak_irradiance: bool = False,
+        peak_irradiance: float = 1.0,
+        show_as: _TY_POP_SHOW = "false_color",
+        data_type: _TY_POP_DATA = "irradiance",
+        projection: _TY_POP_PROJECTION = "along_beam",
+        contour_format: str = "",
+        plot_scale: float = 0,
+        log_scale: Literal[0, -5, -10, -15] = 0,
+        zoom: Literal[1, 2, 4, 8, 16] = 1,
+        row_or_column: int = 0,
+        zero_phase_level: float = 0.001,
+        save_output_beam: bool = False,
+        output_beam_file: str | Path = "pop.zbf",
+        save_beam_at_all_surfaces: bool = False,
+        compute_fiber_coupling: bool = False,
+        ignore_fiber_pol: bool = True,
+        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_POP_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
+        tilt_about_x: float = 0,
+        tilt_about_y: float = 0,
+    ) -> PhysicalOpticsPropagationOutput: ...
+
+    @overload
+    @classmethod
+    def run_physical_optics_propagation(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        beam_type: Literal["dll"],
+        beam_file: str | Path | None = None,
+        beam_parameters: _TY_POP_PARAMETERS | None = None,
+        start_surf: Surface | int | str = 1,
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        separate_xy: bool = False,
+        use_disk_storage: bool = False,
+        x_sampling: int | str = 256,
+        y_sampling: int | str = 256,
+        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        use_total_power: bool = True,
+        total_power: float = 1.0,
+        use_peak_irradiance: bool = False,
+        peak_irradiance: float = 1.0,
+        show_as: _TY_POP_SHOW = "false_color",
+        data_type: _TY_POP_DATA = "irradiance",
+        projection: _TY_POP_PROJECTION = "along_beam",
+        contour_format: str = "",
+        plot_scale: float = 0,
+        log_scale: Literal[0, -5, -10, -15] = 0,
+        zoom: Literal[1, 2, 4, 8, 16] = 1,
+        row_or_column: int = 0,
+        zero_phase_level: float = 0.001,
+        save_output_beam: bool = False,
+        output_beam_file: str | Path = "pop.zbf",
+        save_beam_at_all_surfaces: bool = False,
+        compute_fiber_coupling: bool = False,
+        ignore_fiber_pol: bool = True,
+        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_POP_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
+        tilt_about_x: float = 0,
+        tilt_about_y: float = 0,
+    ) -> PhysicalOpticsPropagationOutput: ...
+
+    @overload
+    @classmethod
+    def run_physical_optics_propagation(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        beam_type: Literal["multimode"],
+        beam_file: str | Path | None = None,
+        seed: int = 1,
+        scale: float = 1.0,
+        start_surf: Surface | int | str = 1,
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        separate_xy: bool = False,
+        use_disk_storage: bool = False,
+        x_sampling: int | str = 256,
+        y_sampling: int | str = 256,
+        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        use_total_power: bool = True,
+        total_power: float = 1.0,
+        use_peak_irradiance: bool = False,
+        peak_irradiance: float = 1.0,
+        show_as: _TY_POP_SHOW = "false_color",
+        data_type: _TY_POP_DATA = "irradiance",
+        projection: _TY_POP_PROJECTION = "along_beam",
+        contour_format: str = "",
+        plot_scale: float = 0,
+        log_scale: Literal[0, -5, -10, -15] = 0,
+        zoom: Literal[1, 2, 4, 8, 16] = 1,
+        row_or_column: int = 0,
+        zero_phase_level: float = 0.001,
+        save_output_beam: bool = False,
+        output_beam_file: str | Path = "pop.zbf",
+        save_beam_at_all_surfaces: bool = False,
+        compute_fiber_coupling: bool = False,
+        ignore_fiber_pol: bool = True,
+        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_POP_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
+        tilt_about_x: float = 0,
+        tilt_about_y: float = 0,
+    ) -> PhysicalOpticsPropagationOutput: ...
+
+    @overload
+    @classmethod
+    def run_physical_optics_propagation(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        beam_type: Literal["astigmatic_gaussian"],
+        waist_x: ConvertableToRealScalarQuantityTy = "5 um",
+        waist_y: ConvertableToRealScalarQuantityTy = "5 um",
+        waist_position_x: ConvertableToRealScalarQuantityTy = 0,
+        waist_position_y: ConvertableToRealScalarQuantityTy = 0,
+        decenter_x: ConvertableToRealScalarQuantityTy = 0,
+        decenter_y: ConvertableToRealScalarQuantityTy = 0,
+        start_surf: Surface | int | str = 1,
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        separate_xy: bool = False,
+        use_disk_storage: bool = False,
+        beam_file: str | Path | None = None,
+        x_sampling: int | str = 256,
+        y_sampling: int | str = 256,
+        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        use_total_power: bool = True,
+        total_power: float = 1.0,
+        use_peak_irradiance: bool = False,
+        peak_irradiance: float = 1.0,
+        show_as: _TY_POP_SHOW = "false_color",
+        data_type: _TY_POP_DATA = "irradiance",
+        projection: _TY_POP_PROJECTION = "along_beam",
+        contour_format: str = "",
+        plot_scale: float = 0,
+        log_scale: Literal[0, -5, -10, -15] = 0,
+        zoom: Literal[1, 2, 4, 8, 16] = 1,
+        row_or_column: int = 0,
+        zero_phase_level: float = 0.001,
+        save_output_beam: bool = False,
+        output_beam_file: str | Path = "pop.zbf",
+        save_beam_at_all_surfaces: bool = False,
+        compute_fiber_coupling: bool = False,
+        ignore_fiber_pol: bool = True,
+        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_POP_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
+        tilt_about_x: float = 0,
+        tilt_about_y: float = 0,
+    ) -> PhysicalOpticsPropagationOutput: ...
+
+    @overload
+    @classmethod
+    def run_physical_optics_propagation(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        start_surf: Surface | int | str = 1,
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        separate_xy: bool = False,
+        use_disk_storage: bool = False,
+        beam_type: _TY_POP_BEAM = "gaussian_waist",
+        beam_file: str | Path | None = None,
+        x_sampling: int | str = 256,
+        y_sampling: int | str = 256,
+        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        use_total_power: bool = True,
+        total_power: float = 1.0,
+        use_peak_irradiance: bool = False,
+        peak_irradiance: float = 1.0,
+        show_as: _TY_POP_SHOW = "false_color",
+        data_type: _TY_POP_DATA = "irradiance",
+        projection: _TY_POP_PROJECTION = "along_beam",
+        contour_format: str = "",
+        plot_scale: float = 0,
+        log_scale: Literal[0, -5, -10, -15] = 0,
+        zoom: Literal[1, 2, 4, 8, 16] = 1,
+        row_or_column: int = 0,
+        zero_phase_level: float = 0.001,
+        save_output_beam: bool = False,
+        output_beam_file: str | Path = "pop.zbf",
+        save_beam_at_all_surfaces: bool = False,
+        compute_fiber_coupling: bool = False,
+        ignore_fiber_pol: bool = True,
+        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_POP_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
+        tilt_about_x: float = 0,
+        tilt_about_y: float = 0,
+    ) -> PhysicalOpticsPropagationOutput: ...
+
+    @classmethod
+    def run_physical_optics_propagation(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        start_surf: Surface | int | str = 1,
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        separate_xy: bool = False,
+        use_disk_storage: bool = False,
+        beam_type: _TY_POP_BEAM = "gaussian_waist",
+        beam_file: str | Path | None = None,
+        beam_parameters: _TY_POP_PARAMETERS | None = None,
+        x_sampling: int | str = 256,
+        y_sampling: int | str = 256,
+        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        use_total_power: bool = True,
+        total_power: float = 1.0,
+        use_peak_irradiance: bool = False,
+        peak_irradiance: float = 1.0,
+        show_as: _TY_POP_SHOW = "false_color",
+        data_type: _TY_POP_DATA = "irradiance",
+        projection: _TY_POP_PROJECTION = "along_beam",
+        contour_format: str = "",
+        plot_scale: float = 0,
+        log_scale: Literal[0, -5, -10, -15] = 0,
+        zoom: Literal[1, 2, 4, 8, 16] = 1,
+        row_or_column: int = 0,
+        zero_phase_level: float = 0.001,
+        save_output_beam: bool = False,
+        output_beam_file: str | Path = "pop.zbf",
+        save_beam_at_all_surfaces: bool = False,
+        compute_fiber_coupling: bool = False,
+        ignore_fiber_pol: bool = True,
+        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_POP_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
+        tilt_about_x: float = 0,
+        tilt_about_y: float = 0,
+        waist_x: ConvertableToRealScalarQuantityTy | None = None,
+        waist_y: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
+        aperture_x: ConvertableToRealScalarQuantityTy | None = None,
+        aperture_y: ConvertableToRealScalarQuantityTy | None = None,
+        order_x: int | None = None,
+        order_y: int | None = None,
+        angle_x: ConvertableToRealScalarQuantityTy | None = None,
+        angle_y: ConvertableToRealScalarQuantityTy | None = None,
+        size_x: ConvertableToRealScalarQuantityTy | None = None,
+        size_y: ConvertableToRealScalarQuantityTy | None = None,
+        seed: int | None = None,
+        scale: float | None = None,
+        waist_position_x: ConvertableToRealScalarQuantityTy | None = None,
+        waist_position_y: ConvertableToRealScalarQuantityTy | None = None,
+    ) -> PhysicalOpticsPropagationOutput:
+        """Execute a new Physical Optics Propagation analysis with the specified settings.
+
+        The analysis is closed automatically after extracting its results.
+        Explicit defaults provide a 256 by 256 irradiance calculation with a
+        Gaussian-waist input beam. Named beam defaults are applied only to
+        parameters supported by the selected beam type. File- and plugin-specific
+        inputs must be supplied where needed.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            Optical system to analyze. A string is looked up by name using
+            :meth:`.ZOS.get_system`.
+
+            Default: None, such that :attr:`.ZOS.primary_system` is used.
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        start_surf : :class:`.Surface` | int | str
+            Starting surface instance, zero-based number, or name.
+            ``"entrance_pupil"`` starts at the entrance pupil.
+
+            Default: 1
+
+        end_surf : :class:`.Surface` | int | str
+            Surface just after which propagation stops. Accepts a surface
+            instance, zero-based number, or name such as ``"image"``.
+
+            Default: "image"
+
+        field : :class:`.Field` | int | str
+            Field whose chief ray aligns the beam, as an instance, one-based
+            number, or name. ``"all"`` is not supported.
+
+            Default: 1
+
+        wave : :class:`.Wavelength` | int | str
+            Single propagation wavelength, as an instance, one-based number,
+            or name such as ``"primary"``. ``"all"`` is not supported.
+
+            Default: "primary"
+
+        surface_to_beam : :class:`pint.Quantity` | float | str
+            Distance from the starting surface to the initial beam. Bare
+            numbers use lens units; negative values place the beam to the left.
+
+            Default: 0
+
+        use_pol : bool
+            Whether to propagate X and Y polarization components. Input beam
+            files can also determine the polarization state.
+
+            Default: False
+
+        separate_xy : bool
+            Whether to propagate X and Y independently, for example for
+            astigmatic beams.
+
+            Default: False
+
+        use_disk_storage : bool
+            Whether to reduce memory requirements by storing beam data on disk,
+            at the cost of slower execution.
+
+            Default: False
+
+        beam_type : {"gaussian_waist", "gaussian_angle", "gaussian_size_angle", "top_hat", "file", "dll", "multimode", "astigmatic_gaussian"}
+            Initial beam distribution, which determines the available parameters.
+
+            Default: "gaussian_waist"
+
+        beam_file : str | :class:`pathlib.Path`
+            Beam, DLL, or multimode filename for the selected beam type.
+
+            Default: None. Supply a filename for file, DLL, or multimode beams.
+
+        beam_parameters : Mapping[str | int, float]
+            Dynamic DLL beam parameters only. Keys are DLL-defined names or
+            zero-based indices, and values use the DLL's native units. Built-in
+            beam types use the individual named beam arguments instead.
+
+            Default: None. DLL-specific values are not inferred by the wrapper.
+
+        x_sampling : int | str
+            X sample count: a power of two from 32 through 1,073,741,824.
+            Accepts integers or square strings such as ``"256x256"``. If either
+            axis exceeds 16,384, execution automatically uses high sampling.
+
+            Default: 256
+
+        y_sampling : int | str
+            Y sample count, with the same accepted values as ``x_sampling``.
+            Use separate X and Y values for a rectangular grid.
+
+            Default: 256
+
+        x_width : :class:`pint.Quantity` | float | str
+            Positive initial X extent of the beam array, not the beam waist.
+            Bare numbers use lens units.
+
+            Default: "0.1 mm"
+
+        y_width : :class:`pint.Quantity` | float | str
+            Positive initial Y extent of the beam array, not the beam waist.
+            Bare numbers use lens units.
+
+            Default: "0.1 mm"
+
+        use_total_power : bool
+            Whether initial beam normalization uses total power rather than
+            peak irradiance.
+
+            Default: True
+
+        total_power : float
+            Initial power in system source units, used when ``use_total_power``
+            is enabled.
+
+            Default: 1.0
+
+        use_peak_irradiance : bool
+            Whether initial beam normalization uses peak irradiance rather
+            than total power.
+
+            Default: False
+
+        peak_irradiance : float
+            Initial peak irradiance in source-power units per square lens unit,
+            used when ``use_peak_irradiance`` is enabled. Detector-analysis area
+            units do not change POP irradiance units.
+
+            Default: 1.0
+
+        show_as : {"surface", "contour", "gray_scale", "inverse_gray_scale", "false_color", "inverse_false_color", "cross_x", "cross_y", "encircled", "ensquared", "enslitted_x", "enslitted_y"}
+            Native display mode. Python output always contains a grid.
+            High-sampling execution exports grid text irrespective of this mode.
+
+            Default: "false_color"
+
+        data_type : {"irradiance", "ex_irradiance", "ey_irradiance", "phase", "ex_phase", "ey_phase", "transfer_magnitude", "transfer_phase"}
+            Irradiance, phase, or final-surface transfer data. Phase is in
+            radians relative to the pilot reference plane or sphere, not
+            absolute optical path.
+
+            Default: "irradiance"
+
+        projection : {"along_beam", "along_normal", "along_local_z"}
+            Viewing direction for the output plane. Saved beam files always
+            use the plane normal to the beam.
+
+            Default: "along_beam"
+
+        contour_format : str
+            Native contour-level specification.
+
+            Default: ""
+
+        plot_scale : float
+            Native graph normalization. Zero uses an automatic scale based on
+            the maximum data value.
+
+            Default: 0
+
+        log_scale : {0, -5, -10, -15}
+            Native irradiance display scale: linear for zero, or a logarithmic
+            range in decades for negative values. Text is not log-scaled.
+
+            Default: 0
+
+        zoom : {1, 2, 4, 8, 16}
+            Native display magnification; 1 means no zoom.
+
+            Default: 1
+
+        row_or_column : int
+            Native cross-section row or column. Zero selects the center;
+            other indices are one-based.
+
+            Default: 0
+
+        zero_phase_level : float
+            Relative irradiance below which reported phase is set to zero.
+
+            Default: 0.001
+
+        save_output_beam : bool
+            Whether to save the complex beam at the end surface. Requires a
+            nonempty ``output_beam_file``.
+
+            Default: False
+
+        output_beam_file : str | :class:`pathlib.Path`
+            Output beam filename, not a directory or full path. OpticStudio
+            writes it in its POP beamfiles folder. User-requested beam files
+            remain after the analysis closes.
+
+            Default: "pop.zbf"
+
+        save_beam_at_all_surfaces : bool
+            Whether to save surface-suffixed beam files at every propagated
+            surface. Requires ``save_output_beam`` and ``output_beam_file``.
+
+            Default: False
+
+        compute_fiber_coupling : bool
+            Whether to compute the receiving-mode overlap integral and report
+            system, receiver, and combined coupling efficiencies.
+
+            Default: False
+
+        ignore_fiber_pol : bool
+            Whether to treat the receiving mode as unpolarized.
+
+            Default: True
+
+        fiber_type : {"gaussian_waist", "gaussian_angle", "gaussian_size_angle", "top_hat", "file", "dll", "astigmatic_gaussian"}
+            Receiving mode distribution, which determines the available parameters.
+
+            Default: "gaussian_waist"
+
+        fiber_file : str | :class:`pathlib.Path`
+            Data or DLL filename defining the receiving mode.
+
+            Default: None. Supply a filename when the receiving mode requires one.
+
+        fiber_parameters : Mapping[str | int, float]
+            Receiving mode parameters in the selected type's API-defined
+            units. Keys accept normalized names, native names, or zero-based
+            indices. Only supplied values are changed, after applying the
+            fiber type and file.
+
+            Default: None, leaving the native receiving-mode parameters unchanged.
+            Fiber coupling is disabled by default.
+
+        fiber_position : {"chief_ray", "surface_vertex"}
+            Reference position of the receiving fiber mode.
+
+            Default: "chief_ray"
+
+        tilt_about_x : float
+            Receiving mode tilt about X relative to the beam, in degrees.
+
+            Default: 0
+
+        tilt_about_y : float
+            Receiving mode tilt about Y relative to the beam, in degrees.
+
+            Default: 0
+
+        waist_x : :class:`pint.Quantity` | float | str
+            X waist radius for Gaussian-waist or astigmatic beams, or X half-width for top-hat beams. Bare
+            numbers use lens units.
+
+            Default: "5 um", for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        waist_y : :class:`pint.Quantity` | float | str
+            Y waist radius for Gaussian-waist or astigmatic beams, or Y half-width for top-hat beams. Bare
+            numbers use lens units.
+
+            Default: "5 um", for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        decenter_x : :class:`pint.Quantity` | float | str
+            Initial beam decenter along X. Bare numbers use lens units.
+
+            Default: 0, for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        decenter_y : :class:`pint.Quantity` | float | str
+            Initial beam decenter along Y. Bare numbers use lens units.
+
+            Default: 0, for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        aperture_x : :class:`pint.Quantity` | float | str
+            Gaussian-waist truncation aperture along X. Bare numbers use lens units; zero disables truncation.
+
+            Default: 0, for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        aperture_y : :class:`pint.Quantity` | float | str
+            Gaussian-waist truncation aperture along Y. Bare numbers use lens units; zero disables truncation.
+
+            Default: 0, for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        order_x : int
+            Gaussian-waist Hermite mode order along X. The fundamental mode has order zero.
+
+            Default: 0, for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        order_y : int
+            Gaussian-waist Hermite mode order along Y. The fundamental mode has order zero.
+
+            Default: 0, for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        angle_x : :class:`pint.Quantity` | float | str
+            Far-field divergence half-angle in air along X for Gaussian-angle and Gaussian-size-angle beams.
+            Quantities are converted to degrees; bare numbers use degrees.
+
+            Default: "1 deg", for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        angle_y : :class:`pint.Quantity` | float | str
+            Far-field divergence half-angle in air along Y for Gaussian-angle and Gaussian-size-angle beams.
+            Quantities are converted to degrees; bare numbers use degrees.
+
+            Default: "1 deg", for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        size_x : :class:`pint.Quantity` | float | str
+            Initial Gaussian-size-angle beam radius along X, not its waist radius. Bare numbers use lens units.
+
+            Default: "10 um", for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        size_y : :class:`pint.Quantity` | float | str
+            Initial Gaussian-size-angle beam radius along Y, not its waist radius. Bare numbers use lens units.
+
+            Default: "10 um", for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        seed : int
+            Integer seed for the multimode beam's random-number generator.
+
+            Default: 1, for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        scale : float
+            Dimensionless multimode transverse scale factor. Zero leaves the beam file's transverse dimensions
+            unchanged.
+
+            Default: 1.0, for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        waist_position_x : :class:`pint.Quantity` | float | str
+            Astigmatic X-waist position relative to the initial beam. Bare numbers use lens units; negative
+            positions place the waist to the left.
+
+            Default: 0, for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        waist_position_y : :class:`pint.Quantity` | float | str
+            Astigmatic Y-waist position relative to the initial beam. Bare numbers use lens units; negative
+            positions place the waist to the left.
+
+            Default: 0, for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        Returns
+        -------
+        out : :class:`.PhysicalOpticsPropagationOutput`
+            Owned grid, cached text, and available beam, fiber-coupling, and
+            pilot-beam data. Parsed results remain usable after closing the analysis.
+
+        Notes
+        -----
+        High-sampling results use text-export precision and have no native
+        ``TheResults`` handle. Large grids can require substantial memory,
+        execution time, and temporary disk space.
+        """
+        if beam_type not in _POP_BEAM_PARAMETERS:
+            raise ValueError(f"Unknown POP beam type: {beam_type!r}")
+        beam_arguments = filter_none_to_dict(
+            waist_x=waist_x,
+            waist_y=waist_y,
+            decenter_x=decenter_x,
+            decenter_y=decenter_y,
+            aperture_x=aperture_x,
+            aperture_y=aperture_y,
+            order_x=order_x,
+            order_y=order_y,
+            angle_x=angle_x,
+            angle_y=angle_y,
+            size_x=size_x,
+            size_y=size_y,
+            seed=seed,
+            scale=scale,
+            waist_position_x=waist_position_x,
+            waist_position_y=waist_position_y,
+        )
+        for parameter in _POP_BEAM_PARAMETERS[beam_type]:
+            beam_arguments.setdefault(parameter, _POP_BEAM_PARAMETER_DEFAULTS[parameter])
+
+        with cls.open_physical_optics_propagation(opsys) as an:
+            return an.run(
+                name=name,
+                **filter_none_to_dict(
+                    start_surf=start_surf,
+                    end_surf=end_surf,
+                    field=field,
+                    wave=wave,
+                    surface_to_beam=surface_to_beam,
+                    use_pol=use_pol,
+                    separate_xy=separate_xy,
+                    use_disk_storage=use_disk_storage,
+                    beam_type=beam_type,
+                    beam_file=beam_file,
+                    beam_parameters=beam_parameters,
+                    x_sampling=x_sampling,
+                    y_sampling=y_sampling,
+                    x_width=x_width,
+                    y_width=y_width,
+                    use_total_power=use_total_power,
+                    total_power=total_power,
+                    use_peak_irradiance=use_peak_irradiance,
+                    peak_irradiance=peak_irradiance,
+                    show_as=show_as,
+                    data_type=data_type,
+                    projection=projection,
+                    contour_format=contour_format,
+                    plot_scale=plot_scale,
+                    log_scale=log_scale,
+                    zoom=zoom,
+                    row_or_column=row_or_column,
+                    zero_phase_level=zero_phase_level,
+                    save_output_beam=save_output_beam,
+                    output_beam_file=output_beam_file,
+                    save_beam_at_all_surfaces=save_beam_at_all_surfaces,
+                    compute_fiber_coupling=compute_fiber_coupling,
+                    ignore_fiber_pol=ignore_fiber_pol,
+                    fiber_type=fiber_type,
+                    fiber_file=fiber_file,
+                    fiber_parameters=fiber_parameters,
+                    fiber_position=fiber_position,
+                    tilt_about_x=tilt_about_x,
+                    tilt_about_y=tilt_about_y,
+                ),
+                **beam_arguments,
+            )
 
     #### Single Ray Trace #####
 
@@ -5291,6 +6274,924 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
     def __init__(self, opsys: SeqSystem):
         """Construct an interface instance for a specific optical system."""
         super().__init__(opsys)
+
+    def open_physical_optics_propagation(self) -> PhysicalOpticsPropagationAnalysis:
+        """Open POP on this system."""
+        return SeqAnalyses.open_physical_optics_propagation(self.opsys)
+
+    @overload
+    def run_physical_optics_propagation(
+        self,
+        name: str | None = None,
+        *,
+        beam_type: Literal["gaussian_waist"] = "gaussian_waist",
+        waist_x: ConvertableToRealScalarQuantityTy = "5 um",
+        waist_y: ConvertableToRealScalarQuantityTy = "5 um",
+        decenter_x: ConvertableToRealScalarQuantityTy = 0,
+        decenter_y: ConvertableToRealScalarQuantityTy = 0,
+        aperture_x: ConvertableToRealScalarQuantityTy = 0,
+        aperture_y: ConvertableToRealScalarQuantityTy = 0,
+        order_x: int = 0,
+        order_y: int = 0,
+        start_surf: Surface | int | str = 1,
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        separate_xy: bool = False,
+        use_disk_storage: bool = False,
+        x_sampling: int | str = 256,
+        y_sampling: int | str = 256,
+        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        use_total_power: bool = True,
+        total_power: float = 1.0,
+        use_peak_irradiance: bool = False,
+        peak_irradiance: float = 1.0,
+        show_as: _TY_POP_SHOW = "false_color",
+        data_type: _TY_POP_DATA = "irradiance",
+        projection: _TY_POP_PROJECTION = "along_beam",
+        contour_format: str = "",
+        plot_scale: float = 0,
+        log_scale: Literal[0, -5, -10, -15] = 0,
+        zoom: Literal[1, 2, 4, 8, 16] = 1,
+        row_or_column: int = 0,
+        zero_phase_level: float = 0.001,
+        save_output_beam: bool = False,
+        output_beam_file: str | Path = "pop.zbf",
+        save_beam_at_all_surfaces: bool = False,
+        compute_fiber_coupling: bool = False,
+        ignore_fiber_pol: bool = True,
+        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_POP_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
+        tilt_about_x: float = 0,
+        tilt_about_y: float = 0,
+    ) -> PhysicalOpticsPropagationOutput: ...
+
+    @overload
+    def run_physical_optics_propagation(
+        self,
+        name: str | None = None,
+        *,
+        beam_type: Literal["gaussian_angle"],
+        angle_x: ConvertableToRealScalarQuantityTy = "1 deg",
+        angle_y: ConvertableToRealScalarQuantityTy = "1 deg",
+        decenter_x: ConvertableToRealScalarQuantityTy = 0,
+        decenter_y: ConvertableToRealScalarQuantityTy = 0,
+        start_surf: Surface | int | str = 1,
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        separate_xy: bool = False,
+        use_disk_storage: bool = False,
+        x_sampling: int | str = 256,
+        y_sampling: int | str = 256,
+        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        use_total_power: bool = True,
+        total_power: float = 1.0,
+        use_peak_irradiance: bool = False,
+        peak_irradiance: float = 1.0,
+        show_as: _TY_POP_SHOW = "false_color",
+        data_type: _TY_POP_DATA = "irradiance",
+        projection: _TY_POP_PROJECTION = "along_beam",
+        contour_format: str = "",
+        plot_scale: float = 0,
+        log_scale: Literal[0, -5, -10, -15] = 0,
+        zoom: Literal[1, 2, 4, 8, 16] = 1,
+        row_or_column: int = 0,
+        zero_phase_level: float = 0.001,
+        save_output_beam: bool = False,
+        output_beam_file: str | Path = "pop.zbf",
+        save_beam_at_all_surfaces: bool = False,
+        compute_fiber_coupling: bool = False,
+        ignore_fiber_pol: bool = True,
+        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_POP_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
+        tilt_about_x: float = 0,
+        tilt_about_y: float = 0,
+    ) -> PhysicalOpticsPropagationOutput: ...
+
+    @overload
+    def run_physical_optics_propagation(
+        self,
+        name: str | None = None,
+        *,
+        beam_type: Literal["gaussian_size_angle"],
+        size_x: ConvertableToRealScalarQuantityTy = "10 um",
+        size_y: ConvertableToRealScalarQuantityTy = "10 um",
+        angle_x: ConvertableToRealScalarQuantityTy = "1 deg",
+        angle_y: ConvertableToRealScalarQuantityTy = "1 deg",
+        decenter_x: ConvertableToRealScalarQuantityTy = 0,
+        decenter_y: ConvertableToRealScalarQuantityTy = 0,
+        start_surf: Surface | int | str = 1,
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        separate_xy: bool = False,
+        use_disk_storage: bool = False,
+        x_sampling: int | str = 256,
+        y_sampling: int | str = 256,
+        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        use_total_power: bool = True,
+        total_power: float = 1.0,
+        use_peak_irradiance: bool = False,
+        peak_irradiance: float = 1.0,
+        show_as: _TY_POP_SHOW = "false_color",
+        data_type: _TY_POP_DATA = "irradiance",
+        projection: _TY_POP_PROJECTION = "along_beam",
+        contour_format: str = "",
+        plot_scale: float = 0,
+        log_scale: Literal[0, -5, -10, -15] = 0,
+        zoom: Literal[1, 2, 4, 8, 16] = 1,
+        row_or_column: int = 0,
+        zero_phase_level: float = 0.001,
+        save_output_beam: bool = False,
+        output_beam_file: str | Path = "pop.zbf",
+        save_beam_at_all_surfaces: bool = False,
+        compute_fiber_coupling: bool = False,
+        ignore_fiber_pol: bool = True,
+        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_POP_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
+        tilt_about_x: float = 0,
+        tilt_about_y: float = 0,
+    ) -> PhysicalOpticsPropagationOutput: ...
+
+    @overload
+    def run_physical_optics_propagation(
+        self,
+        name: str | None = None,
+        *,
+        beam_type: Literal["top_hat"],
+        waist_x: ConvertableToRealScalarQuantityTy = "5 um",
+        waist_y: ConvertableToRealScalarQuantityTy = "5 um",
+        decenter_x: ConvertableToRealScalarQuantityTy = 0,
+        decenter_y: ConvertableToRealScalarQuantityTy = 0,
+        start_surf: Surface | int | str = 1,
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        separate_xy: bool = False,
+        use_disk_storage: bool = False,
+        x_sampling: int | str = 256,
+        y_sampling: int | str = 256,
+        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        use_total_power: bool = True,
+        total_power: float = 1.0,
+        use_peak_irradiance: bool = False,
+        peak_irradiance: float = 1.0,
+        show_as: _TY_POP_SHOW = "false_color",
+        data_type: _TY_POP_DATA = "irradiance",
+        projection: _TY_POP_PROJECTION = "along_beam",
+        contour_format: str = "",
+        plot_scale: float = 0,
+        log_scale: Literal[0, -5, -10, -15] = 0,
+        zoom: Literal[1, 2, 4, 8, 16] = 1,
+        row_or_column: int = 0,
+        zero_phase_level: float = 0.001,
+        save_output_beam: bool = False,
+        output_beam_file: str | Path = "pop.zbf",
+        save_beam_at_all_surfaces: bool = False,
+        compute_fiber_coupling: bool = False,
+        ignore_fiber_pol: bool = True,
+        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_POP_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
+        tilt_about_x: float = 0,
+        tilt_about_y: float = 0,
+    ) -> PhysicalOpticsPropagationOutput: ...
+
+    @overload
+    def run_physical_optics_propagation(
+        self,
+        name: str | None = None,
+        *,
+        beam_type: Literal["file"],
+        beam_file: str | Path | None = None,
+        start_surf: Surface | int | str = 1,
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        separate_xy: bool = False,
+        use_disk_storage: bool = False,
+        x_sampling: int | str = 256,
+        y_sampling: int | str = 256,
+        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        use_total_power: bool = True,
+        total_power: float = 1.0,
+        use_peak_irradiance: bool = False,
+        peak_irradiance: float = 1.0,
+        show_as: _TY_POP_SHOW = "false_color",
+        data_type: _TY_POP_DATA = "irradiance",
+        projection: _TY_POP_PROJECTION = "along_beam",
+        contour_format: str = "",
+        plot_scale: float = 0,
+        log_scale: Literal[0, -5, -10, -15] = 0,
+        zoom: Literal[1, 2, 4, 8, 16] = 1,
+        row_or_column: int = 0,
+        zero_phase_level: float = 0.001,
+        save_output_beam: bool = False,
+        output_beam_file: str | Path = "pop.zbf",
+        save_beam_at_all_surfaces: bool = False,
+        compute_fiber_coupling: bool = False,
+        ignore_fiber_pol: bool = True,
+        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_POP_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
+        tilt_about_x: float = 0,
+        tilt_about_y: float = 0,
+    ) -> PhysicalOpticsPropagationOutput: ...
+
+    @overload
+    def run_physical_optics_propagation(
+        self,
+        name: str | None = None,
+        *,
+        beam_type: Literal["dll"],
+        beam_file: str | Path | None = None,
+        beam_parameters: _TY_POP_PARAMETERS | None = None,
+        start_surf: Surface | int | str = 1,
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        separate_xy: bool = False,
+        use_disk_storage: bool = False,
+        x_sampling: int | str = 256,
+        y_sampling: int | str = 256,
+        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        use_total_power: bool = True,
+        total_power: float = 1.0,
+        use_peak_irradiance: bool = False,
+        peak_irradiance: float = 1.0,
+        show_as: _TY_POP_SHOW = "false_color",
+        data_type: _TY_POP_DATA = "irradiance",
+        projection: _TY_POP_PROJECTION = "along_beam",
+        contour_format: str = "",
+        plot_scale: float = 0,
+        log_scale: Literal[0, -5, -10, -15] = 0,
+        zoom: Literal[1, 2, 4, 8, 16] = 1,
+        row_or_column: int = 0,
+        zero_phase_level: float = 0.001,
+        save_output_beam: bool = False,
+        output_beam_file: str | Path = "pop.zbf",
+        save_beam_at_all_surfaces: bool = False,
+        compute_fiber_coupling: bool = False,
+        ignore_fiber_pol: bool = True,
+        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_POP_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
+        tilt_about_x: float = 0,
+        tilt_about_y: float = 0,
+    ) -> PhysicalOpticsPropagationOutput: ...
+
+    @overload
+    def run_physical_optics_propagation(
+        self,
+        name: str | None = None,
+        *,
+        beam_type: Literal["multimode"],
+        beam_file: str | Path | None = None,
+        seed: int = 1,
+        scale: float = 1.0,
+        start_surf: Surface | int | str = 1,
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        separate_xy: bool = False,
+        use_disk_storage: bool = False,
+        x_sampling: int | str = 256,
+        y_sampling: int | str = 256,
+        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        use_total_power: bool = True,
+        total_power: float = 1.0,
+        use_peak_irradiance: bool = False,
+        peak_irradiance: float = 1.0,
+        show_as: _TY_POP_SHOW = "false_color",
+        data_type: _TY_POP_DATA = "irradiance",
+        projection: _TY_POP_PROJECTION = "along_beam",
+        contour_format: str = "",
+        plot_scale: float = 0,
+        log_scale: Literal[0, -5, -10, -15] = 0,
+        zoom: Literal[1, 2, 4, 8, 16] = 1,
+        row_or_column: int = 0,
+        zero_phase_level: float = 0.001,
+        save_output_beam: bool = False,
+        output_beam_file: str | Path = "pop.zbf",
+        save_beam_at_all_surfaces: bool = False,
+        compute_fiber_coupling: bool = False,
+        ignore_fiber_pol: bool = True,
+        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_POP_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
+        tilt_about_x: float = 0,
+        tilt_about_y: float = 0,
+    ) -> PhysicalOpticsPropagationOutput: ...
+
+    @overload
+    def run_physical_optics_propagation(
+        self,
+        name: str | None = None,
+        *,
+        beam_type: Literal["astigmatic_gaussian"],
+        waist_x: ConvertableToRealScalarQuantityTy = "5 um",
+        waist_y: ConvertableToRealScalarQuantityTy = "5 um",
+        waist_position_x: ConvertableToRealScalarQuantityTy = 0,
+        waist_position_y: ConvertableToRealScalarQuantityTy = 0,
+        decenter_x: ConvertableToRealScalarQuantityTy = 0,
+        decenter_y: ConvertableToRealScalarQuantityTy = 0,
+        start_surf: Surface | int | str = 1,
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        separate_xy: bool = False,
+        use_disk_storage: bool = False,
+        x_sampling: int | str = 256,
+        y_sampling: int | str = 256,
+        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        use_total_power: bool = True,
+        total_power: float = 1.0,
+        use_peak_irradiance: bool = False,
+        peak_irradiance: float = 1.0,
+        show_as: _TY_POP_SHOW = "false_color",
+        data_type: _TY_POP_DATA = "irradiance",
+        projection: _TY_POP_PROJECTION = "along_beam",
+        contour_format: str = "",
+        plot_scale: float = 0,
+        log_scale: Literal[0, -5, -10, -15] = 0,
+        zoom: Literal[1, 2, 4, 8, 16] = 1,
+        row_or_column: int = 0,
+        zero_phase_level: float = 0.001,
+        save_output_beam: bool = False,
+        output_beam_file: str | Path = "pop.zbf",
+        save_beam_at_all_surfaces: bool = False,
+        compute_fiber_coupling: bool = False,
+        ignore_fiber_pol: bool = True,
+        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_POP_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
+        tilt_about_x: float = 0,
+        tilt_about_y: float = 0,
+    ) -> PhysicalOpticsPropagationOutput: ...
+
+    @overload
+    def run_physical_optics_propagation(
+        self,
+        name: str | None = None,
+        *,
+        start_surf: Surface | int | str = 1,
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        separate_xy: bool = False,
+        use_disk_storage: bool = False,
+        beam_type: _TY_POP_BEAM = "gaussian_waist",
+        beam_file: str | Path | None = None,
+        x_sampling: int | str = 256,
+        y_sampling: int | str = 256,
+        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        use_total_power: bool = True,
+        total_power: float = 1.0,
+        use_peak_irradiance: bool = False,
+        peak_irradiance: float = 1.0,
+        show_as: _TY_POP_SHOW = "false_color",
+        data_type: _TY_POP_DATA = "irradiance",
+        projection: _TY_POP_PROJECTION = "along_beam",
+        contour_format: str = "",
+        plot_scale: float = 0,
+        log_scale: Literal[0, -5, -10, -15] = 0,
+        zoom: Literal[1, 2, 4, 8, 16] = 1,
+        row_or_column: int = 0,
+        zero_phase_level: float = 0.001,
+        save_output_beam: bool = False,
+        output_beam_file: str | Path = "pop.zbf",
+        save_beam_at_all_surfaces: bool = False,
+        compute_fiber_coupling: bool = False,
+        ignore_fiber_pol: bool = True,
+        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_POP_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
+        tilt_about_x: float = 0,
+        tilt_about_y: float = 0,
+    ) -> PhysicalOpticsPropagationOutput: ...
+
+    def run_physical_optics_propagation(
+        self,
+        name: str | None = None,
+        *,
+        start_surf: Surface | int | str = 1,
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        separate_xy: bool = False,
+        use_disk_storage: bool = False,
+        beam_type: _TY_POP_BEAM = "gaussian_waist",
+        beam_file: str | Path | None = None,
+        beam_parameters: _TY_POP_PARAMETERS | None = None,
+        x_sampling: int | str = 256,
+        y_sampling: int | str = 256,
+        x_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        y_width: ConvertableToRealScalarQuantityTy = "0.1 mm",
+        use_total_power: bool = True,
+        total_power: float = 1.0,
+        use_peak_irradiance: bool = False,
+        peak_irradiance: float = 1.0,
+        show_as: _TY_POP_SHOW = "false_color",
+        data_type: _TY_POP_DATA = "irradiance",
+        projection: _TY_POP_PROJECTION = "along_beam",
+        contour_format: str = "",
+        plot_scale: float = 0,
+        log_scale: Literal[0, -5, -10, -15] = 0,
+        zoom: Literal[1, 2, 4, 8, 16] = 1,
+        row_or_column: int = 0,
+        zero_phase_level: float = 0.001,
+        save_output_beam: bool = False,
+        output_beam_file: str | Path = "pop.zbf",
+        save_beam_at_all_surfaces: bool = False,
+        compute_fiber_coupling: bool = False,
+        ignore_fiber_pol: bool = True,
+        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_POP_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
+        tilt_about_x: float = 0,
+        tilt_about_y: float = 0,
+        waist_x: ConvertableToRealScalarQuantityTy | None = None,
+        waist_y: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
+        aperture_x: ConvertableToRealScalarQuantityTy | None = None,
+        aperture_y: ConvertableToRealScalarQuantityTy | None = None,
+        order_x: int | None = None,
+        order_y: int | None = None,
+        angle_x: ConvertableToRealScalarQuantityTy | None = None,
+        angle_y: ConvertableToRealScalarQuantityTy | None = None,
+        size_x: ConvertableToRealScalarQuantityTy | None = None,
+        size_y: ConvertableToRealScalarQuantityTy | None = None,
+        seed: int | None = None,
+        scale: float | None = None,
+        waist_position_x: ConvertableToRealScalarQuantityTy | None = None,
+        waist_position_y: ConvertableToRealScalarQuantityTy | None = None,
+    ) -> PhysicalOpticsPropagationOutput:
+        """Execute a new Physical Optics Propagation analysis on this system.
+
+        The analysis is closed automatically after extracting its results.
+        Explicit defaults provide a 256 by 256 irradiance calculation with a
+        Gaussian-waist input beam. Named beam defaults are applied only to
+        parameters supported by the selected beam type. File- and plugin-specific
+        inputs must be supplied where needed.
+
+        Parameters
+        ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        start_surf : :class:`.Surface` | int | str
+            Starting surface instance, zero-based number, or name.
+            ``"entrance_pupil"`` starts at the entrance pupil.
+
+            Default: 1
+
+        end_surf : :class:`.Surface` | int | str
+            Surface just after which propagation stops. Accepts a surface
+            instance, zero-based number, or name such as ``"image"``.
+
+            Default: "image"
+
+        field : :class:`.Field` | int | str
+            Field whose chief ray aligns the beam, as an instance, one-based
+            number, or name. ``"all"`` is not supported.
+
+            Default: 1
+
+        wave : :class:`.Wavelength` | int | str
+            Single propagation wavelength, as an instance, one-based number,
+            or name such as ``"primary"``. ``"all"`` is not supported.
+
+            Default: "primary"
+
+        surface_to_beam : :class:`pint.Quantity` | float | str
+            Distance from the starting surface to the initial beam. Bare
+            numbers use lens units; negative values place the beam to the left.
+
+            Default: 0
+
+        use_pol : bool
+            Whether to propagate X and Y polarization components. Input beam
+            files can also determine the polarization state.
+
+            Default: False
+
+        separate_xy : bool
+            Whether to propagate X and Y independently, for example for
+            astigmatic beams.
+
+            Default: False
+
+        use_disk_storage : bool
+            Whether to reduce memory requirements by storing beam data on disk,
+            at the cost of slower execution.
+
+            Default: False
+
+        beam_type : {"gaussian_waist", "gaussian_angle", "gaussian_size_angle", "top_hat", "file", "dll", "multimode", "astigmatic_gaussian"}
+            Initial beam distribution, which determines the available parameters.
+
+            Default: "gaussian_waist"
+
+        beam_file : str | :class:`pathlib.Path`
+            Beam, DLL, or multimode filename for the selected beam type.
+
+            Default: None. Supply a filename for file, DLL, or multimode beams.
+
+        beam_parameters : Mapping[str | int, float]
+            Dynamic DLL beam parameters only. Keys are DLL-defined names or
+            zero-based indices, and values use the DLL's native units. Built-in
+            beam types use the individual named beam arguments instead.
+
+            Default: None. DLL-specific values are not inferred by the wrapper.
+
+        x_sampling : int | str
+            X sample count: a power of two from 32 through 1,073,741,824.
+            Accepts integers or square strings such as ``"256x256"``. If either
+            axis exceeds 16,384, execution automatically uses high sampling.
+
+            Default: 256
+
+        y_sampling : int | str
+            Y sample count, with the same accepted values as ``x_sampling``.
+            Use separate X and Y values for a rectangular grid.
+
+            Default: 256
+
+        x_width : :class:`pint.Quantity` | float | str
+            Positive initial X extent of the beam array, not the beam waist.
+            Bare numbers use lens units.
+
+            Default: "0.1 mm"
+
+        y_width : :class:`pint.Quantity` | float | str
+            Positive initial Y extent of the beam array, not the beam waist.
+            Bare numbers use lens units.
+
+            Default: "0.1 mm"
+
+        use_total_power : bool
+            Whether initial beam normalization uses total power rather than
+            peak irradiance.
+
+            Default: True
+
+        total_power : float
+            Initial power in system source units, used when ``use_total_power``
+            is enabled.
+
+            Default: 1.0
+
+        use_peak_irradiance : bool
+            Whether initial beam normalization uses peak irradiance rather
+            than total power.
+
+            Default: False
+
+        peak_irradiance : float
+            Initial peak irradiance in source-power units per square lens unit,
+            used when ``use_peak_irradiance`` is enabled. Detector-analysis area
+            units do not change POP irradiance units.
+
+            Default: 1.0
+
+        show_as : {"surface", "contour", "gray_scale", "inverse_gray_scale", "false_color", "inverse_false_color", "cross_x", "cross_y", "encircled", "ensquared", "enslitted_x", "enslitted_y"}
+            Native display mode. Python output always contains a grid.
+            High-sampling execution exports grid text irrespective of this mode.
+
+            Default: "false_color"
+
+        data_type : {"irradiance", "ex_irradiance", "ey_irradiance", "phase", "ex_phase", "ey_phase", "transfer_magnitude", "transfer_phase"}
+            Irradiance, phase, or final-surface transfer data. Phase is in
+            radians relative to the pilot reference plane or sphere, not
+            absolute optical path.
+
+            Default: "irradiance"
+
+        projection : {"along_beam", "along_normal", "along_local_z"}
+            Viewing direction for the output plane. Saved beam files always
+            use the plane normal to the beam.
+
+            Default: "along_beam"
+
+        contour_format : str
+            Native contour-level specification.
+
+            Default: ""
+
+        plot_scale : float
+            Native graph normalization. Zero uses an automatic scale based on
+            the maximum data value.
+
+            Default: 0
+
+        log_scale : {0, -5, -10, -15}
+            Native irradiance display scale: linear for zero, or a logarithmic
+            range in decades for negative values. Text is not log-scaled.
+
+            Default: 0
+
+        zoom : {1, 2, 4, 8, 16}
+            Native display magnification; 1 means no zoom.
+
+            Default: 1
+
+        row_or_column : int
+            Native cross-section row or column. Zero selects the center;
+            other indices are one-based.
+
+            Default: 0
+
+        zero_phase_level : float
+            Relative irradiance below which reported phase is set to zero.
+
+            Default: 0.001
+
+        save_output_beam : bool
+            Whether to save the complex beam at the end surface. Requires a
+            nonempty ``output_beam_file``.
+
+            Default: False
+
+        output_beam_file : str | :class:`pathlib.Path`
+            Output beam filename, not a directory or full path. OpticStudio
+            writes it in its POP beamfiles folder. User-requested beam files
+            remain after the analysis closes.
+
+            Default: "pop.zbf"
+
+        save_beam_at_all_surfaces : bool
+            Whether to save surface-suffixed beam files at every propagated
+            surface. Requires ``save_output_beam`` and ``output_beam_file``.
+
+            Default: False
+
+        compute_fiber_coupling : bool
+            Whether to compute the receiving-mode overlap integral and report
+            system, receiver, and combined coupling efficiencies.
+
+            Default: False
+
+        ignore_fiber_pol : bool
+            Whether to treat the receiving mode as unpolarized.
+
+            Default: True
+
+        fiber_type : {"gaussian_waist", "gaussian_angle", "gaussian_size_angle", "top_hat", "file", "dll", "astigmatic_gaussian"}
+            Receiving mode distribution, which determines the available parameters.
+
+            Default: "gaussian_waist"
+
+        fiber_file : str | :class:`pathlib.Path`
+            Data or DLL filename defining the receiving mode.
+
+            Default: None. Supply a filename when the receiving mode requires one.
+
+        fiber_parameters : Mapping[str | int, float]
+            Receiving mode parameters in the selected type's API-defined
+            units. Keys accept normalized names, native names, or zero-based
+            indices. Only supplied values are changed, after applying the
+            fiber type and file.
+
+            Default: None, leaving the native receiving-mode parameters unchanged.
+            Fiber coupling is disabled by default.
+
+        fiber_position : {"chief_ray", "surface_vertex"}
+            Reference position of the receiving fiber mode.
+
+            Default: "chief_ray"
+
+        tilt_about_x : float
+            Receiving mode tilt about X relative to the beam, in degrees.
+
+            Default: 0
+
+        tilt_about_y : float
+            Receiving mode tilt about Y relative to the beam, in degrees.
+
+            Default: 0
+
+        waist_x : :class:`pint.Quantity` | float | str
+            X waist radius for Gaussian-waist or astigmatic beams, or X half-width for top-hat beams. Bare
+            numbers use lens units.
+
+            Default: "5 um", for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        waist_y : :class:`pint.Quantity` | float | str
+            Y waist radius for Gaussian-waist or astigmatic beams, or Y half-width for top-hat beams. Bare
+            numbers use lens units.
+
+            Default: "5 um", for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        decenter_x : :class:`pint.Quantity` | float | str
+            Initial beam decenter along X. Bare numbers use lens units.
+
+            Default: 0, for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        decenter_y : :class:`pint.Quantity` | float | str
+            Initial beam decenter along Y. Bare numbers use lens units.
+
+            Default: 0, for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        aperture_x : :class:`pint.Quantity` | float | str
+            Gaussian-waist truncation aperture along X. Bare numbers use lens units; zero disables truncation.
+
+            Default: 0, for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        aperture_y : :class:`pint.Quantity` | float | str
+            Gaussian-waist truncation aperture along Y. Bare numbers use lens units; zero disables truncation.
+
+            Default: 0, for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        order_x : int
+            Gaussian-waist Hermite mode order along X. The fundamental mode has order zero.
+
+            Default: 0, for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        order_y : int
+            Gaussian-waist Hermite mode order along Y. The fundamental mode has order zero.
+
+            Default: 0, for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        angle_x : :class:`pint.Quantity` | float | str
+            Far-field divergence half-angle in air along X for Gaussian-angle and Gaussian-size-angle beams.
+            Quantities are converted to degrees; bare numbers use degrees.
+
+            Default: "1 deg", for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        angle_y : :class:`pint.Quantity` | float | str
+            Far-field divergence half-angle in air along Y for Gaussian-angle and Gaussian-size-angle beams.
+            Quantities are converted to degrees; bare numbers use degrees.
+
+            Default: "1 deg", for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        size_x : :class:`pint.Quantity` | float | str
+            Initial Gaussian-size-angle beam radius along X, not its waist radius. Bare numbers use lens units.
+
+            Default: "10 um", for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        size_y : :class:`pint.Quantity` | float | str
+            Initial Gaussian-size-angle beam radius along Y, not its waist radius. Bare numbers use lens units.
+
+            Default: "10 um", for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        seed : int
+            Integer seed for the multimode beam's random-number generator.
+
+            Default: 1, for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        scale : float
+            Dimensionless multimode transverse scale factor. Zero leaves the beam file's transverse dimensions
+            unchanged.
+
+            Default: 1.0, for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        waist_position_x : :class:`pint.Quantity` | float | str
+            Astigmatic X-waist position relative to the initial beam. Bare numbers use lens units; negative
+            positions place the waist to the left.
+
+            Default: 0, for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        waist_position_y : :class:`pint.Quantity` | float | str
+            Astigmatic Y-waist position relative to the initial beam. Bare numbers use lens units; negative
+            positions place the waist to the left.
+
+            Default: 0, for beam types that support this parameter.
+            None selects this beam-type-specific default.
+
+        Returns
+        -------
+        out : :class:`.PhysicalOpticsPropagationOutput`
+            Owned grid, cached text, and available beam, fiber-coupling, and
+            pilot-beam data. Parsed results remain usable after closing the analysis.
+
+        Notes
+        -----
+        High-sampling results use text-export precision and have no native
+        ``TheResults`` handle. Large grids can require substantial memory,
+        execution time, and temporary disk space.
+        """
+        return SeqAnalyses.run_physical_optics_propagation(
+            self.opsys,
+            name=name,
+            **filter_none_to_dict(
+                start_surf=start_surf,
+                end_surf=end_surf,
+                field=field,
+                wave=wave,
+                surface_to_beam=surface_to_beam,
+                use_pol=use_pol,
+                separate_xy=separate_xy,
+                use_disk_storage=use_disk_storage,
+                beam_type=beam_type,
+                beam_file=beam_file,
+                beam_parameters=beam_parameters,
+                x_sampling=x_sampling,
+                y_sampling=y_sampling,
+                x_width=x_width,
+                y_width=y_width,
+                use_total_power=use_total_power,
+                total_power=total_power,
+                use_peak_irradiance=use_peak_irradiance,
+                peak_irradiance=peak_irradiance,
+                show_as=show_as,
+                data_type=data_type,
+                projection=projection,
+                contour_format=contour_format,
+                plot_scale=plot_scale,
+                log_scale=log_scale,
+                zoom=zoom,
+                row_or_column=row_or_column,
+                zero_phase_level=zero_phase_level,
+                save_output_beam=save_output_beam,
+                output_beam_file=output_beam_file,
+                save_beam_at_all_surfaces=save_beam_at_all_surfaces,
+                compute_fiber_coupling=compute_fiber_coupling,
+                ignore_fiber_pol=ignore_fiber_pol,
+                fiber_type=fiber_type,
+                fiber_file=fiber_file,
+                fiber_parameters=fiber_parameters,
+                fiber_position=fiber_position,
+                tilt_about_x=tilt_about_x,
+                tilt_about_y=tilt_about_y,
+                waist_x=waist_x,
+                waist_y=waist_y,
+                decenter_x=decenter_x,
+                decenter_y=decenter_y,
+                aperture_x=aperture_x,
+                aperture_y=aperture_y,
+                order_x=order_x,
+                order_y=order_y,
+                angle_x=angle_x,
+                angle_y=angle_y,
+                size_x=size_x,
+                size_y=size_y,
+                seed=seed,
+                scale=scale,
+                waist_position_x=waist_position_x,
+                waist_position_y=waist_position_y,
+            ),
+        )
 
     ##### Single Ray Trace #####
 
