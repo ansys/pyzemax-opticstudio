@@ -16,6 +16,7 @@ from typing import Literal, cast, overload
 from .. import Unit
 from .._setting_info import _FieldSettingInfo, _SettingInfo, _SurfaceSettingInfo, _WavelengthSettingInfo
 from ..enums.analyses import AnalysisType
+from ..env import logdetail
 from ..results.outputs.analyses.pop import PhysicalOpticsPropagationExecMetadata, PhysicalOpticsPropagationOutput
 from ..results.outputs.base import BaseExecMetadata
 from ..surfaces import Surface
@@ -58,20 +59,6 @@ _TY_DATA = Literal[
     "ey_phase",
     "transfer_magnitude",
     "transfer_phase",
-]
-_TY_SHOW = Literal[
-    "surface",
-    "contour",
-    "gray_scale",
-    "inverse_gray_scale",
-    "false_color",
-    "inverse_false_color",
-    "cross_x",
-    "cross_y",
-    "encircled",
-    "ensquared",
-    "enslitted_x",
-    "enslitted_y",
 ]
 _TY_PROJECTION = Literal["along_beam", "along_normal", "along_local_z"]
 _TY_PARAMETERS = Mapping[str | int, float]
@@ -149,6 +136,40 @@ def _validate_length(value, opsys, *_):
 
 def _convert_length(value, opsys, *_):
     return lens_quantity(value, opsys)
+
+
+def _validate_power(value, opsys, sview):
+    if value == "auto":
+        if sview.beam_type != "file":
+            raise ValueError("POP total_power can only be set to 'auto' for file beam types.")
+
+        return sview.owner.read_power_from_file().m
+    return _convert_power(value, opsys).m
+
+
+def _convert_power(value, opsys, *_):
+    return to_quantity(value, opsys.system_data.units.source_units)
+
+
+def _validate_irradiance(value, opsys, sview):
+    if value == "auto":
+        if sview.beam_type != "file":
+            raise ValueError("POP peak_irradiance can only be set to 'auto' for file beam types.")
+
+        return sview.owner.read_power_from_file().m
+    return _convert_irradiance(value, opsys).m
+
+
+def _convert_irradiance(value, opsys, *_):
+    return to_quantity(value, opsys.system_data.units.source_units / opsys.lens_units**2)
+
+
+def _validate_fiber_tilt(value, *_):
+    return _convert_fiber_tilt(value).m
+
+
+def _convert_fiber_tilt(value, *_):
+    return to_quantity(value, "deg")
 
 
 def _validate_width(value, opsys, *_):
@@ -245,25 +266,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         "x_width": _SettingInfo("XWidth", validator=_validate_width, converter=_convert_length),
         "y_width": _SettingInfo("YWidth", validator=_validate_width, converter=_convert_length),
         "use_total_power": _SettingInfo("UseTotalPower"),
-        "total_power": _SettingInfo("TotalPower"),
         "use_peak_irradiance": _SettingInfo("UsePeakIrradiance"),
-        "peak_irradiance": _SettingInfo("PeakIrradiance"),
-        "show_as": _enum_setting(
-            "ShowAs",
-            {
-                "surface": "Surface",
-                "contour": "Contour",
-                "gray_scale": "GrayScale",
-                "inverse_gray_scale": "InverseGrayScale",
-                "false_color": "FalseColor",
-                "inverse_false_color": "InverseFalseColor",
-                "cross_x": "CrossX",
-                "cross_y": "CrossY",
-                "encircled": "Encircled",
-                "ensquared": "Ensquared",
-                "enslitted_x": "EnslittedX",
-                "enslitted_y": "EnslittedY",
-            },
+        "total_power": _SettingInfo("TotalPower", validator=_validate_power, converter=_convert_power),
+        "peak_irradiance": _SettingInfo(
+            "PeakIrradiance", validator=_validate_irradiance, converter=_convert_irradiance
         ),
         "data_type": _enum_setting(
             "DataType",
@@ -286,19 +292,7 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
                 "along_local_z": "AlongLocalZ",
             },
         ),
-        "contour_format": _SettingInfo("ContourFormat"),
-        "plot_scale": _SettingInfo("PlotScale"),
-        "log_scale": _enum_setting(
-            "LogScale",
-            {
-                0: "Linear",
-                -5: "Log_Minus_5",
-                -10: "Log_Minus_10",
-                -15: "Log_Minus_15",
-            },
-        ),
         "zoom": _enum_setting("ZoomIn", {1: "NoZoom", 2: "X2", 4: "X4", 8: "X8", 16: "X16"}),
-        "row_or_column": _SettingInfo("RowOrColumn"),
         "zero_phase_level": _SettingInfo("ZeroPhaseLevel"),
         "save_output_beam": _SettingInfo("SaveOutputBeam"),
         "output_beam_file": _SettingInfo("OutputBeamFile", validator=_validate_beam_filename),
@@ -315,14 +309,15 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
                 "surface_vertex": "SurfaceVertex",
             },
         ),
-        "tilt_about_x": _SettingInfo("TiltAboutX"),
-        "tilt_about_y": _SettingInfo("TiltAboutY"),
+        "fiber_tilt_about_x": _SettingInfo("TiltAboutX", validator=_validate_fiber_tilt, converter=_convert_fiber_tilt),
+        "fiber_tilt_about_y": _SettingInfo("TiltAboutY", validator=_validate_fiber_tilt, converter=_convert_fiber_tilt),
     }
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct a POP analysis or wrap an existing POP handle."""
+        """Initialize a POP analysis or wrap an existing POP handle."""
         self._extended_sampling: dict[str, int] = {}
         super().__init__(AnalysisType.PhysicalOpticsPropagation, opsys, **kwargs)
+        self.TheSettings.ShowAs = get_zosapi_symbol("Analysis.PhysicalOptics.POPShowAsTypes.FalseColor")
 
     def _get_sampling(self, axis: str) -> int:
         if axis in self._extended_sampling:
@@ -503,6 +498,7 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
     @beam_type.setter
     def beam_type(self, value: _TY_BEAM):
         self.settings_view.beam_type = value
+        logdetail(logger, "Beam type set to '%s', available file names: %s", value, self.get_beam_files())
 
     @property
     def fiber_type(self) -> _TY_FIBER:
@@ -512,6 +508,7 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
     @fiber_type.setter
     def fiber_type(self, value: _TY_FIBER):
         self.settings_view.fiber_type = value
+        logdetail(logger, "Fiber type set to '%s', available file names: %s", value, self.get_fiber_files())
 
     @property
     def data_type(self) -> _TY_DATA:
@@ -604,21 +601,21 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         self.settings_view.fiber_file = value
 
     @property
-    def total_power(self) -> float:
+    def total_power(self) -> RealQuantityTy:
         """Initial beam power in system source units."""
-        return float(self.TheSettings.TotalPower)
+        return self.settings_view.total_power
 
     @total_power.setter
-    def total_power(self, value: float):
+    def total_power(self, value: ConvertableToRealScalarQuantityTy):
         self.settings_view.total_power = value
 
     @property
-    def peak_irradiance(self) -> float:
+    def peak_irradiance(self) -> RealQuantityTy:
         """Initial peak irradiance in source-power units per square lens unit."""
-        return float(self.TheSettings.PeakIrradiance)
+        return self.settings_view.peak_irradiance
 
     @peak_irradiance.setter
-    def peak_irradiance(self, value: float):
+    def peak_irradiance(self, value: ConvertableToRealScalarQuantityTy):
         self.settings_view.peak_irradiance = value
 
     @property
@@ -640,15 +637,6 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         self.settings_view.use_peak_irradiance = value
 
     @property
-    def show_as(self) -> _TY_SHOW:
-        """Native display mode; the primary Python result always contains a grid."""
-        return cast(_TY_SHOW, self.settings_view.show_as)
-
-    @show_as.setter
-    def show_as(self, value: _TY_SHOW):
-        self.settings_view.show_as = value
-
-    @property
     def projection(self) -> _TY_PROJECTION:
         """Projection of the output plane; ZBF files always use the beam plane."""
         return cast(_TY_PROJECTION, self.settings_view.projection)
@@ -656,42 +644,6 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
     @projection.setter
     def projection(self, value: _TY_PROJECTION):
         self.settings_view.projection = value
-
-    @property
-    def log_scale(self) -> Literal[0, -5, -10, -15]:
-        """Native graphic scale; zero means linear and negative values set log decades."""
-        return cast(Literal[0, -5, -10, -15], self.settings_view.log_scale)
-
-    @log_scale.setter
-    def log_scale(self, value: Literal[0, -5, -10, -15]):
-        self.settings_view.log_scale = value
-
-    @property
-    def contour_format(self) -> str:
-        """Native contour level specification."""
-        return str(self.settings_view.contour_format)
-
-    @contour_format.setter
-    def contour_format(self, value: str):
-        self.settings_view.contour_format = value
-
-    @property
-    def plot_scale(self) -> float:
-        """Native graph normalization; zero uses the data maximum."""
-        return float(self.TheSettings.PlotScale)
-
-    @plot_scale.setter
-    def plot_scale(self, value: float):
-        self.settings_view.plot_scale = value
-
-    @property
-    def row_or_column(self) -> int:
-        """Native cross-section row or column; zero selects the center."""
-        return int(self.TheSettings.RowOrColumn)
-
-    @row_or_column.setter
-    def row_or_column(self, value: int):
-        self.settings_view.row_or_column = value
 
     @property
     def zoom(self) -> Literal[1, 2, 4, 8, 16]:
@@ -757,22 +709,22 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         self.settings_view.fiber_position = value
 
     @property
-    def tilt_about_x(self) -> float:
+    def fiber_tilt_about_x(self) -> RealQuantityTy:
         """Fiber mode tilt about X, in degrees."""
-        return float(self.TheSettings.TiltAboutX)
+        return self.settings_view.fiber_tilt_about_x
 
-    @tilt_about_x.setter
-    def tilt_about_x(self, value: float):
-        self.settings_view.tilt_about_x = value
+    @fiber_tilt_about_x.setter
+    def fiber_tilt_about_x(self, value: ConvertableToRealScalarQuantityTy):
+        self.settings_view.fiber_tilt_about_x = value
 
     @property
-    def tilt_about_y(self) -> float:
+    def fiber_tilt_about_y(self) -> RealQuantityTy:
         """Fiber mode tilt about Y, in degrees."""
-        return float(self.TheSettings.TiltAboutY)
+        return self.settings_view.fiber_tilt_about_y
 
-    @tilt_about_y.setter
-    def tilt_about_y(self, value: float):
-        self.settings_view.tilt_about_y = value
+    @fiber_tilt_about_y.setter
+    def fiber_tilt_about_y(self, value: ConvertableToRealScalarQuantityTy):
+        self.settings_view.fiber_tilt_about_y = value
 
     def auto_calculate_beam_sampling(self):
         """Calculate initial array widths using the native automatic calculation."""
@@ -790,17 +742,67 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         else:
             self.TheSettings.AutoCalculateBeamSampling()
 
-    def read_power_from_file(self):
-        """Read total power and peak irradiance from the selected input beam file."""
+    def read_power_from_file(self) -> RealQuantityTy:
+        """Read total power and peak irradiance from the selected input beam file.
+
+        Returns
+        -------
+        pint.Quantity
+            The total power if :attr:`.PhysicalOpticsPropagationAnalysis.use_total_power` is True,
+            otherwise the peak irradiance.
+        """
         self.TheSettings.ReadPowerFromFile()
+        return self.total_power if self.use_total_power else self.peak_irradiance
 
-    def get_beam_files(self) -> tuple[str, ...]:
-        """Return files available for the current input beam type."""
-        return tuple(str(name) for name in self.TheSettings.GetBeamTypeFiles())
+    def get_beam_files(self, beam_type: Literal["file", "dll", "multimode"] | None = None) -> tuple[str, ...]:
+        """Return files available for the given input beam type.
 
-    def get_fiber_files(self) -> tuple[str, ...]:
-        """Return files available for the current receiving fiber type."""
-        return tuple(str(name) for name in self.TheSettings.GetFiberTypeFiles())
+        Parameters
+        ----------
+        beam_type : {"file", "dll", "multimode"} | None
+            The type of input beam to query.
+
+            Default: None, which uses the current beam type.
+
+        Returns
+        -------
+        tuple[str, ...]
+            A tuple of available beam file names for the specified beam type.
+        """
+        prev_beam_type = self.beam_type
+        if beam_type is not None:
+            self.beam_type = beam_type
+        try:
+            files = tuple(str(name) for name in self.TheSettings.GetBeamTypeFiles())
+        finally:
+            if beam_type is not None:
+                self.beam_type = prev_beam_type
+        return files
+
+    def get_fiber_files(self, fiber_type: Literal["file", "dll"] | None = None) -> tuple[str, ...]:
+        """Return files available for the given receiving fiber type.
+
+        Parameters
+        ----------
+        fiber_type : {"file", "dll"} | None
+            The type of receiving fiber to query.
+
+            Default: None, which uses the current fiber type.
+
+        Returns
+        -------
+        tuple[str, ...]
+            A tuple of available fiber file names for the specified fiber type.
+        """
+        prev_fiber_type = self.fiber_type
+        if fiber_type is not None:
+            self.fiber_type = fiber_type
+        try:
+            files = tuple(str(name) for name in self.TheSettings.GetFiberTypeFiles())
+        finally:
+            if fiber_type is not None:
+                self.fiber_type = prev_fiber_type
+        return files
 
     def _run_high_sampling(self, show_progress: bool):
         from ..launcher import get_zos
@@ -808,7 +810,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         zos = get_zos()
         self._cache_settings()
         logger.info(
-            "Running high-sampling POP on system '%s' (%s by %s)", self.opsys.name, self.x_sampling, self.y_sampling
+            "Running high-sampling POP (%dx%d) on system '%s'",
+            self.x_sampling,
+            self.y_sampling,
+            self.opsys.name,
         )
         if show_progress:
             logger.warning("ZOS-API does not support active progress reporting for high-sampling POP.")
@@ -816,14 +821,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
             raise ValueError("Saving a POP output beam requires a nonempty output_beam_file.")
         with TemporaryDirectory(prefix="pyzemax_pop_") as tmp:
             cfg, text_file = Path(tmp) / "pop.cfg", Path(tmp) / "pop.txt"
-            display = self.TheSettings.ShowAs
-            try:
-                # Export a full grid rather than a display-dependent cross-section.
-                self.TheSettings.ShowAs = get_zosapi_symbol("Analysis.PhysicalOptics.POPShowAsTypes.FalseColor")
-                if not self.TheSettings.SaveTo(str(cfg)):
-                    raise RuntimeError(f"Could not save high-sampling POP settings to '{cfg}'.")
-            finally:
-                self.TheSettings.ShowAs = display
+            if not self.TheSettings.SaveTo(str(cfg)):
+                raise RuntimeError(f"Could not save high-sampling POP settings to '{cfg}'.")
             duration, status = timed_op(
                 lambda: self.opsys.TheSystem.Analyses.RunHighSamplingPOP(
                     str(cfg),
@@ -840,7 +839,7 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
             if not text_file.is_file():
                 raise RuntimeError("High-sampling POP did not produce its requested text results.")
             text = _read_pop_text(text_file)
-        logger.info("High-sampling POP on system '%s' completed in %.3f seconds", self.opsys.name, duration.to("s").m)
+        logger.info(f"High-sampling POP on system '{self.opsys.name}' completed in {duration:.3f~#P}")
         meta = BaseExecMetadata(
             zos_version=zos.version,
             zos_license=zos.license_type.name,
@@ -858,44 +857,6 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         name: str | None = None,
         *,
         beam_type: Literal["gaussian_waist"],
-        show_progress: bool = False,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
-        surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
-        use_pol: bool | None = None,
-        separate_xy: bool | None = None,
-        use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
-        x_sampling: int | str | None = None,
-        y_sampling: int | str | None = None,
-        x_width: ConvertableToRealScalarQuantityTy | None = None,
-        y_width: ConvertableToRealScalarQuantityTy | None = None,
-        use_total_power: bool | None = None,
-        total_power: float | None = None,
-        use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
-        data_type: _TY_DATA | None = None,
-        projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
-        zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
-        zero_phase_level: float | None = None,
-        save_output_beam: bool | None = None,
-        output_beam_file: str | Path | None = None,
-        save_beam_at_all_surfaces: bool | None = None,
-        compute_fiber_coupling: bool | None = None,
-        ignore_fiber_pol: bool | None = None,
-        fiber_type: _TY_FIBER | None = None,
-        fiber_file: str | Path | None = None,
-        fiber_parameters: _TY_PARAMETERS | None = None,
-        fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
         waist_x: ConvertableToRealScalarQuantityTy | None = None,
         waist_y: ConvertableToRealScalarQuantityTy | None = None,
         decenter_x: ConvertableToRealScalarQuantityTy | None = None,
@@ -904,6 +865,38 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         aperture_y: ConvertableToRealScalarQuantityTy | None = None,
         order_x: int | None = None,
         order_y: int | None = None,
+        show_progress: bool = False,
+        start_surf: Surface | int | str | None = None,
+        end_surf: Surface | int | str | None = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
+        use_pol: bool | None = None,
+        separate_xy: bool | None = None,
+        use_disk_storage: bool | None = None,
+        x_sampling: int | str | None = None,
+        y_sampling: int | str | None = None,
+        x_width: ConvertableToRealScalarQuantityTy | None = None,
+        y_width: ConvertableToRealScalarQuantityTy | None = None,
+        use_total_power: bool | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
+        use_peak_irradiance: bool | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
+        data_type: _TY_DATA | None = None,
+        projection: _TY_PROJECTION | None = None,
+        zoom: Literal[1, 2, 4, 8, 16] | None = None,
+        zero_phase_level: float | None = None,
+        save_output_beam: bool | None = None,
+        output_beam_file: str | Path | None = None,
+        save_beam_at_all_surfaces: bool | None = None,
+        compute_fiber_coupling: bool | None = None,
+        ignore_fiber_pol: bool | None = None,
+        fiber_type: _TY_FIBER | None = None,
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> PhysicalOpticsPropagationOutput: ...
 
     @overload
@@ -912,6 +905,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         name: str | None = None,
         *,
         beam_type: Literal["gaussian_angle"],
+        angle_x: ConvertableToRealScalarQuantityTy | None = None,
+        angle_y: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
         show_progress: bool = False,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
@@ -921,23 +918,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
         use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
         x_sampling: int | str | None = None,
         y_sampling: int | str | None = None,
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -948,12 +939,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
-        angle_x: ConvertableToRealScalarQuantityTy | None = None,
-        angle_y: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> PhysicalOpticsPropagationOutput: ...
 
     @overload
@@ -962,6 +949,12 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         name: str | None = None,
         *,
         beam_type: Literal["gaussian_size_angle"],
+        size_x: ConvertableToRealScalarQuantityTy | None = None,
+        size_y: ConvertableToRealScalarQuantityTy | None = None,
+        angle_x: ConvertableToRealScalarQuantityTy | None = None,
+        angle_y: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
         show_progress: bool = False,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
@@ -971,23 +964,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
         use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
         x_sampling: int | str | None = None,
         y_sampling: int | str | None = None,
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -998,14 +985,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
-        size_x: ConvertableToRealScalarQuantityTy | None = None,
-        size_y: ConvertableToRealScalarQuantityTy | None = None,
-        angle_x: ConvertableToRealScalarQuantityTy | None = None,
-        angle_y: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> PhysicalOpticsPropagationOutput: ...
 
     @overload
@@ -1014,6 +995,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         name: str | None = None,
         *,
         beam_type: Literal["top_hat"],
+        waist_x: ConvertableToRealScalarQuantityTy | None = None,
+        waist_y: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
         show_progress: bool = False,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
@@ -1023,23 +1008,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
         use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
         x_sampling: int | str | None = None,
         y_sampling: int | str | None = None,
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -1050,12 +1029,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
-        waist_x: ConvertableToRealScalarQuantityTy | None = None,
-        waist_y: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> PhysicalOpticsPropagationOutput: ...
 
     @overload
@@ -1064,6 +1039,7 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         name: str | None = None,
         *,
         beam_type: Literal["file"],
+        beam_file: str | Path | None = None,
         show_progress: bool = False,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
@@ -1073,23 +1049,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
         use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
         x_sampling: int | str | None = None,
         y_sampling: int | str | None = None,
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -1100,8 +1070,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> PhysicalOpticsPropagationOutput: ...
 
     @overload
@@ -1110,6 +1080,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         name: str | None = None,
         *,
         beam_type: Literal["dll"],
+        beam_file: str | Path | None = None,
+        beam_parameters: _TY_PARAMETERS | None = None,
         show_progress: bool = False,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
@@ -1119,24 +1091,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
         use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
-        beam_parameters: _TY_PARAMETERS | None = None,
         x_sampling: int | str | None = None,
         y_sampling: int | str | None = None,
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -1147,8 +1112,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> PhysicalOpticsPropagationOutput: ...
 
     @overload
@@ -1157,6 +1122,9 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         name: str | None = None,
         *,
         beam_type: Literal["multimode"],
+        beam_file: str | Path | None = None,
+        seed: int | None = None,
+        scale: float | None = None,
         show_progress: bool = False,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
@@ -1166,23 +1134,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
         use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
         x_sampling: int | str | None = None,
         y_sampling: int | str | None = None,
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -1193,10 +1155,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
-        seed: int | None = None,
-        scale: float | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> PhysicalOpticsPropagationOutput: ...
 
     @overload
@@ -1205,6 +1165,12 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         name: str | None = None,
         *,
         beam_type: Literal["astigmatic_gaussian"],
+        waist_x: ConvertableToRealScalarQuantityTy | None = None,
+        waist_y: ConvertableToRealScalarQuantityTy | None = None,
+        waist_position_x: ConvertableToRealScalarQuantityTy | None = None,
+        waist_position_y: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
         show_progress: bool = False,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
@@ -1214,23 +1180,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
         use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
         x_sampling: int | str | None = None,
         y_sampling: int | str | None = None,
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -1241,14 +1201,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
-        waist_x: ConvertableToRealScalarQuantityTy | None = None,
-        waist_y: ConvertableToRealScalarQuantityTy | None = None,
-        waist_position_x: ConvertableToRealScalarQuantityTy | None = None,
-        waist_position_y: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> PhysicalOpticsPropagationOutput: ...
 
     @overload
@@ -1272,17 +1226,12 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -1293,8 +1242,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> PhysicalOpticsPropagationOutput: ...
 
     @Task._wraps_run
@@ -1319,17 +1268,12 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -1340,8 +1284,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
         waist_x: ConvertableToRealScalarQuantityTy | None = None,
         waist_y: ConvertableToRealScalarQuantityTy | None = None,
         decenter_x: ConvertableToRealScalarQuantityTy | None = None,
@@ -1484,9 +1428,11 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, such that the current value of this setting is used.
 
-        total_power : float
+        total_power : :class:`pint.Quantity` | float | str
             Initial beam power in system source units, used when
             ``use_total_power`` is enabled.
+
+            Quantities are converted to system source units; bare numbers use those units.
 
             Default: None, such that the current value of this setting is used.
 
@@ -1496,17 +1442,13 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, such that the current value of this setting is used.
 
-        peak_irradiance : float
+        peak_irradiance : :class:`pint.Quantity` | float | str
             Initial peak irradiance in source-power units per square lens
             unit, used when ``use_peak_irradiance`` is enabled. The detector-analysis
             area-unit setting does not change POP irradiance units.
 
-            Default: None, such that the current value of this setting is used.
-
-        show_as : {"surface", "contour", "gray_scale", "inverse_gray_scale", "false_color", "inverse_false_color", "cross_x", "cross_y", "encircled", "ensquared", "enslitted_x", "enslitted_y"}
-            Native display mode. The Python output always contains a grid.
-            High-sampling execution exports a grid display even when a
-            cross-section or enclosed-power display is selected.
+            Quantities are converted to source-power units per square lens unit;
+            bare numbers use those units.
 
             Default: None, such that the current value of this setting is used.
 
@@ -1523,32 +1465,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, such that the current value of this setting is used.
 
-        contour_format : str
-            Native contour-level specification for contour displays.
-
-            Default: None, such that the current value of this setting is used.
-
-        plot_scale : float
-            Native graph normalization. Zero selects an automatic scale based
-            on the maximum data value.
-
-            Default: None, such that the current value of this setting is used.
-
-        log_scale : {0, -5, -10, -15}
-            Native irradiance display scale. Zero means linear; negative
-            values select a logarithmic range in decades. Text data is not
-            log-scaled.
-
-            Default: None, such that the current value of this setting is used.
-
         zoom : {1, 2, 4, 8, 16}
             Native display magnification. Use 1 for no zoom.
-
-            Default: None, such that the current value of this setting is used.
-
-        row_or_column : int
-            Row or column selected for a native cross-section display.
-            Zero selects the center; other indices are one-based.
 
             Default: None, such that the current value of this setting is used.
 
@@ -1613,13 +1531,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, such that the current value of this setting is used.
 
-        tilt_about_x : float
+        fiber_tilt_about_x : :class:`pint.Quantity` | float | str
             Receiving mode tilt about X relative to the beam, in degrees.
+
+            Quantities are converted to degrees; bare numbers use degrees.
 
             Default: None, such that the current value of this setting is used.
 
-        tilt_about_y : float
+        fiber_tilt_about_y : :class:`pint.Quantity` | float | str
             Receiving mode tilt about Y relative to the beam, in degrees.
+
+            Quantities are converted to degrees; bare numbers use degrees.
 
             Default: None, such that the current value of this setting is used.
 
@@ -1723,6 +1645,20 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         memory, execution time, and temporary disk space. Extended sampling
         settings can be exported as JSON, but not as an ordinary CFG file.
         """
+        if int(self.TheSettings.ShowAs) > 5:
+            logger.warning(
+                "The POP ShowAs modes (CrossX, CrossY, Encircled, Ensquared, EnslittedX, EnslittedY) are not "
+                "yet supported by this class, defaulting to FalseColor to ensure grid-based output.",
+            )
+            self.TheSettings.ShowAs = get_zosapi_symbol("Analysis.PhysicalOptics.POPShowAsTypes.FalseColor")
+        if int(self.TheSettings.LogScale) != 0:
+            logger.warning(
+                "Resetting LogScale setting to 'Linear'. To retrieve results with a logarithmic scale, simply "
+                "apply the corresponding NumPy operation to the retrieved data. For example, `np.log10(out.z)`, "
+                "where `out` is the returned `PhysicalOpticsPropagationOutput` object from this method."
+            )
+            self.TheSettings.LogScale = get_zosapi_symbol("Analysis.PhysicalOptics.POPScaleTypes.Linear")
+
         with self.temp_settings(
             lock=True,
             **filter_none_to_dict(
@@ -1761,14 +1697,9 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
                 total_power=total_power,
                 use_peak_irradiance=use_peak_irradiance,
                 peak_irradiance=peak_irradiance,
-                show_as=show_as,
                 data_type=data_type,
                 projection=projection,
-                contour_format=contour_format,
-                plot_scale=plot_scale,
-                log_scale=log_scale,
                 zoom=zoom,
-                row_or_column=row_or_column,
                 zero_phase_level=zero_phase_level,
                 save_output_beam=save_output_beam,
                 output_beam_file=output_beam_file,
@@ -1779,8 +1710,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
                 fiber_file=fiber_file,
                 fiber_parameters=fiber_parameters,
                 fiber_position=fiber_position,
-                tilt_about_x=tilt_about_x,
-                tilt_about_y=tilt_about_y,
+                fiber_tilt_about_x=fiber_tilt_about_x,
+                fiber_tilt_about_y=fiber_tilt_about_y,
             ),
         ):
             if self.save_output_beam and not self.output_beam_file.strip():
@@ -1831,43 +1762,6 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         lock: bool | str | Iterable[str] = False,
         *,
         beam_type: Literal["gaussian_waist"],
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
-        surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
-        use_pol: bool | None = None,
-        separate_xy: bool | None = None,
-        use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
-        x_sampling: int | str | None = None,
-        y_sampling: int | str | None = None,
-        x_width: ConvertableToRealScalarQuantityTy | None = None,
-        y_width: ConvertableToRealScalarQuantityTy | None = None,
-        use_total_power: bool | None = None,
-        total_power: float | None = None,
-        use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
-        data_type: _TY_DATA | None = None,
-        projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
-        zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
-        zero_phase_level: float | None = None,
-        save_output_beam: bool | None = None,
-        output_beam_file: str | Path | None = None,
-        save_beam_at_all_surfaces: bool | None = None,
-        compute_fiber_coupling: bool | None = None,
-        ignore_fiber_pol: bool | None = None,
-        fiber_type: _TY_FIBER | None = None,
-        fiber_file: str | Path | None = None,
-        fiber_parameters: _TY_PARAMETERS | None = None,
-        fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
         waist_x: ConvertableToRealScalarQuantityTy | None = None,
         waist_y: ConvertableToRealScalarQuantityTy | None = None,
         decenter_x: ConvertableToRealScalarQuantityTy | None = None,
@@ -1876,6 +1770,37 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         aperture_y: ConvertableToRealScalarQuantityTy | None = None,
         order_x: int | None = None,
         order_y: int | None = None,
+        start_surf: Surface | int | str | None = None,
+        end_surf: Surface | int | str | None = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
+        use_pol: bool | None = None,
+        separate_xy: bool | None = None,
+        use_disk_storage: bool | None = None,
+        x_sampling: int | str | None = None,
+        y_sampling: int | str | None = None,
+        x_width: ConvertableToRealScalarQuantityTy | None = None,
+        y_width: ConvertableToRealScalarQuantityTy | None = None,
+        use_total_power: bool | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
+        use_peak_irradiance: bool | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
+        data_type: _TY_DATA | None = None,
+        projection: _TY_PROJECTION | None = None,
+        zoom: Literal[1, 2, 4, 8, 16] | None = None,
+        zero_phase_level: float | None = None,
+        save_output_beam: bool | None = None,
+        output_beam_file: str | Path | None = None,
+        save_beam_at_all_surfaces: bool | None = None,
+        compute_fiber_coupling: bool | None = None,
+        ignore_fiber_pol: bool | None = None,
+        fiber_type: _TY_FIBER | None = None,
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> ConfigSettingsView: ...
 
     @overload
@@ -1884,6 +1809,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         lock: bool | str | Iterable[str] = False,
         *,
         beam_type: Literal["gaussian_angle"],
+        angle_x: ConvertableToRealScalarQuantityTy | None = None,
+        angle_y: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
         field: Field | int | str | None = None,
@@ -1892,23 +1821,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
         use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
         x_sampling: int | str | None = None,
         y_sampling: int | str | None = None,
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -1919,12 +1842,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
-        angle_x: ConvertableToRealScalarQuantityTy | None = None,
-        angle_y: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> ConfigSettingsView: ...
 
     @overload
@@ -1933,6 +1852,12 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         lock: bool | str | Iterable[str] = False,
         *,
         beam_type: Literal["gaussian_size_angle"],
+        size_x: ConvertableToRealScalarQuantityTy | None = None,
+        size_y: ConvertableToRealScalarQuantityTy | None = None,
+        angle_x: ConvertableToRealScalarQuantityTy | None = None,
+        angle_y: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
         field: Field | int | str | None = None,
@@ -1941,23 +1866,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
         use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
         x_sampling: int | str | None = None,
         y_sampling: int | str | None = None,
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -1968,14 +1887,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
-        size_x: ConvertableToRealScalarQuantityTy | None = None,
-        size_y: ConvertableToRealScalarQuantityTy | None = None,
-        angle_x: ConvertableToRealScalarQuantityTy | None = None,
-        angle_y: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> ConfigSettingsView: ...
 
     @overload
@@ -1984,6 +1897,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         lock: bool | str | Iterable[str] = False,
         *,
         beam_type: Literal["top_hat"],
+        waist_x: ConvertableToRealScalarQuantityTy | None = None,
+        waist_y: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
         field: Field | int | str | None = None,
@@ -1992,23 +1909,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
         use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
         x_sampling: int | str | None = None,
         y_sampling: int | str | None = None,
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -2019,12 +1930,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
-        waist_x: ConvertableToRealScalarQuantityTy | None = None,
-        waist_y: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> ConfigSettingsView: ...
 
     @overload
@@ -2033,6 +1940,7 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         lock: bool | str | Iterable[str] = False,
         *,
         beam_type: Literal["file"],
+        beam_file: str | Path | None = None,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
         field: Field | int | str | None = None,
@@ -2041,23 +1949,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
         use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
         x_sampling: int | str | None = None,
         y_sampling: int | str | None = None,
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -2068,8 +1970,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> ConfigSettingsView: ...
 
     @overload
@@ -2078,6 +1980,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         lock: bool | str | Iterable[str] = False,
         *,
         beam_type: Literal["dll"],
+        beam_file: str | Path | None = None,
+        beam_parameters: _TY_PARAMETERS | None = None,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
         field: Field | int | str | None = None,
@@ -2086,24 +1990,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
         use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
-        beam_parameters: _TY_PARAMETERS | None = None,
         x_sampling: int | str | None = None,
         y_sampling: int | str | None = None,
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -2114,8 +2011,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> ConfigSettingsView: ...
 
     @overload
@@ -2124,6 +2021,9 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         lock: bool | str | Iterable[str] = False,
         *,
         beam_type: Literal["multimode"],
+        beam_file: str | Path | None = None,
+        seed: int | None = None,
+        scale: float | None = None,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
         field: Field | int | str | None = None,
@@ -2132,23 +2032,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
         use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
         x_sampling: int | str | None = None,
         y_sampling: int | str | None = None,
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -2159,10 +2053,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
-        seed: int | None = None,
-        scale: float | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> ConfigSettingsView: ...
 
     @overload
@@ -2171,6 +2063,12 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         lock: bool | str | Iterable[str] = False,
         *,
         beam_type: Literal["astigmatic_gaussian"],
+        waist_x: ConvertableToRealScalarQuantityTy | None = None,
+        waist_y: ConvertableToRealScalarQuantityTy | None = None,
+        waist_position_x: ConvertableToRealScalarQuantityTy | None = None,
+        waist_position_y: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
         field: Field | int | str | None = None,
@@ -2179,23 +2077,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
         use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
         x_sampling: int | str | None = None,
         y_sampling: int | str | None = None,
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -2206,14 +2098,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
-        waist_x: ConvertableToRealScalarQuantityTy | None = None,
-        waist_y: ConvertableToRealScalarQuantityTy | None = None,
-        waist_position_x: ConvertableToRealScalarQuantityTy | None = None,
-        waist_position_y: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> ConfigSettingsView: ...
 
     @overload
@@ -2236,17 +2122,12 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -2257,13 +2138,14 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> ConfigSettingsView: ...
 
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
+        *,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
         field: Field | int | str | None = None,
@@ -2280,17 +2162,12 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -2301,8 +2178,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
         waist_x: ConvertableToRealScalarQuantityTy | None = None,
         waist_y: ConvertableToRealScalarQuantityTy | None = None,
         decenter_x: ConvertableToRealScalarQuantityTy | None = None,
@@ -2435,9 +2312,11 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, meaning this setting is not updated.
 
-        total_power : float
+        total_power : :class:`pint.Quantity` | float | str
             Initial beam power in system source units, used when
             ``use_total_power`` is enabled.
+
+            Quantities are converted to system source units; bare numbers use those units.
 
             Default: None, meaning this setting is not updated.
 
@@ -2447,17 +2326,13 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, meaning this setting is not updated.
 
-        peak_irradiance : float
+        peak_irradiance : :class:`pint.Quantity` | float | str
             Initial peak irradiance in source-power units per square lens
             unit, used when ``use_peak_irradiance`` is enabled. Detector-analysis
             area units do not change POP irradiance units.
 
-            Default: None, meaning this setting is not updated.
-
-        show_as : {"surface", "contour", "gray_scale", "inverse_gray_scale", "false_color", "inverse_false_color", "cross_x", "cross_y", "encircled", "ensquared", "enslitted_x", "enslitted_y"}
-            Native display mode. The Python output always contains a grid.
-            Encircled power uses radius; ensquared and enslitted power use
-            half-widths.
+            Quantities are converted to source-power units per square lens unit;
+            bare numbers use those units.
 
             Default: None, meaning this setting is not updated.
 
@@ -2474,31 +2349,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, meaning this setting is not updated.
 
-        contour_format : str
-            Native contour-level specification for contour displays.
-
-            Default: None, meaning this setting is not updated.
-
-        plot_scale : float
-            Native graph normalization. Zero selects an automatic scale based
-            on the maximum data value.
-
-            Default: None, meaning this setting is not updated.
-
-        log_scale : {0, -5, -10, -15}
-            Native irradiance display scale. Zero means linear; negative values
-            select the logarithmic range in decades. Text data is not log-scaled.
-
-            Default: None, meaning this setting is not updated.
-
         zoom : {1, 2, 4, 8, 16}
             Native display magnification. Use 1 for no zoom.
-
-            Default: None, meaning this setting is not updated.
-
-        row_or_column : int
-            Row or column selected for a native cross-section display.
-            Zero selects the center; other indices are one-based.
 
             Default: None, meaning this setting is not updated.
 
@@ -2565,13 +2417,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, meaning this setting is not updated.
 
-        tilt_about_x : float
+        fiber_tilt_about_x : :class:`pint.Quantity` | float | str
             Fiber mode tilt about X relative to the beam, in degrees.
+
+            Quantities are converted to degrees; bare numbers use degrees.
 
             Default: None, meaning this setting is not updated.
 
-        tilt_about_y : float
+        fiber_tilt_about_y : :class:`pint.Quantity` | float | str
             Fiber mode tilt about Y relative to the beam, in degrees.
+
+            Quantities are converted to degrees; bare numbers use degrees.
 
             Default: None, meaning this setting is not updated.
 
@@ -2708,14 +2564,9 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
                 total_power=total_power,
                 use_peak_irradiance=use_peak_irradiance,
                 peak_irradiance=peak_irradiance,
-                show_as=show_as,
                 data_type=data_type,
                 projection=projection,
-                contour_format=contour_format,
-                plot_scale=plot_scale,
-                log_scale=log_scale,
                 zoom=zoom,
-                row_or_column=row_or_column,
                 zero_phase_level=zero_phase_level,
                 save_output_beam=save_output_beam,
                 output_beam_file=output_beam_file,
@@ -2726,8 +2577,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
                 fiber_file=fiber_file,
                 fiber_parameters=fiber_parameters,
                 fiber_position=fiber_position,
-                tilt_about_x=tilt_about_x,
-                tilt_about_y=tilt_about_y,
+                fiber_tilt_about_x=fiber_tilt_about_x,
+                fiber_tilt_about_y=fiber_tilt_about_y,
             ),
         )
         if x_width == "auto" or y_width == "auto":
@@ -2746,43 +2597,6 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         lock: bool | str | Iterable[str] = False,
         *,
         beam_type: Literal["gaussian_waist"],
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
-        surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
-        use_pol: bool | None = None,
-        separate_xy: bool | None = None,
-        use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
-        x_sampling: int | str | None = None,
-        y_sampling: int | str | None = None,
-        x_width: ConvertableToRealScalarQuantityTy | None = None,
-        y_width: ConvertableToRealScalarQuantityTy | None = None,
-        use_total_power: bool | None = None,
-        total_power: float | None = None,
-        use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
-        data_type: _TY_DATA | None = None,
-        projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
-        zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
-        zero_phase_level: float | None = None,
-        save_output_beam: bool | None = None,
-        output_beam_file: str | Path | None = None,
-        save_beam_at_all_surfaces: bool | None = None,
-        compute_fiber_coupling: bool | None = None,
-        ignore_fiber_pol: bool | None = None,
-        fiber_type: _TY_FIBER | None = None,
-        fiber_file: str | Path | None = None,
-        fiber_parameters: _TY_PARAMETERS | None = None,
-        fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
         waist_x: ConvertableToRealScalarQuantityTy | None = None,
         waist_y: ConvertableToRealScalarQuantityTy | None = None,
         decenter_x: ConvertableToRealScalarQuantityTy | None = None,
@@ -2791,6 +2605,37 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         aperture_y: ConvertableToRealScalarQuantityTy | None = None,
         order_x: int | None = None,
         order_y: int | None = None,
+        start_surf: Surface | int | str | None = None,
+        end_surf: Surface | int | str | None = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
+        use_pol: bool | None = None,
+        separate_xy: bool | None = None,
+        use_disk_storage: bool | None = None,
+        x_sampling: int | str | None = None,
+        y_sampling: int | str | None = None,
+        x_width: ConvertableToRealScalarQuantityTy | None = None,
+        y_width: ConvertableToRealScalarQuantityTy | None = None,
+        use_total_power: bool | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
+        use_peak_irradiance: bool | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
+        data_type: _TY_DATA | None = None,
+        projection: _TY_PROJECTION | None = None,
+        zoom: Literal[1, 2, 4, 8, 16] | None = None,
+        zero_phase_level: float | None = None,
+        save_output_beam: bool | None = None,
+        output_beam_file: str | Path | None = None,
+        save_beam_at_all_surfaces: bool | None = None,
+        compute_fiber_coupling: bool | None = None,
+        ignore_fiber_pol: bool | None = None,
+        fiber_type: _TY_FIBER | None = None,
+        fiber_file: str | Path | None = None,
+        fiber_parameters: _TY_PARAMETERS | None = None,
+        fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> AbstractContextManager[ConfigSettingsView]: ...
 
     @overload
@@ -2799,6 +2644,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         lock: bool | str | Iterable[str] = False,
         *,
         beam_type: Literal["gaussian_angle"],
+        angle_x: ConvertableToRealScalarQuantityTy | None = None,
+        angle_y: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
         field: Field | int | str | None = None,
@@ -2807,23 +2656,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
         use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
         x_sampling: int | str | None = None,
         y_sampling: int | str | None = None,
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -2834,12 +2677,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
-        angle_x: ConvertableToRealScalarQuantityTy | None = None,
-        angle_y: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> AbstractContextManager[ConfigSettingsView]: ...
 
     @overload
@@ -2848,6 +2687,12 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         lock: bool | str | Iterable[str] = False,
         *,
         beam_type: Literal["gaussian_size_angle"],
+        size_x: ConvertableToRealScalarQuantityTy | None = None,
+        size_y: ConvertableToRealScalarQuantityTy | None = None,
+        angle_x: ConvertableToRealScalarQuantityTy | None = None,
+        angle_y: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
         field: Field | int | str | None = None,
@@ -2856,23 +2701,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
         use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
         x_sampling: int | str | None = None,
         y_sampling: int | str | None = None,
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -2883,14 +2722,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
-        size_x: ConvertableToRealScalarQuantityTy | None = None,
-        size_y: ConvertableToRealScalarQuantityTy | None = None,
-        angle_x: ConvertableToRealScalarQuantityTy | None = None,
-        angle_y: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> AbstractContextManager[ConfigSettingsView]: ...
 
     @overload
@@ -2899,6 +2732,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         lock: bool | str | Iterable[str] = False,
         *,
         beam_type: Literal["top_hat"],
+        waist_x: ConvertableToRealScalarQuantityTy | None = None,
+        waist_y: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
         field: Field | int | str | None = None,
@@ -2907,23 +2744,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
         use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
         x_sampling: int | str | None = None,
         y_sampling: int | str | None = None,
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -2934,12 +2765,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
-        waist_x: ConvertableToRealScalarQuantityTy | None = None,
-        waist_y: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> AbstractContextManager[ConfigSettingsView]: ...
 
     @overload
@@ -2948,6 +2775,7 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         lock: bool | str | Iterable[str] = False,
         *,
         beam_type: Literal["file"],
+        beam_file: str | Path | None = None,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
         field: Field | int | str | None = None,
@@ -2956,23 +2784,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
         use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
         x_sampling: int | str | None = None,
         y_sampling: int | str | None = None,
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -2983,8 +2805,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> AbstractContextManager[ConfigSettingsView]: ...
 
     @overload
@@ -2993,6 +2815,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         lock: bool | str | Iterable[str] = False,
         *,
         beam_type: Literal["dll"],
+        beam_file: str | Path | None = None,
+        beam_parameters: _TY_PARAMETERS | None = None,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
         field: Field | int | str | None = None,
@@ -3001,24 +2825,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
         use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
-        beam_parameters: _TY_PARAMETERS | None = None,
         x_sampling: int | str | None = None,
         y_sampling: int | str | None = None,
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -3029,8 +2846,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> AbstractContextManager[ConfigSettingsView]: ...
 
     @overload
@@ -3039,6 +2856,9 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         lock: bool | str | Iterable[str] = False,
         *,
         beam_type: Literal["multimode"],
+        beam_file: str | Path | None = None,
+        seed: int | None = None,
+        scale: float | None = None,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
         field: Field | int | str | None = None,
@@ -3047,23 +2867,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
         use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
         x_sampling: int | str | None = None,
         y_sampling: int | str | None = None,
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -3074,10 +2888,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
-        seed: int | None = None,
-        scale: float | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> AbstractContextManager[ConfigSettingsView]: ...
 
     @overload
@@ -3086,6 +2898,12 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         lock: bool | str | Iterable[str] = False,
         *,
         beam_type: Literal["astigmatic_gaussian"],
+        waist_x: ConvertableToRealScalarQuantityTy | None = None,
+        waist_y: ConvertableToRealScalarQuantityTy | None = None,
+        waist_position_x: ConvertableToRealScalarQuantityTy | None = None,
+        waist_position_y: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
+        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
         field: Field | int | str | None = None,
@@ -3094,23 +2912,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
         use_disk_storage: bool | None = None,
-        beam_file: str | Path | None = None,
         x_sampling: int | str | None = None,
         y_sampling: int | str | None = None,
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -3121,14 +2933,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
-        waist_x: ConvertableToRealScalarQuantityTy | None = None,
-        waist_y: ConvertableToRealScalarQuantityTy | None = None,
-        waist_position_x: ConvertableToRealScalarQuantityTy | None = None,
-        waist_position_y: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_x: ConvertableToRealScalarQuantityTy | None = None,
-        decenter_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> AbstractContextManager[ConfigSettingsView]: ...
 
     @overload
@@ -3151,17 +2957,12 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -3172,14 +2973,15 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
     ) -> AbstractContextManager[ConfigSettingsView]: ...
 
     @contextmanager
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
+        *,
         start_surf: Surface | int | str | None = None,
         end_surf: Surface | int | str | None = None,
         field: Field | int | str | None = None,
@@ -3196,17 +2998,12 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         x_width: ConvertableToRealScalarQuantityTy | None = None,
         y_width: ConvertableToRealScalarQuantityTy | None = None,
         use_total_power: bool | None = None,
-        total_power: float | None = None,
+        total_power: ConvertableToRealScalarQuantityTy | None = None,
         use_peak_irradiance: bool | None = None,
-        peak_irradiance: float | None = None,
-        show_as: _TY_SHOW | None = None,
+        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
         data_type: _TY_DATA | None = None,
         projection: _TY_PROJECTION | None = None,
-        contour_format: str | None = None,
-        plot_scale: float | None = None,
-        log_scale: Literal[0, -5, -10, -15] | None = None,
         zoom: Literal[1, 2, 4, 8, 16] | None = None,
-        row_or_column: int | None = None,
         zero_phase_level: float | None = None,
         save_output_beam: bool | None = None,
         output_beam_file: str | Path | None = None,
@@ -3217,8 +3014,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] | None = None,
-        tilt_about_x: float | None = None,
-        tilt_about_y: float | None = None,
+        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy | None = None,
         waist_x: ConvertableToRealScalarQuantityTy | None = None,
         waist_y: ConvertableToRealScalarQuantityTy | None = None,
         decenter_x: ConvertableToRealScalarQuantityTy | None = None,
@@ -3348,9 +3145,11 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, meaning this setting is not updated.
 
-        total_power : float
+        total_power : :class:`pint.Quantity` | float | str
             Initial beam power in system source units, used when
             ``use_total_power`` is enabled.
+
+            Quantities are converted to system source units; bare numbers use those units.
 
             Default: None, meaning this setting is not updated.
 
@@ -3360,17 +3159,13 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, meaning this setting is not updated.
 
-        peak_irradiance : float
+        peak_irradiance : :class:`pint.Quantity` | float | str
             Initial peak irradiance in source-power units per square lens
             unit, used when ``use_peak_irradiance`` is enabled. Detector-analysis
             area units do not change POP irradiance units.
 
-            Default: None, meaning this setting is not updated.
-
-        show_as : {"surface", "contour", "gray_scale", "inverse_gray_scale", "false_color", "inverse_false_color", "cross_x", "cross_y", "encircled", "ensquared", "enslitted_x", "enslitted_y"}
-            Native display mode. Python results always contain a grid.
-            Encircled power uses radius; ensquared and enslitted power use
-            half-widths.
+            Quantities are converted to source-power units per square lens unit;
+            bare numbers use those units.
 
             Default: None, meaning this setting is not updated.
 
@@ -3386,31 +3181,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, meaning this setting is not updated.
 
-        contour_format : str
-            Native contour-level specification.
-
-            Default: None, meaning this setting is not updated.
-
-        plot_scale : float
-            Native graph normalization; zero selects an automatic scale based
-            on the data maximum.
-
-            Default: None, meaning this setting is not updated.
-
-        log_scale : {0, -5, -10, -15}
-            Native irradiance display scale: linear for zero, or a logarithmic
-            range in decades for negative values. Text data is not log-scaled.
-
-            Default: None, meaning this setting is not updated.
-
         zoom : {1, 2, 4, 8, 16}
             Native display magnification; 1 means no zoom.
-
-            Default: None, meaning this setting is not updated.
-
-        row_or_column : int
-            Native cross-section row or column. Zero selects the center;
-            other indices are one-based.
 
             Default: None, meaning this setting is not updated.
 
@@ -3474,13 +3246,17 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, meaning this setting is not updated.
 
-        tilt_about_x : float
+        fiber_tilt_about_x : :class:`pint.Quantity` | float | str
             Receiving mode tilt about X relative to the beam, in degrees.
+
+            Quantities are converted to degrees; bare numbers use degrees.
 
             Default: None, meaning this setting is not updated.
 
-        tilt_about_y : float
+        fiber_tilt_about_y : :class:`pint.Quantity` | float | str
             Receiving mode tilt about Y relative to the beam, in degrees.
+
+            Quantities are converted to degrees; bare numbers use degrees.
 
             Default: None, meaning this setting is not updated.
 
@@ -3617,14 +3393,9 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
                 total_power=total_power,
                 use_peak_irradiance=use_peak_irradiance,
                 peak_irradiance=peak_irradiance,
-                show_as=show_as,
                 data_type=data_type,
                 projection=projection,
-                contour_format=contour_format,
-                plot_scale=plot_scale,
-                log_scale=log_scale,
                 zoom=zoom,
-                row_or_column=row_or_column,
                 zero_phase_level=zero_phase_level,
                 save_output_beam=save_output_beam,
                 output_beam_file=output_beam_file,
@@ -3635,8 +3406,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
                 fiber_file=fiber_file,
                 fiber_parameters=fiber_parameters,
                 fiber_position=fiber_position,
-                tilt_about_x=tilt_about_x,
-                tilt_about_y=tilt_about_y,
+                fiber_tilt_about_x=fiber_tilt_about_x,
+                fiber_tilt_about_y=fiber_tilt_about_y,
             ),
         ):
             if x_width == "auto" or y_width == "auto":

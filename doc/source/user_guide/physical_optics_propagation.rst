@@ -113,10 +113,28 @@ Unlike an already-open analysis, the one-shot
 :meth:`.SeqSystemAnalyses.run_physical_optics_propagation` methods apply explicit
 defaults instead of inheriting saved analysis settings. With no arguments they
 propagate a Gaussian-waist beam from surface 1 to the image surface using
-field 1, the primary wavelength, a 256 by 256 sampling grid, and initial array
-widths of 0.1 mm in both directions. The beam has 5 micrometer waist radii,
-zero decenter, no truncation aperture, and mode orders of zero. Total power is
-normalized to 1 in system source units.
+field 1, the primary wavelength, a 256 by 256 sampling grid, and automatically
+calculated initial array widths (``x_width="auto"`` and ``y_width="auto"``).
+The beam has 5 micrometer waist radii,
+zero decenter, no truncation aperture, and mode orders of zero. For generated
+beams, omitted total power defaults to 1 in system source units. For
+``beam_type="file"``, it defaults to ``"auto"``, which reads the total power
+from the selected beam file instead.
+
+The one-shot launchers infer normalization from the supplied values rather
+than accepting ``use_total_power`` and ``use_peak_irradiance`` flags.
+``peak_irradiance`` defaults to ``None``. A non-``None`` power or irradiance
+requests its corresponding mode, including when the value is zero.
+When both values are non-``None``, peak irradiance takes precedence, as in
+OpticStudio. Explicitly passing ``total_power=None`` does not replace it
+with the beam-type-specific default.
+
+.. code-block:: python
+
+    result = opsys.analyses.run_physical_optics_propagation(
+        total_power=None,
+        peak_irradiance="3 mW/mm^2",
+    )
 
 The default output is irradiance viewed along the beam, with linear scaling,
 no display zoom, and a relative zero-phase threshold of 0.001. Polarization,
@@ -137,9 +155,8 @@ native parameter".
 File- and DLL-specific inputs cannot be inferred: provide ``beam_file`` and,
 where needed, DLL ``beam_parameters``. Fiber files and parameter mappings
 also remain optional; supply them when enabling coupling to a custom receiving
-mode. The fixed array widths and beam dimensions are starting values, not an
-automatic sampling recommendation for every optical system. Override them or
-configure an open analysis and call its automatic width calculation as needed.
+mode. Override the array widths with positive lengths when automatic sizing
+is not appropriate for the optical system.
 
 ``beam_parameters`` is no longer accepted by these methods for built-in beam
 types. It is reserved for ``beam_type="dll"``, whose parameter names depend on
@@ -153,8 +170,22 @@ inspection and settings serialization. Fiber parameters continue to use
 ``fiber_parameters``, with native names or zero-based indices and values in
 the units defined by the fiber type. Length settings accept quantities and otherwise use
 lens units; initial power uses system source units, irradiance uses source
-units per square lens unit, and fiber tilts use degrees. The detector-analysis
-area-unit setting does not change POP irradiance units. The start surface also accepts
+units per square lens unit, and fiber tilts use degrees. The ``total_power``,
+``peak_irradiance``, ``fiber_tilt_about_x``, and ``fiber_tilt_about_y`` properties
+always return quantities in these units. Their setters, settings methods, and
+one-shot launchers accept quantities, unit-bearing strings, or bare numbers in
+the corresponding native units. For example:
+
+.. code-block:: python
+
+    pop.total_power = "2 mW"
+    pop.peak_irradiance = "3 mW/mm^2"
+    pop.fiber_tilt_about_x = "1 mrad"
+    pop.fiber_tilt_about_y = "-1 mrad"
+
+The fiber tilt settings were renamed from ``tilt_about_x`` and ``tilt_about_y``
+to make their receiving-mode role explicit. The detector-analysis area-unit
+setting does not change POP irradiance units. The start surface also accepts
 ``"entrance_pupil"``.
 
 High sampling uses the same interface
@@ -189,9 +220,13 @@ export/import; saving it to an ordinary CFG raises an error because that format
 cannot represent the extended sampling overrides.
 
 Both backends expose the full numeric data as ``z``, indexed as ``z[y, x]`` with
-shape ``(ny, nx)``. High-sampling text is exported in a grid display even when
-``show_as`` selects a cross-section or enclosed-power display. High-sampling
-grid coordinates and values have the precision of OpticStudio's text export,
+shape ``(ny, nx)``. Native cross-section and enclosed-power display modes are
+reset to a grid display before execution, and logarithmic display scaling is
+reset to linear. The display-only options ``show_as``, ``contour_format``,
+``plot_scale``, ``log_scale``, and ``row_or_column`` are not exposed by the
+wrapper's settings or run methods. Apply NumPy operations to the returned
+data for logarithmic scaling or cross-sections.
+High-sampling grid coordinates and values have the precision of OpticStudio's text export,
 and there is no underlying ``TheResults`` handle for those runs. Reported
 statistics can be absent when the selected native text display omits them;
 their properties explicitly return ``None`` in that case.

@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 from types import SimpleNamespace
 from unittest.mock import MagicMock, Mock, create_autospec
+from uuid import uuid4
 
 import numpy as np
 from numpy.testing import assert_allclose
@@ -45,20 +46,13 @@ _LAUNCHER_COMMON_DEFAULTS = {
     "use_disk_storage": False,
     "x_sampling": 256,
     "y_sampling": 256,
-    "x_width": "0.1 mm",
-    "y_width": "0.1 mm",
-    "use_total_power": True,
+    "x_width": "auto",
+    "y_width": "auto",
     "total_power": 1.0,
-    "use_peak_irradiance": False,
-    "peak_irradiance": 1.0,
-    "show_as": "false_color",
+    "peak_irradiance": None,
     "data_type": "irradiance",
     "projection": "along_beam",
-    "contour_format": "",
-    "plot_scale": 0,
-    "log_scale": 0,
     "zoom": 1,
-    "row_or_column": 0,
     "zero_phase_level": 0.001,
     "save_output_beam": False,
     "output_beam_file": "pop.zbf",
@@ -67,8 +61,8 @@ _LAUNCHER_COMMON_DEFAULTS = {
     "ignore_fiber_pol": True,
     "fiber_type": "gaussian_waist",
     "fiber_position": "chief_ray",
-    "tilt_about_x": 0,
-    "tilt_about_y": 0,
+    "fiber_tilt_about_x": 0,
+    "fiber_tilt_about_y": 0,
 }
 _LAUNCHER_BEAM_DEFAULTS = {
     "waist_x": "5 um",
@@ -96,6 +90,26 @@ def pop_sys(zos_conn):
     return zos_conn.load_seq_sample(r"Physical Optics\Basic Propagation.zmx")
 
 
+@pytest.fixture(scope="module")
+def pop_beam_file(pop_sys):
+    filename = f"pyzemax_pop_test_{uuid4().hex}.zbf"
+    path = zmx.launcher.get_zos().data_dir / "POP" / "BEAMFILES" / filename
+    try:
+        out = pop_sys.analyses.run_physical_optics_propagation(
+            total_power="2 mW",
+            x_sampling=32,
+            y_sampling=32,
+            end_surf=1,
+            save_output_beam=True,
+            output_beam_file=filename,
+        )
+        assert path.is_file()
+        assert out.total_power is not None
+        yield filename, out.total_power
+    finally:
+        path.unlink(missing_ok=True)
+
+
 @pytest.fixture(
     scope="module",
     params=(
@@ -108,7 +122,7 @@ def pop_sys(zos_conn):
 def pop_output(pop_sys, request):
     backend, data_type = request.param
     with pop_sys.analyses.open_physical_optics_propagation() as an:
-        an.settings(x_sampling=32, y_sampling=64, zoom=1, show_as="false_color", data_type=data_type)
+        an.settings(x_sampling=32, y_sampling=64, zoom=1, data_type=data_type)
         out = an.run()
         if backend == "high_sampling":
             text, _ = an._run_high_sampling(False)
@@ -224,11 +238,35 @@ def test_explicit_settings_signatures_and_docstrings(cls, method_name):
     names = [arg.arg for arg in parameters if arg.arg not in ("self", "cls")]
     if cls is not PhysicalOpticsPropagationAnalysis:
         assert "show_progress" not in names
+        assert "use_total_power" not in names
+        assert "use_peak_irradiance" not in names
     setting_names = set(names) - {"lock", "name", "show_progress", "opsys"}
     beam_names = {name for group in _BEAM_PARAMETERS.values() for name in group}
     launcher_defaults = {**_LAUNCHER_COMMON_DEFAULTS, "beam_type": "gaussian_waist"}
-    assert setting_names == set(PhysicalOpticsPropagationAnalysis._setting_metadata) | beam_names
+    expected_settings = set(PhysicalOpticsPropagationAnalysis._setting_metadata) | beam_names
+    if cls is not PhysicalOpticsPropagationAnalysis:
+        expected_settings -= {"use_total_power", "use_peak_irradiance"}
+    assert setting_names == expected_settings
+    run_class = ast.parse(inspect.getsource(PhysicalOpticsPropagationAnalysis)).body[0]
+    assert isinstance(run_class, ast.ClassDef)
+    run_definition = next(
+        node for node in reversed(run_class.body) if isinstance(node, ast.FunctionDef) and node.name == "run"
+    )
+    run_settings = [arg.arg for arg in run_definition.args.kwonlyargs if arg.arg in setting_names]
+    assert [name for name in names if name in setting_names] == run_settings
+    assert all(arg.arg not in setting_names for arg in args.args)
     assert all(arg.annotation is not None for arg in parameters if arg.arg in setting_names)
+    for arg in parameters:
+        if arg.arg in ("total_power", "peak_irradiance", "fiber_tilt_about_x", "fiber_tilt_about_y"):
+            assert arg.annotation is not None
+            suffix = (
+                " | None"
+                if cls is PhysicalOpticsPropagationAnalysis or arg.arg in ("total_power", "peak_irradiance")
+                else ""
+            )
+            if cls is not PhysicalOpticsPropagationAnalysis and arg.arg == "total_power":
+                suffix += " | EllipsisType"
+            assert ast.unparse(arg.annotation) == f"ConvertableToRealScalarQuantityTy{suffix}"
     defaults: dict[str, ast.expr | None] = dict(
         zip([arg.arg for arg in args.args[-len(args.defaults) :]], args.defaults)
     )
@@ -239,7 +277,8 @@ def test_explicit_settings_signatures_and_docstrings(cls, method_name):
         if cls is PhysicalOpticsPropagationAnalysis or name not in launcher_defaults:
             assert default.value is None
         else:
-            assert default.value == launcher_defaults[name]
+            expected = Ellipsis if name == "total_power" else launcher_defaults[name]
+            assert default.value == expected
     assert args.kwarg is None or args.kwarg.arg == "_"
 
     docstring = ast.get_docstring(definition)
@@ -253,7 +292,9 @@ def test_explicit_settings_signatures_and_docstrings(cls, method_name):
         if cls is not PhysicalOpticsPropagationAnalysis and name in _LAUNCHER_BEAM_DEFAULTS:
             value = _LAUNCHER_BEAM_DEFAULTS[name]
         else:
-            value = ast.literal_eval(defaults[name])
+            default = defaults[name]
+            assert isinstance(default, ast.Constant)
+            value = ast.literal_eval(default)
         formatted = f'"{value}"' if isinstance(value, str) else str(value)
         assert f"Default: {formatted}" in entry[0]
     section = "\nYields\n------\n" if method_name == "temp_settings" else "\nReturns\n-------\n"
@@ -281,23 +322,51 @@ def test_beam_overload_signatures(cls, method_name):
         and any(isinstance(d, ast.Name) and d.id == "overload" for d in node.decorator_list)
     ]
     assert len(overloads) == len(_BEAM_PARAMETERS) + 1
-    common = set(PhysicalOpticsPropagationAnalysis._setting_metadata) - {"beam_type", "beam_parameters"}
+    common = set(PhysicalOpticsPropagationAnalysis._setting_metadata) - {"beam_type", "beam_file", "beam_parameters"}
     common |= {"self", "cls", "name", "opsys", "lock", "show_progress"}
+    run_definition = ast.parse(inspect.getsource(PhysicalOpticsPropagationAnalysis)).body[0]
+    assert isinstance(run_definition, ast.ClassDef)
+    run_overloads = [
+        node
+        for node in run_definition.body
+        if isinstance(node, ast.FunctionDef)
+        and node.name == "run"
+        and any(isinstance(d, ast.Name) and d.id == "overload" for d in node.decorator_list)
+    ]
     found = set()
-    for stub in overloads:
+    for stub, run_stub in zip(overloads, run_overloads, strict=True):
         args = {arg.arg: arg for arg in stub.args.args + stub.args.kwonlyargs}
         if cls is not PhysicalOpticsPropagationAnalysis:
             assert "show_progress" not in args
+            assert "use_total_power" not in args
+            assert "use_peak_irradiance" not in args
+        assert [arg.arg for arg in stub.args.kwonlyargs] == [
+            arg.arg
+            for arg in run_stub.args.kwonlyargs
+            if (arg.arg != "show_progress" or "show_progress" in args)
+            and (cls is PhysicalOpticsPropagationAnalysis or arg.arg not in ("use_total_power", "use_peak_irradiance"))
+        ]
+        for name in ("total_power", "peak_irradiance", "fiber_tilt_about_x", "fiber_tilt_about_y"):
+            annotation = args[name].annotation
+            assert annotation is not None
+            suffix = (
+                " | None"
+                if cls is PhysicalOpticsPropagationAnalysis or name in ("total_power", "peak_irradiance")
+                else ""
+            )
+            assert ast.unparse(annotation) == f"ConvertableToRealScalarQuantityTy{suffix}"
         beam = args["beam_type"].annotation
         assert stub.args.kwarg is None
         if not isinstance(beam, ast.Subscript):
-            assert not (set(args) - common - {"beam_type"})
+            assert set(args) - common - {"beam_type"} == {"beam_file"}
             continue
         assert isinstance(beam.slice, ast.Constant)
         beam_type = beam.slice.value
         assert isinstance(beam_type, str)
         found.add(beam_type)
         expected = set(_BEAM_PARAMETERS[beam_type])
+        if beam_type in ("file", "dll", "multimode"):
+            expected.add("beam_file")
         if beam_type == "dll":
             expected.add("beam_parameters")
         assert set(args) - common - {"beam_type"} == expected
@@ -313,6 +382,116 @@ def test_beam_overload_signatures(cls, method_name):
             else:
                 assert annotation == f"ConvertableToRealScalarQuantityTy{suffix}"
     assert found == set(_BEAM_PARAMETERS)
+
+
+@pytest.mark.parametrize("name", ("total_power", "peak_irradiance", "fiber_tilt_about_x", "fiber_tilt_about_y"))
+def test_physical_property_signatures(name):
+    definition = ast.parse(inspect.getsource(PhysicalOpticsPropagationAnalysis)).body[0]
+    assert isinstance(definition, ast.ClassDef)
+    getter, setter = [node for node in definition.body if isinstance(node, ast.FunctionDef) and node.name == name]
+    assert getter.returns is not None and ast.unparse(getter.returns) == "RealQuantityTy"
+    annotation = setter.args.args[1].annotation
+    assert annotation is not None and ast.unparse(annotation) == "ConvertableToRealScalarQuantityTy"
+
+
+@pytest.mark.parametrize("source_unit,lens_unit", (("W", "mm"), ("mW", "cm")))
+@pytest.mark.parametrize("input_kind", ("scalar", "string", "quantity"))
+@pytest.mark.parametrize(
+    "name,native_name,physical_value",
+    (
+        ("total_power", "TotalPower", "2 W"),
+        ("peak_irradiance", "PeakIrradiance", "200 W/m^2"),
+        ("fiber_tilt_about_x", "TiltAboutX", "2 mrad"),
+        ("fiber_tilt_about_y", "TiltAboutY", "-2 mrad"),
+    ),
+)
+def test_physical_setting_quantities(pop_sys, name, native_name, physical_value, source_unit, lens_unit, input_kind):
+    units = pop_sys.system_data.units
+    original_source, original_lens, original_analysis = units.source_units, units.lens_units, units.analysis_units
+    try:
+        units.source_units = source_unit
+        units.lens_units = lens_unit
+        units.analysis_units = "W/ft^2"
+        if name == "total_power":
+            expected_unit = zmx.Unit(source_unit)
+        elif name == "peak_irradiance":
+            expected_unit = zmx.Unit(source_unit) / zmx.Unit(lens_unit) ** 2
+        else:
+            expected_unit = zmx.Unit("deg")
+        value = 2 if input_kind == "scalar" else physical_value
+        expected = 2 if input_kind == "scalar" else zmx.Quantity(physical_value).to(expected_unit).m
+        if input_kind == "quantity":
+            value = zmx.Quantity(physical_value)
+        with pop_sys.analyses.open_physical_optics_propagation() as an:
+            setattr(an, name, value)
+            quantity = getattr(an, name)
+            assert isinstance(quantity, zmx.Quantity)
+            assert quantity.units == expected_unit
+            assert quantity.m == pytest.approx(expected)
+            assert getattr(an.TheSettings, native_name) == pytest.approx(expected)
+            setattr(an.TheSettings, native_name, 0)
+            an.settings(**{name: value})
+            assert getattr(an.TheSettings, native_name) == pytest.approx(expected)
+            assert getattr(an.settings_view, name) == quantity
+            with an.temp_settings(**{name: 0}):
+                temporary = getattr(an, name)
+                assert isinstance(temporary, zmx.Quantity)
+                assert temporary.units == expected_unit
+                assert temporary.m == 0
+            assert getattr(an, name) == quantity
+    finally:
+        units.source_units = original_source
+        units.lens_units = original_lens
+        units.analysis_units = original_analysis
+
+
+@pytest.mark.parametrize("name", ("total_power", "peak_irradiance", "fiber_tilt_about_x", "fiber_tilt_about_y"))
+def test_invalid_physical_setting_units_preserve_settings(pop_sys, name):
+    with pop_sys.analyses.open_physical_optics_propagation() as an:
+        before = an.settings_view.asdict()
+        with pytest.raises(DimensionalityError):
+            setattr(an, name, "1 mm")
+        with pytest.raises(DimensionalityError):
+            an.settings(**{name: "1 mm"})
+        with pytest.raises(DimensionalityError):
+            with an.temp_settings(**{name: "1 mm"}):
+                pytest.fail("Invalid units must not enter the temporary settings scope.")
+        assert an.settings_view.asdict() == before
+
+
+@pytest.mark.parametrize("on_system", (False, True))
+def test_launcher_physical_quantities(pop_sys, on_system):
+    kwargs = {
+        "total_power": "2 mW",
+        "peak_irradiance": None,
+        "fiber_tilt_about_x": "1 mrad",
+        "fiber_tilt_about_y": zmx.Quantity("-1 mrad"),
+        "x_sampling": 32,
+        "y_sampling": 32,
+        "end_surf": 1,
+    }
+    if on_system:
+        out = pop_sys.analyses.run_physical_optics_propagation(**kwargs)
+    else:
+        out = SeqAnalyses.run_physical_optics_propagation(pop_sys, **kwargs)
+    assert out.total_power is not None
+    assert out.total_power.to("mW").m == pytest.approx(2)
+
+
+def test_physical_settings_serialization(pop_sys, tmp_path):
+    with pop_sys.analyses.open_physical_optics_propagation() as an:
+        assert_export_import_task_settings_json(
+            an,
+            tmp_path,
+            total_power="2 mW",
+            peak_irradiance="3 mW/mm^2",
+            fiber_tilt_about_x="1 mrad",
+            fiber_tilt_about_y="-1 mrad",
+        )
+        assert an.total_power.to("mW").m == pytest.approx(2)
+        assert an.peak_irradiance.to("mW/mm^2").m == pytest.approx(3)
+        assert an.fiber_tilt_about_x.to("mrad").m == pytest.approx(1)
+        assert an.fiber_tilt_about_y.to("mrad").m == pytest.approx(-1)
 
 
 @pytest.mark.parametrize("beam_type", [name for name in _BEAM_PARAMETERS if name != "dll"])
@@ -463,9 +642,8 @@ def test_explicit_settings_forwarding(pop_sys, monkeypatch, method_name, values)
     elif values == "false_and_zero":
         provided = {
             "use_pol": False,
-            "plot_scale": 0,
-            "log_scale": 0,
-            "contour_format": "",
+            "surface_to_beam": 0,
+            "output_beam_file": "",
             "fiber_parameters": {},
         }
     else:
@@ -498,7 +676,11 @@ def test_explicit_settings_forwarding(pop_sys, monkeypatch, method_name, values)
 
 @pytest.mark.parametrize("on_system", (False, True))
 def test_explicit_launcher_forwarding(monkeypatch, on_system):
-    provided = {name: object() for name in PhysicalOpticsPropagationAnalysis._setting_metadata}
+    provided = {
+        name: object()
+        for name in PhysicalOpticsPropagationAnalysis._setting_metadata
+        if name not in ("use_total_power", "use_peak_irradiance")
+    }
     provided["beam_type"] = "file"
     result = object()
     system = Mock()
@@ -515,7 +697,7 @@ def test_explicit_launcher_forwarding(monkeypatch, on_system):
         monkeypatch.setattr(SeqAnalyses, "open_physical_optics_propagation", Mock(return_value=an))
         launch = getattr(SeqAnalyses, "run_physical_optics_propagation")
         assert launch(system, name="POP", **provided) is result
-        an.run.assert_called_once_with(name="POP", **provided)
+        an.run.assert_called_once_with(name="POP", use_total_power=True, use_peak_irradiance=True, **provided)
 
 
 @pytest.mark.parametrize("on_system", (False, True))
@@ -535,25 +717,41 @@ def test_launcher_default_forwarding(monkeypatch, on_system, beam_type):
     expected = {
         "name": None,
         "beam_type": beam_type,
-        **_LAUNCHER_COMMON_DEFAULTS,
+        **{name: value for name, value in _LAUNCHER_COMMON_DEFAULTS.items() if value is not None},
+        "total_power": "auto" if beam_type == "file" else 1.0,
+        "use_total_power": True,
+        "use_peak_irradiance": False,
         **{name: _LAUNCHER_BEAM_DEFAULTS[name] for name in _BEAM_PARAMETERS[beam_type]},
     }
     an.run.assert_called_once_with(**expected)
 
 
 @pytest.mark.parametrize("on_system", (False, True))
-def test_launchers_reject_unsupported_progress(monkeypatch, on_system):
+@pytest.mark.parametrize(
+    "option",
+    (
+        "show_progress",
+        "show_as",
+        "contour_format",
+        "plot_scale",
+        "log_scale",
+        "row_or_column",
+        "use_total_power",
+        "use_peak_irradiance",
+    ),
+)
+def test_launchers_reject_unsupported_options(monkeypatch, on_system, option):
     open_analysis = Mock()
     monkeypatch.setattr(SeqAnalyses, "open_physical_optics_propagation", open_analysis)
     system = Mock()
     if on_system:
         launch = getattr(SeqSystemAnalyses(system), "run_physical_optics_propagation")
-        with pytest.raises(TypeError, match="show_progress"):
-            launch(show_progress=True)
+        with pytest.raises(TypeError, match=option):
+            launch(**{option: True})
     else:
         launch = getattr(SeqAnalyses, "run_physical_optics_propagation")
-        with pytest.raises(TypeError, match="show_progress"):
-            launch(system, show_progress=True)
+        with pytest.raises(TypeError, match=option):
+            launch(system, **{option: True})
     open_analysis.assert_not_called()
 
 
@@ -570,11 +768,16 @@ def test_launcher_overload_defaults_match_implementation(cls):
         stub = any(isinstance(d, ast.Name) and d.id == "overload" for d in method.decorator_list)
         args = method.args
         defaults = dict(zip([arg.arg for arg in args.kwonlyargs], args.kw_defaults))
-        for name, expected in _LAUNCHER_COMMON_DEFAULTS.items():
-            default = defaults[name]
-            assert default is not None and ast.literal_eval(default) == expected
         beam_arg = next(arg for arg in args.kwonlyargs if arg.arg == "beam_type")
         annotation = beam_arg.annotation
+        for name, expected in _LAUNCHER_COMMON_DEFAULTS.items():
+            if name == "total_power":
+                if not stub:
+                    expected = Ellipsis
+                elif isinstance(annotation, ast.Subscript) and isinstance(annotation.slice, ast.Constant):
+                    expected = "auto" if annotation.slice.value == "file" else 1.0
+            default = defaults[name]
+            assert default is not None and ast.literal_eval(default) == expected
         if stub and isinstance(annotation, ast.Subscript):
             assert isinstance(annotation.slice, ast.Constant)
             beam_type = annotation.slice.value
@@ -593,8 +796,72 @@ def test_launcher_overload_defaults_match_implementation(cls):
 
 
 @pytest.mark.parametrize("on_system", (False, True))
+@pytest.mark.parametrize(
+    "total_power,peak_irradiance",
+    ((None, None), (0, None), (None, 0), ("2 mW", None), (None, "3 mW/mm^2"), ("2 mW", "3 mW/mm^2")),
+)
+def test_launcher_normalization_forwarding(monkeypatch, on_system, total_power, peak_irradiance):
+    an = MagicMock()
+    an.__enter__.return_value = an
+    monkeypatch.setattr(SeqAnalyses, "open_physical_optics_propagation", Mock(return_value=an))
+    system = Mock()
+    if on_system:
+        launch = getattr(SeqSystemAnalyses(system), "run_physical_optics_propagation")
+        launch(total_power=total_power, peak_irradiance=peak_irradiance)
+    else:
+        launch = getattr(SeqAnalyses, "run_physical_optics_propagation")
+        launch(system, total_power=total_power, peak_irradiance=peak_irradiance)
+    kwargs = an.run.call_args.kwargs
+    assert kwargs["use_total_power"] is (total_power is not None)
+    assert kwargs["use_peak_irradiance"] is (peak_irradiance is not None)
+    for name, value in (("total_power", total_power), ("peak_irradiance", peak_irradiance)):
+        if value is None:
+            assert name not in kwargs
+        else:
+            assert kwargs[name] == value
+
+
+@pytest.mark.parametrize("on_system", (False, True))
+@pytest.mark.parametrize("normalization", ("default", "auto", "explicit", "peak"))
+def test_file_beam_normalization(pop_sys, pop_beam_file, on_system, normalization):
+    filename, file_power = pop_beam_file
+    kwargs = {
+        "beam_type": "file",
+        "beam_file": filename,
+        "x_sampling": 32,
+        "y_sampling": 32,
+        "x_width": "0.1 mm",
+        "y_width": "0.1 mm",
+        "end_surf": 1,
+    }
+    if normalization == "auto":
+        kwargs["total_power"] = "auto"
+    elif normalization == "explicit":
+        kwargs["total_power"] = 1.0
+    elif normalization == "peak":
+        kwargs.update(total_power=None, peak_irradiance="3 mW/mm^2")
+    if on_system:
+        launch = getattr(pop_sys.analyses, "run_physical_optics_propagation")
+        out = launch(**kwargs)
+    else:
+        launch = getattr(SeqAnalyses, "run_physical_optics_propagation")
+        out = launch(pop_sys, **kwargs)
+    assert out.shape == (32, 32)
+    if normalization == "peak":
+        assert out.peak_irradiance is not None
+        assert out.peak_irradiance.to("mW/mm^2").m == pytest.approx(3, rel=1e-4)
+    else:
+        assert out.total_power is not None
+        expected = (
+            zmx.Quantity(1.0, pop_sys.system_data.units.source_units) if normalization == "explicit" else file_power
+        )
+        assert out.total_power.to(expected.units).m == pytest.approx(expected.m, rel=1e-4)
+
+
+@pytest.mark.parametrize("on_system", (False, True))
 def test_launcher_defaults_override_native_settings(pop_sys, monkeypatch, on_system):
     original_open = SeqAnalyses.open_physical_optics_propagation
+    auto_widths = {}
 
     def open_with_stale_settings(opsys):
         an = original_open(opsys)
@@ -611,6 +878,13 @@ def test_launcher_defaults_override_native_settings(pop_sys, monkeypatch, on_sys
             use_pol=True,
             separate_xy=True,
         )
+        original_auto_calculate = an.auto_calculate_beam_sampling
+
+        def capture_auto_widths():
+            original_auto_calculate()
+            auto_widths.update(x=an.x_width, y=an.y_width)
+
+        monkeypatch.setattr(an, "auto_calculate_beam_sampling", capture_auto_widths)
         return an
 
     monkeypatch.setattr(SeqAnalyses, "open_physical_optics_propagation", staticmethod(open_with_stale_settings))
@@ -635,8 +909,8 @@ def test_launcher_defaults_override_native_settings(pop_sys, monkeypatch, on_sys
             "order_y": 0,
         }
     )
-    assert out.metadata.x_width.to("mm").m == pytest.approx(0.1)
-    assert out.metadata.y_width.to("mm").m == pytest.approx(0.1)
+    assert out.metadata.x_width == auto_widths["x"]
+    assert out.metadata.y_width == auto_widths["y"]
     assert out.metadata.end_surf == pop_sys.image_surface.get_basic_info()
     assert set(out.metadata.wave) == {pop_sys.primary_wavelength.name}
     assert out.total_power is not None and out.total_power.m == pytest.approx(1)
@@ -836,22 +1110,32 @@ def test_exec_pop(pop_sys, data_type):
         assert radius is not None and radius.m == pytest.approx(12.5)
 
 
-@pytest.mark.parametrize("show_as", ("cross_x", "cross_y", "encircled", "ensquared", "enslitted_x", "enslitted_y"))
+@pytest.mark.parametrize("show_as", ("CrossX", "CrossY", "Encircled", "Ensquared", "EnslittedX", "EnslittedY"))
 def test_display_modes_keep_full_grid(pop_sys, show_as):
-    out = pop_sys.analyses.run_physical_optics_propagation(
-        x_sampling=32,
-        y_sampling=64,
-        zoom=1,
-        show_as=show_as,
-        row_or_column=0,
-    )
+    display_modes = zmx.launcher.get_zos().ZOSAPI.Analysis.PhysicalOptics.POPShowAsTypes
+    with pop_sys.analyses.open_physical_optics_propagation() as an:
+        an.TheSettings.ShowAs = getattr(display_modes, show_as)
+        out = an.run(x_sampling=32, y_sampling=64, zoom=1)
+        assert an.TheSettings.ShowAs == display_modes.FalseColor
     assert out.shape == (64, 32)
     assert_no_nan_or_inf(out.z.m)
 
 
+@pytest.mark.parametrize("log_scale", ("Log_Minus_5", "Log_Minus_10", "Log_Minus_15"))
+def test_log_scale_keeps_linear_grid(pop_sys, log_scale):
+    scales = zmx.launcher.get_zos().ZOSAPI.Analysis.PhysicalOptics.POPScaleTypes
+    with pop_sys.analyses.open_physical_optics_propagation() as an:
+        an.settings(x_sampling=32, y_sampling=64, zoom=1, data_type="irradiance")
+        linear = an.run()
+        an.TheSettings.LogScale = getattr(scales, log_scale)
+        out = an.run()
+        assert an.TheSettings.LogScale == scales.Linear
+        assert_allclose(out.z.m, linear.z.m)
+
+
 def test_high_sampling_matches_normal_grid(pop_sys):
     with pop_sys.analyses.open_physical_optics_propagation() as an:
-        an.settings(x_sampling=32, y_sampling=64, zoom=1, show_as="false_color")
+        an.settings(x_sampling=32, y_sampling=64, zoom=1)
         normal = an.run()
         text, _ = an._run_high_sampling(False)
         high = PhysicalOpticsPropagationOutput(None, normal.metadata, text=text)
@@ -869,7 +1153,7 @@ def test_automatic_high_sampling_and_restore(pop_sys, tmp_path, nx, ny):
         an.settings(x_sampling=64, y_sampling=32, zoom=1)
         before = an.settings_view.asdict()
         solution = an.attach_solution()
-        out = an.run(x_sampling=nx, y_sampling=ny, end_surf=1, show_as="cross_x")
+        out = an.run(x_sampling=nx, y_sampling=ny, end_surf=1)
         assert out.metadata.x_sampling == nx
         assert out.metadata.y_sampling == ny
         assert out.shape == (ny, nx)
@@ -978,7 +1262,6 @@ def test_irradiance_uses_source_and_lens_units(pop_sys):
             y_sampling=64,
             zoom=1,
             total_power=1,
-            use_total_power=True,
         )
         assert out.units_z == zmx.Unit("mW/mm^2")
         assert out.total_power is not None
