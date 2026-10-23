@@ -14,7 +14,7 @@
 
 .. vale off
 
-`Installation <using/installation.html>`_ |
+`Installation <getting_started/installation.html>`_ |
 `Quick reference <quickref.html>`_ |
 `Source code <https://github.com/ansys/pyzemax-opticstudio>`_ |
 `Issues <https://github.com/ansys/pyzemax-opticstudio/issues>`_

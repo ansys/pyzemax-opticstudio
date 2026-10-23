@@ -15,6 +15,11 @@
 # limitations under the License.
 
 """
+.. _ref_diffr_grating:
+
+Diffraction grating parameter scan
+==================================
+
 Example demonstrating parameter scan of diffraction grating spacing and effect on geometric MTF.
 
 Steps:
@@ -48,3 +53,5 @@ if __name__ == "__main__":
         out.plot()
 
     zos.close()
+
+    opsys = out = zos = None

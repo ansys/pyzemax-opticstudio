@@ -15,6 +15,11 @@
 # limitations under the License.
 
 """
+.. _ref_visualize_ghosts:
+
+Visualize second order ghosts
+=============================
+
 Example of how to visualize second order ghosts in a wide angle lens system.
 
 Steps:
@@ -68,3 +73,5 @@ with zmx.launch_zos() as zos:
         ray_color_by="source",
         mark_ray_intercepts="only",
     )
+
+    seq_sys = nsc_sys = zos = None

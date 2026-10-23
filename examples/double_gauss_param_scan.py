@@ -14,7 +14,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Scan over parameters of a system to observe impact on specific analysis results.
+"""
+.. _ref_double_gauss_param_scan:
+
+Double Gauss parameter scan
+===========================
+
+Scan over parameters of a system to observe impact on specific analysis results.
 
 Steps:
 
@@ -142,5 +148,6 @@ out_mat.plot(show=False)
 out_wave.plot(show=False, cmap="cet_rainbow")
 out_cfs.plot(show=False)
 
-# ... and show all figures at once.
-plt.show()
+# Don’t block gallery execution
+plt.close("all")
+opsys = out_conic = out_radius = out_thick = out_mat = out_wave = out_cfs = zos = None

@@ -154,3 +154,6 @@ cython_debug/
 
 # Visual Studio Code
 .vscode
+
+# Ignore gallery examples
+doc/source/examples/gallery_examples

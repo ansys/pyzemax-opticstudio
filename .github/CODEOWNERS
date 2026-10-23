@@ -1,1 +1,4 @@
-* @sjrowlinson
+# This is a CODEOWNERS file. See https://help.github.com/articles/about-codeowners/
+# PyZemax OpticStudio maintainers will be requested for
+# review when someone opens a pull request.
+*       @ansys/pyzemax-maintainers

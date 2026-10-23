@@ -23,3 +23,14 @@ Unless otherwise specified, where code snippets are included in the pages below,
     # Each page will also typically need to launch an OpticStudio application instance, so
     # to avoid repetition this is the default pattern used in the examples:
     zos = zmx.launch_zos()
+
+The scripts below are the primary example workflows collected in the repository:
+
+.. toctree::
+   :maxdepth: 1
+   :glob:
+   :hidden:
+
+   gallery_examples/*
+
+.. include:: gallery_examples/index.rst
