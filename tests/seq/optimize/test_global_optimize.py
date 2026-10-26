@@ -39,7 +39,7 @@ def test_verify_global_optimize_default_settings(seq_sys_for_optimization, caplo
         assert tool.algorithm == "damped least squares"
         assert tool.num_cores == 1 or tool.num_cores == os.cpu_count()
         assert tool.num_designs == 10
-        if zmx.get_zos().version >= zmx.versioning.AZOSVersion("27R1"):
+        if zmx.get_zos().version >= zmx.versioning.AZOSVersion("27R1 ALPHA 2026-09-01"):
             assert tool.filtering == "medium"
         else:
             from ansys.zemax.opticstudio.task import UnsupportedAttributeError
@@ -90,7 +90,7 @@ def test_exec_global_optimize(seq_sys_for_optimization, settings, caplog):
         qtimeout = zmx.utilities.units.to_quantity(timeout, "s")
         assert 0.9 * qtimeout <= out.metadata.exec_time <= 1.1 * qtimeout
 
-    if zmx.get_zos().version >= zmx.versioning.AZOSVersion("27R1"):
+    if zmx.get_zos().version >= zmx.versioning.AZOSVersion("27R1 ALPHA 2026-09-01"):
         assert_max_log_level(caplog.records, logging.INFO)
     else:
         assert_max_log_level(caplog.records, logging.ERROR)
@@ -125,7 +125,7 @@ def test_exec_global_optimize_via_opsys(seq_sys_for_optimization, caplog):
     assert new_merit_function < initial_merit_function
     assert pytest.approx(new_merit_function) == out.merit_of_design(1)
 
-    if zmx.get_zos().version >= zmx.versioning.AZOSVersion("27R1"):
+    if zmx.get_zos().version >= zmx.versioning.AZOSVersion("27R1 ALPHA 2026-09-01"):
         assert_max_log_level(caplog.records, logging.INFO)
     else:
         assert_max_log_level(caplog.records, logging.ERROR)
