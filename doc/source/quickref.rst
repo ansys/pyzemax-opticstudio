@@ -158,6 +158,26 @@ Surface
 | Surface Phase Slope Cross    | :meth:`.run_surface_phase_slope_cross` | :class:`.SurfacePhaseSlopeCrossAnalysis`       | :class:`.SurfacePhaseSlopeCrossOutput` |
 +------------------------------+----------------------------------------+------------------------------------------------+----------------------------------------+
 
+Coatings
+~~~~~~~~
+
++------------------------------+-------------------------------------------------+------------------------------------------------+---------------------------------------------+
+| **Analysis**                 | **Executor**                                    | **Analysis class**                             | **Output class**                            |
++==============================+=================================================+================================================+=============================================+
+| Reflection vs Angle          | :meth:`.run_coating_reflection_vs_angle`        | :class:`.SEQReflectionVsAngleAnalysis`         | :class:`.SEQReflectionVsAngleOutput`        |
++------------------------------+-------------------------------------------------+------------------------------------------------+---------------------------------------------+
+| Transmission vs Angle        | :meth:`.run_coating_transmission_vs_angle`      | :class:`.SEQTransmissionVsAngleAnalysis`       | :class:`.SEQTransmissionVsAngleOutput`      |
++------------------------------+-------------------------------------------------+------------------------------------------------+---------------------------------------------+
+| Absorption vs Angle          | :meth:`.run_coating_absorption_vs_angle`        | :class:`.SEQAbsorptionVsAngleAnalysis`         | :class:`.SEQAbsorptionVsAngleOutput`        |
++------------------------------+-------------------------------------------------+------------------------------------------------+---------------------------------------------+
+| Reflection vs Wavelength     | :meth:`.run_coating_reflection_vs_wavelength`   | :class:`.SEQReflectionVsWavelengthAnalysis`    | :class:`.SEQReflectionVsWavelengthOutput`   |
++------------------------------+-------------------------------------------------+------------------------------------------------+---------------------------------------------+
+| Transmission vs Wavelength   | :meth:`.run_coating_transmission_vs_wavelength` | :class:`.SEQTransmissionVsWavelengthAnalysis`  | :class:`.SEQTransmissionVsWavelengthOutput` |
++------------------------------+-------------------------------------------------+------------------------------------------------+---------------------------------------------+
+| Absorption vs Wavelength     | :meth:`.run_coating_absorption_vs_wavelength`   | :class:`.SEQAbsorptionVsWavelengthAnalysis`    | :class:`.SEQAbsorptionVsWavelengthOutput`   |
++------------------------------+-------------------------------------------------+------------------------------------------------+---------------------------------------------+
+
+
 Analyses (non-sequential)
 -------------------------
 
