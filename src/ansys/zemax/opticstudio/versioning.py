@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from dataclasses import astuple, dataclass
 from datetime import date
+from functools import total_ordering
 import re
 from typing import Literal
 
@@ -52,9 +53,15 @@ _SUPPORTED_AZOS_MIN_VERSION_STR = "25R1"
 _SUPPORTED_AZOS_MAX_VERSION_STR = "27R1"
 
 
-@dataclass(frozen=True, order=True)
+@total_ordering
+@dataclass(frozen=True)
 class VersionInfo:
-    """Version number data for an Ansys Zemax OpticStudio application."""
+    """Version number data for an Ansys Zemax OpticStudio application.
+
+    Versions are ordered by release year, major release, and patch, followed by
+    pre-release stage (ALPHA before BETA) and build date. Pre-releases sort before
+    the corresponding full release.
+    """
 
     epoch: int
     """Release year of the OpticStudio version."""
@@ -64,6 +71,19 @@ class VersionInfo:
     """Patch release number of the OpticStudio version."""
     pre: tuple[Literal["ALPHA", "BETA"], date] | tuple
     """Pre-release information of the OpticStudio version, if any."""
+
+    def __lt__(self, other: VersionInfo) -> bool:
+        """Whether this version evaluates to less than another version."""
+        if other.__class__ is not self.__class__:
+            return NotImplemented
+
+        return (self.epoch, self.major, self.patch, not self.pre, self.pre) < (
+            other.epoch,
+            other.major,
+            other.patch,
+            not other.pre,
+            other.pre,
+        )
 
     def __str__(self) -> str:
         """Make a string representation of the version info."""
