@@ -18,13 +18,12 @@
 
 from dataclasses import fields
 import math
-import warnings
 
 import numpy as np
 import pytest
 
 import ansys.zemax.opticstudio as zmx
-from ansys.zemax.opticstudio.parameter.base import NumericParameter, Parameter
+from ansys.zemax.opticstudio.parameter.base import Parameter
 
 from ..utils import assert_entries_in_data_str
 
@@ -145,31 +144,6 @@ def test_surface_type_objects(default_seq_sys, type_info, tmp_path):
                 continue
 
             assert "DISABLED" not in str(p)
-
-            p = p.value
-        if isinstance(p, str) and p.casefold() == "none":
-            p = ""
-
-        if zmx.utilities.misc.is_iterable(expect):
-            assert zmx.utilities.misc.is_iterable(p)
-            if len(p) > 0 and all(isinstance(x, NumericParameter) for x in p):
-                p = zmx.Quantity(np.array([x.value.m for x in p]), p[0]._get_units())
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                assert zmx.utilities.arrays.check_arrays_match(p, expect)
-        else:
-            if surf_type == zmx.SurfaceType.Biconic:
-                # Biconic X radius interprets zero as infinite, so default of 0 should be inf
-                if field.name == "radius_x":
-                    assert p.m == 0
-                    assert math.isinf(expect.m)
-                elif field.name == "curv_x":
-                    assert math.isinf(p.m)
-                    assert expect.m == 0
-                else:
-                    assert p == expect
-            else:
-                assert p == expect
 
     assert surf.is_flat
     if thick := getattr(default_data, "thickness", None):

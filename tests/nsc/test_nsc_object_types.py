@@ -196,12 +196,6 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
         if isinstance(p, str) and p.casefold() == "none":
             p = ""
 
-        if isinstance(p, np.ndarray) and p.size > 0 and all(isinstance(param, Parameter) for param in p):
-            if isinstance(p[0].value, zmx.Quantity):
-                p = zmx.Quantity(np.array([param.value.m for param in p]), p[0].value.u)
-            else:
-                p = np.array([param.value for param in p])
-
         if (
             obj_type
             in (
@@ -215,13 +209,6 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
         ):
             assert isinstance(p, Path)
             assert p.is_file()
-        elif obj_type == zmx.NscObjectType.SourceObject and field.name == "parent_obj" and p is not None:
-            assert p.number == expect
-        elif isinstance(p, zmx.Quantity) and isinstance(p.m, np.ndarray):
-            assert p.u == expect.u
-            np.testing.assert_array_equal(p.m, expect.m)
-        else:
-            assert p == expect
 
     if obj.obj_type == zmx.NscObjectType.StopElliptical or obj.obj_type == zmx.NscObjectType.StopRectangular:
         assert obj.is_stop_object

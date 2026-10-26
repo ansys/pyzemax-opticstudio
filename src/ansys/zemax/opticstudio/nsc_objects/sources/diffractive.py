@@ -65,8 +65,8 @@ class SourceDiffractiveObjectData(SourceObjectData):
     def __init__(
         self,
         *,
-        num_analysis_rays: int = 0,
-        num_layout_rays: int = 0,
+        num_analysis_rays: int = 1000,
+        num_layout_rays: int = 11,
         power: ConvertableToRealScalarQuantityTy = 1.0,
         wave_number: int = 1,
         sampling: _TY_SOURCE_DIFFRACTIVE_SAMPLING = "32x32",
@@ -84,12 +84,12 @@ class SourceDiffractiveObjectData(SourceObjectData):
         num_analysis_rays : int
             Number of analysis rays for the source.
 
-            Default: 0.
+            Default: 1000.
 
         num_layout_rays : int
             Number of layout rays for the source.
 
-            Default: 0.
+            Default: 11.
 
         power : :class:`pint.Quantity` | float | int | str
             Optical power of the source.
@@ -104,7 +104,7 @@ class SourceDiffractiveObjectData(SourceObjectData):
             This corresponds to the number (1-based indexing) of the system wavelength. A value of 0
             indicates randomized wavelength selection for each ray.
 
-            Default: 0.
+            Default: 1.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096",
         "8192x8192", "16384x16384"}
