@@ -205,7 +205,7 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
 
         Parameters
         ----------
-        key : tuple[:class:`Field` | str, :class:`Wavelength` | str] | :class:`Field` | :class:`Wavelength`
+        key : tuple[:class:`.Field` | str, :class:`.Wavelength` | str] | :class:`.Field` | :class:`.Wavelength`
             The key to retrieve the spot result info. Can be either a tuple of (field, wave)
             or a single field or wavelength. If a single field is provided, returns results
             for all wavelengths corresponding to that field. If a single wavelength is provided,
@@ -213,7 +213,7 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
 
         Returns
         -------
-        out : :class:`SpotResultInfo` | tuple[:class:`SpotResultInfo`, ...]
+        out : :class:`.SpotResultInfo` | tuple[:class:`.SpotResultInfo`, ...]
             The spot result info for the given key. If a single field and wavelength are provided,
             a single SpotResultInfo object is returned. If only a field or wavelength is provided,
             a tuple of SpotResultInfo objects is returned corresponding to all results for that
@@ -339,7 +339,7 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
 
         Parameters
         ----------
-        key : tuple[:class:`Field` | str, :class:`Wavelength` | str] | :class:`Field` | :class:`Wavelength`
+        key : tuple[:class:`.Field` | str, :class:`.Wavelength` | str] | :class:`.Field` | :class:`.Wavelength`
             The key to retrieve the spot result info. Can be either a tuple of (field, wave)
             or a single field or wavelength. If a single field is provided, returns results
             for all wavelengths corresponding to that field. If a single wavelength is provided,
@@ -347,7 +347,7 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
 
         Returns
         -------
-        out : :class:`SpotResultInfo` | tuple[:class:`SpotResultInfo`, ...]
+        out : :class:`.SpotResultInfo` | tuple[:class:`.SpotResultInfo`, ...]
             The spot result info for the given key. If a single field and wavelength are provided,
             a single SpotResultInfo object is returned. If only a field or wavelength is provided,
             a tuple of SpotResultInfo objects is returned corresponding to all results for that

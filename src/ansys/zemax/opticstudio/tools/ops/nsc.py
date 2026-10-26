@@ -1083,7 +1083,7 @@ class NscTools(Tools):
 
             Default: "spot" (the radial spot size).
 
-        wavelength : :class:`Wavelength` | str | int | {"all"}
+        wavelength : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the quick focus. Use "all" to indicate all wavelengths.
 
             This can be given as:
@@ -1946,7 +1946,7 @@ class NscSystemTools(SystemTools[NscSystem]):
 
             Default: "spot" (the radial spot size).
 
-        wavelength : :class:`Wavelength` | str | int | {"all"}
+        wavelength : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the quick focus. Use "all" to indicate all wavelengths.
 
             This can be given as:

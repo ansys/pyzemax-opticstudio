@@ -141,7 +141,7 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
 
         Parameters
         ----------
-        key : tuple[:class:`Field` | str, :class:`Wavelength` | str] | :class:`Field` | :class:`Wavelength` | str
+        key : tuple[:class:`.Field` | str, :class:`.Wavelength` | str] | :class:`.Field` | :class:`.Wavelength` | str
             The key to access the fan data array(s). This can be a tuple of (field, wavelength),
             a single field, a single wavelength, or an identifying name.
 
@@ -268,7 +268,7 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
 
         Parameters
         ----------
-        key : tuple[:class:`Field` | str, :class:`Wavelength` | str] | :class:`Field` | :class:`Wavelength` | str
+        key : tuple[:class:`.Field` | str, :class:`.Wavelength` | str] | :class:`.Field` | :class:`.Wavelength` | str
             The key to access the fan data array(s). This can be a tuple of (field, wavelength),
             a single field, a single wavelength, or an identifying name.
 

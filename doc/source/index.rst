@@ -10,10 +10,9 @@
    :align: center
    :class: only-light
 
-**Quick links**:
-
 .. vale off
 
+**Quick links**:
 `Installation <getting_started/installation.html>`_ |
 `Quick reference <quickref.html>`_ |
 `Source code <https://github.com/ansys/pyzemax-opticstudio>`_ |

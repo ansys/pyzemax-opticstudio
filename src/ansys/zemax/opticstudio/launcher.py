@@ -96,23 +96,22 @@ def launch_zos(
     Parameters
     ----------
     version : {"stable", "latest"} | str | pathlib.Path | :class:`.AZOSVersion`
-        An optional override for the Ansys Zemax OpticStudio version to use. The Program
-        Files directory is searched for a corresponding directory with the specified
-        version number.
+        The Ansys Zemax OpticStudio version to use.
 
-        This should be formatted as ``"<YY>R<v>"``, or ``"<YY>R<v>.<nm>"``. A four-digit year,
-        e.g. 2025, is also accepted. If ``n`` and ``m`` are omitted (the patch / service pack
-        number), then the first OpticStudio version which matches the major version number
-        is selected. One may also include optional alpha / beta specifiers via
-        ``"<YY>R<v>.<nm> <ALPHA|BETA> <YYYY>-<MM>-<DD>"``. The special strings "stable" and
-        "latest" can be used instead of an explicit version number, resulting in the most
-        recent release version (stable) or most recent version including pre-release candidates
-        (latest), respectively.
+        Specify a version string such as ``"26R1"`` or ``"26R1.01"``. The year may
+        contain two or four digits, so ``"2026R1.01"`` is also accepted. If the
+        two-digit patch (service pack) number is omitted, the first installed version
+        matching the year and major release is selected. For a pre-release, append
+        ``ALPHA`` or ``BETA`` followed by the build date in ``YYYY-MM-DD`` format,
+        for example ``"27R1.00 ALPHA 2026-10-26"``.
 
-        Alternatively, a path or path-like string can be specified here in which case the
-        given path is used to attempt to load the necessary DLLs. This should typically
-        only need to be used when you have OpticStudio version(s) installed in non-standard
-        locations (i.e., not in the Program Files directory).
+        Use ``"stable"`` to select the most recent full release, or ``"latest"`` to
+        select the most recent version including pre-releases.
+
+        Alternatively, provide an :class:`.AZOSVersion` instance, or a path to the
+        OpticStudio installation directory as a string or :class:`pathlib.Path`.
+        An explicit path is typically only needed for installations outside the
+        Program Files directory. The required API DLLs are loaded from that directory.
 
         If the connected OpticStudio version lies outside the support window declared by
         this PyZemax release, a warning is issued after connecting. The connection is
@@ -206,23 +205,23 @@ def link_zos(
     Parameters
     ----------
     version : {"stable", "latest"} | str | pathlib.Path | :class:`.AZOSVersion`
-        An optional override for the Ansys Zemax OpticStudio version to use. The Program
-        Files directory is searched for a corresponding directory with the specified
-        version number.
+        The Ansys Zemax OpticStudio version to use. The Program Files directory is
+        searched for an installation matching the specified version.
 
-        This should be formatted as ``"<YY>R<v>"``, or ``"<YY>R<v>.<nm>"``. A four-digit year,
-        e.g. 2025, is also accepted. If ``n`` and ``m`` are omitted (the patch / service pack
-        number), then the first OpticStudio version which matches the major version number
-        is selected. One may also include optional alpha / beta specifiers via
-        ``"<YY>R<v>.<nm> <ALPHA|BETA> <YYYY>-<MM>-<DD>"``. The special strings "stable" and
-        "latest" can be used instead of an explicit version number, resulting in the most
-        recent release version (stable) or most recent version including pre-release candidates
-        (latest), respectively.
+        Specify a version string such as ``"26R1"`` or ``"26R1.01"``. The year may
+        contain two or four digits, so ``"2026R1.01"`` is also accepted. If the
+        two-digit patch (service pack) number is omitted, the first installed version
+        matching the year and major release is selected. For a pre-release, append
+        ``ALPHA`` or ``BETA`` followed by the build date in ``YYYY-MM-DD`` format,
+        for example ``"27R1.00 ALPHA 2026-10-26"``.
 
-        Alternatively, a path or path-like string can be specified here in which case the
-        given path is used to attempt to load the necessary DLLs. This should typically
-        only need to be used when you have OpticStudio version(s) installed in non-standard
-        locations (i.e., not in the Program Files directory).
+        Use ``"stable"`` to select the most recent full release, or ``"latest"`` to
+        select the most recent version including pre-releases.
+
+        Alternatively, provide an :class:`.AZOSVersion` instance, or a path to the
+        OpticStudio installation directory as a string or :class:`pathlib.Path`.
+        An explicit path is typically only needed for installations outside the
+        Program Files directory. The required API DLLs are loaded from that directory.
 
         If the connected OpticStudio version lies outside the support window declared by
         this PyZemax release, a warning is issued after connecting. The connection is

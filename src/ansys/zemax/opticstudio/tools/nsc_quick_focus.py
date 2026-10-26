@@ -355,7 +355,7 @@ class NscQuickFocusTool(Tool):
 
             Default: None, which uses the currently selected criterion.
 
-        wavelength : :class:`Wavelength` | str | int | {"all"}
+        wavelength : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the quick focus. Use "all" to indicate all wavelengths.
 
             This can be given as:
@@ -485,7 +485,7 @@ class NscQuickFocusTool(Tool):
 
             Default: None, meaning this setting is not updated.
 
-        wavelength : :class:`Wavelength` | str | int | {"all"}
+        wavelength : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the quick focus. Use "all" to indicate all wavelengths.
 
             This can be given as:
@@ -580,7 +580,7 @@ class NscQuickFocusTool(Tool):
 
             Default: None, meaning this setting is not updated.
 
-        wavelength : :class:`Wavelength` | str | int | {"all"}
+        wavelength : :class:`.Wavelength` | str | int | {"all"}
             The wavelength to use for the quick focus. Use "all" to indicate all wavelengths.
 
             This can be given as:
