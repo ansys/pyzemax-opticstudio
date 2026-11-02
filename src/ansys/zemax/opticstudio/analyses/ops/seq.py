@@ -5354,8 +5354,7 @@ class SeqAnalyses(Analyses):
         projection: _TY_POP_PROJECTION = "along_beam",
         zoom: Literal[1, 2, 4, 8, 16] = 1,
         zero_phase_level: float = 0.001,
-        save_output_beam: bool = False,
-        output_beam_file: str | Path = "pop.zbf",
+        output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
         compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
@@ -5397,8 +5396,7 @@ class SeqAnalyses(Analyses):
         projection: _TY_POP_PROJECTION = "along_beam",
         zoom: Literal[1, 2, 4, 8, 16] = 1,
         zero_phase_level: float = 0.001,
-        save_output_beam: bool = False,
-        output_beam_file: str | Path = "pop.zbf",
+        output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
         compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
@@ -5442,8 +5440,7 @@ class SeqAnalyses(Analyses):
         projection: _TY_POP_PROJECTION = "along_beam",
         zoom: Literal[1, 2, 4, 8, 16] = 1,
         zero_phase_level: float = 0.001,
-        save_output_beam: bool = False,
-        output_beam_file: str | Path = "pop.zbf",
+        output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
         compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
@@ -5485,8 +5482,7 @@ class SeqAnalyses(Analyses):
         projection: _TY_POP_PROJECTION = "along_beam",
         zoom: Literal[1, 2, 4, 8, 16] = 1,
         zero_phase_level: float = 0.001,
-        save_output_beam: bool = False,
-        output_beam_file: str | Path = "pop.zbf",
+        output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
         compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
@@ -5525,8 +5521,7 @@ class SeqAnalyses(Analyses):
         projection: _TY_POP_PROJECTION = "along_beam",
         zoom: Literal[1, 2, 4, 8, 16] = 1,
         zero_phase_level: float = 0.001,
-        save_output_beam: bool = False,
-        output_beam_file: str | Path = "pop.zbf",
+        output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
         compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
@@ -5566,8 +5561,7 @@ class SeqAnalyses(Analyses):
         projection: _TY_POP_PROJECTION = "along_beam",
         zoom: Literal[1, 2, 4, 8, 16] = 1,
         zero_phase_level: float = 0.001,
-        save_output_beam: bool = False,
-        output_beam_file: str | Path = "pop.zbf",
+        output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
         compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
@@ -5608,8 +5602,7 @@ class SeqAnalyses(Analyses):
         projection: _TY_POP_PROJECTION = "along_beam",
         zoom: Literal[1, 2, 4, 8, 16] = 1,
         zero_phase_level: float = 0.001,
-        save_output_beam: bool = False,
-        output_beam_file: str | Path = "pop.zbf",
+        output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
         compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
@@ -5653,8 +5646,7 @@ class SeqAnalyses(Analyses):
         projection: _TY_POP_PROJECTION = "along_beam",
         zoom: Literal[1, 2, 4, 8, 16] = 1,
         zero_phase_level: float = 0.001,
-        save_output_beam: bool = False,
-        output_beam_file: str | Path = "pop.zbf",
+        output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
         compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
@@ -5693,8 +5685,7 @@ class SeqAnalyses(Analyses):
         projection: _TY_POP_PROJECTION = "along_beam",
         zoom: Literal[1, 2, 4, 8, 16] = 1,
         zero_phase_level: float = 0.001,
-        save_output_beam: bool = False,
-        output_beam_file: str | Path = "pop.zbf",
+        output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
         compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
@@ -5733,8 +5724,7 @@ class SeqAnalyses(Analyses):
         projection: _TY_POP_PROJECTION = "along_beam",
         zoom: Literal[1, 2, 4, 8, 16] = 1,
         zero_phase_level: float = 0.001,
-        save_output_beam: bool = False,
-        output_beam_file: str | Path = "pop.zbf",
+        output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
         compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
@@ -5920,22 +5910,18 @@ class SeqAnalyses(Analyses):
 
             Default: 0.001
 
-        save_output_beam : bool
-            Whether to save the complex beam at the end surface. Requires a
-            nonempty ``output_beam_file``.
+        output_beam_file : str | :class:`pathlib.Path` | True | None
+            Output beam filename, not a directory or full path. A non-None
+            value enables saving; None disables it. True uses the lens
+            filename with a .zbf suffix and requires a named lens file.
+            OpticStudio writes it in its POP beamfiles folder. User-requested
+            beam files remain after the analysis closes.
 
-            Default: False
-
-        output_beam_file : str | :class:`pathlib.Path`
-            Output beam filename, not a directory or full path. OpticStudio
-            writes it in its POP beamfiles folder. User-requested beam files
-            remain after the analysis closes.
-
-            Default: "pop.zbf"
+            Default: None
 
         save_beam_at_all_surfaces : bool
             Whether to save surface-suffixed beam files at every propagated
-            surface. Requires ``save_output_beam`` and ``output_beam_file``.
+            surface. Requires a non-None ``output_beam_file``.
 
             Default: False
 
@@ -6107,6 +6093,8 @@ class SeqAnalyses(Analyses):
             raise ValueError(f"Unknown POP beam type: {beam_type!r}")
         if isinstance(total_power, EllipsisType):
             total_power = "auto" if beam_type == "file" else 1.0
+        if isinstance(output_beam_file, bool) and not output_beam_file:
+            raise TypeError("output_beam_file must be a filename, True, or None.")
         beam_arguments = filter_none_to_dict(
             waist_x=waist_x,
             waist_y=waist_y,
@@ -6129,6 +6117,14 @@ class SeqAnalyses(Analyses):
             beam_arguments.setdefault(parameter, _POP_BEAM_PARAMETER_DEFAULTS[parameter])
 
         with cls.open_physical_optics_propagation(opsys) as an:
+            if output_beam_file is True:
+                lens_file = an.opsys.filepath
+                if not lens_file.name:
+                    raise ValueError(
+                        "Automatic POP output beam naming requires a lens filename; "
+                        "save the lens or supply an explicit output_beam_file."
+                    )
+                output_beam_file = lens_file.with_suffix(".zbf").name
             return an.run(
                 name=name,
                 **filter_none_to_dict(
@@ -6155,7 +6151,7 @@ class SeqAnalyses(Analyses):
                     projection=projection,
                     zoom=zoom,
                     zero_phase_level=zero_phase_level,
-                    save_output_beam=save_output_beam,
+                    save_output_beam=output_beam_file is not None,
                     output_beam_file=output_beam_file,
                     save_beam_at_all_surfaces=save_beam_at_all_surfaces,
                     compute_fiber_coupling=compute_fiber_coupling,
@@ -10648,8 +10644,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         projection: _TY_POP_PROJECTION = "along_beam",
         zoom: Literal[1, 2, 4, 8, 16] = 1,
         zero_phase_level: float = 0.001,
-        save_output_beam: bool = False,
-        output_beam_file: str | Path = "pop.zbf",
+        output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
         compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
@@ -10689,8 +10684,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         projection: _TY_POP_PROJECTION = "along_beam",
         zoom: Literal[1, 2, 4, 8, 16] = 1,
         zero_phase_level: float = 0.001,
-        save_output_beam: bool = False,
-        output_beam_file: str | Path = "pop.zbf",
+        output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
         compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
@@ -10732,8 +10726,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         projection: _TY_POP_PROJECTION = "along_beam",
         zoom: Literal[1, 2, 4, 8, 16] = 1,
         zero_phase_level: float = 0.001,
-        save_output_beam: bool = False,
-        output_beam_file: str | Path = "pop.zbf",
+        output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
         compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
@@ -10773,8 +10766,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         projection: _TY_POP_PROJECTION = "along_beam",
         zoom: Literal[1, 2, 4, 8, 16] = 1,
         zero_phase_level: float = 0.001,
-        save_output_beam: bool = False,
-        output_beam_file: str | Path = "pop.zbf",
+        output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
         compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
@@ -10811,8 +10803,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         projection: _TY_POP_PROJECTION = "along_beam",
         zoom: Literal[1, 2, 4, 8, 16] = 1,
         zero_phase_level: float = 0.001,
-        save_output_beam: bool = False,
-        output_beam_file: str | Path = "pop.zbf",
+        output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
         compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
@@ -10850,8 +10841,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         projection: _TY_POP_PROJECTION = "along_beam",
         zoom: Literal[1, 2, 4, 8, 16] = 1,
         zero_phase_level: float = 0.001,
-        save_output_beam: bool = False,
-        output_beam_file: str | Path = "pop.zbf",
+        output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
         compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
@@ -10890,8 +10880,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         projection: _TY_POP_PROJECTION = "along_beam",
         zoom: Literal[1, 2, 4, 8, 16] = 1,
         zero_phase_level: float = 0.001,
-        save_output_beam: bool = False,
-        output_beam_file: str | Path = "pop.zbf",
+        output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
         compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
@@ -10933,8 +10922,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         projection: _TY_POP_PROJECTION = "along_beam",
         zoom: Literal[1, 2, 4, 8, 16] = 1,
         zero_phase_level: float = 0.001,
-        save_output_beam: bool = False,
-        output_beam_file: str | Path = "pop.zbf",
+        output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
         compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
@@ -10971,8 +10959,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         projection: _TY_POP_PROJECTION = "along_beam",
         zoom: Literal[1, 2, 4, 8, 16] = 1,
         zero_phase_level: float = 0.001,
-        save_output_beam: bool = False,
-        output_beam_file: str | Path = "pop.zbf",
+        output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
         compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
@@ -11009,8 +10996,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         projection: _TY_POP_PROJECTION = "along_beam",
         zoom: Literal[1, 2, 4, 8, 16] = 1,
         zero_phase_level: float = 0.001,
-        save_output_beam: bool = False,
-        output_beam_file: str | Path = "pop.zbf",
+        output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
         compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
@@ -11190,22 +11176,18 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: 0.001
 
-        save_output_beam : bool
-            Whether to save the complex beam at the end surface. Requires a
-            nonempty ``output_beam_file``.
+        output_beam_file : str | :class:`pathlib.Path` | True | None
+            Output beam filename, not a directory or full path. A non-None
+            value enables saving; None disables it. True uses the lens
+            filename with a .zbf suffix and requires a named lens file.
+            OpticStudio writes it in its POP beamfiles folder. User-requested
+            beam files remain after the analysis closes.
 
-            Default: False
-
-        output_beam_file : str | :class:`pathlib.Path`
-            Output beam filename, not a directory or full path. OpticStudio
-            writes it in its POP beamfiles folder. User-requested beam files
-            remain after the analysis closes.
-
-            Default: "pop.zbf"
+            Default: None
 
         save_beam_at_all_surfaces : bool
             Whether to save surface-suffixed beam files at every propagated
-            surface. Requires ``save_output_beam`` and ``output_beam_file``.
+            surface. Requires a non-None ``output_beam_file``.
 
             Default: False
 
@@ -11400,7 +11382,6 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
                 projection=projection,
                 zoom=zoom,
                 zero_phase_level=zero_phase_level,
-                save_output_beam=save_output_beam,
                 output_beam_file=output_beam_file,
                 save_beam_at_all_surfaces=save_beam_at_all_surfaces,
                 compute_fiber_coupling=compute_fiber_coupling,

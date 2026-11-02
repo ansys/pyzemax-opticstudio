@@ -7,6 +7,7 @@ import ast
 import inspect
 from pathlib import Path
 import re
+import shutil
 from types import SimpleNamespace
 from unittest.mock import MagicMock, Mock, create_autospec
 from uuid import uuid4
@@ -23,6 +24,8 @@ from ansys.zemax.opticstudio.analyses.pop import (
     _BEAM_PARAMETERS,
     PhysicalOpticsPropagationAnalysis,
     _read_pop_text,
+    _validate_beam_file,
+    _validate_fiber_file,
     _validate_sampling,
 )
 from ansys.zemax.opticstudio.results.outputs.analyses.pop import PhysicalOpticsPropagationOutput, _parse_grid
@@ -54,8 +57,7 @@ _LAUNCHER_COMMON_DEFAULTS = {
     "projection": "along_beam",
     "zoom": 1,
     "zero_phase_level": 0.001,
-    "save_output_beam": False,
-    "output_beam_file": "pop.zbf",
+    "output_beam_file": None,
     "save_beam_at_all_surfaces": False,
     "compute_fiber_coupling": False,
     "ignore_fiber_pol": True,
@@ -100,7 +102,6 @@ def pop_beam_file(pop_sys):
             x_sampling=32,
             y_sampling=32,
             end_surf=1,
-            save_output_beam=True,
             output_beam_file=filename,
         )
         assert path.is_file()
@@ -108,6 +109,182 @@ def pop_beam_file(pop_sys):
         yield filename, out.total_power
     finally:
         path.unlink(missing_ok=True)
+
+
+@pytest.fixture
+def pop_beam_file_pair(pop_beam_file):
+    filename, _ = pop_beam_file
+    file = zmx.launcher.get_zos().data_dir / "POP" / "BEAMFILES" / filename
+    other = file.with_name(f"pyzemax_pop_roundtrip_{uuid4().hex}.zbf")
+    try:
+        shutil.copyfile(file, other)
+        yield file, other
+    finally:
+        other.unlink(missing_ok=True)
+
+
+@pytest.fixture
+def pop_file_environment(tmp_path, monkeypatch):
+    from ansys.zemax.opticstudio import launcher
+
+    data = tmp_path / "data"
+    project = tmp_path / "project"
+    for root in (data, project):
+        for folder in (root / "POP" / "BEAMFILES", root / "DLL" / "PhysicalOptics"):
+            folder.mkdir(parents=True)
+    monkeypatch.setattr(launcher, "get_zos", lambda: SimpleNamespace(data_dir=data))
+    return SimpleNamespace(project_directory=project), data
+
+
+@pytest.mark.parametrize(
+    "validator,file_type,folder,filename",
+    (
+        (_validate_beam_file, "file", r"POP\BEAMFILES", "beam.ZBF"),
+        (_validate_beam_file, "dll", r"DLL\PhysicalOptics", "beam.DLL"),
+        (_validate_beam_file, "multimode", r"POP\BEAMFILES", "beam.ZMM"),
+        (_validate_fiber_file, "file", r"POP\BEAMFILES", "fiber.ZBF"),
+        (_validate_fiber_file, "dll", r"DLL\PhysicalOptics", "fiber.DLL"),
+    ),
+)
+@pytest.mark.parametrize("in_project", (False, True))
+@pytest.mark.parametrize("input_form", ("name", "path", "string_path", "relative_path", "upper_name", "home_path"))
+def test_input_file_validation(
+    pop_file_environment, tmp_path, monkeypatch, validator, file_type, folder, filename, in_project, input_form
+):
+    system, data = pop_file_environment
+    root = system.project_directory if in_project else data
+    file = root / folder / filename
+    file.touch()
+    settings = SimpleNamespace(beam_type=file_type, fiber_type=file_type)
+    if input_form == "name":
+        value = filename
+    elif input_form == "upper_name":
+        value = filename.upper()
+    elif input_form == "string_path":
+        value = str(file)
+    elif input_form == "relative_path":
+        monkeypatch.chdir(tmp_path)
+        value = file.relative_to(tmp_path)
+    elif input_form == "home_path":
+        monkeypatch.setenv("USERPROFILE", str(tmp_path))
+        value = Path("~") / file.relative_to(tmp_path)
+    else:
+        value = file
+    assert validator(value, system, settings) == filename
+
+
+@pytest.mark.parametrize("validator", (_validate_beam_file, _validate_fiber_file))
+@pytest.mark.parametrize("invalid", ("typo", "missing", "wrong_type", "outside", "directory", "nested"))
+def test_invalid_input_files(pop_file_environment, tmp_path, validator, invalid):
+    system, data = pop_file_environment
+    folder = data / "POP" / "BEAMFILES"
+    valid = folder / "test_beam.zbf"
+    valid.touch()
+    settings = SimpleNamespace(beam_type="file", fiber_type="file")
+    if invalid == "typo":
+        value = "test_beem.zbf"
+    elif invalid == "missing":
+        value = "missing.zbf"
+    elif invalid == "wrong_type":
+        value = data / "DLL" / "PhysicalOptics" / "test_beam.dll"
+        value.touch()
+    elif invalid == "outside":
+        value = tmp_path / valid.name
+        value.touch()
+    elif invalid == "directory":
+        value = folder / "directory.zbf"
+        value.mkdir()
+    else:
+        nested = folder / "nested"
+        nested.mkdir()
+        value = nested / valid.name
+        value.touch()
+    with pytest.raises(ValueError, match="is invalid") as error:
+        validator(value, system, settings)
+    assert "Available" in str(error.value)
+    assert valid.name in str(error.value)
+    if invalid == "typo":
+        assert "Did you mean" in str(error.value)
+
+
+@pytest.mark.parametrize("validator", (_validate_beam_file, _validate_fiber_file))
+def test_input_file_project_precedence(pop_file_environment, validator):
+    system, data = pop_file_environment
+    filename = "test_beam.zbf"
+    project_file = system.project_directory / "POP" / "BEAMFILES" / filename
+    data_file = data / "POP" / "BEAMFILES" / filename
+    project_file.touch()
+    data_file.touch()
+    settings = SimpleNamespace(beam_type="file", fiber_type="file")
+    assert validator(filename, system, settings) == filename
+    assert validator(project_file, system, settings) == filename
+    assert validator(data_file, system, settings) == filename
+    system.project_directory = None
+    assert validator(filename, system, settings) == filename
+    system.project_directory = project_file.parent.parent.parent
+    project_file.unlink()
+    assert validator(filename, system, settings) == filename
+
+
+@pytest.mark.parametrize("validator", (_validate_beam_file, _validate_fiber_file))
+@pytest.mark.parametrize("file_type", ("file", "dll", "gaussian_waist"))
+def test_input_file_empty_selection(pop_file_environment, validator, file_type):
+    system, _ = pop_file_environment
+    settings = SimpleNamespace(beam_type=file_type, fiber_type=file_type)
+    assert validator("", system, settings) == ""
+    with pytest.raises(ValueError, match="is invalid"):
+        validator(Path(""), system, settings)
+
+
+@pytest.mark.parametrize("file_setting", ("beam_file", "fiber_file"))
+def test_file_settings_roundtrip(pop_sys, pop_beam_file_pair, tmp_path, file_setting):
+    type_setting = file_setting.replace("_file", "_type")
+    file, other = pop_beam_file_pair
+    filename, original_file = file.name, other.name
+    with pop_sys.analyses.open_physical_optics_propagation() as an:
+        an.settings(**{file_setting: original_file, type_setting: "file"})
+        before = an.settings_view.asdict()
+        with an.temp_settings(**{file_setting: file, type_setting: "file"}):
+            assert getattr(an, file_setting) == filename
+        assert an.settings_view.asdict() == before
+        an.settings(**{file_setting: file, type_setting: "file"})
+        assert getattr(an, file_setting) == filename
+        with pytest.raises(ValueError, match="is invalid"):
+            setattr(an, file_setting, tmp_path / filename)
+        assert getattr(an, file_setting) == filename
+        assert_export_import_task_settings_json(an, tmp_path)
+        with an.temp_settings(**{file_setting: original_file, type_setting: "file"}):
+            assert getattr(an, file_setting) == original_file
+        assert getattr(an, file_setting) == filename
+        setattr(an, type_setting, "gaussian_waist")
+        validator = _validate_beam_file if file_setting == "beam_file" else _validate_fiber_file
+        assert validator(file, pop_sys, an.settings_view) == filename
+
+
+@pytest.mark.parametrize(
+    "file_setting,file_type",
+    (
+        ("beam_file", "file"),
+        ("beam_file", "dll"),
+        ("beam_file", "multimode"),
+        ("fiber_file", "file"),
+        ("fiber_file", "dll"),
+    ),
+)
+def test_native_input_file_lists(pop_sys, file_setting, file_type):
+    validator = _validate_beam_file if file_setting == "beam_file" else _validate_fiber_file
+    type_setting = file_setting.replace("_file", "_type")
+    with pop_sys.analyses.open_physical_optics_propagation() as an:
+        setattr(an, type_setting, file_type)
+        getter = an.get_beam_files if file_setting == "beam_file" else an.get_fiber_files
+        files = getter()
+        if not files:
+            pytest.skip(f"No installed POP {file_type} files are available.")
+        folder = Path("DLL") / "PhysicalOptics" if file_type == "dll" else Path("POP") / "BEAMFILES"
+        for filename in files:
+            assert validator(filename, pop_sys, an.settings_view) == filename
+            path = zmx.launcher.get_zos().data_dir / folder / filename
+            assert validator(path, pop_sys, an.settings_view) == filename
 
 
 @pytest.fixture(
@@ -240,12 +417,13 @@ def test_explicit_settings_signatures_and_docstrings(cls, method_name):
         assert "show_progress" not in names
         assert "use_total_power" not in names
         assert "use_peak_irradiance" not in names
+        assert "save_output_beam" not in names
     setting_names = set(names) - {"lock", "name", "show_progress", "opsys"}
     beam_names = {name for group in _BEAM_PARAMETERS.values() for name in group}
     launcher_defaults = {**_LAUNCHER_COMMON_DEFAULTS, "beam_type": "gaussian_waist"}
     expected_settings = set(PhysicalOpticsPropagationAnalysis._setting_metadata) | beam_names
     if cls is not PhysicalOpticsPropagationAnalysis:
-        expected_settings -= {"use_total_power", "use_peak_irradiance"}
+        expected_settings -= {"use_total_power", "use_peak_irradiance", "save_output_beam"}
     assert setting_names == expected_settings
     run_class = ast.parse(inspect.getsource(PhysicalOpticsPropagationAnalysis)).body[0]
     assert isinstance(run_class, ast.ClassDef)
@@ -257,6 +435,9 @@ def test_explicit_settings_signatures_and_docstrings(cls, method_name):
     assert all(arg.arg not in setting_names for arg in args.args)
     assert all(arg.annotation is not None for arg in parameters if arg.arg in setting_names)
     for arg in parameters:
+        if cls is not PhysicalOpticsPropagationAnalysis and arg.arg == "output_beam_file":
+            assert arg.annotation is not None
+            assert ast.unparse(arg.annotation) == "str | Path | Literal[True] | None"
         if arg.arg in ("total_power", "peak_irradiance", "fiber_tilt_about_x", "fiber_tilt_about_y"):
             assert arg.annotation is not None
             suffix = (
@@ -340,11 +521,18 @@ def test_beam_overload_signatures(cls, method_name):
             assert "show_progress" not in args
             assert "use_total_power" not in args
             assert "use_peak_irradiance" not in args
+            assert "save_output_beam" not in args
+            annotation = args["output_beam_file"].annotation
+            assert annotation is not None
+            assert ast.unparse(annotation) == "str | Path | Literal[True] | None"
         assert [arg.arg for arg in stub.args.kwonlyargs] == [
             arg.arg
             for arg in run_stub.args.kwonlyargs
             if (arg.arg != "show_progress" or "show_progress" in args)
-            and (cls is PhysicalOpticsPropagationAnalysis or arg.arg not in ("use_total_power", "use_peak_irradiance"))
+            and (
+                cls is PhysicalOpticsPropagationAnalysis
+                or arg.arg not in ("use_total_power", "use_peak_irradiance", "save_output_beam")
+            )
         ]
         for name in ("total_power", "peak_irradiance", "fiber_tilt_about_x", "fiber_tilt_about_y"):
             annotation = args[name].annotation
@@ -679,7 +867,7 @@ def test_explicit_launcher_forwarding(monkeypatch, on_system):
     provided = {
         name: object()
         for name in PhysicalOpticsPropagationAnalysis._setting_metadata
-        if name not in ("use_total_power", "use_peak_irradiance")
+        if name not in ("use_total_power", "use_peak_irradiance", "save_output_beam")
     }
     provided["beam_type"] = "file"
     result = object()
@@ -697,7 +885,9 @@ def test_explicit_launcher_forwarding(monkeypatch, on_system):
         monkeypatch.setattr(SeqAnalyses, "open_physical_optics_propagation", Mock(return_value=an))
         launch = getattr(SeqAnalyses, "run_physical_optics_propagation")
         assert launch(system, name="POP", **provided) is result
-        an.run.assert_called_once_with(name="POP", use_total_power=True, use_peak_irradiance=True, **provided)
+        an.run.assert_called_once_with(
+            name="POP", use_total_power=True, use_peak_irradiance=True, save_output_beam=True, **provided
+        )
 
 
 @pytest.mark.parametrize("on_system", (False, True))
@@ -721,6 +911,7 @@ def test_launcher_default_forwarding(monkeypatch, on_system, beam_type):
         "total_power": "auto" if beam_type == "file" else 1.0,
         "use_total_power": True,
         "use_peak_irradiance": False,
+        "save_output_beam": False,
         **{name: _LAUNCHER_BEAM_DEFAULTS[name] for name in _BEAM_PARAMETERS[beam_type]},
     }
     an.run.assert_called_once_with(**expected)
@@ -738,6 +929,7 @@ def test_launcher_default_forwarding(monkeypatch, on_system, beam_type):
         "row_or_column",
         "use_total_power",
         "use_peak_irradiance",
+        "save_output_beam",
     ),
 )
 def test_launchers_reject_unsupported_options(monkeypatch, on_system, option):
@@ -822,6 +1014,89 @@ def test_launcher_normalization_forwarding(monkeypatch, on_system, total_power, 
 
 
 @pytest.mark.parametrize("on_system", (False, True))
+@pytest.mark.parametrize("output_beam_file", (None, "explicit.zbf", Path("explicit.zbf"), True))
+def test_launcher_beam_saving_forwarding(monkeypatch, on_system, output_beam_file):
+    an = MagicMock()
+    an.__enter__.return_value = an
+    an.opsys.filepath = Path(r"C:\lenses\my.lens.zmx")
+    monkeypatch.setattr(SeqAnalyses, "open_physical_optics_propagation", Mock(return_value=an))
+    system = Mock()
+    if on_system:
+        launch = getattr(SeqSystemAnalyses(system), "run_physical_optics_propagation")
+        launch(output_beam_file=output_beam_file)
+    else:
+        launch = getattr(SeqAnalyses, "run_physical_optics_propagation")
+        launch(system, output_beam_file=output_beam_file)
+    kwargs = an.run.call_args.kwargs
+    assert kwargs["save_output_beam"] is (output_beam_file is not None)
+    if output_beam_file is None:
+        assert "output_beam_file" not in kwargs
+    else:
+        expected = "my.lens.zbf" if output_beam_file is True else output_beam_file
+        assert kwargs["output_beam_file"] == expected
+
+
+@pytest.mark.parametrize("on_system", (False, True))
+def test_launcher_automatic_beam_filename_requires_lens_filename(monkeypatch, on_system):
+    an = MagicMock()
+    an.__enter__.return_value = an
+    an.opsys.filepath = Path("")
+    monkeypatch.setattr(SeqAnalyses, "open_physical_optics_propagation", Mock(return_value=an))
+    system = Mock()
+    with pytest.raises(ValueError, match="lens filename"):
+        if on_system:
+            launch = getattr(SeqSystemAnalyses(system), "run_physical_optics_propagation")
+            launch(output_beam_file=True)
+        else:
+            launch = getattr(SeqAnalyses, "run_physical_optics_propagation")
+            launch(system, output_beam_file=True)
+    an.run.assert_not_called()
+    an.__exit__.assert_called_once()
+
+
+@pytest.mark.parametrize("on_system", (False, True))
+def test_launcher_output_beam_file_rejects_false(monkeypatch, on_system):
+    open_analysis = Mock()
+    monkeypatch.setattr(SeqAnalyses, "open_physical_optics_propagation", open_analysis)
+    system = Mock()
+    with pytest.raises(TypeError, match="output_beam_file"):
+        if on_system:
+            launch = getattr(SeqSystemAnalyses(system), "run_physical_optics_propagation")
+            launch(output_beam_file=False)
+        else:
+            launch = getattr(SeqAnalyses, "run_physical_optics_propagation")
+            launch(system, output_beam_file=False)
+    open_analysis.assert_not_called()
+
+
+@pytest.mark.parametrize("on_system", (False, True))
+@pytest.mark.parametrize("automatic_filename", (False, True))
+def test_launcher_saves_output_beam(zos_conn, tmp_path, on_system, automatic_filename):
+    system = zos_conn.make_new_system("seq", f"POP saving {uuid4().hex}")
+    stem = f"pyzemax_pop_saving_{uuid4().hex}"
+    file = zos_conn.data_dir / "POP" / "BEAMFILES" / f"{stem}.zbf"
+    try:
+        zos_conn.load_seq_sample(r"Physical Optics\Basic Propagation.zmx", opsys=system)
+        system.save(tmp_path / f"{stem}.zmx")
+        kwargs = {
+            "x_sampling": 32,
+            "y_sampling": 32,
+            "end_surf": 1,
+            "output_beam_file": True if automatic_filename else file.name,
+        }
+        if on_system:
+            out = system.analyses.run_physical_optics_propagation(**kwargs)
+        else:
+            out = SeqAnalyses.run_physical_optics_propagation(system.name, **kwargs)
+        assert out.shape == (32, 32)
+        assert file.is_file()
+        assert file.stat().st_size > 0
+    finally:
+        system.close()
+        file.unlink(missing_ok=True)
+
+
+@pytest.mark.parametrize("on_system", (False, True))
 @pytest.mark.parametrize("normalization", ("default", "auto", "explicit", "peak"))
 def test_file_beam_normalization(pop_sys, pop_beam_file, on_system, normalization):
     filename, file_power = pop_beam_file
@@ -862,6 +1137,7 @@ def test_file_beam_normalization(pop_sys, pop_beam_file, on_system, normalizatio
 def test_launcher_defaults_override_native_settings(pop_sys, monkeypatch, on_system):
     original_open = SeqAnalyses.open_physical_optics_propagation
     auto_widths = {}
+    stale_beam_file = f"pyzemax_pop_stale_{uuid4().hex}.zbf"
 
     def open_with_stale_settings(opsys):
         an = original_open(opsys)
@@ -877,6 +1153,8 @@ def test_launcher_defaults_override_native_settings(pop_sys, monkeypatch, on_sys
             total_power=3,
             use_pol=True,
             separate_xy=True,
+            save_output_beam=True,
+            output_beam_file=stale_beam_file,
         )
         original_auto_calculate = an.auto_calculate_beam_sampling
 
@@ -915,6 +1193,7 @@ def test_launcher_defaults_override_native_settings(pop_sys, monkeypatch, on_sys
     assert set(out.metadata.wave) == {pop_sys.primary_wavelength.name}
     assert out.total_power is not None and out.total_power.m == pytest.approx(1)
     assert out.fiber_coupling is None
+    assert not (zmx.launcher.get_zos().data_dir / "POP" / "BEAMFILES" / stale_beam_file).exists()
     assert_no_nan_or_inf(out.z.m)
 
 

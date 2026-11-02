@@ -139,8 +139,10 @@ with the beam-type-specific default.
 The default output is irradiance viewed along the beam, with linear scaling,
 no display zoom, and a relative zero-phase threshold of 0.001. Polarization,
 separate X/Y propagation, disk storage, fiber coupling, and beam-file saving
-are disabled by default. If saving is enabled, the default output filename
-is ``"pop.zbf"``.
+are disabled by default. ``output_beam_file`` defaults to ``None``.
+Supply a filename to enable saving, or use ``output_beam_file=True`` to use
+the lens filename with a ``.zbf`` suffix. Automatic naming requires a named
+lens file; otherwise supply an explicit output filename.
 
 Each built-in beam type has defaults only for the parameters it supports:
 Gaussian divergence half-angles default to 1 degree, Gaussian-size-angle
@@ -157,6 +159,16 @@ where needed, DLL ``beam_parameters``. Fiber files and parameter mappings
 also remain optional; supply them when enabling coupling to a custom receiving
 mode. Override the array widths with positive lengths when automatic sizing
 is not appropriate for the optical system.
+
+``beam_file`` and ``fiber_file`` accept a filename or a path to an existing
+file in the system's project directory or the Zemax data directory.
+ZBF files use ``POP\BEAMFILES``; multimode beam files use the same folder
+with the ``.zmm`` extension. Beam and fiber DLLs use ``DLL\PhysicalOptics``.
+Bare filenames are looked up in the project first, then in the Zemax data
+directory. Only the filename is passed to OpticStudio, so files outside
+these folders are rejected, even when they exist. Invalid selections report
+available files and suggest similar names. Empty strings are accepted for
+unset selections, and inactive selections remain available for settings restoration.
 
 ``beam_parameters`` is no longer accepted by these methods for built-in beam
 types. It is reserved for ``beam_type="dll"``, whose parameter names depend on
@@ -239,8 +251,11 @@ reference radii (``None`` denotes a reference plane). Transfer-function displays
 omit beam widths, which are then ``None``. For unpolarized input, OpticStudio can report zero phase even
 when polarization propagation is enabled.
 
-Use ``save_output_beam=True`` and ``output_beam_file="my_beam.zbf"`` to save
-complex beam data. The output name must be a filename, not a path: OpticStudio
+For one-shot launchers, use ``output_beam_file="my_beam.zbf"`` or
+``output_beam_file=True`` to save complex beam data. ``None`` disables saving;
+``False`` is not accepted. On an already-open analysis, continue to use
+``save_output_beam=True`` together with an explicit ``output_beam_file``.
+The output name must be a filename, not a path: OpticStudio
 writes it in its POP beamfiles folder. ``save_beam_at_all_surfaces=True`` adds
 surface-specific beam files. These user-requested files are not temporary
 files and are not removed by the wrapper.

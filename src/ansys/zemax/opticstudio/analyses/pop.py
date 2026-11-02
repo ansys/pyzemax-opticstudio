@@ -24,8 +24,9 @@ from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
 from ..task import ConfigSettingsView, Task
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
-from ..utilities.misc import filter_none_to_dict, timed_op
+from ..utilities.misc import filter_none_to_dict, has_path, timed_op
 from ..utilities.net import get_zosapi_symbol
+from ..utilities.strings import quoted, suggest_matches
 from ..utilities.units import dimensionless_quantity, lens_quantity, to_quantity
 from .analysis import Analysis
 
@@ -188,6 +189,60 @@ def _validate_beam_filename(value, *_):
     return value
 
 
+def _validate_pop_input_file(value, opsys, sview, *, fiber=False):
+    from ..launcher import get_zos
+
+    if value == "":
+        return ""
+    file_types = {
+        "file": (Path("POP") / "BEAMFILES", ".zbf"),
+        "dll": (Path("DLL") / "PhysicalOptics", ".dll"),
+    }
+    if not fiber:
+        file_types["multimode"] = (Path("POP") / "BEAMFILES", ".zmm")
+    file_type = sview.fiber_type if fiber else sview.beam_type
+    if file_type in file_types:
+        file_types = {file_type: file_types[file_type]}
+    # Built-in modes retain file selections, including during settings restoration.
+    roots = []
+    if project_directory := opsys.project_directory:
+        roots.append(project_directory)
+    roots.append(get_zos().data_dir)
+    available = []
+    for root in roots:
+        for relative_directory, extension in file_types.values():
+            directory = root / relative_directory
+            if directory.is_dir():
+                available.extend(
+                    file.resolve()
+                    for file in directory.iterdir()
+                    if file.is_file() and file.suffix.casefold() == extension
+                )
+    if not has_path(value):
+        default_directory = roots[0] / next(iter(file_types.values()))[0]
+        value = next(
+            (file for file in available if file.name.casefold() == str(value).casefold()),
+            default_directory / value,
+        )
+    value = Path(value).expanduser().resolve()
+    if value not in available:
+        label = "fiber" if fiber else "beam"
+        msg = f"Input {label} file '{value}' is invalid."
+        if close_matches := suggest_matches(value.name, [file.name for file in available]):
+            msg += " " + close_matches
+        msg += f"\n\nAvailable {label} files are: " + ", ".join(quoted(file) for file in available)
+        raise ValueError(msg)
+    return value.name
+
+
+def _validate_beam_file(value, opsys, sview):
+    return _validate_pop_input_file(value, opsys, sview)
+
+
+def _validate_fiber_file(value, opsys, sview):
+    return _validate_pop_input_file(value, opsys, sview, fiber=True)
+
+
 def _read_pop_text(path: Path) -> str:
     raw = path.read_bytes()
     if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
@@ -259,7 +314,7 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         "separate_xy": _SettingInfo("SeparateXY"),
         "use_disk_storage": _SettingInfo("UseDiskStorage"),
         "beam_type": _enum_setting("BeamType", _BEAM_TYPES),
-        "beam_file": _SettingInfo("BeamTypeFilename"),
+        "beam_file": _SettingInfo("BeamTypeFilename", validator=_validate_beam_file),
         "beam_parameters": _SettingInfo("BeamParameters"),
         "x_sampling": _SettingInfo("XSampling"),
         "y_sampling": _SettingInfo("YSampling"),
@@ -300,7 +355,7 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         "compute_fiber_coupling": _SettingInfo("ComputeFiberCouplingIntegral"),
         "ignore_fiber_pol": _SettingInfo("IgnoreFiberPolarization"),
         "fiber_type": _enum_setting("FiberType", {k: v for k, v in _BEAM_TYPES.items() if k != "multimode"}),
-        "fiber_file": _SettingInfo("FiberTypeFilename"),
+        "fiber_file": _SettingInfo("FiberTypeFilename", validator=_validate_fiber_file),
         "fiber_parameters": _SettingInfo("FiberParameters"),
         "fiber_position": _enum_setting(
             "FiberPosition",
@@ -584,7 +639,7 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
     @property
     def beam_file(self) -> str:
-        """Filename defining a file, DLL, or multimode input beam."""
+        """Filename defining an input beam; setters validate names or paths in POP input folders."""
         return str(self.settings_view.beam_file)
 
     @beam_file.setter
@@ -593,7 +648,7 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
     @property
     def fiber_file(self) -> str:
-        """Filename defining the receiving fiber mode."""
+        """Filename defining a receiving mode; setters validate names or paths in POP input folders."""
         return str(self.settings_view.fiber_file)
 
     @fiber_file.setter
