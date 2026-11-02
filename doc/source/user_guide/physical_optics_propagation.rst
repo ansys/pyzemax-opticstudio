@@ -3,58 +3,94 @@
 Physical optics propagation
 ===========================
 
-Use :meth:`.SeqSystemAnalyses.open_physical_optics_propagation` or
-:meth:`.SeqSystemAnalyses.run_physical_optics_propagation` for sequential
-physical optics propagation (POP). Both return a dedicated
-:class:`.PhysicalOpticsPropagationOutput`, with an owned grid, cached text,
-beam widths, and available fiber-coupling and pilot-beam information.
+Use :meth:`.SeqSystemAnalyses.run_physical_optics_propagation` to propagate a
+beam through a sequential system. Like the helpers in :doc:`running_analyses`,
+it opens the analysis, applies settings, extracts the results, and closes it.
+The examples below use the **Basic Propagation.zmx** sample.
 
-.. code-block:: python
+.. jupyter-execute::
+    :hide-code:
+    :hide-output:
 
-    with opsys.analyses.open_physical_optics_propagation() as pop:
-        pop.settings(
-            start_surf=1,
-            end_surf="image",
-            field=1,
-            wave="primary",
-            beam_type="gaussian_waist",
-            waist_x="5 um",
-            waist_y="5 um",
-            x_sampling=256,
-            y_sampling=128,
-            x_width="0.1 mm",
-            y_width="0.1 mm",
-            zoom=1,
-        )
-        result = pop.run()
+    import ansys.zemax.opticstudio as zmx
+    import matplotlib.pyplot as plt
 
-    # Parsed data, plotting, and text export remain available after closing POP.
-    result.plot()
+    zmx.auto_configure(theme=None, log_level="WARNING")
+    zos = zmx.launch_zos()
+
+Run and inspect POP
+-------------------
+
+Start with a Gaussian-waist beam. Lengths accept quantities or unit-bearing
+strings; bare numbers use the system's lens units.
+
+.. jupyter-execute::
+
+    opsys = zos.load_seq_sample(r"Physical Optics\Basic Propagation.zmx")
+    result = opsys.analyses.run_physical_optics_propagation(
+        beam_type="gaussian_waist", waist_x="50 um", waist_y="50 um",
+        zoom=4,  # show the beam profile more clearly
+    )
+
+.. container:: only-light
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        fig, _ = result.plot(show=False)
+        fig.set_size_inches(8, 6)
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        fig, _ = result.plot(show=False)
+        fig.set_size_inches(8, 6)
+
+The :class:`.PhysicalOpticsPropagationOutput` owns its data, so it remains
+usable after the analysis closes. ``grid`` (also called ``mesh``) contains the
+X/Y coordinates; ``z`` contains irradiance, phase, or transfer data.
+
+.. jupyter-execute::
+
     X, Y = result.grid
-    print(result.z, result.beam_width_x, result.fiber_coupling)
+    print("Coordinates:", X.shape, Y.shape, "Data:", result.z.shape)
+    print("Beam widths:", result.beam_width_x, result.beam_width_y)
 
-The ``grid`` property is an alias of ``mesh`` and returns the X/Y coordinate
-mesh with shape ``(2, ny, nx)``. The selected irradiance, phase, or transfer
-data is available as ``z`` with shape ``(ny, nx)``. All three arrays use
-``[y, x]`` indexing, so ``X``, ``Y``, and ``result.z`` have matching shapes.
-Coordinate bounds are available as ``xmin``, ``xmax``, ``ymin``, and ``ymax``;
-these bounds and the coordinate mesh use lens units.
+Arrays use ``[y, x]`` indexing and carry units. Coordinates and bounds
+(``xmin``, ``xmax``, ``ymin``, ``ymax``) use lens units; irradiance uses source
+units per square lens unit, independently of detector-analysis area units.
+Beam widths are second-moment widths. Phase is relative to the pilot reference
+plane or sphere, not absolute optical path.
 
-Like other 2D analysis outputs, POP results support PyVista surface plots through
-:meth:`.PhysicalOpticsPropagationOutput.pvplot` and image export through
-:meth:`.Output.save_pvplot`:
+The pilot beam data are accessed through the :attr:`.PhysicalOpticsPropagationOutput.pilot_beams` property. If the
+propagation was separated into x, y directions, the pilot beams for each direction are available individually through
+the ``"x"`` and ``"y"`` keys, respectively. Otherwise, a single ``"beam"`` key contains the pilot beam data.
 
-.. code-block:: python
+.. jupyter-execute::
 
-    result.pvplot()
-    result.save_pvplot("pop.png")
+    pilot_beams = result.pilot_beams
+    print("Pilot beams dict:", pilot_beams)
+    pilot_beams.get("beam").print()
 
-Settings are documented on :meth:`.PhysicalOpticsPropagationAnalysis.settings`,
-:meth:`.PhysicalOpticsPropagationAnalysis.temp_settings`, and
-:meth:`.PhysicalOpticsPropagationAnalysis.run`. Each method exposes the settings
-as explicit, typed arguments. ``None`` retains the current value; ``False``,
-zero, and empty strings are applied when supplied. Select an explicit
-``beam_type`` to get overload-specific completion for its named beam arguments:
+Choose a beam distribution
+---------------------------
+
+Select ``beam_type`` for completion of its named arguments. Length arguments
+accept quantities; divergence half-angles and ``fiber_tilt_about_x/y`` accept
+angles, with bare numbers interpreted as degrees. Mode orders and ``seed``
+are integers; ``scale`` is dimensionless.
 
 .. list-table:: Named beam arguments
     :header-rows: 1
@@ -75,187 +111,322 @@ zero, and empty strings are applied when supplied. Select an explicit
       - ``waist_x``, ``waist_y``, ``waist_position_x``, ``waist_position_y``,
         ``decenter_x``, ``decenter_y``
     * - ``multimode``
-      - ``seed``, ``scale``
+      - ``beam_file``, ``seed``, ``scale``
     * - ``file``
-      - No named beam parameters; select the input with ``beam_file``.
+      - ``beam_file``; no named beam parameters
     * - ``dll``
-      - DLL-defined parameters supplied through ``beam_parameters``.
+      - ``beam_file`` and DLL-defined ``beam_parameters``
 
-Beam radii, decenters, truncation apertures, and waist positions accept
-quantities and otherwise use lens units. ``angle_x`` and ``angle_y`` are
-far-field divergence half-angles in air; quantities are converted to degrees,
-and bare numbers use degrees. ``order_x``, ``order_y``, and ``seed`` are
-integers; ``scale`` is dimensionless. For example:
+The first example covers ``gaussian_waist``. These tabs illustrate the other
+distributions on the same system; the file-backed examples use standard Zemax
+sample files.
+
+.. tab-set::
+
+    .. tab-item:: Gaussian angle
+
+        .. jupyter-execute::
+
+            angle = opsys.analyses.run_physical_optics_propagation(
+                beam_type="gaussian_angle", angle_x="2 mrad", angle_y="3 mrad", zoom=4,
+            )
+
+        .. container:: only-light
+
+            .. jupyter-execute::
+                :hide-code:
+
+                zmx.env.use_light_theme()
+                fig, _ = angle.plot(show=False)
+                fig.set_size_inches(8, 6)
+
+        .. container:: only-dark
+
+            .. jupyter-execute::
+                :hide-code:
+
+                zmx.env.use_dark_theme()
+                fig, _ = angle.plot(show=False)
+                fig.set_size_inches(8, 6)
+
+    .. tab-item:: Gaussian size and angle
+
+        ``size_x/y`` specify the initial radius, not the waist radius.
+
+        .. jupyter-execute::
+
+            size_angle = opsys.analyses.run_physical_optics_propagation(
+                beam_type="gaussian_size_angle",
+                size_x="50 um", size_y="50 um",
+                angle_x="2 mrad", angle_y="2 mrad",
+                x_sampling=512, y_sampling=512,
+                zoom=4,
+            )
+
+        .. container:: only-light
+
+            .. jupyter-execute::
+                :hide-code:
+
+                zmx.env.use_light_theme()
+                fig, _ = size_angle.plot(show=False)
+                fig.set_size_inches(8, 6)
+
+        .. container:: only-dark
+
+            .. jupyter-execute::
+                :hide-code:
+
+                zmx.env.use_dark_theme()
+                fig, _ = size_angle.plot(show=False)
+                fig.set_size_inches(8, 6)
+
+    .. tab-item:: Top hat
+
+        ``waist_x/y`` specify the beam half-widths.
+
+        .. jupyter-execute::
+
+            top_hat = opsys.analyses.run_physical_optics_propagation(
+                beam_type="top_hat", waist_x="50 um", waist_y="50 um", zoom=2,
+            )
+
+        .. container:: only-light
+
+            .. jupyter-execute::
+                :hide-code:
+
+                zmx.env.use_light_theme()
+                fig, _ = top_hat.plot(show=False)
+                fig.set_size_inches(8, 6)
+
+        .. container:: only-dark
+
+            .. jupyter-execute::
+                :hide-code:
+
+                zmx.env.use_dark_theme()
+                fig, _ = top_hat.plot(show=False)
+                fig.set_size_inches(8, 6)
+
+    .. tab-item:: Astigmatic Gaussian
+
+        The two axes can have different waist radii and positions.
+
+        .. jupyter-execute::
+
+            astigmatic = opsys.analyses.run_physical_optics_propagation(
+                beam_type="astigmatic_gaussian",
+                waist_x="50 um", waist_y="65 um",
+                waist_position_x="-1 mm",
+                zoom=4,
+            )
+
+        .. container:: only-light
+
+            .. jupyter-execute::
+                :hide-code:
+
+                zmx.env.use_light_theme()
+                fig, _ = astigmatic.plot(show=False)
+                fig.set_size_inches(8, 6)
+
+        .. container:: only-dark
+
+            .. jupyter-execute::
+                :hide-code:
+
+                zmx.env.use_dark_theme()
+                fig, _ = astigmatic.plot(show=False)
+                fig.set_size_inches(8, 6)
+
+    .. tab-item:: Beam file
+
+        A ZBF supplies the complex field and its sampling. Total power defaults
+        to ``"auto"``, preserving the power read from the file.
+
+        .. jupyter-execute::
+
+            from_file = opsys.analyses.run_physical_optics_propagation(
+                beam_type="file", beam_file="test_one_64.zbf",
+            )
+
+        .. container:: only-light
+
+            .. jupyter-execute::
+                :hide-code:
+
+                zmx.env.use_light_theme()
+                fig, _ = from_file.plot(show=False)
+                fig.set_size_inches(8, 6)
+
+        .. container:: only-dark
+
+            .. jupyter-execute::
+                :hide-code:
+
+                zmx.env.use_dark_theme()
+                fig, _ = from_file.plot(show=False)
+                fig.set_size_inches(8, 6)
+
+    .. tab-item:: Multimode
+
+        Select a mode-definition file; ``seed`` and ``scale`` control its
+        randomization and transverse scale. This file uses 1 mm waist radii,
+        so set wider array extents and keep ``zoom=1`` to show the whole ring.
+
+        .. jupyter-execute::
+
+            multimode = opsys.analyses.run_physical_optics_propagation(
+                beam_type="multimode", beam_file="donut.zmm",
+                seed=1, scale=1.0,
+                x_width="4 mm", y_width="4 mm",
+            )
+
+        .. container:: only-light
+
+            .. jupyter-execute::
+                :hide-code:
+
+                zmx.env.use_light_theme()
+                fig, _ = multimode.plot(show=False)
+                fig.set_size_inches(8, 6)
+
+        .. container:: only-dark
+
+            .. jupyter-execute::
+                :hide-code:
+
+                zmx.env.use_dark_theme()
+                fig, _ = multimode.plot(show=False)
+                fig.set_size_inches(8, 6)
+
+    .. tab-item:: DLL
+
+        DLL availability and compatibility depend on the installation. List
+        the installed plugins before selecting one:
+
+        .. jupyter-execute::
+
+            with opsys.analyses.open_physical_optics_propagation() as pop:
+                print(pop.get_beam_files("dll"))
+
+        After installing a compatible plugin, run it by filename:
+
+        .. code-block:: python
+
+            dll = opsys.analyses.run_physical_optics_propagation(
+                beam_type="dll", beam_file="my_beam.dll",
+            )
+
+        Only DLL beams accept ``beam_parameters`` mappings. Keys are native
+        parameter names or zero-based indices; values use the DLL's own units.
+        Inspect ``pop.beam_parameters`` after selecting a compatible DLL.
+        Incompatible plugins can raise native errors during parameter discovery
+        or execution; these errors are not suppressed.
+
+``beam_file`` and ``fiber_file`` accept names or paths in the project's or
+Zemax data directory's ``POP\BEAMFILES`` folder (ZBF/ZMM) or
+``DLL\PhysicalOptics`` folder (DLL). Bare names are searched in the project
+first; files outside these folders are rejected. Use
+:meth:`.PhysicalOpticsPropagationAnalysis.get_beam_files` and
+:meth:`.PhysicalOpticsPropagationAnalysis.get_fiber_files` to discover choices. If
+logging is enabled, these discoveries are also reported there when changing the beam
+or fiber type in the analysis settings:
 
 .. code-block:: python
 
-    with pop.temp_settings(
-        beam_type="gaussian_angle",
-        angle_x="2 mrad",
-        angle_y="3 mrad",
-        decenter_x="10 um",
-    ):
-        result = pop.run()
+    with opsys.analyses.open_physical_optics_propagation() as pop:
+        pop.beam_type = "file"
+        pop.beam_type = "multimode"
+        pop.fiber_type = "dll"
 
-These arguments are also available on the one-shot launchers. Invalid beam-type
-and named-argument combinations are rejected before settings are changed.
-On an already-open analysis, omitted named arguments leave the corresponding
-native parameter unchanged.
-Temporary settings and run-time overrides restore the original beam type
-and parameters on exit. Locking a named beam update locks the composite
-``beam_parameters`` setting.
+.. jupyter-execute::
+    :hide-code:
 
-One-shot launcher defaults
---------------------------
+    with zmx.temp_log_level("DETAIL"):
+        with opsys.analyses.open_physical_optics_propagation() as pop:
+            pop.beam_type = "file"
+            pop.beam_type = "multimode"
+            pop.fiber_type = "dll"
 
-Unlike an already-open analysis, the one-shot
-:meth:`.SeqAnalyses.run_physical_optics_propagation` and
-:meth:`.SeqSystemAnalyses.run_physical_optics_propagation` methods apply explicit
-defaults instead of inheriting saved analysis settings. With no arguments they
-propagate a Gaussian-waist beam from surface 1 to the image surface using
-field 1, the primary wavelength, a 256 by 256 sampling grid, and automatically
-calculated initial array widths (``x_width="auto"`` and ``y_width="auto"``).
-The beam has 5 micrometer waist radii,
-zero decenter, no truncation aperture, and mode orders of zero. For generated
-beams, omitted total power defaults to 1 in system source units. For
-``beam_type="file"``, it defaults to ``"auto"``, which reads the total power
-from the selected beam file instead.
+Defaults, power, and reusable settings
+--------------------------------------
 
-The one-shot launchers infer normalization from the supplied values rather
-than accepting ``use_total_power`` and ``use_peak_irradiance`` flags.
-``peak_irradiance`` defaults to ``None``. A non-``None`` power or irradiance
-requests its corresponding mode, including when the value is zero.
-When both values are non-``None``, peak irradiance takes precedence, as in
-OpticStudio. Explicitly passing ``total_power=None`` does not replace it
-with the beam-type-specific default.
+The one-shot helper defaults to a 256 by 256 irradiance grid, automatically
+calculated array widths, surface 1 to the image surface, field 1, and the
+primary wavelength. Generated beams default to total power 1 in source units;
+file beams read their power from the file. To normalize by peak irradiance:
 
-.. code-block:: python
+.. jupyter-execute::
 
-    result = opsys.analyses.run_physical_optics_propagation(
-        total_power=None,
-        peak_irradiance="3 mW/mm^2",
+    normalized = opsys.analyses.run_physical_optics_propagation(
+        total_power=None, peak_irradiance="3 mW/mm^2",
     )
+    print(normalized.peak_irradiance)
 
-The default output is irradiance viewed along the beam, with linear scaling,
-no display zoom, and a relative zero-phase threshold of 0.001. Polarization,
-separate X/Y propagation, disk storage, fiber coupling, and beam-file saving
-are disabled by default. ``output_beam_file`` defaults to ``None``.
-Supply a filename to enable saving, or use ``output_beam_file=True`` to use
-the lens filename with a ``.zbf`` suffix. Automatic naming requires a named
-lens file; otherwise supply an explicit output filename.
+A non-``None`` power or irradiance enables its normalization mode, including
+zero. Peak irradiance takes precedence when both are supplied. Beam-type-specific
+defaults are documented on :meth:`.SeqSystemAnalyses.run_physical_optics_propagation`.
 
-Each built-in beam type has defaults only for the parameters it supports:
-Gaussian divergence half-angles default to 1 degree, Gaussian-size-angle
-radii to 10 micrometers, astigmatic waist positions to zero, and multimode
-``seed`` and ``scale`` to 1. These physical length and angle defaults are
-converted to the system/API units just like explicitly supplied quantities.
-The overload signatures show the selected beam type's defaults.
-The broad runtime signatures retain ``None`` for conditional named beam
-arguments; there it means "use this beam type's default", not "reuse the
-native parameter".
+For repeated runs, keep an analysis open. :meth:`.PhysicalOpticsPropagationAnalysis.settings`
+keeps updates; :meth:`.PhysicalOpticsPropagationAnalysis.temp_settings` and
+:meth:`.PhysicalOpticsPropagationAnalysis.run` restore overrides on exit.
+Here, the temporary beam type returns to Gaussian waist:
 
-File- and DLL-specific inputs cannot be inferred: provide ``beam_file`` and,
-where needed, DLL ``beam_parameters``. Fiber files and parameter mappings
-also remain optional; supply them when enabling coupling to a custom receiving
-mode. Override the array widths with positive lengths when automatic sizing
-is not appropriate for the optical system.
+.. jupyter-execute::
 
-``beam_file`` and ``fiber_file`` accept a filename or a path to an existing
-file in the system's project directory or the Zemax data directory.
-ZBF files use ``POP\BEAMFILES``; multimode beam files use the same folder
-with the ``.zmm`` extension. Beam and fiber DLLs use ``DLL\PhysicalOptics``.
-Bare filenames are looked up in the project first, then in the Zemax data
-directory. Only the filename is passed to OpticStudio, so files outside
-these folders are rejected, even when they exist. Invalid selections report
-available files and suggest similar names. Empty strings are accepted for
-unset selections, and inactive selections remain available for settings restoration.
+    with opsys.analyses.open_physical_optics_propagation() as pop:
+        pop.settings(beam_type="gaussian_waist", waist_x="50 um", waist_y="50 um")
+        with pop.temp_settings(beam_type="gaussian_angle", angle_x="2 mrad", angle_y="3 mrad"):
+            temporary = pop.run()
+        print("Restored beam type:", pop.beam_type)
 
-``beam_parameters`` is no longer accepted by these methods for built-in beam
-types. It is reserved for ``beam_type="dll"``, whose parameter names depend on
-the selected DLL. DLL mappings accept native names or zero-based indices and
-raw values in the DLL's own units; the wrapper cannot infer arbitrary DLL units.
-Native DLL parameter discovery can fail for an incompatible DLL, in which case
-the native error is surfaced rather than inventing a parameter schema.
+On an open analysis, ``None`` leaves a setting unchanged; the one-shot helper
+instead supplies explicit defaults. Named beam arguments reject incompatible
+beam types. Power, irradiance, and fiber-tilt properties return quantities;
+``beam_parameters`` and ``fiber_parameters`` expose native numeric mappings.
+Enable ``compute_fiber_coupling`` to include receiving-mode overlap data.
 
-The ``pop.beam_parameters`` property still exposes native numeric values for
-inspection and settings serialization. Fiber parameters continue to use
-``fiber_parameters``, with native names or zero-based indices and values in
-the units defined by the fiber type. Length settings accept quantities and otherwise use
-lens units; initial power uses system source units, irradiance uses source
-units per square lens unit, and fiber tilts use degrees. The ``total_power``,
-``peak_irradiance``, ``fiber_tilt_about_x``, and ``fiber_tilt_about_y`` properties
-always return quantities in these units. Their setters, settings methods, and
-one-shot launchers accept quantities, unit-bearing strings, or bare numbers in
-the corresponding native units. For example:
+Saving and high sampling
+-------------------------
+
+The one-shot helper saves a ZBF when ``output_beam_file`` is a filename.
+``True`` uses the lens filename with a ``.zbf`` suffix; ``None`` disables saving.
+OpticStudio writes these files in its POP beamfiles folder. On an open analysis,
+also set ``save_output_beam=True``. ``save_beam_at_all_surfaces=True`` adds
+surface-specific files. Saving examples are not executed here, to avoid
+overwriting user beam files.
 
 .. code-block:: python
 
-    pop.total_power = "2 mW"
-    pop.peak_irradiance = "3 mW/mm^2"
-    pop.fiber_tilt_about_x = "1 mrad"
-    pop.fiber_tilt_about_y = "-1 mrad"
+    opsys.analyses.run_physical_optics_propagation(output_beam_file="my_beam.zbf")
 
-The fiber tilt settings were renamed from ``tilt_about_x`` and ``tilt_about_y``
-to make their receiving-mode role explicit. The detector-analysis area-unit
-setting does not change POP irradiance units. The start surface also accepts
-``"entrance_pupil"``.
-
-High sampling uses the same interface
--------------------------------------
-
-Each sampling axis accepts a power of two from 32 through 1,073,741,824.
-Integers and square strings such as ``"256x256"`` are accepted. If either axis
-exceeds 16,384, the wrapper automatically uses ``RunHighSamplingPOP`` rather
-than executing the ordinary analysis:
+Sampling accepts powers of two from 32 through 1,073,741,824. If either axis
+exceeds 16,384, the same interface automatically uses ``RunHighSamplingPOP``:
 
 .. code-block:: python
 
-    result = opsys.analyses.run_physical_optics_propagation(
-        x_sampling=32768,
-        y_sampling=32,
-        end_surf=1,
-        zoom=1,
+    high = opsys.analyses.run_physical_optics_propagation(
+        x_sampling=32768, y_sampling=32, end_surf=1,
     )
-    assert result.metadata.high_sampling
 
 .. warning::
 
-    Large grids can require substantial memory, processing time, and temporary
-    disk space. The API's maximum sampling is not a guarantee that a particular
-    grid fits in memory. High-sampling results also require a text export.
+    Large grids require substantial memory, time, and temporary disk space.
+    High-sampling results use text-export precision and have no ``TheResults``
+    handle. Extended sampling survives JSON settings export/import, but cannot
+    be saved in an ordinary CFG file.
 
-The wrapper saves the effective settings to a temporary CFG, supplies sampling
-overrides to the high-sampling API, checks its execution status, and parses its
-text output before deleting temporary files. It does not reuse results from a
-previous ordinary execution. Extended sampling is retained by JSON settings
-export/import; saving it to an ordinary CFG raises an error because that format
-cannot represent the extended sampling overrides.
+Both backends return full grids. Native cross-section displays are reset to a
+grid display and logarithmic scaling to linear; use NumPy slicing or
+``result.plot(log=True)`` for visualization. Results also support
+:meth:`.PhysicalOpticsPropagationOutput.pvplot` for 3D surfaces, cached text
+through ``retrieve_results_text()``, and available pilot-beam and fiber-coupling data.
 
-Both backends expose the full numeric data as ``z``, indexed as ``z[y, x]`` with
-shape ``(ny, nx)``. Native cross-section and enclosed-power display modes are
-reset to a grid display before execution, and logarithmic display scaling is
-reset to linear. The display-only options ``show_as``, ``contour_format``,
-``plot_scale``, ``log_scale``, and ``row_or_column`` are not exposed by the
-wrapper's settings or run methods. Apply NumPy operations to the returned
-data for logarithmic scaling or cross-sections.
-High-sampling grid coordinates and values have the precision of OpticStudio's text export,
-and there is no underlying ``TheResults`` handle for those runs. Reported
-statistics can be absent when the selected native text display omits them;
-their properties explicitly return ``None`` in that case.
+.. jupyter-execute::
+    :hide-code:
+    :hide-output:
 
-Coordinates are relative to the selected field's chief ray. Beam widths use
-the second-moment definition and are distinct from pilot-beam sizes. Phase
-data is in radians, relative to OpticStudio's pilot reference plane or sphere,
-not absolute optical path; the output exposes available center phase and
-reference radii (``None`` denotes a reference plane). Transfer-function displays
-omit beam widths, which are then ``None``. For unpolarized input, OpticStudio can report zero phase even
-when polarization propagation is enabled.
-
-For one-shot launchers, use ``output_beam_file="my_beam.zbf"`` or
-``output_beam_file=True`` to save complex beam data. ``None`` disables saving;
-``False`` is not accepted. On an already-open analysis, continue to use
-``save_output_beam=True`` together with an explicit ``output_beam_file``.
-The output name must be a filename, not a path: OpticStudio
-writes it in its POP beamfiles folder. ``save_beam_at_all_surfaces=True`` adds
-surface-specific beam files. These user-requested files are not temporary
-files and are not removed by the wrapper.
+    plt.close("all")
+    zos.close()

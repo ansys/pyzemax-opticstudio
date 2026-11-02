@@ -258,10 +258,8 @@ class PhysicalOpticsPropagationOutput(AnalysisOutput[PhysicalOpticsPropagationEx
                     s += f"\n    Pilot beam x: {beamx.description}"
                 if beamy := pilot_beams.get("y"):
                     s += f"\n    Pilot beam y: {beamy.description}"
-        if beam_width_x := self.beam_width_x:
-            s += f"\n    Beam width x: {beam_width_x:.3f~#P}"
-        if beam_width_y := self.beam_width_y:
-            s += f"\n    Beam width y: {beam_width_y:.3f~#P}"
+        if (beam_width_x := self.beam_width_x) and (beam_width_y := self.beam_width_y):
+            s += f"\n    Beam width (x, y): ({beam_width_x:.3f~#P}, {beam_width_y:.3f~#P})"
 
         return s
 
