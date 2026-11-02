@@ -5336,10 +5336,10 @@ class SeqAnalyses(Analyses):
         aperture_y: ConvertableToRealScalarQuantityTy = 0,
         order_x: int = 0,
         order_y: int = 0,
-        start_surf: Surface | int | str = 1,
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        start_surf: Surface | str | int = 1,
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         separate_xy: bool = False,
@@ -5378,10 +5378,10 @@ class SeqAnalyses(Analyses):
         angle_y: ConvertableToRealScalarQuantityTy = "1 deg",
         decenter_x: ConvertableToRealScalarQuantityTy = 0,
         decenter_y: ConvertableToRealScalarQuantityTy = 0,
-        start_surf: Surface | int | str = 1,
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        start_surf: Surface | str | int = 1,
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         separate_xy: bool = False,
@@ -5422,10 +5422,10 @@ class SeqAnalyses(Analyses):
         angle_y: ConvertableToRealScalarQuantityTy = "1 deg",
         decenter_x: ConvertableToRealScalarQuantityTy = 0,
         decenter_y: ConvertableToRealScalarQuantityTy = 0,
-        start_surf: Surface | int | str = 1,
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        start_surf: Surface | str | int = 1,
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         separate_xy: bool = False,
@@ -5464,10 +5464,10 @@ class SeqAnalyses(Analyses):
         waist_y: ConvertableToRealScalarQuantityTy = "5 um",
         decenter_x: ConvertableToRealScalarQuantityTy = 0,
         decenter_y: ConvertableToRealScalarQuantityTy = 0,
-        start_surf: Surface | int | str = 1,
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        start_surf: Surface | str | int = 1,
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         separate_xy: bool = False,
@@ -5503,10 +5503,10 @@ class SeqAnalyses(Analyses):
         *,
         beam_type: Literal["file"],
         beam_file: str | Path | None = None,
-        start_surf: Surface | int | str = 1,
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        start_surf: Surface | str | int = 1,
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         separate_xy: bool = False,
@@ -5543,10 +5543,10 @@ class SeqAnalyses(Analyses):
         beam_type: Literal["dll"],
         beam_file: str | Path | None = None,
         beam_parameters: _TY_POP_PARAMETERS | None = None,
-        start_surf: Surface | int | str = 1,
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        start_surf: Surface | str | int = 1,
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         separate_xy: bool = False,
@@ -5584,10 +5584,10 @@ class SeqAnalyses(Analyses):
         beam_file: str | Path | None = None,
         seed: int = 1,
         scale: float = 1.0,
-        start_surf: Surface | int | str = 1,
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        start_surf: Surface | str | int = 1,
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         separate_xy: bool = False,
@@ -5628,10 +5628,10 @@ class SeqAnalyses(Analyses):
         waist_position_y: ConvertableToRealScalarQuantityTy = 0,
         decenter_x: ConvertableToRealScalarQuantityTy = 0,
         decenter_y: ConvertableToRealScalarQuantityTy = 0,
-        start_surf: Surface | int | str = 1,
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        start_surf: Surface | str | int = 1,
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         separate_xy: bool = False,
@@ -5665,10 +5665,10 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        start_surf: Surface | int | str = 1,
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        start_surf: Surface | str | int = 1,
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         separate_xy: bool = False,
@@ -5703,10 +5703,10 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        start_surf: Surface | int | str = 1,
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        start_surf: Surface | str | int = 1,
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         separate_xy: bool = False,
@@ -5762,71 +5762,103 @@ class SeqAnalyses(Analyses):
         Parameters
         ----------
         opsys : :class:`.SeqSystem` | str
-            Optical system to analyze. A string is looked up by name using
-            :meth:`.ZOS.get_system`.
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
 
-            Default: None, such that :attr:`.ZOS.primary_system` is used.
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
 
         name : str
             Name to assign to the resulting output object.
 
             Default: None
 
-        start_surf : :class:`.Surface` | int | str
-            Starting surface instance, zero-based number, or name.
-            ``"entrance_pupil"`` starts at the entrance pupil.
+        start_surf : :class:`.Surface` | str | int
+            Surface at which propagation starts.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.front_surface``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
+                - the string ``"entrance_pupil"`` to start at the entrance pupil
 
             Default: 1
 
-        end_surf : :class:`.Surface` | int | str
-            Surface just after which propagation stops. Accepts a surface
-            instance, zero-based number, or name such as ``"image"``.
+        end_surf : :class:`.Surface` | str | int
+            Surface just after which propagation terminates.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: "image"
 
-        field : :class:`.Field` | int | str
-            Field whose chief ray aligns the beam, as an instance, one-based
-            number, or name. ``"all"`` is not supported.
+        field : :class:`.Field` | str | int
+            Field whose chief ray aligns the initial beam.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Only one field can be specified; ``"all"`` is not supported.
 
             Default: 1
 
-        wave : :class:`.Wavelength` | int | str
-            Single propagation wavelength, as an instance, one-based number,
-            or name such as ``"primary"``. ``"all"`` is not supported.
+        wave : :class:`.Wavelength` | str | int
+            Propagation wavelength of the beam.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Only one wavelength can be specified; ``"all"`` is not supported.
 
             Default: "primary"
 
-        surface_to_beam : :class:`pint.Quantity` | float | str
-            Distance from the starting surface to the initial beam. Bare
-            numbers use lens units; negative values place the beam to the left.
+        surface_to_beam : :class:`pint.Quantity` | float | int | str
+            Distance from the starting surface to the initial beam position.
+
+            Negative distances place the beam to the left of the starting surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: 0
 
         use_pol : bool
-            Whether to propagate X and Y polarization components. Input beam
-            files can also determine the polarization state.
+            Whether to propagate X and Y polarization components. An input
+            beam file can also determine the polarization state. Unpolarized
+            input can produce zero phase even when this option is enabled.
 
             Default: False
 
         separate_xy : bool
             Whether to propagate X and Y independently, for example for
-            astigmatic beams.
+            astigmatic beams or cylindrical optics.
 
             Default: False
 
         use_disk_storage : bool
-            Whether to reduce memory requirements by storing beam data on disk,
-            at the cost of slower execution.
+            Whether to use disk storage to reduce memory requirements, at
+            the cost of slower propagation.
 
             Default: False
 
         beam_type : {"gaussian_waist", "gaussian_angle", "gaussian_size_angle", "top_hat", "file", "dll", "multimode", "astigmatic_gaussian"}
-            Initial beam distribution, which determines the available parameters.
+            Initial beam distribution. The selected type determines the
+            available beam parameters.
 
             Default: "gaussian_waist"
 
-        beam_file : str | :class:`pathlib.Path`
+        beam_file : str | pathlib.Path
             Beam, DLL, or multimode filename for the selected beam type.
+            See :meth:`.PhysicalOpticsPropagationAnalysis.get_beam_files`.
 
             Default: None. Supply a filename for file, DLL, or multimode beams.
 
@@ -5838,101 +5870,111 @@ class SeqAnalyses(Analyses):
             Default: None. DLL-specific values are not inferred by the wrapper.
 
         x_sampling : int | str
-            X sample count: a power of two from 32 through 1,073,741,824.
-            Accepts integers or square strings such as ``"256x256"``. If either
-            axis exceeds 16,384, execution automatically uses high sampling.
+            Number of X samples, as a power of two from 32 through
+            1,073,741,824. Accepts integers or strings such as ``"256"``. If either axis
+            exceeds 16,384, execution automatically uses ``RunHighSamplingPOP``.
 
             Default: 256
 
         y_sampling : int | str
-            Y sample count, with the same accepted values as ``x_sampling``.
-            Use separate X and Y values for a rectangular grid.
+            Number of Y samples, as a power of two from 32 through
+            1,073,741,824. Accepts integers or strings such as ``"256"``. If either axis
+            exceeds 16,384, execution automatically uses ``RunHighSamplingPOP``.
 
             Default: 256
 
-        x_width : :class:`pint.Quantity` | float | str | "auto"
+        x_width : :class:`pint.Quantity` | float | int | str | "auto"
             Positive initial X extent of the beam array, not the beam waist.
 
             If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of ``opsys``.
+            of the associated optical system.
 
-            A value of "auto" results in the width being calculated automatically.
+            A value of ``"auto"`` results in the width being calculated automatically.
 
             Default: "auto"
 
-        y_width : :class:`pint.Quantity` | float | str | "auto"
+        y_width : :class:`pint.Quantity` | float | int | str | "auto"
             Positive initial Y extent of the beam array, not the beam waist.
 
             If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of ``opsys``.
+            of the associated optical system.
 
-            A value of "auto" results in the width being calculated automatically.
+            A value of ``"auto"`` results in the width being calculated automatically.
 
             Default: "auto"
 
-        total_power : :class:`pint.Quantity` | float | str | None
-            Initial power in system source units. A non-None value requests
-            total-power normalization; None does not request this mode.
-            For file beams, "auto" reads the total power from the beam file.
-            Quantities are converted to source units; bare numbers use those units.
+        total_power : :class:`pint.Quantity` | float | int | str | None
+            Initial beam power in system source units.
+
+            A non-None value requests total-power normalization; None does not request this mode.
+            For file beams, ``"auto"`` reads the total power from the selected beam file.
+
+            Quantities are converted to system source units; bare numbers use those units.
 
             Default: Ellipsis, selecting "auto" for file beams and 1.0 otherwise.
 
-        peak_irradiance : :class:`pint.Quantity` | float | str | None
+        peak_irradiance : :class:`pint.Quantity` | float | int | str | None
             Initial peak irradiance in source-power units per square lens unit.
-            A non-None value requests peak-irradiance normalization, which
-            takes precedence when total_power is also non-None.
-            Quantities are converted to these units; bare numbers use them.
-            Detector-analysis area units do not change POP irradiance units.
+            The detector-analysis area-unit setting does not change POP irradiance units.
+
+            A non-None value requests peak-irradiance normalization, which takes precedence
+            when ``total_power`` is also non-None.
+
+            Quantities are converted to source-power units per square lens unit;
+            bare numbers use those units.
 
             Default: None
 
         data_type : {"irradiance", "ex_irradiance", "ey_irradiance", "phase", "ex_phase", "ey_phase", "transfer_magnitude", "transfer_phase"}
-            Irradiance, phase, or final-surface transfer data. Phase is in
-            radians relative to the pilot reference plane or sphere, not
-            absolute optical path.
+            Data to calculate. Phase is in radians relative to the pilot-beam
+            reference plane or sphere, not absolute optical path. Transfer
+            magnitude and phase describe the final surface only.
 
             Default: "irradiance"
 
         projection : {"along_beam", "along_normal", "along_local_z"}
-            Viewing direction for the output plane. Saved beam files always
-            use the plane normal to the beam.
+            Viewing direction for the output plane. Saved ZBF beam files
+            always use the plane normal to the beam.
 
             Default: "along_beam"
 
         zoom : {1, 2, 4, 8, 16}
-            Native display magnification; 1 means no zoom.
+            Native display magnification. Use 1 for no zoom.
 
             Default: 1
 
         zero_phase_level : float
-            Relative irradiance below which reported phase is set to zero.
+            Relative irradiance threshold below which phase is set to zero
+            to suppress meaningless phase values in low-irradiance regions.
 
             Default: 0.001
 
-        output_beam_file : str | :class:`pathlib.Path` | True | None
-            Output beam filename, not a directory or full path. A non-None
-            value enables saving; None disables it. True uses the lens
-            filename with a .zbf suffix and requires a named lens file.
-            OpticStudio writes it in its POP beamfiles folder. User-requested
-            beam files remain after the analysis closes.
+        output_beam_file : str | pathlib.Path | True | None
+            Output beam filename, not a directory or full path.
+
+            A non-None value enables saving; None disables it. True uses the lens filename
+            from :attr:`.OpticalSystem.filepath` with a ``.zbf`` suffix and requires a named lens file.
+
+            OpticStudio writes user-requested files in its POP beamfiles folder. These
+            files remain after the run and are not removed by the wrapper.
 
             Default: None
 
         save_beam_at_all_surfaces : bool
-            Whether to save surface-suffixed beam files at every propagated
+            Whether to save surface-suffixed beam files at each propagated
             surface. Requires a non-None ``output_beam_file``.
 
             Default: False
 
         compute_fiber_coupling : bool
-            Whether to compute the receiving-mode overlap integral and report
-            system, receiver, and combined coupling efficiencies.
+            Whether to calculate the overlap integral with the receiving mode
+            and report system, receiver, and combined coupling efficiencies.
 
             Default: False
 
         ignore_fiber_pol : bool
-            Whether to treat the receiving mode as unpolarized.
+            Whether to treat the receiving mode as unpolarized, even if the
+            propagated beam is polarized.
 
             Default: True
 
@@ -5941,8 +5983,9 @@ class SeqAnalyses(Analyses):
 
             Default: "gaussian_waist"
 
-        fiber_file : str | :class:`pathlib.Path`
-            Data or DLL filename defining the receiving mode.
+        fiber_file : str | pathlib.Path
+            Data or DLL filename defining the receiving mode for the selected
+            fiber type. See :meth:`.PhysicalOpticsPropagationAnalysis.get_fiber_files`.
 
             Default: None. Supply a filename when the receiving mode requires one.
 
@@ -5960,54 +6003,70 @@ class SeqAnalyses(Analyses):
 
             Default: "chief_ray"
 
-        fiber_tilt_about_x : :class:`pint.Quantity` | float | str
+        fiber_tilt_about_x : :class:`pint.Quantity` | float | int | str
             Receiving mode tilt about X relative to the beam, in degrees.
 
-            Quantities are converted to degrees; bare numbers use degrees.
+            If a value is specified without units, it is assumed to be in degrees.
 
             Default: 0
 
-        fiber_tilt_about_y : :class:`pint.Quantity` | float | str
+        fiber_tilt_about_y : :class:`pint.Quantity` | float | int | str
             Receiving mode tilt about Y relative to the beam, in degrees.
 
-            Quantities are converted to degrees; bare numbers use degrees.
+            If a value is specified without units, it is assumed to be in degrees.
 
             Default: 0
 
-        waist_x : :class:`pint.Quantity` | float | str
-            X waist radius for Gaussian-waist or astigmatic beams, or X half-width for top-hat beams. Bare
-            numbers use lens units.
+        waist_x : :class:`pint.Quantity` | float | int | str
+            X waist radius for Gaussian-waist or astigmatic beams, or X half-width for top-hat beams.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: "5 um", for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        waist_y : :class:`pint.Quantity` | float | str
-            Y waist radius for Gaussian-waist or astigmatic beams, or Y half-width for top-hat beams. Bare
-            numbers use lens units.
+        waist_y : :class:`pint.Quantity` | float | int | str
+            Y waist radius for Gaussian-waist or astigmatic beams, or Y half-width for top-hat beams.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: "5 um", for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        decenter_x : :class:`pint.Quantity` | float | str
-            Initial beam decenter along X. Bare numbers use lens units.
+        decenter_x : :class:`pint.Quantity` | float | int | str
+            Initial beam decenter along X.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: 0, for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        decenter_y : :class:`pint.Quantity` | float | str
-            Initial beam decenter along Y. Bare numbers use lens units.
+        decenter_y : :class:`pint.Quantity` | float | int | str
+            Initial beam decenter along Y.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: 0, for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        aperture_x : :class:`pint.Quantity` | float | str
-            Gaussian-waist truncation aperture along X. Bare numbers use lens units; zero disables truncation.
+        aperture_x : :class:`pint.Quantity` | float | int | str
+            Gaussian-waist truncation aperture along X. Zero disables truncation.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: 0, for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        aperture_y : :class:`pint.Quantity` | float | str
-            Gaussian-waist truncation aperture along Y. Bare numbers use lens units; zero disables truncation.
+        aperture_y : :class:`pint.Quantity` | float | int | str
+            Gaussian-waist truncation aperture along Y. Zero disables truncation.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: 0, for beam types that support this parameter.
             None selects this beam-type-specific default.
@@ -6024,28 +6083,36 @@ class SeqAnalyses(Analyses):
             Default: 0, for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        angle_x : :class:`pint.Quantity` | float | str
+        angle_x : :class:`pint.Quantity` | float | int | str
             Far-field divergence half-angle in air along X for Gaussian-angle and Gaussian-size-angle beams.
-            Quantities are converted to degrees; bare numbers use degrees.
+
+            If a value is specified without units, it is assumed to be in degrees.
 
             Default: "1 deg", for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        angle_y : :class:`pint.Quantity` | float | str
+        angle_y : :class:`pint.Quantity` | float | int | str
             Far-field divergence half-angle in air along Y for Gaussian-angle and Gaussian-size-angle beams.
-            Quantities are converted to degrees; bare numbers use degrees.
+
+            If a value is specified without units, it is assumed to be in degrees.
 
             Default: "1 deg", for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        size_x : :class:`pint.Quantity` | float | str
-            Initial Gaussian-size-angle beam radius along X, not its waist radius. Bare numbers use lens units.
+        size_x : :class:`pint.Quantity` | float | int | str
+            Initial Gaussian-size-angle beam radius along X, not its waist radius.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: "10 um", for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        size_y : :class:`pint.Quantity` | float | str
-            Initial Gaussian-size-angle beam radius along Y, not its waist radius. Bare numbers use lens units.
+        size_y : :class:`pint.Quantity` | float | int | str
+            Initial Gaussian-size-angle beam radius along Y, not its waist radius.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: "10 um", for beam types that support this parameter.
             None selects this beam-type-specific default.
@@ -6063,16 +6130,20 @@ class SeqAnalyses(Analyses):
             Default: 1.0, for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        waist_position_x : :class:`pint.Quantity` | float | str
-            Astigmatic X-waist position relative to the initial beam. Bare numbers use lens units; negative
-            positions place the waist to the left.
+        waist_position_x : :class:`pint.Quantity` | float | int | str
+            Astigmatic X-waist position relative to the initial beam. Negative positions place the waist to the left.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: 0, for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        waist_position_y : :class:`pint.Quantity` | float | str
-            Astigmatic Y-waist position relative to the initial beam. Bare numbers use lens units; negative
-            positions place the waist to the left.
+        waist_position_y : :class:`pint.Quantity` | float | int | str
+            Astigmatic Y-waist position relative to the initial beam. Negative positions place the waist to the left.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: 0, for beam types that support this parameter.
             None selects this beam-type-specific default.
@@ -6085,9 +6156,10 @@ class SeqAnalyses(Analyses):
 
         Notes
         -----
-        High-sampling results use text-export precision and have no native
-        ``TheResults`` handle. Large grids can require substantial memory,
-        execution time, and temporary disk space.
+        High-sampling output has the precision of the native text export and
+        does not have a ``TheResults`` handle. Large grids can require substantial
+        memory, execution time, and temporary disk space. Extended sampling
+        settings can be exported as JSON, but not as an ordinary CFG file.
         """
         if beam_type not in _POP_BEAM_PARAMETERS:
             raise ValueError(f"Unknown POP beam type: {beam_type!r}")
@@ -10626,10 +10698,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         aperture_y: ConvertableToRealScalarQuantityTy = 0,
         order_x: int = 0,
         order_y: int = 0,
-        start_surf: Surface | int | str = 1,
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        start_surf: Surface | str | int = 1,
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         separate_xy: bool = False,
@@ -10666,10 +10738,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         angle_y: ConvertableToRealScalarQuantityTy = "1 deg",
         decenter_x: ConvertableToRealScalarQuantityTy = 0,
         decenter_y: ConvertableToRealScalarQuantityTy = 0,
-        start_surf: Surface | int | str = 1,
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        start_surf: Surface | str | int = 1,
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         separate_xy: bool = False,
@@ -10708,10 +10780,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         angle_y: ConvertableToRealScalarQuantityTy = "1 deg",
         decenter_x: ConvertableToRealScalarQuantityTy = 0,
         decenter_y: ConvertableToRealScalarQuantityTy = 0,
-        start_surf: Surface | int | str = 1,
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        start_surf: Surface | str | int = 1,
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         separate_xy: bool = False,
@@ -10748,10 +10820,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         waist_y: ConvertableToRealScalarQuantityTy = "5 um",
         decenter_x: ConvertableToRealScalarQuantityTy = 0,
         decenter_y: ConvertableToRealScalarQuantityTy = 0,
-        start_surf: Surface | int | str = 1,
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        start_surf: Surface | str | int = 1,
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         separate_xy: bool = False,
@@ -10785,10 +10857,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         *,
         beam_type: Literal["file"],
         beam_file: str | Path | None = None,
-        start_surf: Surface | int | str = 1,
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        start_surf: Surface | str | int = 1,
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         separate_xy: bool = False,
@@ -10823,10 +10895,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         beam_type: Literal["dll"],
         beam_file: str | Path | None = None,
         beam_parameters: _TY_POP_PARAMETERS | None = None,
-        start_surf: Surface | int | str = 1,
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        start_surf: Surface | str | int = 1,
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         separate_xy: bool = False,
@@ -10862,10 +10934,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         beam_file: str | Path | None = None,
         seed: int = 1,
         scale: float = 1.0,
-        start_surf: Surface | int | str = 1,
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        start_surf: Surface | str | int = 1,
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         separate_xy: bool = False,
@@ -10904,10 +10976,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         waist_position_y: ConvertableToRealScalarQuantityTy = 0,
         decenter_x: ConvertableToRealScalarQuantityTy = 0,
         decenter_y: ConvertableToRealScalarQuantityTy = 0,
-        start_surf: Surface | int | str = 1,
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        start_surf: Surface | str | int = 1,
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         separate_xy: bool = False,
@@ -10939,10 +11011,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        start_surf: Surface | int | str = 1,
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        start_surf: Surface | str | int = 1,
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         separate_xy: bool = False,
@@ -10975,10 +11047,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        start_surf: Surface | int | str = 1,
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        start_surf: Surface | str | int = 1,
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         separate_xy: bool = False,
@@ -11038,61 +11110,93 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: None
 
-        start_surf : :class:`.Surface` | int | str
-            Starting surface instance, zero-based number, or name.
-            ``"entrance_pupil"`` starts at the entrance pupil.
+        start_surf : :class:`.Surface` | str | int
+            Surface at which propagation starts.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.front_surface``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
+                - the string ``"entrance_pupil"`` to start at the entrance pupil
 
             Default: 1
 
-        end_surf : :class:`.Surface` | int | str
-            Surface just after which propagation stops. Accepts a surface
-            instance, zero-based number, or name such as ``"image"``.
+        end_surf : :class:`.Surface` | str | int
+            Surface just after which propagation terminates.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: "image"
 
-        field : :class:`.Field` | int | str
-            Field whose chief ray aligns the beam, as an instance, one-based
-            number, or name. ``"all"`` is not supported.
+        field : :class:`.Field` | str | int
+            Field whose chief ray aligns the initial beam.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Only one field can be specified; ``"all"`` is not supported.
 
             Default: 1
 
-        wave : :class:`.Wavelength` | int | str
-            Single propagation wavelength, as an instance, one-based number,
-            or name such as ``"primary"``. ``"all"`` is not supported.
+        wave : :class:`.Wavelength` | str | int
+            Propagation wavelength of the beam.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Only one wavelength can be specified; ``"all"`` is not supported.
 
             Default: "primary"
 
-        surface_to_beam : :class:`pint.Quantity` | float | str
-            Distance from the starting surface to the initial beam. Bare
-            numbers use lens units; negative values place the beam to the left.
+        surface_to_beam : :class:`pint.Quantity` | float | int | str
+            Distance from the starting surface to the initial beam position.
+
+            Negative distances place the beam to the left of the starting surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: 0
 
         use_pol : bool
-            Whether to propagate X and Y polarization components. Input beam
-            files can also determine the polarization state.
+            Whether to propagate X and Y polarization components. An input
+            beam file can also determine the polarization state. Unpolarized
+            input can produce zero phase even when this option is enabled.
 
             Default: False
 
         separate_xy : bool
             Whether to propagate X and Y independently, for example for
-            astigmatic beams.
+            astigmatic beams or cylindrical optics.
 
             Default: False
 
         use_disk_storage : bool
-            Whether to reduce memory requirements by storing beam data on disk,
-            at the cost of slower execution.
+            Whether to use disk storage to reduce memory requirements, at
+            the cost of slower propagation.
 
             Default: False
 
         beam_type : {"gaussian_waist", "gaussian_angle", "gaussian_size_angle", "top_hat", "file", "dll", "multimode", "astigmatic_gaussian"}
-            Initial beam distribution, which determines the available parameters.
+            Initial beam distribution. The selected type determines the
+            available beam parameters.
 
             Default: "gaussian_waist"
 
-        beam_file : str | :class:`pathlib.Path`
+        beam_file : str | pathlib.Path
             Beam, DLL, or multimode filename for the selected beam type.
+            See :meth:`.PhysicalOpticsPropagationAnalysis.get_beam_files`.
 
             Default: None. Supply a filename for file, DLL, or multimode beams.
 
@@ -11104,101 +11208,111 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: None. DLL-specific values are not inferred by the wrapper.
 
         x_sampling : int | str
-            X sample count: a power of two from 32 through 1,073,741,824.
-            Accepts integers or square strings such as ``"256x256"``. If either
-            axis exceeds 16,384, execution automatically uses high sampling.
+            Number of X samples, as a power of two from 32 through
+            1,073,741,824. Accepts integers or strings such as ``"256"``. If either axis
+            exceeds 16,384, execution automatically uses ``RunHighSamplingPOP``.
 
             Default: 256
 
         y_sampling : int | str
-            Y sample count, with the same accepted values as ``x_sampling``.
-            Use separate X and Y values for a rectangular grid.
+            Number of Y samples, as a power of two from 32 through
+            1,073,741,824. Accepts integers or strings such as ``"256"``. If either axis
+            exceeds 16,384, execution automatically uses ``RunHighSamplingPOP``.
 
             Default: 256
 
-        x_width : :class:`pint.Quantity` | float | str | "auto"
+        x_width : :class:`pint.Quantity` | float | int | str | "auto"
             Positive initial X extent of the beam array, not the beam waist.
 
             If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of ``opsys``.
+            of the associated optical system.
 
-            A value of "auto" results in the width being calculated automatically.
+            A value of ``"auto"`` results in the width being calculated automatically.
 
             Default: "auto"
 
-        y_width : :class:`pint.Quantity` | float | str | "auto"
+        y_width : :class:`pint.Quantity` | float | int | str | "auto"
             Positive initial Y extent of the beam array, not the beam waist.
 
             If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
-            of ``opsys``.
+            of the associated optical system.
 
-            A value of "auto" results in the width being calculated automatically.
+            A value of ``"auto"`` results in the width being calculated automatically.
 
             Default: "auto"
 
-        total_power : :class:`pint.Quantity` | float | str | None
-            Initial power in system source units. A non-None value requests
-            total-power normalization; None does not request this mode.
-            For file beams, "auto" reads the total power from the beam file.
-            Quantities are converted to source units; bare numbers use those units.
+        total_power : :class:`pint.Quantity` | float | int | str | None
+            Initial beam power in system source units.
+
+            A non-None value requests total-power normalization; None does not request this mode.
+            For file beams, ``"auto"`` reads the total power from the selected beam file.
+
+            Quantities are converted to system source units; bare numbers use those units.
 
             Default: Ellipsis, selecting "auto" for file beams and 1.0 otherwise.
 
-        peak_irradiance : :class:`pint.Quantity` | float | str | None
+        peak_irradiance : :class:`pint.Quantity` | float | int | str | None
             Initial peak irradiance in source-power units per square lens unit.
-            A non-None value requests peak-irradiance normalization, which
-            takes precedence when total_power is also non-None.
-            Quantities are converted to these units; bare numbers use them.
-            Detector-analysis area units do not change POP irradiance units.
+            The detector-analysis area-unit setting does not change POP irradiance units.
+
+            A non-None value requests peak-irradiance normalization, which takes precedence
+            when ``total_power`` is also non-None.
+
+            Quantities are converted to source-power units per square lens unit;
+            bare numbers use those units.
 
             Default: None
 
         data_type : {"irradiance", "ex_irradiance", "ey_irradiance", "phase", "ex_phase", "ey_phase", "transfer_magnitude", "transfer_phase"}
-            Irradiance, phase, or final-surface transfer data. Phase is in
-            radians relative to the pilot reference plane or sphere, not
-            absolute optical path.
+            Data to calculate. Phase is in radians relative to the pilot-beam
+            reference plane or sphere, not absolute optical path. Transfer
+            magnitude and phase describe the final surface only.
 
             Default: "irradiance"
 
         projection : {"along_beam", "along_normal", "along_local_z"}
-            Viewing direction for the output plane. Saved beam files always
-            use the plane normal to the beam.
+            Viewing direction for the output plane. Saved ZBF beam files
+            always use the plane normal to the beam.
 
             Default: "along_beam"
 
         zoom : {1, 2, 4, 8, 16}
-            Native display magnification; 1 means no zoom.
+            Native display magnification. Use 1 for no zoom.
 
             Default: 1
 
         zero_phase_level : float
-            Relative irradiance below which reported phase is set to zero.
+            Relative irradiance threshold below which phase is set to zero
+            to suppress meaningless phase values in low-irradiance regions.
 
             Default: 0.001
 
-        output_beam_file : str | :class:`pathlib.Path` | True | None
-            Output beam filename, not a directory or full path. A non-None
-            value enables saving; None disables it. True uses the lens
-            filename with a .zbf suffix and requires a named lens file.
-            OpticStudio writes it in its POP beamfiles folder. User-requested
-            beam files remain after the analysis closes.
+        output_beam_file : str | pathlib.Path | True | None
+            Output beam filename, not a directory or full path.
+
+            A non-None value enables saving; None disables it. True uses the lens filename
+            from :attr:`.OpticalSystem.filepath` with a ``.zbf`` suffix and requires a named lens file.
+
+            OpticStudio writes user-requested files in its POP beamfiles folder. These
+            files remain after the run and are not removed by the wrapper.
 
             Default: None
 
         save_beam_at_all_surfaces : bool
-            Whether to save surface-suffixed beam files at every propagated
+            Whether to save surface-suffixed beam files at each propagated
             surface. Requires a non-None ``output_beam_file``.
 
             Default: False
 
         compute_fiber_coupling : bool
-            Whether to compute the receiving-mode overlap integral and report
-            system, receiver, and combined coupling efficiencies.
+            Whether to calculate the overlap integral with the receiving mode
+            and report system, receiver, and combined coupling efficiencies.
 
             Default: False
 
         ignore_fiber_pol : bool
-            Whether to treat the receiving mode as unpolarized.
+            Whether to treat the receiving mode as unpolarized, even if the
+            propagated beam is polarized.
 
             Default: True
 
@@ -11207,8 +11321,9 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "gaussian_waist"
 
-        fiber_file : str | :class:`pathlib.Path`
-            Data or DLL filename defining the receiving mode.
+        fiber_file : str | pathlib.Path
+            Data or DLL filename defining the receiving mode for the selected
+            fiber type. See :meth:`.PhysicalOpticsPropagationAnalysis.get_fiber_files`.
 
             Default: None. Supply a filename when the receiving mode requires one.
 
@@ -11226,54 +11341,70 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "chief_ray"
 
-        fiber_tilt_about_x : :class:`pint.Quantity` | float | str
+        fiber_tilt_about_x : :class:`pint.Quantity` | float | int | str
             Receiving mode tilt about X relative to the beam, in degrees.
 
-            Quantities are converted to degrees; bare numbers use degrees.
+            If a value is specified without units, it is assumed to be in degrees.
 
             Default: 0
 
-        fiber_tilt_about_y : :class:`pint.Quantity` | float | str
+        fiber_tilt_about_y : :class:`pint.Quantity` | float | int | str
             Receiving mode tilt about Y relative to the beam, in degrees.
 
-            Quantities are converted to degrees; bare numbers use degrees.
+            If a value is specified without units, it is assumed to be in degrees.
 
             Default: 0
 
-        waist_x : :class:`pint.Quantity` | float | str
-            X waist radius for Gaussian-waist or astigmatic beams, or X half-width for top-hat beams. Bare
-            numbers use lens units.
+        waist_x : :class:`pint.Quantity` | float | int | str
+            X waist radius for Gaussian-waist or astigmatic beams, or X half-width for top-hat beams.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: "5 um", for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        waist_y : :class:`pint.Quantity` | float | str
-            Y waist radius for Gaussian-waist or astigmatic beams, or Y half-width for top-hat beams. Bare
-            numbers use lens units.
+        waist_y : :class:`pint.Quantity` | float | int | str
+            Y waist radius for Gaussian-waist or astigmatic beams, or Y half-width for top-hat beams.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: "5 um", for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        decenter_x : :class:`pint.Quantity` | float | str
-            Initial beam decenter along X. Bare numbers use lens units.
+        decenter_x : :class:`pint.Quantity` | float | int | str
+            Initial beam decenter along X.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: 0, for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        decenter_y : :class:`pint.Quantity` | float | str
-            Initial beam decenter along Y. Bare numbers use lens units.
+        decenter_y : :class:`pint.Quantity` | float | int | str
+            Initial beam decenter along Y.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: 0, for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        aperture_x : :class:`pint.Quantity` | float | str
-            Gaussian-waist truncation aperture along X. Bare numbers use lens units; zero disables truncation.
+        aperture_x : :class:`pint.Quantity` | float | int | str
+            Gaussian-waist truncation aperture along X. Zero disables truncation.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: 0, for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        aperture_y : :class:`pint.Quantity` | float | str
-            Gaussian-waist truncation aperture along Y. Bare numbers use lens units; zero disables truncation.
+        aperture_y : :class:`pint.Quantity` | float | int | str
+            Gaussian-waist truncation aperture along Y. Zero disables truncation.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: 0, for beam types that support this parameter.
             None selects this beam-type-specific default.
@@ -11290,28 +11421,36 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: 0, for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        angle_x : :class:`pint.Quantity` | float | str
+        angle_x : :class:`pint.Quantity` | float | int | str
             Far-field divergence half-angle in air along X for Gaussian-angle and Gaussian-size-angle beams.
-            Quantities are converted to degrees; bare numbers use degrees.
+
+            If a value is specified without units, it is assumed to be in degrees.
 
             Default: "1 deg", for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        angle_y : :class:`pint.Quantity` | float | str
+        angle_y : :class:`pint.Quantity` | float | int | str
             Far-field divergence half-angle in air along Y for Gaussian-angle and Gaussian-size-angle beams.
-            Quantities are converted to degrees; bare numbers use degrees.
+
+            If a value is specified without units, it is assumed to be in degrees.
 
             Default: "1 deg", for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        size_x : :class:`pint.Quantity` | float | str
-            Initial Gaussian-size-angle beam radius along X, not its waist radius. Bare numbers use lens units.
+        size_x : :class:`pint.Quantity` | float | int | str
+            Initial Gaussian-size-angle beam radius along X, not its waist radius.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: "10 um", for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        size_y : :class:`pint.Quantity` | float | str
-            Initial Gaussian-size-angle beam radius along Y, not its waist radius. Bare numbers use lens units.
+        size_y : :class:`pint.Quantity` | float | int | str
+            Initial Gaussian-size-angle beam radius along Y, not its waist radius.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: "10 um", for beam types that support this parameter.
             None selects this beam-type-specific default.
@@ -11329,16 +11468,20 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: 1.0, for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        waist_position_x : :class:`pint.Quantity` | float | str
-            Astigmatic X-waist position relative to the initial beam. Bare numbers use lens units; negative
-            positions place the waist to the left.
+        waist_position_x : :class:`pint.Quantity` | float | int | str
+            Astigmatic X-waist position relative to the initial beam. Negative positions place the waist to the left.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: 0, for beam types that support this parameter.
             None selects this beam-type-specific default.
 
-        waist_position_y : :class:`pint.Quantity` | float | str
-            Astigmatic Y-waist position relative to the initial beam. Bare numbers use lens units; negative
-            positions place the waist to the left.
+        waist_position_y : :class:`pint.Quantity` | float | int | str
+            Astigmatic Y-waist position relative to the initial beam. Negative positions place the waist to the left.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: 0, for beam types that support this parameter.
             None selects this beam-type-specific default.
@@ -11351,9 +11494,10 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Notes
         -----
-        High-sampling results use text-export precision and have no native
-        ``TheResults`` handle. Large grids can require substantial memory,
-        execution time, and temporary disk space.
+        High-sampling output has the precision of the native text export and
+        does not have a ``TheResults`` handle. Large grids can require substantial
+        memory, execution time, and temporary disk space. Extended sampling
+        settings can be exported as JSON, but not as an ordinary CFG file.
         """
         if isinstance(total_power, EllipsisType):
             total_power = "auto" if beam_type == "file" else 1.0

@@ -515,7 +515,7 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         return cast(Surface | Literal["entrance_pupil"], self.settings_view.start_surf)
 
     @start_surf.setter
-    def start_surf(self, value: Surface | int | str):
+    def start_surf(self, value: Surface | str | int):
         self.settings_view.start_surf = value
 
     @property
@@ -524,7 +524,7 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         return cast(Surface, self.settings_view.end_surf)
 
     @end_surf.setter
-    def end_surf(self, value: Surface | int | str):
+    def end_surf(self, value: Surface | str | int):
         self.settings_view.end_surf = value
 
     @property
@@ -533,7 +533,7 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         return cast(Field, self.settings_view.field)
 
     @field.setter
-    def field(self, value: Field | int | str):
+    def field(self, value: Field | str | int):
         self.settings_view.field = value
 
     @property
@@ -542,7 +542,7 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         return cast(Wavelength, self.settings_view.wave)
 
     @wave.setter
-    def wave(self, value: Wavelength | int | str):
+    def wave(self, value: Wavelength | str | int):
         self.settings_view.wave = value
 
     @property
@@ -921,10 +921,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         order_x: int | None = None,
         order_y: int | None = None,
         show_progress: bool = False,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -965,10 +965,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         decenter_x: ConvertableToRealScalarQuantityTy | None = None,
         decenter_y: ConvertableToRealScalarQuantityTy | None = None,
         show_progress: bool = False,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -1011,10 +1011,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         decenter_x: ConvertableToRealScalarQuantityTy | None = None,
         decenter_y: ConvertableToRealScalarQuantityTy | None = None,
         show_progress: bool = False,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -1055,10 +1055,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         decenter_x: ConvertableToRealScalarQuantityTy | None = None,
         decenter_y: ConvertableToRealScalarQuantityTy | None = None,
         show_progress: bool = False,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -1096,10 +1096,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         beam_type: Literal["file"],
         beam_file: str | Path | None = None,
         show_progress: bool = False,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -1138,10 +1138,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         beam_file: str | Path | None = None,
         beam_parameters: _TY_PARAMETERS | None = None,
         show_progress: bool = False,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -1181,10 +1181,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         seed: int | None = None,
         scale: float | None = None,
         show_progress: bool = False,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -1227,10 +1227,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         decenter_x: ConvertableToRealScalarQuantityTy | None = None,
         decenter_y: ConvertableToRealScalarQuantityTy | None = None,
         show_progress: bool = False,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -1266,10 +1266,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         name: str | None = None,
         *,
         show_progress: bool = False,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -1307,10 +1307,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         name: str | None = None,
         *,
         show_progress: bool = False,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -1361,10 +1361,6 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
     ) -> PhysicalOpticsPropagationOutput:
         """Execute the Physical Optics Propagation analysis with the specified settings.
 
-        Settings supplied here are restored to their previous values on
-        completion, including after a failed run. To keep setting values, use
-        :meth:`.PhysicalOpticsPropagationAnalysis.settings`.
-
         Parameters
         ----------
         name : str
@@ -1378,37 +1374,58 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: False
 
-        start_surf : :class:`.Surface` | int | str
-            Surface at which propagation starts. Accepts a surface instance,
-            a zero-based surface number, or a surface name.
-            Use ``"entrance_pupil"`` to start at the entrance pupil.
+        start_surf : :class:`.Surface` | str | int
+            Surface at which propagation starts.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.front_surface``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
+                - the string ``"entrance_pupil"`` to start at the entrance pupil
 
             Default: None, such that the current value of this setting is used.
 
-        end_surf : :class:`.Surface` | int | str
-            Surface just after which propagation terminates. Accepts a surface
-            instance, a zero-based number, or a name such as ``"image"``.
+        end_surf : :class:`.Surface` | str | int
+            Surface just after which propagation terminates.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: None, such that the current value of this setting is used.
 
-        field : :class:`.Field` | int | str
-            Field whose chief ray aligns the initial beam. Accepts a field
-            instance, a one-based number, or a field name.
-            Only one field is supported; ``"all"`` is not allowed.
+        field : :class:`.Field` | str | int
+            Field whose chief ray aligns the initial beam.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
             Default: None, such that the current value of this setting is used.
 
-        wave : :class:`.Wavelength` | int | str
-            Propagation wavelength, as an instance, a one-based number, or
-            a wavelength name such as ``"primary"``.
-            Only one wavelength is supported; ``"all"`` is not allowed.
+        wave : :class:`.Wavelength` | str | int
+            Propagation wavelength of the beam.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
 
             Default: None, such that the current value of this setting is used.
 
-        surface_to_beam : :class:`pint.Quantity` | float | str
+        surface_to_beam : :class:`pint.Quantity` | float | int | str
             Distance from the starting surface to the initial beam position.
-            Bare numbers use lens units. Negative distances place the beam
-            to the left of the starting surface.
+
+            Negative distances place the beam to the left of the starting surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
@@ -1437,7 +1454,7 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, such that the current value of this setting is used.
 
-        beam_file : str | :class:`pathlib.Path`
+        beam_file : str | pathlib.Path
             Beam, DLL, or multimode filename for the selected beam type.
             See :meth:`.PhysicalOpticsPropagationAnalysis.get_beam_files`.
 
@@ -1452,28 +1469,31 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
         x_sampling : int | str
             Number of X samples, as a power of two from 32 through
-            1,073,741,824. Accepts integers or square strings such as
-            ``"256x256"``. If either axis exceeds 16,384, execution automatically
-            uses ``RunHighSamplingPOP``.
+            1,073,741,824. Accepts integers or strings such as ``"256"``. If either axis
+            exceeds 16,384, execution automatically uses ``RunHighSamplingPOP``.
 
             Default: None, such that the current value of this setting is used.
 
         y_sampling : int | str
-            Number of Y samples, with the same accepted values as
-            ``x_sampling``. Each setting specifies one axis, so use separate
-            counts for a rectangular grid.
+            Number of Y samples, as a power of two from 32 through
+            1,073,741,824. Accepts integers or strings such as ``"256"``. If either axis
+            exceeds 16,384, execution automatically uses ``RunHighSamplingPOP``.
 
             Default: None, such that the current value of this setting is used.
 
-        x_width : :class:`pint.Quantity` | float | str
+        x_width : :class:`pint.Quantity` | float | int | str
             Positive initial X extent of the beam array, not the beam waist.
-            Bare numbers use lens units.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
-        y_width : :class:`pint.Quantity` | float | str
+        y_width : :class:`pint.Quantity` | float | int | str
             Positive initial Y extent of the beam array, not the beam waist.
-            Bare numbers use lens units.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
@@ -1483,9 +1503,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, such that the current value of this setting is used.
 
-        total_power : :class:`pint.Quantity` | float | str
-            Initial beam power in system source units, used when
-            ``use_total_power`` is enabled.
+        total_power : :class:`pint.Quantity` | float | int | str
+            Initial beam power in system source units, used when ``use_total_power`` is enabled.
 
             Quantities are converted to system source units; bare numbers use those units.
 
@@ -1497,7 +1516,7 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, such that the current value of this setting is used.
 
-        peak_irradiance : :class:`pint.Quantity` | float | str
+        peak_irradiance : :class:`pint.Quantity` | float | int | str
             Initial peak irradiance in source-power units per square lens
             unit, used when ``use_peak_irradiance`` is enabled. The detector-analysis
             area-unit setting does not change POP irradiance units.
@@ -1537,7 +1556,7 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, such that the current value of this setting is used.
 
-        output_beam_file : str | :class:`pathlib.Path`
+        output_beam_file : str | pathlib.Path
             Output beam filename, not a directory or full path. OpticStudio
             writes user-requested files in its POP beamfiles folder. These
             files remain after the run and are not removed by the wrapper.
@@ -1567,7 +1586,7 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, such that the current value of this setting is used.
 
-        fiber_file : str | :class:`pathlib.Path`
+        fiber_file : str | pathlib.Path
             Data or DLL filename defining the receiving mode for the selected
             fiber type. See :meth:`.PhysicalOpticsPropagationAnalysis.get_fiber_files`.
 
@@ -1586,49 +1605,65 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, such that the current value of this setting is used.
 
-        fiber_tilt_about_x : :class:`pint.Quantity` | float | str
+        fiber_tilt_about_x : :class:`pint.Quantity` | float | int | str
             Receiving mode tilt about X relative to the beam, in degrees.
 
-            Quantities are converted to degrees; bare numbers use degrees.
+            If a value is specified without units, it is assumed to be in degrees.
 
             Default: None, such that the current value of this setting is used.
 
-        fiber_tilt_about_y : :class:`pint.Quantity` | float | str
+        fiber_tilt_about_y : :class:`pint.Quantity` | float | int | str
             Receiving mode tilt about Y relative to the beam, in degrees.
 
-            Quantities are converted to degrees; bare numbers use degrees.
+            If a value is specified without units, it is assumed to be in degrees.
 
             Default: None, such that the current value of this setting is used.
 
-        waist_x : :class:`pint.Quantity` | float | str
-            X waist radius for Gaussian-waist or astigmatic beams, or X half-width for top-hat beams. Bare
-            numbers use lens units.
+        waist_x : :class:`pint.Quantity` | float | int | str
+            X waist radius for Gaussian-waist or astigmatic beams, or X half-width for top-hat beams.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
-        waist_y : :class:`pint.Quantity` | float | str
-            Y waist radius for Gaussian-waist or astigmatic beams, or Y half-width for top-hat beams. Bare
-            numbers use lens units.
+        waist_y : :class:`pint.Quantity` | float | int | str
+            Y waist radius for Gaussian-waist or astigmatic beams, or Y half-width for top-hat beams.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
-        decenter_x : :class:`pint.Quantity` | float | str
-            Initial beam decenter along X. Bare numbers use lens units.
+        decenter_x : :class:`pint.Quantity` | float | int | str
+            Initial beam decenter along X.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
-        decenter_y : :class:`pint.Quantity` | float | str
-            Initial beam decenter along Y. Bare numbers use lens units.
+        decenter_y : :class:`pint.Quantity` | float | int | str
+            Initial beam decenter along Y.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
-        aperture_x : :class:`pint.Quantity` | float | str
-            Gaussian-waist truncation aperture along X. Bare numbers use lens units; zero disables truncation.
+        aperture_x : :class:`pint.Quantity` | float | int | str
+            Gaussian-waist truncation aperture along X. Zero disables truncation.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
-        aperture_y : :class:`pint.Quantity` | float | str
-            Gaussian-waist truncation aperture along Y. Bare numbers use lens units; zero disables truncation.
+        aperture_y : :class:`pint.Quantity` | float | int | str
+            Gaussian-waist truncation aperture along Y. Zero disables truncation.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
@@ -1642,25 +1677,33 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, such that the current value of this setting is used.
 
-        angle_x : :class:`pint.Quantity` | float | str
+        angle_x : :class:`pint.Quantity` | float | int | str
             Far-field divergence half-angle in air along X for Gaussian-angle and Gaussian-size-angle beams.
-            Quantities are converted to degrees; bare numbers use degrees.
+
+            If a value is specified without units, it is assumed to be in degrees.
 
             Default: None, such that the current value of this setting is used.
 
-        angle_y : :class:`pint.Quantity` | float | str
+        angle_y : :class:`pint.Quantity` | float | int | str
             Far-field divergence half-angle in air along Y for Gaussian-angle and Gaussian-size-angle beams.
-            Quantities are converted to degrees; bare numbers use degrees.
+
+            If a value is specified without units, it is assumed to be in degrees.
 
             Default: None, such that the current value of this setting is used.
 
-        size_x : :class:`pint.Quantity` | float | str
-            Initial Gaussian-size-angle beam radius along X, not its waist radius. Bare numbers use lens units.
+        size_x : :class:`pint.Quantity` | float | int | str
+            Initial Gaussian-size-angle beam radius along X, not its waist radius.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
-        size_y : :class:`pint.Quantity` | float | str
-            Initial Gaussian-size-angle beam radius along Y, not its waist radius. Bare numbers use lens units.
+        size_y : :class:`pint.Quantity` | float | int | str
+            Initial Gaussian-size-angle beam radius along Y, not its waist radius.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
@@ -1675,15 +1718,19 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, such that the current value of this setting is used.
 
-        waist_position_x : :class:`pint.Quantity` | float | str
-            Astigmatic X-waist position relative to the initial beam. Bare numbers use lens units; negative
-            positions place the waist to the left.
+        waist_position_x : :class:`pint.Quantity` | float | int | str
+            Astigmatic X-waist position relative to the initial beam. Negative positions place the waist to the left.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
-        waist_position_y : :class:`pint.Quantity` | float | str
-            Astigmatic Y-waist position relative to the initial beam. Bare numbers use lens units; negative
-            positions place the waist to the left.
+        waist_position_y : :class:`pint.Quantity` | float | int | str
+            Astigmatic Y-waist position relative to the initial beam. Negative positions place the waist to the left.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, such that the current value of this setting is used.
 
@@ -1825,10 +1872,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         aperture_y: ConvertableToRealScalarQuantityTy | None = None,
         order_x: int | None = None,
         order_y: int | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -1868,10 +1915,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         angle_y: ConvertableToRealScalarQuantityTy | None = None,
         decenter_x: ConvertableToRealScalarQuantityTy | None = None,
         decenter_y: ConvertableToRealScalarQuantityTy | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -1913,10 +1960,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         angle_y: ConvertableToRealScalarQuantityTy | None = None,
         decenter_x: ConvertableToRealScalarQuantityTy | None = None,
         decenter_y: ConvertableToRealScalarQuantityTy | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -1956,10 +2003,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         waist_y: ConvertableToRealScalarQuantityTy | None = None,
         decenter_x: ConvertableToRealScalarQuantityTy | None = None,
         decenter_y: ConvertableToRealScalarQuantityTy | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -1996,10 +2043,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         *,
         beam_type: Literal["file"],
         beam_file: str | Path | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -2037,10 +2084,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         beam_type: Literal["dll"],
         beam_file: str | Path | None = None,
         beam_parameters: _TY_PARAMETERS | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -2079,10 +2126,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         beam_file: str | Path | None = None,
         seed: int | None = None,
         scale: float | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -2124,10 +2171,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         waist_position_y: ConvertableToRealScalarQuantityTy | None = None,
         decenter_x: ConvertableToRealScalarQuantityTy | None = None,
         decenter_y: ConvertableToRealScalarQuantityTy | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -2162,10 +2209,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         self,
         lock: bool | str | Iterable[str] = False,
         *,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -2201,10 +2248,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         self,
         lock: bool | str | Iterable[str] = False,
         *,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -2263,43 +2310,69 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: False
 
-        start_surf : :class:`.Surface` | int | str
-            Surface at which propagation starts. Accepts a surface instance, a
-            zero-based surface number, or a surface name. Use ``"entrance_pupil"``
-            to start at the entrance pupil.
+        start_surf : :class:`.Surface` | str | int
+            Surface at which propagation starts.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.front_surface``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
+                - the string ``"entrance_pupil"`` to start at the entrance pupil
 
             Default: None, meaning this setting is not updated.
 
-        end_surf : :class:`.Surface` | int | str
-            Surface just after which propagation terminates. Accepts a surface
-            instance, a zero-based surface number, or a surface name such as ``"image"``.
+        end_surf : :class:`.Surface` | str | int
+            Surface just after which propagation terminates.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting is not updated.
 
-        field : :class:`.Field` | int | str
-            Field whose chief ray aligns the initial beam. Accepts a field
-            instance, a one-based field number, or a field name. Only one field
-            can be specified; ``"all"`` is not supported.
+        field : :class:`.Field` | str | int
+            Field whose chief ray aligns the initial beam.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Only one field can be specified; ``"all"`` is not supported.
 
             Default: None, meaning this setting is not updated.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength used for propagation. Accepts a wavelength instance, a
-            one-based wavelength number, or a wavelength name such as ``"primary"``.
+        wave : :class:`.Wavelength` | str | int
+            Propagation wavelength of the beam.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
             Only one wavelength can be specified; ``"all"`` is not supported.
 
             Default: None, meaning this setting is not updated.
 
-        surface_to_beam : :class:`pint.Quantity` | float | str
+        surface_to_beam : :class:`pint.Quantity` | float | int | str
             Distance from the starting surface to the initial beam position.
-            Bare numbers use lens units; negative values place the beam to the
-            left of the starting surface.
+
+            Negative distances place the beam to the left of the starting surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
         use_pol : bool
-            Whether to propagate the X and Y polarization components. An input
-            beam file can also determine the beam's polarization state.
+            Whether to propagate X and Y polarization components. An input
+            beam file can also determine the polarization state. Unpolarized
+            input can produce zero phase even when this option is enabled.
 
             Default: None, meaning this setting is not updated.
 
@@ -2310,8 +2383,8 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
             Default: None, meaning this setting is not updated.
 
         use_disk_storage : bool
-            Whether to use disk storage to reduce memory requirements, at the
-            cost of slower propagation.
+            Whether to use disk storage to reduce memory requirements, at
+            the cost of slower propagation.
 
             Default: None, meaning this setting is not updated.
 
@@ -2321,10 +2394,9 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, meaning this setting is not updated.
 
-        beam_file : str | :class:`pathlib.Path`
+        beam_file : str | pathlib.Path
             Beam, DLL, or multimode filename for the selected beam type.
-            Use :meth:`.PhysicalOpticsPropagationAnalysis.get_beam_files` to
-            list available files.
+            See :meth:`.PhysicalOpticsPropagationAnalysis.get_beam_files`.
 
             Default: None, meaning this setting is not updated.
 
@@ -2336,55 +2408,58 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
             Default: None, meaning this setting is not updated.
 
         x_sampling : int | str
-            Number of samples along X: a power of two from 32 through
-            1,073,741,824. Integers and square strings such as ``"256x256"``
-            are accepted. Values above 16,384 select high-sampling execution.
+            Number of X samples, as a power of two from 32 through
+            1,073,741,824. Accepts integers or strings such as ``"256"``. If either axis
+            exceeds 16,384, execution automatically uses ``RunHighSamplingPOP``.
 
             Default: None, meaning this setting is not updated.
 
         y_sampling : int | str
-            Number of samples along Y, with the same accepted values as
-            ``x_sampling``. Each setting specifies one axis, so use separate X
-            and Y values for a rectangular grid.
+            Number of Y samples, as a power of two from 32 through
+            1,073,741,824. Accepts integers or strings such as ``"256"``. If either axis
+            exceeds 16,384, execution automatically uses ``RunHighSamplingPOP``.
 
             Default: None, meaning this setting is not updated.
 
-        x_width : :class:`pint.Quantity` | float | str
+        x_width : :class:`pint.Quantity` | float | int | str
             Positive initial X extent of the beam array, not the beam waist.
-            Bare numbers use lens units.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
-        y_width : :class:`pint.Quantity` | float | str
+        y_width : :class:`pint.Quantity` | float | int | str
             Positive initial Y extent of the beam array, not the beam waist.
-            Bare numbers use lens units.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
         use_total_power : bool
-            Whether to normalize the initial beam by total power rather than
-            peak irradiance.
+            Whether to normalize the initial beam by total power rather
+            than peak irradiance.
 
             Default: None, meaning this setting is not updated.
 
-        total_power : :class:`pint.Quantity` | float | str
-            Initial beam power in system source units, used when
-            ``use_total_power`` is enabled.
+        total_power : :class:`pint.Quantity` | float | int | str
+            Initial beam power in system source units, used when ``use_total_power`` is enabled.
 
             Quantities are converted to system source units; bare numbers use those units.
 
             Default: None, meaning this setting is not updated.
 
         use_peak_irradiance : bool
-            Whether to normalize the initial beam by peak irradiance rather
-            than total power.
+            Whether to normalize the initial beam by peak irradiance
+            rather than total power.
 
             Default: None, meaning this setting is not updated.
 
-        peak_irradiance : :class:`pint.Quantity` | float | str
+        peak_irradiance : :class:`pint.Quantity` | float | int | str
             Initial peak irradiance in source-power units per square lens
-            unit, used when ``use_peak_irradiance`` is enabled. Detector-analysis
-            area units do not change POP irradiance units.
+            unit, used when ``use_peak_irradiance`` is enabled. The detector-analysis
+            area-unit setting does not change POP irradiance units.
 
             Quantities are converted to source-power units per square lens unit;
             bare numbers use those units.
@@ -2393,14 +2468,14 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
         data_type : {"irradiance", "ex_irradiance", "ey_irradiance", "phase", "ex_phase", "ey_phase", "transfer_magnitude", "transfer_phase"}
             Data to calculate. Phase is in radians relative to the pilot-beam
-            reference plane or sphere, not absolute optical path. Transfer data
-            describes the final surface only.
+            reference plane or sphere, not absolute optical path. Transfer
+            magnitude and phase describe the final surface only.
 
             Default: None, meaning this setting is not updated.
 
         projection : {"along_beam", "along_normal", "along_local_z"}
-            Viewing direction for the output plane. Saved ZBF beam files always
-            use the plane normal to the beam.
+            Viewing direction for the output plane. Saved ZBF beam files
+            always use the plane normal to the beam.
 
             Default: None, meaning this setting is not updated.
 
@@ -2421,10 +2496,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, meaning this setting is not updated.
 
-        output_beam_file : str | :class:`pathlib.Path`
+        output_beam_file : str | pathlib.Path
             Output beam filename, not a directory or full path. OpticStudio
-            writes user-requested beam files in its POP beamfiles folder; the
-            wrapper does not remove them.
+            writes user-requested files in its POP beamfiles folder. These
+            files remain after the run and are not removed by the wrapper.
 
             Default: None, meaning this setting is not updated.
 
@@ -2435,86 +2510,100 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
             Default: None, meaning this setting is not updated.
 
         compute_fiber_coupling : bool
-            Whether to calculate the overlap integral with the receiving fiber
-            mode and report system, receiver, and combined coupling efficiencies.
+            Whether to calculate the overlap integral with the receiving mode
+            and report system, receiver, and combined coupling efficiencies.
 
             Default: None, meaning this setting is not updated.
 
         ignore_fiber_pol : bool
-            Whether to treat the receiving fiber mode as unpolarized, even if
-            the propagated beam is polarized.
+            Whether to treat the receiving mode as unpolarized, even if the
+            propagated beam is polarized.
 
             Default: None, meaning this setting is not updated.
 
         fiber_type : {"gaussian_waist", "gaussian_angle", "gaussian_size_angle", "top_hat", "file", "dll", "astigmatic_gaussian"}
-            Receiving fiber mode distribution. The selected type determines
-            the available fiber parameters.
+            Receiving mode distribution, which determines the available parameters.
 
             Default: None, meaning this setting is not updated.
 
-        fiber_file : str | :class:`pathlib.Path`
+        fiber_file : str | pathlib.Path
             Data or DLL filename defining the receiving mode for the selected
-            fiber type. Use :meth:`.PhysicalOpticsPropagationAnalysis.get_fiber_files`
-            to list available files.
+            fiber type. See :meth:`.PhysicalOpticsPropagationAnalysis.get_fiber_files`.
 
             Default: None, meaning this setting is not updated.
 
         fiber_parameters : Mapping[str | int, float]
-            Receiving mode parameters in the units defined by the selected
-            fiber type. Keys accept normalized names, native names, or zero-based
-            indices. Only supplied parameters are updated, after applying the
+            Receiving mode parameters in the selected type's API-defined
+            units. Keys accept normalized names, native names, or zero-based
+            indices. Only supplied values are changed, after applying the
             fiber type and file.
 
             Default: None, meaning this setting is not updated.
 
         fiber_position : {"chief_ray", "surface_vertex"}
-            Position used as the origin of the receiving fiber mode.
+            Reference position of the receiving fiber mode.
 
             Default: None, meaning this setting is not updated.
 
-        fiber_tilt_about_x : :class:`pint.Quantity` | float | str
-            Fiber mode tilt about X relative to the beam, in degrees.
+        fiber_tilt_about_x : :class:`pint.Quantity` | float | int | str
+            Receiving mode tilt about X relative to the beam, in degrees.
 
-            Quantities are converted to degrees; bare numbers use degrees.
-
-            Default: None, meaning this setting is not updated.
-
-        fiber_tilt_about_y : :class:`pint.Quantity` | float | str
-            Fiber mode tilt about Y relative to the beam, in degrees.
-
-            Quantities are converted to degrees; bare numbers use degrees.
+            If a value is specified without units, it is assumed to be in degrees.
 
             Default: None, meaning this setting is not updated.
 
-        waist_x : :class:`pint.Quantity` | float | str
-            X waist radius for Gaussian-waist or astigmatic beams, or X half-width for top-hat beams. Bare
-            numbers use lens units.
+        fiber_tilt_about_y : :class:`pint.Quantity` | float | int | str
+            Receiving mode tilt about Y relative to the beam, in degrees.
+
+            If a value is specified without units, it is assumed to be in degrees.
 
             Default: None, meaning this setting is not updated.
 
-        waist_y : :class:`pint.Quantity` | float | str
-            Y waist radius for Gaussian-waist or astigmatic beams, or Y half-width for top-hat beams. Bare
-            numbers use lens units.
+        waist_x : :class:`pint.Quantity` | float | int | str
+            X waist radius for Gaussian-waist or astigmatic beams, or X half-width for top-hat beams.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
-        decenter_x : :class:`pint.Quantity` | float | str
-            Initial beam decenter along X. Bare numbers use lens units.
+        waist_y : :class:`pint.Quantity` | float | int | str
+            Y waist radius for Gaussian-waist or astigmatic beams, or Y half-width for top-hat beams.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
-        decenter_y : :class:`pint.Quantity` | float | str
-            Initial beam decenter along Y. Bare numbers use lens units.
+        decenter_x : :class:`pint.Quantity` | float | int | str
+            Initial beam decenter along X.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
-        aperture_x : :class:`pint.Quantity` | float | str
-            Gaussian-waist truncation aperture along X. Bare numbers use lens units; zero disables truncation.
+        decenter_y : :class:`pint.Quantity` | float | int | str
+            Initial beam decenter along Y.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
-        aperture_y : :class:`pint.Quantity` | float | str
-            Gaussian-waist truncation aperture along Y. Bare numbers use lens units; zero disables truncation.
+        aperture_x : :class:`pint.Quantity` | float | int | str
+            Gaussian-waist truncation aperture along X. Zero disables truncation.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
+
+            Default: None, meaning this setting is not updated.
+
+        aperture_y : :class:`pint.Quantity` | float | int | str
+            Gaussian-waist truncation aperture along Y. Zero disables truncation.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
@@ -2528,25 +2617,33 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, meaning this setting is not updated.
 
-        angle_x : :class:`pint.Quantity` | float | str
+        angle_x : :class:`pint.Quantity` | float | int | str
             Far-field divergence half-angle in air along X for Gaussian-angle and Gaussian-size-angle beams.
-            Quantities are converted to degrees; bare numbers use degrees.
+
+            If a value is specified without units, it is assumed to be in degrees.
 
             Default: None, meaning this setting is not updated.
 
-        angle_y : :class:`pint.Quantity` | float | str
+        angle_y : :class:`pint.Quantity` | float | int | str
             Far-field divergence half-angle in air along Y for Gaussian-angle and Gaussian-size-angle beams.
-            Quantities are converted to degrees; bare numbers use degrees.
+
+            If a value is specified without units, it is assumed to be in degrees.
 
             Default: None, meaning this setting is not updated.
 
-        size_x : :class:`pint.Quantity` | float | str
-            Initial Gaussian-size-angle beam radius along X, not its waist radius. Bare numbers use lens units.
+        size_x : :class:`pint.Quantity` | float | int | str
+            Initial Gaussian-size-angle beam radius along X, not its waist radius.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
-        size_y : :class:`pint.Quantity` | float | str
-            Initial Gaussian-size-angle beam radius along Y, not its waist radius. Bare numbers use lens units.
+        size_y : :class:`pint.Quantity` | float | int | str
+            Initial Gaussian-size-angle beam radius along Y, not its waist radius.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
@@ -2561,15 +2658,19 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, meaning this setting is not updated.
 
-        waist_position_x : :class:`pint.Quantity` | float | str
-            Astigmatic X-waist position relative to the initial beam. Bare numbers use lens units; negative
-            positions place the waist to the left.
+        waist_position_x : :class:`pint.Quantity` | float | int | str
+            Astigmatic X-waist position relative to the initial beam. Negative positions place the waist to the left.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
-        waist_position_y : :class:`pint.Quantity` | float | str
-            Astigmatic Y-waist position relative to the initial beam. Bare numbers use lens units; negative
-            positions place the waist to the left.
+        waist_position_y : :class:`pint.Quantity` | float | int | str
+            Astigmatic Y-waist position relative to the initial beam. Negative positions place the waist to the left.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
@@ -2660,10 +2761,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         aperture_y: ConvertableToRealScalarQuantityTy | None = None,
         order_x: int | None = None,
         order_y: int | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -2703,10 +2804,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         angle_y: ConvertableToRealScalarQuantityTy | None = None,
         decenter_x: ConvertableToRealScalarQuantityTy | None = None,
         decenter_y: ConvertableToRealScalarQuantityTy | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -2748,10 +2849,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         angle_y: ConvertableToRealScalarQuantityTy | None = None,
         decenter_x: ConvertableToRealScalarQuantityTy | None = None,
         decenter_y: ConvertableToRealScalarQuantityTy | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -2791,10 +2892,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         waist_y: ConvertableToRealScalarQuantityTy | None = None,
         decenter_x: ConvertableToRealScalarQuantityTy | None = None,
         decenter_y: ConvertableToRealScalarQuantityTy | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -2831,10 +2932,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         *,
         beam_type: Literal["file"],
         beam_file: str | Path | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -2872,10 +2973,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         beam_type: Literal["dll"],
         beam_file: str | Path | None = None,
         beam_parameters: _TY_PARAMETERS | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -2914,10 +3015,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         beam_file: str | Path | None = None,
         seed: int | None = None,
         scale: float | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -2959,10 +3060,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         waist_position_y: ConvertableToRealScalarQuantityTy | None = None,
         decenter_x: ConvertableToRealScalarQuantityTy | None = None,
         decenter_y: ConvertableToRealScalarQuantityTy | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -2997,10 +3098,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         self,
         lock: bool | str | Iterable[str] = False,
         *,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -3037,10 +3138,10 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
         self,
         lock: bool | str | Iterable[str] = False,
         *,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         surface_to_beam: ConvertableToRealScalarQuantityTy | None = None,
         use_pol: bool | None = None,
         separate_xy: bool | None = None,
@@ -3103,39 +3204,69 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: False
 
-        start_surf : :class:`.Surface` | int | str
-            Starting surface instance, zero-based number, or surface name.
-            Use ``"entrance_pupil"`` to start at the entrance pupil.
+        start_surf : :class:`.Surface` | str | int
+            Surface at which propagation starts.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.front_surface``)
+                - a string representing the surface name (for example, "front")
+                - an integer surface number (0-based indexing)
+                - the string ``"entrance_pupil"`` to start at the entrance pupil
 
             Default: None, meaning this setting is not updated.
 
-        end_surf : :class:`.Surface` | int | str
-            Surface just after which propagation terminates. Accepts a surface
-            instance, zero-based number, or name such as ``"image"``.
+        end_surf : :class:`.Surface` | str | int
+            Surface just after which propagation terminates.
+
+            This can be given as:
+
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting is not updated.
 
-        field : :class:`.Field` | int | str
-            Field whose chief ray aligns the initial beam. Accepts a field
-            instance, one-based number, or name. ``"all"`` is not supported.
+        field : :class:`.Field` | str | int
+            Field whose chief ray aligns the initial beam.
+
+            This can be given as:
+
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Only one field can be specified; ``"all"`` is not supported.
 
             Default: None, meaning this setting is not updated.
 
-        wave : :class:`.Wavelength` | int | str
-            Single propagation wavelength, as an instance, one-based number,
-            or name such as ``"primary"``. ``"all"`` is not supported.
+        wave : :class:`.Wavelength` | str | int
+            Propagation wavelength of the beam.
+
+            This can be given as:
+
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Only one wavelength can be specified; ``"all"`` is not supported.
 
             Default: None, meaning this setting is not updated.
 
-        surface_to_beam : :class:`pint.Quantity` | float | str
-            Distance from the starting surface to the initial beam. Bare
-            numbers use lens units; negative values place the beam to the left.
+        surface_to_beam : :class:`pint.Quantity` | float | int | str
+            Distance from the starting surface to the initial beam position.
+
+            Negative distances place the beam to the left of the starting surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
         use_pol : bool
-            Whether to propagate X and Y polarization components. Input beam
-            files can also determine the beam's polarization state.
+            Whether to propagate X and Y polarization components. An input
+            beam file can also determine the polarization state. Unpolarized
+            input can produce zero phase even when this option is enabled.
 
             Default: None, meaning this setting is not updated.
 
@@ -3146,17 +3277,18 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
             Default: None, meaning this setting is not updated.
 
         use_disk_storage : bool
-            Whether to reduce memory use by storing beam data on disk, at the
-            cost of slower propagation.
+            Whether to use disk storage to reduce memory requirements, at
+            the cost of slower propagation.
 
             Default: None, meaning this setting is not updated.
 
         beam_type : {"gaussian_waist", "gaussian_angle", "gaussian_size_angle", "top_hat", "file", "dll", "multimode", "astigmatic_gaussian"}
-            Initial beam distribution, which determines the available parameters.
+            Initial beam distribution. The selected type determines the
+            available beam parameters.
 
             Default: None, meaning this setting is not updated.
 
-        beam_file : str | :class:`pathlib.Path`
+        beam_file : str | pathlib.Path
             Beam, DLL, or multimode filename for the selected beam type.
             See :meth:`.PhysicalOpticsPropagationAnalysis.get_beam_files`.
 
@@ -3170,54 +3302,58 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
             Default: None, meaning this setting is not updated.
 
         x_sampling : int | str
-            X sample count: a power of two from 32 through 1,073,741,824.
-            Accepts integers or square strings such as ``"256x256"``. Counts
-            above 16,384 select high-sampling execution.
+            Number of X samples, as a power of two from 32 through
+            1,073,741,824. Accepts integers or strings such as ``"256"``. If either axis
+            exceeds 16,384, execution automatically uses ``RunHighSamplingPOP``.
 
             Default: None, meaning this setting is not updated.
 
         y_sampling : int | str
-            Y sample count, with the same accepted values as ``x_sampling``.
-            Use separate X and Y counts for a rectangular grid.
+            Number of Y samples, as a power of two from 32 through
+            1,073,741,824. Accepts integers or strings such as ``"256"``. If either axis
+            exceeds 16,384, execution automatically uses ``RunHighSamplingPOP``.
 
             Default: None, meaning this setting is not updated.
 
-        x_width : :class:`pint.Quantity` | float | str
+        x_width : :class:`pint.Quantity` | float | int | str
             Positive initial X extent of the beam array, not the beam waist.
-            Bare numbers use lens units.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
-        y_width : :class:`pint.Quantity` | float | str
+        y_width : :class:`pint.Quantity` | float | int | str
             Positive initial Y extent of the beam array, not the beam waist.
-            Bare numbers use lens units.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
         use_total_power : bool
-            Whether to normalize the initial beam by total power rather than
-            peak irradiance.
+            Whether to normalize the initial beam by total power rather
+            than peak irradiance.
 
             Default: None, meaning this setting is not updated.
 
-        total_power : :class:`pint.Quantity` | float | str
-            Initial beam power in system source units, used when
-            ``use_total_power`` is enabled.
+        total_power : :class:`pint.Quantity` | float | int | str
+            Initial beam power in system source units, used when ``use_total_power`` is enabled.
 
             Quantities are converted to system source units; bare numbers use those units.
 
             Default: None, meaning this setting is not updated.
 
         use_peak_irradiance : bool
-            Whether to normalize the initial beam by peak irradiance rather
-            than total power.
+            Whether to normalize the initial beam by peak irradiance
+            rather than total power.
 
             Default: None, meaning this setting is not updated.
 
-        peak_irradiance : :class:`pint.Quantity` | float | str
+        peak_irradiance : :class:`pint.Quantity` | float | int | str
             Initial peak irradiance in source-power units per square lens
-            unit, used when ``use_peak_irradiance`` is enabled. Detector-analysis
-            area units do not change POP irradiance units.
+            unit, used when ``use_peak_irradiance`` is enabled. The detector-analysis
+            area-unit setting does not change POP irradiance units.
 
             Quantities are converted to source-power units per square lens unit;
             bare numbers use those units.
@@ -3225,37 +3361,39 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
             Default: None, meaning this setting is not updated.
 
         data_type : {"irradiance", "ex_irradiance", "ey_irradiance", "phase", "ex_phase", "ey_phase", "transfer_magnitude", "transfer_phase"}
-            Data to calculate. Phase is in radians relative to the pilot
-            reference plane or sphere. Transfer data describes the final surface.
+            Data to calculate. Phase is in radians relative to the pilot-beam
+            reference plane or sphere, not absolute optical path. Transfer
+            magnitude and phase describe the final surface only.
 
             Default: None, meaning this setting is not updated.
 
         projection : {"along_beam", "along_normal", "along_local_z"}
-            Viewing direction for the output plane. Saved beam files always
-            use the plane normal to the beam.
+            Viewing direction for the output plane. Saved ZBF beam files
+            always use the plane normal to the beam.
 
             Default: None, meaning this setting is not updated.
 
         zoom : {1, 2, 4, 8, 16}
-            Native display magnification; 1 means no zoom.
+            Native display magnification. Use 1 for no zoom.
 
             Default: None, meaning this setting is not updated.
 
         zero_phase_level : float
-            Relative irradiance below which reported phase is set to zero.
+            Relative irradiance threshold below which phase is set to zero
+            to suppress meaningless phase values in low-irradiance regions.
 
             Default: None, meaning this setting is not updated.
 
         save_output_beam : bool
-            Whether to save the complex beam at the end surface. Requires a
-            nonempty ``output_beam_file``.
+            Whether to save the complex beam at the end surface. A nonempty
+            ``output_beam_file`` is required when enabled.
 
             Default: None, meaning this setting is not updated.
 
-        output_beam_file : str | :class:`pathlib.Path`
-            Output beam filename, not a directory or full path. Files are
-            written to OpticStudio's POP beamfiles folder and are not removed
-            when the temporary settings scope ends.
+        output_beam_file : str | pathlib.Path
+            Output beam filename, not a directory or full path. OpticStudio
+            writes user-requested files in its POP beamfiles folder. These
+            files remain after the run and are not removed by the wrapper.
 
             Default: None, meaning this setting is not updated.
 
@@ -3266,13 +3404,13 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
             Default: None, meaning this setting is not updated.
 
         compute_fiber_coupling : bool
-            Whether to compute the receiving-mode overlap integral and report
-            system, receiver, and combined coupling efficiencies.
+            Whether to calculate the overlap integral with the receiving mode
+            and report system, receiver, and combined coupling efficiencies.
 
             Default: None, meaning this setting is not updated.
 
         ignore_fiber_pol : bool
-            Whether to treat the receiving mode as unpolarized even when the
+            Whether to treat the receiving mode as unpolarized, even if the
             propagated beam is polarized.
 
             Default: None, meaning this setting is not updated.
@@ -3282,16 +3420,16 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, meaning this setting is not updated.
 
-        fiber_file : str | :class:`pathlib.Path`
-            Data or DLL filename defining the receiving mode.
-            See :meth:`.PhysicalOpticsPropagationAnalysis.get_fiber_files`.
+        fiber_file : str | pathlib.Path
+            Data or DLL filename defining the receiving mode for the selected
+            fiber type. See :meth:`.PhysicalOpticsPropagationAnalysis.get_fiber_files`.
 
             Default: None, meaning this setting is not updated.
 
         fiber_parameters : Mapping[str | int, float]
             Receiving mode parameters in the selected type's API-defined
             units. Keys accept normalized names, native names, or zero-based
-            indices. Only supplied values are updated, after applying the
+            indices. Only supplied values are changed, after applying the
             fiber type and file.
 
             Default: None, meaning this setting is not updated.
@@ -3301,49 +3439,65 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, meaning this setting is not updated.
 
-        fiber_tilt_about_x : :class:`pint.Quantity` | float | str
+        fiber_tilt_about_x : :class:`pint.Quantity` | float | int | str
             Receiving mode tilt about X relative to the beam, in degrees.
 
-            Quantities are converted to degrees; bare numbers use degrees.
+            If a value is specified without units, it is assumed to be in degrees.
 
             Default: None, meaning this setting is not updated.
 
-        fiber_tilt_about_y : :class:`pint.Quantity` | float | str
+        fiber_tilt_about_y : :class:`pint.Quantity` | float | int | str
             Receiving mode tilt about Y relative to the beam, in degrees.
 
-            Quantities are converted to degrees; bare numbers use degrees.
+            If a value is specified without units, it is assumed to be in degrees.
 
             Default: None, meaning this setting is not updated.
 
-        waist_x : :class:`pint.Quantity` | float | str
-            X waist radius for Gaussian-waist or astigmatic beams, or X half-width for top-hat beams. Bare
-            numbers use lens units.
+        waist_x : :class:`pint.Quantity` | float | int | str
+            X waist radius for Gaussian-waist or astigmatic beams, or X half-width for top-hat beams.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
-        waist_y : :class:`pint.Quantity` | float | str
-            Y waist radius for Gaussian-waist or astigmatic beams, or Y half-width for top-hat beams. Bare
-            numbers use lens units.
+        waist_y : :class:`pint.Quantity` | float | int | str
+            Y waist radius for Gaussian-waist or astigmatic beams, or Y half-width for top-hat beams.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
-        decenter_x : :class:`pint.Quantity` | float | str
-            Initial beam decenter along X. Bare numbers use lens units.
+        decenter_x : :class:`pint.Quantity` | float | int | str
+            Initial beam decenter along X.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
-        decenter_y : :class:`pint.Quantity` | float | str
-            Initial beam decenter along Y. Bare numbers use lens units.
+        decenter_y : :class:`pint.Quantity` | float | int | str
+            Initial beam decenter along Y.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
-        aperture_x : :class:`pint.Quantity` | float | str
-            Gaussian-waist truncation aperture along X. Bare numbers use lens units; zero disables truncation.
+        aperture_x : :class:`pint.Quantity` | float | int | str
+            Gaussian-waist truncation aperture along X. Zero disables truncation.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
-        aperture_y : :class:`pint.Quantity` | float | str
-            Gaussian-waist truncation aperture along Y. Bare numbers use lens units; zero disables truncation.
+        aperture_y : :class:`pint.Quantity` | float | int | str
+            Gaussian-waist truncation aperture along Y. Zero disables truncation.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
@@ -3357,25 +3511,33 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, meaning this setting is not updated.
 
-        angle_x : :class:`pint.Quantity` | float | str
+        angle_x : :class:`pint.Quantity` | float | int | str
             Far-field divergence half-angle in air along X for Gaussian-angle and Gaussian-size-angle beams.
-            Quantities are converted to degrees; bare numbers use degrees.
+
+            If a value is specified without units, it is assumed to be in degrees.
 
             Default: None, meaning this setting is not updated.
 
-        angle_y : :class:`pint.Quantity` | float | str
+        angle_y : :class:`pint.Quantity` | float | int | str
             Far-field divergence half-angle in air along Y for Gaussian-angle and Gaussian-size-angle beams.
-            Quantities are converted to degrees; bare numbers use degrees.
+
+            If a value is specified without units, it is assumed to be in degrees.
 
             Default: None, meaning this setting is not updated.
 
-        size_x : :class:`pint.Quantity` | float | str
-            Initial Gaussian-size-angle beam radius along X, not its waist radius. Bare numbers use lens units.
+        size_x : :class:`pint.Quantity` | float | int | str
+            Initial Gaussian-size-angle beam radius along X, not its waist radius.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
-        size_y : :class:`pint.Quantity` | float | str
-            Initial Gaussian-size-angle beam radius along Y, not its waist radius. Bare numbers use lens units.
+        size_y : :class:`pint.Quantity` | float | int | str
+            Initial Gaussian-size-angle beam radius along Y, not its waist radius.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
@@ -3390,15 +3552,19 @@ class PhysicalOpticsPropagationAnalysis(Analysis[PhysicalOpticsPropagationOutput
 
             Default: None, meaning this setting is not updated.
 
-        waist_position_x : :class:`pint.Quantity` | float | str
-            Astigmatic X-waist position relative to the initial beam. Bare numbers use lens units; negative
-            positions place the waist to the left.
+        waist_position_x : :class:`pint.Quantity` | float | int | str
+            Astigmatic X-waist position relative to the initial beam. Negative positions place the waist to the left.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 
-        waist_position_y : :class:`pint.Quantity` | float | str
-            Astigmatic Y-waist position relative to the initial beam. Bare numbers use lens units; negative
-            positions place the waist to the left.
+        waist_position_y : :class:`pint.Quantity` | float | int | str
+            Astigmatic Y-waist position relative to the initial beam. Negative positions place the waist to the left.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
 
             Default: None, meaning this setting is not updated.
 

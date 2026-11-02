@@ -109,8 +109,11 @@ class PopFiberCouplingData(BaseFrozenData):
     """System transmission, receiver overlap, and their combined coupling efficiency."""
 
     system: float
+    """System transmission efficiency."""
     receiver: float
+    """Receiver overlap efficiency."""
     coupling: float
+    """Combined coupling efficiency."""
 
 
 @dataclass(frozen=True, eq=False)
@@ -118,9 +121,13 @@ class PopPilotBeamData(BaseFrozenData):
     """Pilot beam size, waist radius, waist-relative position, and Rayleigh range."""
 
     size: RealQuantityTy
+    """Radius of the pilot beam at the given position."""
     waist: RealQuantityTy
+    """Radius of the pilot beam waist."""
     position: RealQuantityTy
+    """Position of the pilot beam along the propagation axis."""
     rayleigh_range: RealQuantityTy
+    """Rayleigh range of the pilot beam."""
 
     @property
     def description(self) -> str:
