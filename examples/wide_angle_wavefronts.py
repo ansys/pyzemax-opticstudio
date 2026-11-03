@@ -14,7 +14,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Run wavefront map analyses on all field and wavelength combinations in a system.
+"""
+.. _ref_wide_angle_wavefronts:
+
+Wide angle wavefronts
+=====================
+
+Run wavefront map analyses on all field and wavelength combinations in a system.
 
 Steps:
 
@@ -24,13 +30,16 @@ Steps:
 - Plot the wavefront data as surfaces in a single grid figure
 """
 
+import inspect
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+
 import ansys.zemax.opticstudio as zmx
 
 zmx.auto_configure()  # Set up logging and other run-time environment settings
 
-from pathlib import Path
-
-import matplotlib.pyplot as plt
+EXAMPLE_FILE = Path(globals().get("__file__", inspect.getframeinfo(inspect.currentframe()).filename)).resolve()
 
 # Launch the most recent release version of Ansys ZemaxOpticStudio as a Standalone Application
 with zmx.launch_zos() as zos:
@@ -73,6 +82,7 @@ with zmx.launch_zos() as zos:
     fig.subplots_adjust(wspace=0.5)
 
 # And finally save the figure to a file with the same name as this one but with a PNG extension.
-img_file = Path(__file__).with_suffix(".png")
+img_file = EXAMPLE_FILE.with_suffix(".png")
 fig.savefig(img_file, bbox_inches="tight")
 zmx.LOGGER.info("Saved wavefront maps figure to: '%s'", img_file.resolve())
+opsys = out = zos = None

@@ -14,7 +14,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Simple example showing how to display tabulated data for optical systems."""
+"""
+.. _ref_tabulate_system:
+
+Tabulate System
+==============
+
+Simple example showing how to display tabulated data for optical systems.
+"""
 
 import ansys.zemax.opticstudio as zmx
 
@@ -27,3 +34,5 @@ with zmx.launch_zos() as zos:
 
     nsc_opsys = zos.load_nsc_sample("Short course/Illumination & Stray Light/Double Gauss for Sun Shield.zmx")
     nsc_opsys.tabulate()
+
+    seq_opsys = nsc_opsys = zos = None

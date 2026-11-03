@@ -111,6 +111,24 @@ class Analyses:
             "surface.SurfacePhaseSlopeCrossAnalysis",
             "surface_phase_slope_cross",
         ),
+        AnalysisType.ReflectionvsAngle: ("coating.CoatingReflectionVsAngleAnalysis", "coating_reflection_vs_angle"),
+        AnalysisType.ReflectionvsWavelength: (
+            "coating.CoatingReflectionVsWavelengthAnalysis",
+            "coating_reflection_vs_wavelength",
+        ),
+        AnalysisType.TransmissionvsAngle: (
+            "coating.CoatingTransmissionVsAngleAnalysis",
+            "coating_transmission_vs_angle",
+        ),
+        AnalysisType.TransmissionvsWavelength: (
+            "coating.CoatingTransmissionVsWavelengthAnalysis",
+            "coating_transmission_vs_wavelength",
+        ),
+        AnalysisType.AbsorptionvsWavelength: (
+            "coating.CoatingAbsorptionVsWavelengthAnalysis",
+            "coating_absorption_vs_wavelength",
+        ),
+        AnalysisType.AbsorptionvsAngle: ("coating.CoatingAbsorptionVsAngleAnalysis", "coating_absorption_vs_angle"),
     }
 
     @staticmethod

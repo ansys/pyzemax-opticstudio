@@ -509,15 +509,15 @@ class RectangleObject(NscObject[RectangleObjectData]):
 class TriangleObjectData(NscObjectData):
     """Data for a triangle geometry object."""
 
-    x1: RealQuantityTy = Quantity(1.0, "mm")
+    x1: RealQuantityTy = Quantity(0.0, "mm")
     """The X coordinate of the first vertex of the triangle."""
-    y1: RealQuantityTy = Quantity(1.0, "mm")
+    y1: RealQuantityTy = Quantity(0.0, "mm")
     """The Y coordinate of the first vertex of the triangle."""
     x2: RealQuantityTy = Quantity(1.0, "mm")
     """The X coordinate of the second vertex of the triangle."""
-    y2: RealQuantityTy = Quantity(1.0, "mm")
+    y2: RealQuantityTy = Quantity(0.0, "mm")
     """The Y coordinate of the second vertex of the triangle."""
-    x3: RealQuantityTy = Quantity(1.0, "mm")
+    x3: RealQuantityTy = Quantity(0.0, "mm")
     """The X coordinate of the third vertex of the triangle."""
     y3: RealQuantityTy = Quantity(1.0, "mm")
     """The Y coordinate of the third vertex of the triangle."""

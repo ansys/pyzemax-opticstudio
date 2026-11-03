@@ -3,14 +3,17 @@
 from datetime import datetime
 import os
 
+os.environ["PYVISTA_OFF_SCREEN"] = "true"
+
 from ansys_sphinx_theme import ansys_favicon, get_version_match
+from sphinx_gallery.sorting import FileNameSortKey
 
 from ansys.zemax.opticstudio import __version__
 
 # Project information
 project = "ansys-zemax-opticstudio"
-copyright = f"(c) {datetime.now().year} ANSYS, Inc. All rights reserved"
-author = "ANSYS, Inc."
+author = "Synopsys, Inc. and ANSYS, Inc."
+copyright = f"(c) {datetime.now().year} {author} All rights reserved"
 release = version = __version__
 switcher_version = get_version_match(version)
 cname = os.getenv("DOCUMENTATION_CNAME", "docs.pyansys.com")
@@ -49,6 +52,7 @@ extensions = [
     "sphinx_copybutton",
     "sphinx_design",
     "jupyter_sphinx",
+    "sphinx_gallery.gen_gallery",
 ]
 
 # Intersphinx mapping
@@ -64,10 +68,15 @@ intersphinx_mapping = {
 # numpydoc configuration
 numpydoc_show_class_members = False
 numpydoc_xref_param_type = True
+# "placeholder" is emitted by AutoAPI for generic/inherited attributes with no resolvable type.
+numpydoc_xref_ignore = {"placeholder"}
 
 # Consider enabling numpydoc validation. See:
 # https://numpydoc.readthedocs.io/en/latest/validation.html#
 numpydoc_validate = True
+# Dunder methods are documented once per inheriting subclass by AutoAPI, which strips their
+# docstring and trips SS01 (no summary found); skip validation for them.
+numpydoc_validation_exclude = {r"\.__\w+__$"}
 numpydoc_validation_checks = {
     "GL06",  # Found unknown section
     "GL07",  # Sections are in the wrong order.
@@ -84,6 +93,27 @@ numpydoc_validation_checks = {
 }
 
 
+# Example gallery generation
+sphinx_gallery_conf = {
+    # Use Sphinx-Gallery's built-in conversion for notebook markdown cells.
+    # This avoids a hard dependency on pypandoc for local and CI doc builds.
+    "pypandoc": False,
+    # path to your examples scripts
+    "examples_dirs": ["../../examples/"],
+    # path where to save gallery generated examples
+    "gallery_dirs": ["examples/gallery_examples"],
+    "filename_pattern": r"\.py",
+    # Remove the "Download all examples" button from the top level gallery
+    "download_all_examples": False,
+    # Sort gallery example by file name instead of number of lines (default)
+    "within_subsection_order": FileNameSortKey,
+    # Directory where function granular galleries are stored
+    "backreferences_dir": None,
+    # Modules for which function level galleries are created.  In
+    "doc_module": "ansys-zemax-opticstudio",
+    "thumbnail_size": (350, 350),
+    "matplotlib_animations": True,
+}
 # static path
 html_static_path = ["_static"]
 html_css_files = ["pyzos.css"]

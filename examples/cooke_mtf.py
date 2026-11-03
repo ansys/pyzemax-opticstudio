@@ -15,6 +15,11 @@
 # limitations under the License.
 
 """
+.. _ref_cooke_mtf:
+
+Cooke triplet FFT-MTF analysis
+==============================
+
 Run a FFT-MTF analysis on a Cooke Triplet sample file.
 
 Steps:
@@ -39,3 +44,5 @@ if __name__ == "__main__":
     out_mtf.plot()
 
     zos.close()
+
+    opsys = out_mtf = zos = None

@@ -69,12 +69,12 @@ class SourceEllipseObjectData(SourceObjectData):
     def __init__(
         self,
         *,
-        num_analysis_rays: int = 0,
-        num_layout_rays: int = 0,
+        num_analysis_rays: int = 1000,
+        num_layout_rays: int = 11,
         power: ConvertableToRealScalarQuantityTy = 1.0,
         wave_number: int = 0,
-        x_half_width: ConvertableToRealScalarQuantityTy = 0.0,
-        y_half_width: ConvertableToRealScalarQuantityTy = 0.0,
+        x_half_width: ConvertableToRealScalarQuantityTy = 1.0,
+        y_half_width: ConvertableToRealScalarQuantityTy = 1.0,
         distance: ConvertableToRealScalarQuantityTy = 0.0,
         cosine_exp: float = 0.0,
         gauss_x: float = 0.0,
@@ -97,12 +97,12 @@ class SourceEllipseObjectData(SourceObjectData):
         num_analysis_rays : int
             Number of analysis rays for the source.
 
-            Default: 0.
+            Default: 1000.
 
         num_layout_rays : int
             Number of layout rays for the source.
 
-            Default: 0.
+            Default: 11.
 
         power : :class:`pint.Quantity` | float | int | str
             Optical power of the source.
@@ -125,7 +125,7 @@ class SourceEllipseObjectData(SourceObjectData):
             If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
             of the :attr:`.ZOS.primary_system`.
 
-            Default: 0.0.
+            Default: 1.0.
 
         y_half_width : :class:`pint.Quantity` | float | int | str
             Half-width of the source ellipse in the y direction.
@@ -133,7 +133,7 @@ class SourceEllipseObjectData(SourceObjectData):
             If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
             of the :attr:`.ZOS.primary_system`.
 
-            Default: 0.0.
+            Default: 1.0.
 
         distance : :class:`pint.Quantity` | float | int | str
             Distance from the source ellipse to the observation plane.

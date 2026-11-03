@@ -18,6 +18,14 @@
 
 from ..enums.analyses import AnalysisType
 from .analysis import Analysis
+from .coatings import (
+    SEQAbsorptionVsAngleAnalysis,
+    SEQAbsorptionVsWavelengthAnalysis,
+    SEQReflectionVsAngleAnalysis,
+    SEQReflectionVsWavelengthAnalysis,
+    SEQTransmissionVsAngleAnalysis,
+    SEQTransmissionVsWavelengthAnalysis,
+)
 from .color import ChromaticFocalShiftAnalysis, LateralColorAnalysis
 from .fans import FullFieldAberrationAnalysis, OpticalPathFanAnalysis, PupilAberrationFanAnalysis, RayFanAnalysis
 from .fieldcur import FieldCurvatureAndDistortionAnalysis
@@ -148,5 +156,17 @@ def _get_analysis_cls_from_type(analysis_type: AnalysisType):
             return ImageSimulationAnalysis
         case AnalysisType.RelativeIllumination:
             return RelativeIlluminationAnalysis
+        case AnalysisType.ReflectionvsAngle:
+            return SEQReflectionVsAngleAnalysis
+        case AnalysisType.ReflectionvsWavelength:
+            return SEQReflectionVsWavelengthAnalysis
+        case AnalysisType.TransmissionvsAngle:
+            return SEQTransmissionVsAngleAnalysis
+        case AnalysisType.TransmissionvsWavelength:
+            return SEQTransmissionVsWavelengthAnalysis
+        case AnalysisType.AbsorptionvsWavelength:
+            return SEQAbsorptionVsWavelengthAnalysis
+        case AnalysisType.AbsorptionvsAngle:
+            return SEQAbsorptionVsAngleAnalysis
         case _:
             return Analysis

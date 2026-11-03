@@ -289,8 +289,8 @@ def test_detector_data_invalid_num_y_pixels_raises(value):
 def test_detector_data_defaults():
     data = BaseDetectorRectangleObjectData()
 
-    assert data.num_x_pixels == 1
-    assert data.num_y_pixels == 1
+    assert data.num_x_pixels == 129
+    assert data.num_y_pixels == 129
     assert data.min_x_angle.m == -90
     assert data.max_x_angle.m == 90
     assert data.min_y_angle.m == -90

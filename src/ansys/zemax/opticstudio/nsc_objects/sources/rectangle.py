@@ -61,8 +61,8 @@ class SourceRectangleObjectData(SourceObjectData):
     def __init__(
         self,
         *,
-        num_analysis_rays: int = 0,
-        num_layout_rays: int = 0,
+        num_analysis_rays: int = 1000,
+        num_layout_rays: int = 11,
         power: ConvertableToRealScalarQuantityTy = 1.0,
         wave_number: int = 0,
         x_half_width: ConvertableToRealScalarQuantityTy = 1.0,
@@ -87,12 +87,12 @@ class SourceRectangleObjectData(SourceObjectData):
         num_analysis_rays : int
             Number of analysis rays for the source.
 
-            Default: 0.
+            Default: 1000.
 
         num_layout_rays : int
             Number of layout rays for the source.
 
-            Default: 0.
+            Default: 11.
 
         power : :class:`pint.Quantity` | float | int | str
             Optical power of the source.

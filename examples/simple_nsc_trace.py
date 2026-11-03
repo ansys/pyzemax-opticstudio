@@ -14,7 +14,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Execute a non-sequential ray trace and process the resulting ZRD file.
+"""
+.. _ref_simple_nsc_trace:
+
+Simple NSC ray trace
+====================
+
+Execute a non-sequential ray trace and process the resulting ZRD file.
 
 Steps:
 
@@ -84,4 +90,6 @@ with zmx.launch_zos() as zos:
     w, h = fig_spot.get_size_inches()
     fig_spot.set_size_inches(1.1 * w * len(detectors), h)
 
-plt.show()
+# Don’t block gallery execution
+plt.close(fig_spot)
+opsys = out = zos = None

@@ -109,8 +109,8 @@ class BaseDetectorRectangleObjectData(DetectorObjectData):
         *,
         x_half_width: ConvertableToRealScalarQuantityTy = 1.0,
         y_half_width: ConvertableToRealScalarQuantityTy = 1.0,
-        num_x_pixels: int = 1,
-        num_y_pixels: int = 1,
+        num_x_pixels: int = 129,
+        num_y_pixels: int = 129,
         min_x_angle: ConvertableToRealScalarQuantityTy = -90.0,
         max_x_angle: ConvertableToRealScalarQuantityTy = 90.0,
         min_y_angle: ConvertableToRealScalarQuantityTy = -90.0,
@@ -150,12 +150,12 @@ class BaseDetectorRectangleObjectData(DetectorObjectData):
         num_x_pixels : int
             Number of pixels in the local x direction.
 
-            Default: 1.
+            Default: 129.
 
         num_y_pixels : int
             Number of pixels in the local y direction.
 
-            Default: 1.
+            Default: 129.
 
         min_x_angle : :class:`pint.Quantity` | float | int | str
             Minimum acceptance angle in the local x direction.

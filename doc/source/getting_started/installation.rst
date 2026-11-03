@@ -8,7 +8,7 @@ Install prerequisites
 
 Before you install PyZemax, install the following prerequisites:
 
-- Python 3.10 through 3.14.
+- Python 3.12 through 3.14.
 - Ansys Zemax OpticStudio with a license that supports the ZOS-API.
 
 Install PyZemax in user mode

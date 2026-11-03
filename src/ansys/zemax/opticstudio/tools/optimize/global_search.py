@@ -107,13 +107,13 @@ class GlobalSearchOptimizationTool(Tool):
             "FilteringLevel",
             validator=_validate_filtering,
             converter=_convert_filtering,
-            min_version=AZOSVersion("27 R1"),
+            min_version=AZOSVersion("27 R1 ALPHA 2026-09-01"),
         ),
         "output_path": _SettingInfo(
             "GetOutputPath/SetOutputPath",
             validator=_validate_to_folder,
             converter=_convert_to_folder,
-            min_version=AZOSVersion("27 R1"),
+            min_version=AZOSVersion("27 R1 ALPHA 2026-09-01"),
         ),
     }
 
