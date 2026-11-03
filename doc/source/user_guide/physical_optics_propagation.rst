@@ -74,7 +74,7 @@ units per square lens unit, independently of detector-analysis area units.
 Beam widths are second-moment widths. Phase is relative to the pilot reference
 plane or sphere, not absolute optical path.
 
-The pilot beam data are accessed through the :attr:`.PhysicalOpticsPropagationOutput.pilot_beams` property. If the
+The pilot beam data is accessed through the :attr:`.PhysicalOpticsPropagationOutput.pilot_beams` property. If the
 propagation was separated into x, y directions, the pilot beams for each direction are available individually through
 the ``"x"`` and ``"y"`` keys, respectively. Otherwise, a single ``"beam"`` key contains the pilot beam data.
 
@@ -522,7 +522,7 @@ Saving and high sampling
 
 The one-shot helper saves a ZBF when ``output_beam_file`` is a filename.
 ``True`` uses the lens filename with a ``.zbf`` suffix; ``None`` disables saving.
-OpticStudio writes these files in its POP beamfiles folder. On an open analysis,
+OpticStudio writes these files in its POP beam files folder. On an open analysis,
 also set ``save_output_beam=True``. ``save_beam_at_all_surfaces=True`` adds
 surface-specific files. Saving examples are not executed here, to avoid
 overwriting user beam files.
