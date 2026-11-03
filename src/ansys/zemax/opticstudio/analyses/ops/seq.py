@@ -18,7 +18,7 @@
 
 from pathlib import Path
 from types import EllipsisType
-from typing import TYPE_CHECKING, Literal, overload
+from typing import TYPE_CHECKING, Literal
 
 from ...opsys import SeqSystem
 from ...surfaces import Surface
@@ -5320,383 +5320,6 @@ class SeqAnalyses(Analyses):
         """Open POP on the specified system, or on the primary system if omitted."""
         return PhysicalOpticsPropagationAnalysis(opsys)
 
-    @overload
-    @classmethod
-    def run_physical_optics_propagation(
-        cls,
-        opsys: SeqSystem | str | None = None,
-        name: str | None = None,
-        *,
-        beam_type: Literal["gaussian_waist"] = "gaussian_waist",
-        waist_x: ConvertableToRealScalarQuantityTy = "5 um",
-        waist_y: ConvertableToRealScalarQuantityTy = "5 um",
-        decenter_x: ConvertableToRealScalarQuantityTy = 0,
-        decenter_y: ConvertableToRealScalarQuantityTy = 0,
-        aperture_x: ConvertableToRealScalarQuantityTy = 0,
-        aperture_y: ConvertableToRealScalarQuantityTy = 0,
-        order_x: int = 0,
-        order_y: int = 0,
-        start_surf: Surface | str | int = 1,
-        end_surf: Surface | str | int = "image",
-        field: Field | str | int = 1,
-        wave: Wavelength | str | int = "primary",
-        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
-        use_pol: bool = False,
-        separate_xy: bool = False,
-        use_disk_storage: bool = False,
-        x_sampling: int | str = 256,
-        y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        total_power: ConvertableToRealScalarQuantityTy | None = 1.0,
-        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
-        data_type: _TY_POP_DATA = "irradiance",
-        projection: _TY_POP_PROJECTION = "along_beam",
-        zoom: Literal[1, 2, 4, 8, 16] = 1,
-        zero_phase_level: float = 0.001,
-        output_beam_file: str | Path | Literal[True] | None = None,
-        save_beam_at_all_surfaces: bool = False,
-        compute_fiber_coupling: bool = False,
-        ignore_fiber_pol: bool = True,
-        fiber_type: _TY_POP_FIBER = "gaussian_waist",
-        fiber_file: str | Path | None = None,
-        fiber_parameters: _TY_POP_PARAMETERS | None = None,
-        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
-        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy = 0,
-        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy = 0,
-    ) -> PhysicalOpticsPropagationOutput: ...
-
-    @overload
-    @classmethod
-    def run_physical_optics_propagation(
-        cls,
-        opsys: SeqSystem | str | None = None,
-        name: str | None = None,
-        *,
-        beam_type: Literal["gaussian_angle"],
-        angle_x: ConvertableToRealScalarQuantityTy = "1 deg",
-        angle_y: ConvertableToRealScalarQuantityTy = "1 deg",
-        decenter_x: ConvertableToRealScalarQuantityTy = 0,
-        decenter_y: ConvertableToRealScalarQuantityTy = 0,
-        start_surf: Surface | str | int = 1,
-        end_surf: Surface | str | int = "image",
-        field: Field | str | int = 1,
-        wave: Wavelength | str | int = "primary",
-        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
-        use_pol: bool = False,
-        separate_xy: bool = False,
-        use_disk_storage: bool = False,
-        x_sampling: int | str = 256,
-        y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        total_power: ConvertableToRealScalarQuantityTy | None = 1.0,
-        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
-        data_type: _TY_POP_DATA = "irradiance",
-        projection: _TY_POP_PROJECTION = "along_beam",
-        zoom: Literal[1, 2, 4, 8, 16] = 1,
-        zero_phase_level: float = 0.001,
-        output_beam_file: str | Path | Literal[True] | None = None,
-        save_beam_at_all_surfaces: bool = False,
-        compute_fiber_coupling: bool = False,
-        ignore_fiber_pol: bool = True,
-        fiber_type: _TY_POP_FIBER = "gaussian_waist",
-        fiber_file: str | Path | None = None,
-        fiber_parameters: _TY_POP_PARAMETERS | None = None,
-        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
-        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy = 0,
-        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy = 0,
-    ) -> PhysicalOpticsPropagationOutput: ...
-
-    @overload
-    @classmethod
-    def run_physical_optics_propagation(
-        cls,
-        opsys: SeqSystem | str | None = None,
-        name: str | None = None,
-        *,
-        beam_type: Literal["gaussian_size_angle"],
-        size_x: ConvertableToRealScalarQuantityTy = "10 um",
-        size_y: ConvertableToRealScalarQuantityTy = "10 um",
-        angle_x: ConvertableToRealScalarQuantityTy = "1 deg",
-        angle_y: ConvertableToRealScalarQuantityTy = "1 deg",
-        decenter_x: ConvertableToRealScalarQuantityTy = 0,
-        decenter_y: ConvertableToRealScalarQuantityTy = 0,
-        start_surf: Surface | str | int = 1,
-        end_surf: Surface | str | int = "image",
-        field: Field | str | int = 1,
-        wave: Wavelength | str | int = "primary",
-        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
-        use_pol: bool = False,
-        separate_xy: bool = False,
-        use_disk_storage: bool = False,
-        x_sampling: int | str = 256,
-        y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        total_power: ConvertableToRealScalarQuantityTy | None = 1.0,
-        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
-        data_type: _TY_POP_DATA = "irradiance",
-        projection: _TY_POP_PROJECTION = "along_beam",
-        zoom: Literal[1, 2, 4, 8, 16] = 1,
-        zero_phase_level: float = 0.001,
-        output_beam_file: str | Path | Literal[True] | None = None,
-        save_beam_at_all_surfaces: bool = False,
-        compute_fiber_coupling: bool = False,
-        ignore_fiber_pol: bool = True,
-        fiber_type: _TY_POP_FIBER = "gaussian_waist",
-        fiber_file: str | Path | None = None,
-        fiber_parameters: _TY_POP_PARAMETERS | None = None,
-        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
-        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy = 0,
-        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy = 0,
-    ) -> PhysicalOpticsPropagationOutput: ...
-
-    @overload
-    @classmethod
-    def run_physical_optics_propagation(
-        cls,
-        opsys: SeqSystem | str | None = None,
-        name: str | None = None,
-        *,
-        beam_type: Literal["top_hat"],
-        waist_x: ConvertableToRealScalarQuantityTy = "5 um",
-        waist_y: ConvertableToRealScalarQuantityTy = "5 um",
-        decenter_x: ConvertableToRealScalarQuantityTy = 0,
-        decenter_y: ConvertableToRealScalarQuantityTy = 0,
-        start_surf: Surface | str | int = 1,
-        end_surf: Surface | str | int = "image",
-        field: Field | str | int = 1,
-        wave: Wavelength | str | int = "primary",
-        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
-        use_pol: bool = False,
-        separate_xy: bool = False,
-        use_disk_storage: bool = False,
-        x_sampling: int | str = 256,
-        y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        total_power: ConvertableToRealScalarQuantityTy | None = 1.0,
-        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
-        data_type: _TY_POP_DATA = "irradiance",
-        projection: _TY_POP_PROJECTION = "along_beam",
-        zoom: Literal[1, 2, 4, 8, 16] = 1,
-        zero_phase_level: float = 0.001,
-        output_beam_file: str | Path | Literal[True] | None = None,
-        save_beam_at_all_surfaces: bool = False,
-        compute_fiber_coupling: bool = False,
-        ignore_fiber_pol: bool = True,
-        fiber_type: _TY_POP_FIBER = "gaussian_waist",
-        fiber_file: str | Path | None = None,
-        fiber_parameters: _TY_POP_PARAMETERS | None = None,
-        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
-        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy = 0,
-        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy = 0,
-    ) -> PhysicalOpticsPropagationOutput: ...
-
-    @overload
-    @classmethod
-    def run_physical_optics_propagation(
-        cls,
-        opsys: SeqSystem | str | None = None,
-        name: str | None = None,
-        *,
-        beam_type: Literal["file"],
-        beam_file: str | Path | None = None,
-        start_surf: Surface | str | int = 1,
-        end_surf: Surface | str | int = "image",
-        field: Field | str | int = 1,
-        wave: Wavelength | str | int = "primary",
-        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
-        use_pol: bool = False,
-        separate_xy: bool = False,
-        use_disk_storage: bool = False,
-        x_sampling: int | str = 256,
-        y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        total_power: ConvertableToRealScalarQuantityTy | None = "auto",
-        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
-        data_type: _TY_POP_DATA = "irradiance",
-        projection: _TY_POP_PROJECTION = "along_beam",
-        zoom: Literal[1, 2, 4, 8, 16] = 1,
-        zero_phase_level: float = 0.001,
-        output_beam_file: str | Path | Literal[True] | None = None,
-        save_beam_at_all_surfaces: bool = False,
-        compute_fiber_coupling: bool = False,
-        ignore_fiber_pol: bool = True,
-        fiber_type: _TY_POP_FIBER = "gaussian_waist",
-        fiber_file: str | Path | None = None,
-        fiber_parameters: _TY_POP_PARAMETERS | None = None,
-        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
-        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy = 0,
-        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy = 0,
-    ) -> PhysicalOpticsPropagationOutput: ...
-
-    @overload
-    @classmethod
-    def run_physical_optics_propagation(
-        cls,
-        opsys: SeqSystem | str | None = None,
-        name: str | None = None,
-        *,
-        beam_type: Literal["dll"],
-        beam_file: str | Path | None = None,
-        beam_parameters: _TY_POP_PARAMETERS | None = None,
-        start_surf: Surface | str | int = 1,
-        end_surf: Surface | str | int = "image",
-        field: Field | str | int = 1,
-        wave: Wavelength | str | int = "primary",
-        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
-        use_pol: bool = False,
-        separate_xy: bool = False,
-        use_disk_storage: bool = False,
-        x_sampling: int | str = 256,
-        y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        total_power: ConvertableToRealScalarQuantityTy | None = 1.0,
-        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
-        data_type: _TY_POP_DATA = "irradiance",
-        projection: _TY_POP_PROJECTION = "along_beam",
-        zoom: Literal[1, 2, 4, 8, 16] = 1,
-        zero_phase_level: float = 0.001,
-        output_beam_file: str | Path | Literal[True] | None = None,
-        save_beam_at_all_surfaces: bool = False,
-        compute_fiber_coupling: bool = False,
-        ignore_fiber_pol: bool = True,
-        fiber_type: _TY_POP_FIBER = "gaussian_waist",
-        fiber_file: str | Path | None = None,
-        fiber_parameters: _TY_POP_PARAMETERS | None = None,
-        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
-        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy = 0,
-        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy = 0,
-    ) -> PhysicalOpticsPropagationOutput: ...
-
-    @overload
-    @classmethod
-    def run_physical_optics_propagation(
-        cls,
-        opsys: SeqSystem | str | None = None,
-        name: str | None = None,
-        *,
-        beam_type: Literal["multimode"],
-        beam_file: str | Path | None = None,
-        seed: int = 1,
-        scale: float = 1.0,
-        start_surf: Surface | str | int = 1,
-        end_surf: Surface | str | int = "image",
-        field: Field | str | int = 1,
-        wave: Wavelength | str | int = "primary",
-        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
-        use_pol: bool = False,
-        separate_xy: bool = False,
-        use_disk_storage: bool = False,
-        x_sampling: int | str = 256,
-        y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        total_power: ConvertableToRealScalarQuantityTy | None = 1.0,
-        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
-        data_type: _TY_POP_DATA = "irradiance",
-        projection: _TY_POP_PROJECTION = "along_beam",
-        zoom: Literal[1, 2, 4, 8, 16] = 1,
-        zero_phase_level: float = 0.001,
-        output_beam_file: str | Path | Literal[True] | None = None,
-        save_beam_at_all_surfaces: bool = False,
-        compute_fiber_coupling: bool = False,
-        ignore_fiber_pol: bool = True,
-        fiber_type: _TY_POP_FIBER = "gaussian_waist",
-        fiber_file: str | Path | None = None,
-        fiber_parameters: _TY_POP_PARAMETERS | None = None,
-        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
-        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy = 0,
-        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy = 0,
-    ) -> PhysicalOpticsPropagationOutput: ...
-
-    @overload
-    @classmethod
-    def run_physical_optics_propagation(
-        cls,
-        opsys: SeqSystem | str | None = None,
-        name: str | None = None,
-        *,
-        beam_type: Literal["astigmatic_gaussian"],
-        waist_x: ConvertableToRealScalarQuantityTy = "5 um",
-        waist_y: ConvertableToRealScalarQuantityTy = "5 um",
-        waist_position_x: ConvertableToRealScalarQuantityTy = 0,
-        waist_position_y: ConvertableToRealScalarQuantityTy = 0,
-        decenter_x: ConvertableToRealScalarQuantityTy = 0,
-        decenter_y: ConvertableToRealScalarQuantityTy = 0,
-        start_surf: Surface | str | int = 1,
-        end_surf: Surface | str | int = "image",
-        field: Field | str | int = 1,
-        wave: Wavelength | str | int = "primary",
-        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
-        use_pol: bool = False,
-        separate_xy: bool = False,
-        use_disk_storage: bool = False,
-        x_sampling: int | str = 256,
-        y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        total_power: ConvertableToRealScalarQuantityTy | None = 1.0,
-        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
-        data_type: _TY_POP_DATA = "irradiance",
-        projection: _TY_POP_PROJECTION = "along_beam",
-        zoom: Literal[1, 2, 4, 8, 16] = 1,
-        zero_phase_level: float = 0.001,
-        output_beam_file: str | Path | Literal[True] | None = None,
-        save_beam_at_all_surfaces: bool = False,
-        compute_fiber_coupling: bool = False,
-        ignore_fiber_pol: bool = True,
-        fiber_type: _TY_POP_FIBER = "gaussian_waist",
-        fiber_file: str | Path | None = None,
-        fiber_parameters: _TY_POP_PARAMETERS | None = None,
-        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
-        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy = 0,
-        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy = 0,
-    ) -> PhysicalOpticsPropagationOutput: ...
-
-    @overload
-    @classmethod
-    def run_physical_optics_propagation(
-        cls,
-        opsys: SeqSystem | str | None = None,
-        name: str | None = None,
-        *,
-        start_surf: Surface | str | int = 1,
-        end_surf: Surface | str | int = "image",
-        field: Field | str | int = 1,
-        wave: Wavelength | str | int = "primary",
-        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
-        use_pol: bool = False,
-        separate_xy: bool = False,
-        use_disk_storage: bool = False,
-        beam_type: _TY_POP_BEAM = "gaussian_waist",
-        beam_file: str | Path | None = None,
-        x_sampling: int | str = 256,
-        y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        total_power: ConvertableToRealScalarQuantityTy | None = 1.0,
-        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
-        data_type: _TY_POP_DATA = "irradiance",
-        projection: _TY_POP_PROJECTION = "along_beam",
-        zoom: Literal[1, 2, 4, 8, 16] = 1,
-        zero_phase_level: float = 0.001,
-        output_beam_file: str | Path | Literal[True] | None = None,
-        save_beam_at_all_surfaces: bool = False,
-        compute_fiber_coupling: bool = False,
-        ignore_fiber_pol: bool = True,
-        fiber_type: _TY_POP_FIBER = "gaussian_waist",
-        fiber_file: str | Path | None = None,
-        fiber_parameters: _TY_POP_PARAMETERS | None = None,
-        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
-        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy = 0,
-        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy = 0,
-    ) -> PhysicalOpticsPropagationOutput: ...
-
     @classmethod
     def run_physical_optics_propagation(
         cls,
@@ -5726,14 +5349,27 @@ class SeqAnalyses(Analyses):
         zero_phase_level: float = 0.001,
         output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
-        compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
-        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_type: _TY_POP_FIBER | None = None,
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_POP_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
         fiber_tilt_about_x: ConvertableToRealScalarQuantityTy = 0,
         fiber_tilt_about_y: ConvertableToRealScalarQuantityTy = 0,
+        fiber_waist_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_waist_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_decenter_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_decenter_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_aperture_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_aperture_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_order_x: int | None = None,
+        fiber_order_y: int | None = None,
+        fiber_angle_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_angle_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_size_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_size_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_waist_position_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_waist_position_y: ConvertableToRealScalarQuantityTy | None = None,
         waist_x: ConvertableToRealScalarQuantityTy | None = None,
         waist_y: ConvertableToRealScalarQuantityTy | None = None,
         decenter_x: ConvertableToRealScalarQuantityTy | None = None,
@@ -5966,22 +5602,19 @@ class SeqAnalyses(Analyses):
 
             Default: False
 
-        compute_fiber_coupling : bool
-            Whether to calculate the overlap integral with the receiving mode
-            and report system, receiver, and combined coupling efficiencies.
-
-            Default: False
-
         ignore_fiber_pol : bool
             Whether to treat the receiving mode as unpolarized, even if the
             propagated beam is polarized.
 
             Default: True
 
-        fiber_type : {"gaussian_waist", "gaussian_angle", "gaussian_size_angle", "top_hat", "file", "dll", "astigmatic_gaussian"}
+        fiber_type : {"gaussian_waist", "gaussian_angle", "gaussian_size_angle", "top_hat", "file", "dll", "astigmatic_gaussian"} | None
             Receiving mode distribution, which determines the available parameters.
 
-            Default: "gaussian_waist"
+            A non-None value enables fiber coupling and reports system, receiver,
+            and combined coupling efficiencies. None disables fiber coupling.
+
+            Default: None
 
         fiber_file : str | pathlib.Path
             Data or DLL filename defining the receiving mode for the selected
@@ -6016,6 +5649,110 @@ class SeqAnalyses(Analyses):
             If a value is specified without units, it is assumed to be in degrees.
 
             Default: 0
+
+        fiber_waist_x : :class:`pint.Quantity` | float | int | str
+            X waist radius for Gaussian-waist or astigmatic receiving fibers, or X half-width for top-hat receiving fibers.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_waist_y : :class:`pint.Quantity` | float | int | str
+            Y waist radius for Gaussian-waist or astigmatic receiving fibers, or Y half-width for top-hat receiving fibers.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_decenter_x : :class:`pint.Quantity` | float | int | str
+            Initial receiving fiber decenter along X.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_decenter_y : :class:`pint.Quantity` | float | int | str
+            Initial receiving fiber decenter along Y.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_aperture_x : :class:`pint.Quantity` | float | int | str
+            Gaussian-waist truncation aperture along X. Zero disables truncation.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_aperture_y : :class:`pint.Quantity` | float | int | str
+            Gaussian-waist truncation aperture along Y. Zero disables truncation.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_order_x : int
+            Gaussian-waist Hermite mode order along X. The fundamental mode has order zero.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_order_y : int
+            Gaussian-waist Hermite mode order along Y. The fundamental mode has order zero.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_angle_x : :class:`pint.Quantity` | float | int | str
+            Far-field divergence half-angle in air along X for Gaussian-angle and Gaussian-size-angle receiving fibers.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_angle_y : :class:`pint.Quantity` | float | int | str
+            Far-field divergence half-angle in air along Y for Gaussian-angle and Gaussian-size-angle receiving fibers.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_size_x : :class:`pint.Quantity` | float | int | str
+            Initial Gaussian-size-angle receiving fiber radius along X, not its waist radius.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_size_y : :class:`pint.Quantity` | float | int | str
+            Initial Gaussian-size-angle receiving fiber radius along Y, not its waist radius.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_waist_position_x : :class:`pint.Quantity` | float | int | str
+            Astigmatic X-waist position relative to the initial receiving fiber. Negative positions place the waist to the left.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_waist_position_y : :class:`pint.Quantity` | float | int | str
+            Astigmatic Y-waist position relative to the initial receiving fiber. Negative positions place the waist to the left.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
+
+            Default: None, leaving this fiber parameter unchanged.
 
         waist_x : :class:`pint.Quantity` | float | int | str
             X waist radius for Gaussian-waist or astigmatic beams, or X half-width for top-hat beams.
@@ -6226,7 +5963,7 @@ class SeqAnalyses(Analyses):
                     save_output_beam=output_beam_file is not None,
                     output_beam_file=output_beam_file,
                     save_beam_at_all_surfaces=save_beam_at_all_surfaces,
-                    compute_fiber_coupling=compute_fiber_coupling,
+                    compute_fiber_coupling=fiber_type is not None,
                     ignore_fiber_pol=ignore_fiber_pol,
                     fiber_type=fiber_type,
                     fiber_file=fiber_file,
@@ -6234,6 +5971,20 @@ class SeqAnalyses(Analyses):
                     fiber_position=fiber_position,
                     fiber_tilt_about_x=fiber_tilt_about_x,
                     fiber_tilt_about_y=fiber_tilt_about_y,
+                    fiber_waist_x=fiber_waist_x,
+                    fiber_waist_y=fiber_waist_y,
+                    fiber_decenter_x=fiber_decenter_x,
+                    fiber_decenter_y=fiber_decenter_y,
+                    fiber_aperture_x=fiber_aperture_x,
+                    fiber_aperture_y=fiber_aperture_y,
+                    fiber_order_x=fiber_order_x,
+                    fiber_order_y=fiber_order_y,
+                    fiber_angle_x=fiber_angle_x,
+                    fiber_angle_y=fiber_angle_y,
+                    fiber_size_x=fiber_size_x,
+                    fiber_size_y=fiber_size_y,
+                    fiber_waist_position_x=fiber_waist_position_x,
+                    fiber_waist_position_y=fiber_waist_position_y,
                 ),
                 **beam_arguments,
             )
@@ -10684,365 +10435,6 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         """Open POP on this system."""
         return SeqAnalyses.open_physical_optics_propagation(self.opsys)
 
-    @overload
-    def run_physical_optics_propagation(
-        self,
-        name: str | None = None,
-        *,
-        beam_type: Literal["gaussian_waist"] = "gaussian_waist",
-        waist_x: ConvertableToRealScalarQuantityTy = "5 um",
-        waist_y: ConvertableToRealScalarQuantityTy = "5 um",
-        decenter_x: ConvertableToRealScalarQuantityTy = 0,
-        decenter_y: ConvertableToRealScalarQuantityTy = 0,
-        aperture_x: ConvertableToRealScalarQuantityTy = 0,
-        aperture_y: ConvertableToRealScalarQuantityTy = 0,
-        order_x: int = 0,
-        order_y: int = 0,
-        start_surf: Surface | str | int = 1,
-        end_surf: Surface | str | int = "image",
-        field: Field | str | int = 1,
-        wave: Wavelength | str | int = "primary",
-        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
-        use_pol: bool = False,
-        separate_xy: bool = False,
-        use_disk_storage: bool = False,
-        x_sampling: int | str = 256,
-        y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        total_power: ConvertableToRealScalarQuantityTy | None = 1.0,
-        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
-        data_type: _TY_POP_DATA = "irradiance",
-        projection: _TY_POP_PROJECTION = "along_beam",
-        zoom: Literal[1, 2, 4, 8, 16] = 1,
-        zero_phase_level: float = 0.001,
-        output_beam_file: str | Path | Literal[True] | None = None,
-        save_beam_at_all_surfaces: bool = False,
-        compute_fiber_coupling: bool = False,
-        ignore_fiber_pol: bool = True,
-        fiber_type: _TY_POP_FIBER = "gaussian_waist",
-        fiber_file: str | Path | None = None,
-        fiber_parameters: _TY_POP_PARAMETERS | None = None,
-        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
-        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy = 0,
-        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy = 0,
-    ) -> PhysicalOpticsPropagationOutput: ...
-
-    @overload
-    def run_physical_optics_propagation(
-        self,
-        name: str | None = None,
-        *,
-        beam_type: Literal["gaussian_angle"],
-        angle_x: ConvertableToRealScalarQuantityTy = "1 deg",
-        angle_y: ConvertableToRealScalarQuantityTy = "1 deg",
-        decenter_x: ConvertableToRealScalarQuantityTy = 0,
-        decenter_y: ConvertableToRealScalarQuantityTy = 0,
-        start_surf: Surface | str | int = 1,
-        end_surf: Surface | str | int = "image",
-        field: Field | str | int = 1,
-        wave: Wavelength | str | int = "primary",
-        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
-        use_pol: bool = False,
-        separate_xy: bool = False,
-        use_disk_storage: bool = False,
-        x_sampling: int | str = 256,
-        y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        total_power: ConvertableToRealScalarQuantityTy | None = 1.0,
-        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
-        data_type: _TY_POP_DATA = "irradiance",
-        projection: _TY_POP_PROJECTION = "along_beam",
-        zoom: Literal[1, 2, 4, 8, 16] = 1,
-        zero_phase_level: float = 0.001,
-        output_beam_file: str | Path | Literal[True] | None = None,
-        save_beam_at_all_surfaces: bool = False,
-        compute_fiber_coupling: bool = False,
-        ignore_fiber_pol: bool = True,
-        fiber_type: _TY_POP_FIBER = "gaussian_waist",
-        fiber_file: str | Path | None = None,
-        fiber_parameters: _TY_POP_PARAMETERS | None = None,
-        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
-        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy = 0,
-        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy = 0,
-    ) -> PhysicalOpticsPropagationOutput: ...
-
-    @overload
-    def run_physical_optics_propagation(
-        self,
-        name: str | None = None,
-        *,
-        beam_type: Literal["gaussian_size_angle"],
-        size_x: ConvertableToRealScalarQuantityTy = "10 um",
-        size_y: ConvertableToRealScalarQuantityTy = "10 um",
-        angle_x: ConvertableToRealScalarQuantityTy = "1 deg",
-        angle_y: ConvertableToRealScalarQuantityTy = "1 deg",
-        decenter_x: ConvertableToRealScalarQuantityTy = 0,
-        decenter_y: ConvertableToRealScalarQuantityTy = 0,
-        start_surf: Surface | str | int = 1,
-        end_surf: Surface | str | int = "image",
-        field: Field | str | int = 1,
-        wave: Wavelength | str | int = "primary",
-        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
-        use_pol: bool = False,
-        separate_xy: bool = False,
-        use_disk_storage: bool = False,
-        x_sampling: int | str = 256,
-        y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        total_power: ConvertableToRealScalarQuantityTy | None = 1.0,
-        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
-        data_type: _TY_POP_DATA = "irradiance",
-        projection: _TY_POP_PROJECTION = "along_beam",
-        zoom: Literal[1, 2, 4, 8, 16] = 1,
-        zero_phase_level: float = 0.001,
-        output_beam_file: str | Path | Literal[True] | None = None,
-        save_beam_at_all_surfaces: bool = False,
-        compute_fiber_coupling: bool = False,
-        ignore_fiber_pol: bool = True,
-        fiber_type: _TY_POP_FIBER = "gaussian_waist",
-        fiber_file: str | Path | None = None,
-        fiber_parameters: _TY_POP_PARAMETERS | None = None,
-        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
-        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy = 0,
-        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy = 0,
-    ) -> PhysicalOpticsPropagationOutput: ...
-
-    @overload
-    def run_physical_optics_propagation(
-        self,
-        name: str | None = None,
-        *,
-        beam_type: Literal["top_hat"],
-        waist_x: ConvertableToRealScalarQuantityTy = "5 um",
-        waist_y: ConvertableToRealScalarQuantityTy = "5 um",
-        decenter_x: ConvertableToRealScalarQuantityTy = 0,
-        decenter_y: ConvertableToRealScalarQuantityTy = 0,
-        start_surf: Surface | str | int = 1,
-        end_surf: Surface | str | int = "image",
-        field: Field | str | int = 1,
-        wave: Wavelength | str | int = "primary",
-        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
-        use_pol: bool = False,
-        separate_xy: bool = False,
-        use_disk_storage: bool = False,
-        x_sampling: int | str = 256,
-        y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        total_power: ConvertableToRealScalarQuantityTy | None = 1.0,
-        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
-        data_type: _TY_POP_DATA = "irradiance",
-        projection: _TY_POP_PROJECTION = "along_beam",
-        zoom: Literal[1, 2, 4, 8, 16] = 1,
-        zero_phase_level: float = 0.001,
-        output_beam_file: str | Path | Literal[True] | None = None,
-        save_beam_at_all_surfaces: bool = False,
-        compute_fiber_coupling: bool = False,
-        ignore_fiber_pol: bool = True,
-        fiber_type: _TY_POP_FIBER = "gaussian_waist",
-        fiber_file: str | Path | None = None,
-        fiber_parameters: _TY_POP_PARAMETERS | None = None,
-        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
-        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy = 0,
-        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy = 0,
-    ) -> PhysicalOpticsPropagationOutput: ...
-
-    @overload
-    def run_physical_optics_propagation(
-        self,
-        name: str | None = None,
-        *,
-        beam_type: Literal["file"],
-        beam_file: str | Path | None = None,
-        start_surf: Surface | str | int = 1,
-        end_surf: Surface | str | int = "image",
-        field: Field | str | int = 1,
-        wave: Wavelength | str | int = "primary",
-        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
-        use_pol: bool = False,
-        separate_xy: bool = False,
-        use_disk_storage: bool = False,
-        x_sampling: int | str = 256,
-        y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        total_power: ConvertableToRealScalarQuantityTy | None = "auto",
-        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
-        data_type: _TY_POP_DATA = "irradiance",
-        projection: _TY_POP_PROJECTION = "along_beam",
-        zoom: Literal[1, 2, 4, 8, 16] = 1,
-        zero_phase_level: float = 0.001,
-        output_beam_file: str | Path | Literal[True] | None = None,
-        save_beam_at_all_surfaces: bool = False,
-        compute_fiber_coupling: bool = False,
-        ignore_fiber_pol: bool = True,
-        fiber_type: _TY_POP_FIBER = "gaussian_waist",
-        fiber_file: str | Path | None = None,
-        fiber_parameters: _TY_POP_PARAMETERS | None = None,
-        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
-        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy = 0,
-        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy = 0,
-    ) -> PhysicalOpticsPropagationOutput: ...
-
-    @overload
-    def run_physical_optics_propagation(
-        self,
-        name: str | None = None,
-        *,
-        beam_type: Literal["dll"],
-        beam_file: str | Path | None = None,
-        beam_parameters: _TY_POP_PARAMETERS | None = None,
-        start_surf: Surface | str | int = 1,
-        end_surf: Surface | str | int = "image",
-        field: Field | str | int = 1,
-        wave: Wavelength | str | int = "primary",
-        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
-        use_pol: bool = False,
-        separate_xy: bool = False,
-        use_disk_storage: bool = False,
-        x_sampling: int | str = 256,
-        y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        total_power: ConvertableToRealScalarQuantityTy | None = 1.0,
-        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
-        data_type: _TY_POP_DATA = "irradiance",
-        projection: _TY_POP_PROJECTION = "along_beam",
-        zoom: Literal[1, 2, 4, 8, 16] = 1,
-        zero_phase_level: float = 0.001,
-        output_beam_file: str | Path | Literal[True] | None = None,
-        save_beam_at_all_surfaces: bool = False,
-        compute_fiber_coupling: bool = False,
-        ignore_fiber_pol: bool = True,
-        fiber_type: _TY_POP_FIBER = "gaussian_waist",
-        fiber_file: str | Path | None = None,
-        fiber_parameters: _TY_POP_PARAMETERS | None = None,
-        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
-        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy = 0,
-        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy = 0,
-    ) -> PhysicalOpticsPropagationOutput: ...
-
-    @overload
-    def run_physical_optics_propagation(
-        self,
-        name: str | None = None,
-        *,
-        beam_type: Literal["multimode"],
-        beam_file: str | Path | None = None,
-        seed: int = 1,
-        scale: float = 1.0,
-        start_surf: Surface | str | int = 1,
-        end_surf: Surface | str | int = "image",
-        field: Field | str | int = 1,
-        wave: Wavelength | str | int = "primary",
-        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
-        use_pol: bool = False,
-        separate_xy: bool = False,
-        use_disk_storage: bool = False,
-        x_sampling: int | str = 256,
-        y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        total_power: ConvertableToRealScalarQuantityTy | None = 1.0,
-        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
-        data_type: _TY_POP_DATA = "irradiance",
-        projection: _TY_POP_PROJECTION = "along_beam",
-        zoom: Literal[1, 2, 4, 8, 16] = 1,
-        zero_phase_level: float = 0.001,
-        output_beam_file: str | Path | Literal[True] | None = None,
-        save_beam_at_all_surfaces: bool = False,
-        compute_fiber_coupling: bool = False,
-        ignore_fiber_pol: bool = True,
-        fiber_type: _TY_POP_FIBER = "gaussian_waist",
-        fiber_file: str | Path | None = None,
-        fiber_parameters: _TY_POP_PARAMETERS | None = None,
-        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
-        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy = 0,
-        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy = 0,
-    ) -> PhysicalOpticsPropagationOutput: ...
-
-    @overload
-    def run_physical_optics_propagation(
-        self,
-        name: str | None = None,
-        *,
-        beam_type: Literal["astigmatic_gaussian"],
-        waist_x: ConvertableToRealScalarQuantityTy = "5 um",
-        waist_y: ConvertableToRealScalarQuantityTy = "5 um",
-        waist_position_x: ConvertableToRealScalarQuantityTy = 0,
-        waist_position_y: ConvertableToRealScalarQuantityTy = 0,
-        decenter_x: ConvertableToRealScalarQuantityTy = 0,
-        decenter_y: ConvertableToRealScalarQuantityTy = 0,
-        start_surf: Surface | str | int = 1,
-        end_surf: Surface | str | int = "image",
-        field: Field | str | int = 1,
-        wave: Wavelength | str | int = "primary",
-        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
-        use_pol: bool = False,
-        separate_xy: bool = False,
-        use_disk_storage: bool = False,
-        x_sampling: int | str = 256,
-        y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        total_power: ConvertableToRealScalarQuantityTy | None = 1.0,
-        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
-        data_type: _TY_POP_DATA = "irradiance",
-        projection: _TY_POP_PROJECTION = "along_beam",
-        zoom: Literal[1, 2, 4, 8, 16] = 1,
-        zero_phase_level: float = 0.001,
-        output_beam_file: str | Path | Literal[True] | None = None,
-        save_beam_at_all_surfaces: bool = False,
-        compute_fiber_coupling: bool = False,
-        ignore_fiber_pol: bool = True,
-        fiber_type: _TY_POP_FIBER = "gaussian_waist",
-        fiber_file: str | Path | None = None,
-        fiber_parameters: _TY_POP_PARAMETERS | None = None,
-        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
-        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy = 0,
-        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy = 0,
-    ) -> PhysicalOpticsPropagationOutput: ...
-
-    @overload
-    def run_physical_optics_propagation(
-        self,
-        name: str | None = None,
-        *,
-        start_surf: Surface | str | int = 1,
-        end_surf: Surface | str | int = "image",
-        field: Field | str | int = 1,
-        wave: Wavelength | str | int = "primary",
-        surface_to_beam: ConvertableToRealScalarQuantityTy = 0,
-        use_pol: bool = False,
-        separate_xy: bool = False,
-        use_disk_storage: bool = False,
-        beam_type: _TY_POP_BEAM = "gaussian_waist",
-        beam_file: str | Path | None = None,
-        x_sampling: int | str = 256,
-        y_sampling: int | str = 256,
-        x_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        y_width: ConvertableToRealScalarQuantityTy | Literal["auto"] = "auto",
-        total_power: ConvertableToRealScalarQuantityTy | None = 1.0,
-        peak_irradiance: ConvertableToRealScalarQuantityTy | None = None,
-        data_type: _TY_POP_DATA = "irradiance",
-        projection: _TY_POP_PROJECTION = "along_beam",
-        zoom: Literal[1, 2, 4, 8, 16] = 1,
-        zero_phase_level: float = 0.001,
-        output_beam_file: str | Path | Literal[True] | None = None,
-        save_beam_at_all_surfaces: bool = False,
-        compute_fiber_coupling: bool = False,
-        ignore_fiber_pol: bool = True,
-        fiber_type: _TY_POP_FIBER = "gaussian_waist",
-        fiber_file: str | Path | None = None,
-        fiber_parameters: _TY_POP_PARAMETERS | None = None,
-        fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
-        fiber_tilt_about_x: ConvertableToRealScalarQuantityTy = 0,
-        fiber_tilt_about_y: ConvertableToRealScalarQuantityTy = 0,
-    ) -> PhysicalOpticsPropagationOutput: ...
-
     def run_physical_optics_propagation(
         self,
         name: str | None = None,
@@ -11070,14 +10462,27 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         zero_phase_level: float = 0.001,
         output_beam_file: str | Path | Literal[True] | None = None,
         save_beam_at_all_surfaces: bool = False,
-        compute_fiber_coupling: bool = False,
         ignore_fiber_pol: bool = True,
-        fiber_type: _TY_POP_FIBER = "gaussian_waist",
+        fiber_type: _TY_POP_FIBER | None = None,
         fiber_file: str | Path | None = None,
         fiber_parameters: _TY_POP_PARAMETERS | None = None,
         fiber_position: Literal["chief_ray", "surface_vertex"] = "chief_ray",
         fiber_tilt_about_x: ConvertableToRealScalarQuantityTy = 0,
         fiber_tilt_about_y: ConvertableToRealScalarQuantityTy = 0,
+        fiber_waist_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_waist_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_decenter_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_decenter_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_aperture_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_aperture_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_order_x: int | None = None,
+        fiber_order_y: int | None = None,
+        fiber_angle_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_angle_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_size_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_size_y: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_waist_position_x: ConvertableToRealScalarQuantityTy | None = None,
+        fiber_waist_position_y: ConvertableToRealScalarQuantityTy | None = None,
         waist_x: ConvertableToRealScalarQuantityTy | None = None,
         waist_y: ConvertableToRealScalarQuantityTy | None = None,
         decenter_x: ConvertableToRealScalarQuantityTy | None = None,
@@ -11304,22 +10709,19 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: False
 
-        compute_fiber_coupling : bool
-            Whether to calculate the overlap integral with the receiving mode
-            and report system, receiver, and combined coupling efficiencies.
-
-            Default: False
-
         ignore_fiber_pol : bool
             Whether to treat the receiving mode as unpolarized, even if the
             propagated beam is polarized.
 
             Default: True
 
-        fiber_type : {"gaussian_waist", "gaussian_angle", "gaussian_size_angle", "top_hat", "file", "dll", "astigmatic_gaussian"}
+        fiber_type : {"gaussian_waist", "gaussian_angle", "gaussian_size_angle", "top_hat", "file", "dll", "astigmatic_gaussian"} | None
             Receiving mode distribution, which determines the available parameters.
 
-            Default: "gaussian_waist"
+            A non-None value enables fiber coupling and reports system, receiver,
+            and combined coupling efficiencies. None disables fiber coupling.
+
+            Default: None
 
         fiber_file : str | pathlib.Path
             Data or DLL filename defining the receiving mode for the selected
@@ -11354,6 +10756,110 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             If a value is specified without units, it is assumed to be in degrees.
 
             Default: 0
+
+        fiber_waist_x : :class:`pint.Quantity` | float | int | str
+            X waist radius for Gaussian-waist or astigmatic receiving fibers, or X half-width for top-hat receiving fibers.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_waist_y : :class:`pint.Quantity` | float | int | str
+            Y waist radius for Gaussian-waist or astigmatic receiving fibers, or Y half-width for top-hat receiving fibers.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_decenter_x : :class:`pint.Quantity` | float | int | str
+            Initial receiving fiber decenter along X.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_decenter_y : :class:`pint.Quantity` | float | int | str
+            Initial receiving fiber decenter along Y.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_aperture_x : :class:`pint.Quantity` | float | int | str
+            Gaussian-waist truncation aperture along X. Zero disables truncation.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_aperture_y : :class:`pint.Quantity` | float | int | str
+            Gaussian-waist truncation aperture along Y. Zero disables truncation.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_order_x : int
+            Gaussian-waist Hermite mode order along X. The fundamental mode has order zero.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_order_y : int
+            Gaussian-waist Hermite mode order along Y. The fundamental mode has order zero.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_angle_x : :class:`pint.Quantity` | float | int | str
+            Far-field divergence half-angle in air along X for Gaussian-angle and Gaussian-size-angle receiving fibers.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_angle_y : :class:`pint.Quantity` | float | int | str
+            Far-field divergence half-angle in air along Y for Gaussian-angle and Gaussian-size-angle receiving fibers.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_size_x : :class:`pint.Quantity` | float | int | str
+            Initial Gaussian-size-angle receiving fiber radius along X, not its waist radius.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_size_y : :class:`pint.Quantity` | float | int | str
+            Initial Gaussian-size-angle receiving fiber radius along Y, not its waist radius.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_waist_position_x : :class:`pint.Quantity` | float | int | str
+            Astigmatic X-waist position relative to the initial receiving fiber. Negative positions place the waist to the left.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
+
+            Default: None, leaving this fiber parameter unchanged.
+
+        fiber_waist_position_y : :class:`pint.Quantity` | float | int | str
+            Astigmatic Y-waist position relative to the initial receiving fiber. Negative positions place the waist to the left.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the associated optical system.
+
+            Default: None, leaving this fiber parameter unchanged.
 
         waist_x : :class:`pint.Quantity` | float | int | str
             X waist radius for Gaussian-waist or astigmatic beams, or X half-width for top-hat beams.
@@ -11528,7 +11034,6 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
                 zero_phase_level=zero_phase_level,
                 output_beam_file=output_beam_file,
                 save_beam_at_all_surfaces=save_beam_at_all_surfaces,
-                compute_fiber_coupling=compute_fiber_coupling,
                 ignore_fiber_pol=ignore_fiber_pol,
                 fiber_type=fiber_type,
                 fiber_file=fiber_file,
@@ -11536,6 +11041,20 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
                 fiber_position=fiber_position,
                 fiber_tilt_about_x=fiber_tilt_about_x,
                 fiber_tilt_about_y=fiber_tilt_about_y,
+                fiber_waist_x=fiber_waist_x,
+                fiber_waist_y=fiber_waist_y,
+                fiber_decenter_x=fiber_decenter_x,
+                fiber_decenter_y=fiber_decenter_y,
+                fiber_aperture_x=fiber_aperture_x,
+                fiber_aperture_y=fiber_aperture_y,
+                fiber_order_x=fiber_order_x,
+                fiber_order_y=fiber_order_y,
+                fiber_angle_x=fiber_angle_x,
+                fiber_angle_y=fiber_angle_y,
+                fiber_size_x=fiber_size_x,
+                fiber_size_y=fiber_size_y,
+                fiber_waist_position_x=fiber_waist_position_x,
+                fiber_waist_position_y=fiber_waist_position_y,
                 waist_x=waist_x,
                 waist_y=waist_y,
                 decenter_x=decenter_x,

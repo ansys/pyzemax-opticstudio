@@ -80,6 +80,7 @@ class PhysicalOpticsPropagationExecMetadata(BaseExecMetadata):
     _value_formatter = {
         **BaseExecMetadata._value_formatter,
         "beam_type": lambda v: f"{v.replace('_', ' ').title()}",
+        "fiber_type": lambda v: f"{v.replace('_', ' ').title()}",
         "data_type": lambda v: f"{v.replace('_', ' ').title()}",
         "projection": lambda v: f"{v.replace('_', ' ').title()}",
     }

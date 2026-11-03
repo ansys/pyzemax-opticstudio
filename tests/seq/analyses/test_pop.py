@@ -22,6 +22,7 @@ from ansys.zemax.opticstudio.analyses.analysis import Analysis
 from ansys.zemax.opticstudio.analyses.ops.seq import SeqAnalyses, SeqSystemAnalyses
 from ansys.zemax.opticstudio.analyses.pop import (
     _BEAM_PARAMETERS,
+    _FIBER_PARAMETERS,
     PhysicalOpticsPropagationAnalysis,
     _read_pop_text,
     _validate_beam_file,
@@ -59,9 +60,8 @@ _LAUNCHER_COMMON_DEFAULTS = {
     "zero_phase_level": 0.001,
     "output_beam_file": None,
     "save_beam_at_all_surfaces": False,
-    "compute_fiber_coupling": False,
     "ignore_fiber_pol": True,
-    "fiber_type": "gaussian_waist",
+    "fiber_type": None,
     "fiber_position": "chief_ray",
     "fiber_tilt_about_x": 0,
     "fiber_tilt_about_y": 0,
@@ -418,12 +418,14 @@ def test_explicit_settings_signatures_and_docstrings(cls, method_name):
         assert "use_total_power" not in names
         assert "use_peak_irradiance" not in names
         assert "save_output_beam" not in names
+        assert "compute_fiber_coupling" not in names
     setting_names = set(names) - {"lock", "name", "show_progress", "opsys"}
     beam_names = {name for group in _BEAM_PARAMETERS.values() for name in group}
+    fiber_names = {f"fiber_{name}" for group in _FIBER_PARAMETERS.values() for name in group}
     launcher_defaults = {**_LAUNCHER_COMMON_DEFAULTS, "beam_type": "gaussian_waist"}
-    expected_settings = set(PhysicalOpticsPropagationAnalysis._setting_metadata) | beam_names
+    expected_settings = set(PhysicalOpticsPropagationAnalysis._setting_metadata) | beam_names | fiber_names
     if cls is not PhysicalOpticsPropagationAnalysis:
-        expected_settings -= {"use_total_power", "use_peak_irradiance", "save_output_beam"}
+        expected_settings -= {"use_total_power", "use_peak_irradiance", "save_output_beam", "compute_fiber_coupling"}
     assert setting_names == expected_settings
     run_class = ast.parse(inspect.getsource(PhysicalOpticsPropagationAnalysis)).body[0]
     assert isinstance(run_class, ast.ClassDef)
@@ -493,8 +495,9 @@ def test_explicit_settings_signatures_and_docstrings(cls, method_name):
     ),
 )
 def test_beam_overload_signatures(cls, method_name):
-    definition = ast.parse(inspect.getsource(cls)).body[0]
-    assert isinstance(definition, ast.ClassDef)
+    runtime = ast.parse(Path(inspect.getfile(cls)).read_text())
+    stub = ast.parse(Path(inspect.getfile(cls)).with_suffix(".pyi").read_text())
+    definition = next(node for node in stub.body if isinstance(node, ast.ClassDef) and node.name == cls.__name__)
     overloads = [
         node
         for node in definition.body
@@ -502,74 +505,80 @@ def test_beam_overload_signatures(cls, method_name):
         and node.name == method_name
         and any(isinstance(d, ast.Name) and d.id == "overload" for d in node.decorator_list)
     ]
-    assert len(overloads) == len(_BEAM_PARAMETERS) + 1
-    common = set(PhysicalOpticsPropagationAnalysis._setting_metadata) - {"beam_type", "beam_file", "beam_parameters"}
-    common |= {"self", "cls", "name", "opsys", "lock", "show_progress"}
-    run_definition = ast.parse(inspect.getsource(PhysicalOpticsPropagationAnalysis)).body[0]
-    assert isinstance(run_definition, ast.ClassDef)
-    run_overloads = [
-        node
-        for node in run_definition.body
-        if isinstance(node, ast.FunctionDef)
-        and node.name == "run"
-        and any(isinstance(d, ast.Name) and d.id == "overload" for d in node.decorator_list)
+    expected_count = (len(_BEAM_PARAMETERS) + 1) * (len(_FIBER_PARAMETERS) + 3)
+    assert len(overloads) == expected_count
+    runtime_class = next(node for node in runtime.body if isinstance(node, ast.ClassDef) and node.name == cls.__name__)
+    runtime_methods = [
+        node for node in runtime_class.body if isinstance(node, ast.FunctionDef) and node.name == method_name
     ]
-    found = set()
-    for stub, run_stub in zip(overloads, run_overloads, strict=True):
-        args = {arg.arg: arg for arg in stub.args.args + stub.args.kwonlyargs}
+    assert len(runtime_methods) == 1
+    runtime_args = {arg.arg for arg in runtime_methods[0].args.args + runtime_methods[0].args.kwonlyargs}
+    beam_names = {name for parameters in _BEAM_PARAMETERS.values() for name in parameters}
+    fiber_names = {f"fiber_{name}" for parameters in _FIBER_PARAMETERS.values() for name in parameters}
+    combinations = set()
+    for overload in overloads:
+        args = {arg.arg: arg for arg in overload.args.args + overload.args.kwonlyargs}
+        assert set(args) <= runtime_args
         if cls is not PhysicalOpticsPropagationAnalysis:
             assert "show_progress" not in args
             assert "use_total_power" not in args
             assert "use_peak_irradiance" not in args
             assert "save_output_beam" not in args
+            assert "compute_fiber_coupling" not in args
             annotation = args["output_beam_file"].annotation
             assert annotation is not None
             assert ast.unparse(annotation) == "str | Path | Literal[True] | None"
-        assert [arg.arg for arg in stub.args.kwonlyargs] == [
-            arg.arg
-            for arg in run_stub.args.kwonlyargs
-            if (arg.arg != "show_progress" or "show_progress" in args)
-            and (
-                cls is PhysicalOpticsPropagationAnalysis
-                or arg.arg not in ("use_total_power", "use_peak_irradiance", "save_output_beam")
-            )
-        ]
-        for name in ("total_power", "peak_irradiance", "fiber_tilt_about_x", "fiber_tilt_about_y"):
-            annotation = args[name].annotation
-            assert annotation is not None
-            suffix = (
-                " | None"
-                if cls is PhysicalOpticsPropagationAnalysis or name in ("total_power", "peak_irradiance")
-                else ""
-            )
-            assert ast.unparse(annotation) == f"ConvertableToRealScalarQuantityTy{suffix}"
         beam = args["beam_type"].annotation
-        assert stub.args.kwarg is None
-        if not isinstance(beam, ast.Subscript):
-            assert set(args) - common - {"beam_type"} == {"beam_file"}
-            continue
-        assert isinstance(beam.slice, ast.Constant)
-        beam_type = beam.slice.value
-        assert isinstance(beam_type, str)
-        found.add(beam_type)
-        expected = set(_BEAM_PARAMETERS[beam_type])
-        if beam_type in ("file", "dll", "multimode"):
-            expected.add("beam_file")
-        if beam_type == "dll":
-            expected.add("beam_parameters")
-        assert set(args) - common - {"beam_type"} == expected
-        for name in _BEAM_PARAMETERS[beam_type]:
-            parameter_type = args[name].annotation
-            assert parameter_type is not None
-            annotation = ast.unparse(parameter_type)
-            suffix = " | None" if cls is PhysicalOpticsPropagationAnalysis else ""
-            if name in ("order_x", "order_y", "seed"):
-                assert annotation == f"int{suffix}"
-            elif name == "scale":
-                assert annotation == f"float{suffix}"
+        beam_type = ast.literal_eval(beam.slice) if isinstance(beam, ast.Subscript) else None
+        expected_beam = set(_BEAM_PARAMETERS[beam_type]) if beam_type is not None else set()
+        assert set(args) & beam_names == expected_beam
+        if cls is not PhysicalOpticsPropagationAnalysis:
+            fiber = args["fiber_type"].annotation
+            if isinstance(fiber, ast.Subscript):
+                fiber_type = ast.literal_eval(fiber.slice)
             else:
-                assert annotation == f"ConvertableToRealScalarQuantityTy{suffix}"
-    assert found == set(_BEAM_PARAMETERS)
+                fiber_annotation = ast.unparse(fiber)
+                fiber_type = (
+                    "disabled"
+                    if fiber_annotation == "None"
+                    else "dynamic" if fiber_annotation == "_TY_POP_FIBER | None" else "current"
+                )
+                if fiber_type in ("disabled", "dynamic"):
+                    assert not any(
+                        name != "fiber_type" and (name.startswith("fiber_") or name == "ignore_fiber_pol")
+                        for name in args
+                    )
+        else:
+            coupling = ast.unparse(args["compute_fiber_coupling"].annotation)
+            if coupling in ("Literal[False]", "bool", "bool | None"):
+                assert not any(name.startswith("fiber_") or name == "ignore_fiber_pol" for name in args)
+                fiber_type = "disabled" if coupling == "Literal[False]" else "dynamic"
+            else:
+                fiber = args["fiber_type"].annotation
+                fiber_type = ast.literal_eval(fiber.slice) if isinstance(fiber, ast.Subscript) else "current"
+        if fiber_type not in ("disabled", "dynamic"):
+            expected = {f"fiber_{name}" for name in _FIBER_PARAMETERS[fiber_type]} if fiber_type != "current" else set()
+            assert set(args) & fiber_names == expected
+            for name in expected:
+                annotation = ast.unparse(args[name].annotation)
+                expected_type = "int" if name.startswith("fiber_order_") else "ConvertableToRealScalarQuantityTy"
+                assert annotation == f"{expected_type} | None"
+        if fiber_type == "dynamic" and cls is PhysicalOpticsPropagationAnalysis:
+            assert overload.args.kwarg is not None
+            assert ast.unparse(overload.args.kwarg.annotation) == "Never"
+        else:
+            assert overload.args.kwarg is None
+        combinations.add((beam_type, fiber_type))
+        assert ast.unparse(overload.returns) == (
+            "Generator[ConfigSettingsView, None, None]"
+            if method_name == "temp_settings"
+            else "ConfigSettingsView" if method_name == "settings" else "PhysicalOpticsPropagationOutput"
+        )
+    assert combinations == {
+        (beam, fiber)
+        for beam in (*_BEAM_PARAMETERS, None)
+        for fiber in (*_FIBER_PARAMETERS, "current", "disabled", "dynamic")
+    }
 
 
 @pytest.mark.parametrize("name", ("total_power", "peak_irradiance", "fiber_tilt_about_x", "fiber_tilt_about_y"))
@@ -652,6 +661,7 @@ def test_launcher_physical_quantities(pop_sys, on_system):
     kwargs = {
         "total_power": "2 mW",
         "peak_irradiance": None,
+        "fiber_type": "gaussian_waist",
         "fiber_tilt_about_x": "1 mrad",
         "fiber_tilt_about_y": zmx.Quantity("-1 mrad"),
         "x_sampling": 32,
@@ -708,6 +718,148 @@ def test_named_beam_parameters_and_units(pop_sys, beam_type):
         assert an.settings_view.asdict() == before
         getattr(an, "settings")(beam_type=beam_type, **values)
         assert an.beam_parameters == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("fiber_type", [name for name in _FIBER_PARAMETERS if name != "dll"])
+def test_named_fiber_parameters_and_units(pop_sys, fiber_type):
+    values = {}
+    expected = {}
+    for name in _FIBER_PARAMETERS[fiber_type]:
+        if name in ("angle_x", "angle_y"):
+            values[f"fiber_{name}"] = "1 mrad"
+            expected[f"{name}_deg"] = np.degrees(0.001)
+        elif name in ("order_x", "order_y"):
+            values[f"fiber_{name}"] = 2
+            expected[name] = 2
+        else:
+            values[f"fiber_{name}"] = zmx.Quantity(25, "um") if name.endswith("_x") else "25 um"
+            expected[name] = 0.025
+    with pop_sys.analyses.open_physical_optics_propagation() as an:
+        before = an.settings_view.asdict()
+        with getattr(an, "temp_settings")(fiber_type=fiber_type, **values):
+            assert an.fiber_type == fiber_type
+            assert an.fiber_parameters == pytest.approx(expected)
+        assert an.settings_view.asdict() == before
+        getattr(an, "settings")(fiber_type=fiber_type, **values)
+        assert an.fiber_parameters == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    "fiber_type,values,error",
+    (
+        ("top_hat", {"fiber_angle_x": 1}, ValueError),
+        ("gaussian_angle", {"fiber_waist_x": 0.01}, ValueError),
+        ("file", {"fiber_waist_x": 0.01}, ValueError),
+        ("dll", {"fiber_waist_x": 0.01}, ValueError),
+        ("gaussian_waist", {"fiber_waist_x": "1 degree"}, DimensionalityError),
+        ("gaussian_angle", {"fiber_angle_x": "1 mm"}, DimensionalityError),
+        ("gaussian_waist", {"fiber_order_x": 1.5}, TypeError),
+        ("gaussian_waist", {"fiber_order_x": True}, TypeError),
+        ("gaussian_waist", {"fiber_waist_x": float("nan")}, ValueError),
+        ("gaussian_waist", {"fiber_waist_x": 0.01, "fiber_parameters": {"waist_x": 0.02}}, ValueError),
+    ),
+)
+def test_invalid_named_fiber_parameters_preserve_settings(pop_sys, fiber_type, values, error):
+    with pop_sys.analyses.open_physical_optics_propagation() as an:
+        before = an.settings_view.asdict()
+        with pytest.raises(error):
+            getattr(an, "settings")(fiber_type=fiber_type, **values)
+        assert an.settings_view.asdict() == before
+
+
+def test_named_fiber_parameters_respect_locks(pop_sys):
+    with pop_sys.analyses.open_physical_optics_propagation() as an:
+        an.settings(lock="fiber_type", fiber_type="gaussian_angle")
+        with pytest.raises(ValueError, match="does not support"):
+            an.settings(fiber_type="gaussian_waist", fiber_waist_x="10 um")
+        an.settings_view.unlock()
+        an.settings(lock="fiber_parameters", fiber_type="gaussian_waist", fiber_waist_x="10 um")
+        an.settings(fiber_waist_x="20 um")
+        assert an.fiber_parameters["waist_x"] == pytest.approx(0.01)
+        an.settings_view.unlock()
+
+
+@pytest.mark.parametrize("high_sampling", (False, True))
+def test_run_named_fiber_parameters(pop_sys, high_sampling):
+    with pop_sys.analyses.open_physical_optics_propagation() as an:
+        before = an.settings_view.asdict()
+        out = an.run(
+            beam_type="gaussian_waist",
+            waist_x="10 um",
+            waist_y="20 um",
+            compute_fiber_coupling=True,
+            fiber_type="gaussian_angle",
+            fiber_angle_x="2 mrad",
+            fiber_angle_y="3 mrad",
+            x_sampling=32768 if high_sampling else 32,
+            y_sampling=32,
+            end_surf=1,
+        )
+        assert out.metadata.fiber_type == "gaussian_angle"
+        assert out.metadata.fiber_parameters["angle_x_deg"] == pytest.approx(np.degrees(0.002))
+        assert out.metadata.fiber_parameters["angle_y_deg"] == pytest.approx(np.degrees(0.003))
+        assert out.metadata.beam_parameters["waist_x"] == pytest.approx(0.01)
+        assert an.settings_view.asdict() == before
+
+
+@pytest.mark.parametrize("on_system", (False, True))
+@pytest.mark.parametrize("fiber_type", (None, *_FIBER_PARAMETERS))
+def test_launcher_infers_fiber_coupling(monkeypatch, on_system, fiber_type):
+    an = MagicMock()
+    an.__enter__.return_value = an
+    monkeypatch.setattr(SeqAnalyses, "open_physical_optics_propagation", Mock(return_value=an))
+    system = Mock()
+    if on_system:
+        launch = getattr(SeqSystemAnalyses(system), "run_physical_optics_propagation")
+        launch(fiber_type=fiber_type)
+    else:
+        launch = getattr(SeqAnalyses, "run_physical_optics_propagation")
+        launch(system, fiber_type=fiber_type)
+    kwargs = an.run.call_args.kwargs
+    assert kwargs["compute_fiber_coupling"] is (fiber_type is not None)
+    if fiber_type is None:
+        assert "fiber_type" not in kwargs
+    else:
+        assert kwargs["fiber_type"] == fiber_type
+
+
+@pytest.mark.parametrize("on_system", (False, True))
+def test_launcher_named_fiber_parameters(pop_sys, on_system):
+    kwargs = {
+        "fiber_type": "gaussian_waist",
+        "fiber_waist_x": "10 um",
+        "fiber_waist_y": "20 um",
+        "x_sampling": 32,
+        "y_sampling": 32,
+        "end_surf": 1,
+    }
+    if on_system:
+        out = getattr(pop_sys.analyses, "run_physical_optics_propagation")(**kwargs)
+    else:
+        out = getattr(SeqAnalyses, "run_physical_optics_propagation")(pop_sys, **kwargs)
+    assert out.metadata.fiber_parameters["waist_x"] == pytest.approx(0.01)
+    assert out.metadata.fiber_parameters["waist_y"] == pytest.approx(0.02)
+
+
+def test_named_fiber_lens_units_and_serialization(pop_sys, tmp_path):
+    units = pop_sys.system_data.units
+    original = units.lens_units
+    try:
+        units.lens_units = "cm"
+        with pop_sys.analyses.open_physical_optics_propagation() as an:
+            an.settings(fiber_type="gaussian_waist", fiber_waist_x="25 um")
+            assert an.fiber_parameters["waist_x"] == pytest.approx(0.0025)
+            assert_export_import_task_settings_json(
+                an,
+                tmp_path,
+                fiber_type="gaussian_waist",
+                fiber_waist_x="50 um",
+                fiber_order_y=2,
+            )
+            assert an.fiber_parameters["waist_x"] == pytest.approx(0.005)
+            assert an.fiber_parameters["order_y"] == 2
+    finally:
+        units.lens_units = original
 
 
 @pytest.mark.parametrize(
@@ -827,6 +979,7 @@ def test_explicit_settings_forwarding(pop_sys, monkeypatch, method_name, values)
         provided = {
             name: object() for name in PhysicalOpticsPropagationAnalysis._setting_metadata if name != "beam_parameters"
         }
+        provided["fiber_type"] = "dll"
     elif values == "false_and_zero":
         provided = {
             "use_pol": False,
@@ -867,7 +1020,7 @@ def test_explicit_launcher_forwarding(monkeypatch, on_system):
     provided = {
         name: object()
         for name in PhysicalOpticsPropagationAnalysis._setting_metadata
-        if name not in ("use_total_power", "use_peak_irradiance", "save_output_beam")
+        if name not in ("use_total_power", "use_peak_irradiance", "save_output_beam", "compute_fiber_coupling")
     }
     provided["beam_type"] = "file"
     result = object()
@@ -886,7 +1039,12 @@ def test_explicit_launcher_forwarding(monkeypatch, on_system):
         launch = getattr(SeqAnalyses, "run_physical_optics_propagation")
         assert launch(system, name="POP", **provided) is result
         an.run.assert_called_once_with(
-            name="POP", use_total_power=True, use_peak_irradiance=True, save_output_beam=True, **provided
+            name="POP",
+            use_total_power=True,
+            use_peak_irradiance=True,
+            save_output_beam=True,
+            compute_fiber_coupling=True,
+            **provided,
         )
 
 
@@ -912,6 +1070,7 @@ def test_launcher_default_forwarding(monkeypatch, on_system, beam_type):
         "use_total_power": True,
         "use_peak_irradiance": False,
         "save_output_beam": False,
+        "compute_fiber_coupling": False,
         **{name: _LAUNCHER_BEAM_DEFAULTS[name] for name in _BEAM_PARAMETERS[beam_type]},
     }
     an.run.assert_called_once_with(**expected)
@@ -930,6 +1089,7 @@ def test_launcher_default_forwarding(monkeypatch, on_system, beam_type):
         "use_total_power",
         "use_peak_irradiance",
         "save_output_beam",
+        "compute_fiber_coupling",
     ),
 )
 def test_launchers_reject_unsupported_options(monkeypatch, on_system, option):
@@ -949,8 +1109,8 @@ def test_launchers_reject_unsupported_options(monkeypatch, on_system, option):
 
 @pytest.mark.parametrize("cls", (SeqAnalyses, SeqSystemAnalyses))
 def test_launcher_overload_defaults_match_implementation(cls):
-    definition = ast.parse(inspect.getsource(cls)).body[0]
-    assert isinstance(definition, ast.ClassDef)
+    tree = ast.parse(Path(inspect.getfile(cls)).with_suffix(".pyi").read_text())
+    definition = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == cls.__name__)
     methods = [
         node
         for node in definition.body
@@ -963,6 +1123,14 @@ def test_launcher_overload_defaults_match_implementation(cls):
         beam_arg = next(arg for arg in args.kwonlyargs if arg.arg == "beam_type")
         annotation = beam_arg.annotation
         for name, expected in _LAUNCHER_COMMON_DEFAULTS.items():
+            if name not in defaults:
+                assert name.startswith("fiber_") or name == "ignore_fiber_pol"
+                continue
+            if name == "fiber_type":
+                if defaults[name] is None:
+                    continue
+                assert ast.literal_eval(defaults[name]) is None
+                continue
             if name == "total_power":
                 if not stub:
                     expected = Ellipsis
@@ -1155,6 +1323,8 @@ def test_launcher_defaults_override_native_settings(pop_sys, monkeypatch, on_sys
             separate_xy=True,
             save_output_beam=True,
             output_beam_file=stale_beam_file,
+            compute_fiber_coupling=True,
+            fiber_type="top_hat",
         )
         original_auto_calculate = an.auto_calculate_beam_sampling
 
@@ -1193,6 +1363,8 @@ def test_launcher_defaults_override_native_settings(pop_sys, monkeypatch, on_sys
     assert set(out.metadata.wave) == {pop_sys.primary_wavelength.name}
     assert out.total_power is not None and out.total_power.m == pytest.approx(1)
     assert out.fiber_coupling is None
+    assert out.metadata.fiber_type is None
+    assert out.metadata.fiber_parameters is None
     assert not (zmx.launcher.get_zos().data_dir / "POP" / "BEAMFILES" / stale_beam_file).exists()
     assert_no_nan_or_inf(out.z.m)
 
@@ -1344,7 +1516,7 @@ def test_exec_pop(pop_sys, data_type):
         zoom=1,
         data_type=data_type,
         separate_xy=True,
-        compute_fiber_coupling=True,
+        fiber_type="gaussian_waist",
     )
     assert isinstance(out, PhysicalOpticsPropagationOutput)
     assert out.name == "POP"

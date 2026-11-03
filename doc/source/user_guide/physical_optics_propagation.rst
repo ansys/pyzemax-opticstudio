@@ -18,8 +18,8 @@ The examples below use the **Basic Propagation.zmx** sample.
     zmx.auto_configure(theme=None, log_level="WARNING")
     zos = zmx.launch_zos()
 
-Run and inspect POP
--------------------
+Run and inspect results
+-----------------------
 
 Start with a Gaussian-waist beam. Lengths accept quantities or unit-bearing
 strings; bare numbers use the system's lens units.
@@ -386,7 +386,136 @@ On an open analysis, ``None`` leaves a setting unchanged; the one-shot helper
 instead supplies explicit defaults. Named beam arguments reject incompatible
 beam types. Power, irradiance, and fiber-tilt properties return quantities;
 ``beam_parameters`` and ``fiber_parameters`` expose native numeric mappings.
-Enable ``compute_fiber_coupling`` to include receiving-mode overlap data.
+
+Computing fiber coupling
+------------------------
+
+On the one-shot helpers, select a non-``None`` ``fiber_type`` to enable
+receiving-mode overlap calculations. Omitting it, or passing ``None``,
+disables fiber coupling.
+
+Receiving fibers use the same named arguments as the corresponding beam type,
+prefixed with ``fiber_``. For example:
+
+.. code-block:: python
+
+    coupled = opsys.analyses.run_physical_optics_propagation(
+        beam_type="gaussian_angle", angle_x="2 mrad", angle_y="3 mrad",
+        fiber_type="gaussian_waist",
+        fiber_waist_x="3 um", fiber_waist_y="3 um",
+    )
+
+Fiber lengths and angles follow the same unit conversion rules as beam arguments;
+``fiber_order_x/y`` are integers. Multimode is beam-only. Existing
+``fiber_parameters`` mappings remain supported for native numeric parameters,
+but cannot be combined with named fiber arguments in the same call. DLL fiber
+parameters remain plugin-defined.
+
+The generated overloads provide completion for each beam/fiber combination.
+For the one-shot helpers, the ``fiber_type=None`` overload exposes no other
+fiber options. An already-open analysis still uses ``compute_fiber_coupling``
+to control coupling independently of its stored fiber settings; omitting that
+flag retains its current value, and ``False`` exposes no fiber options.
+
+.. list-table:: Named fiber arguments
+    :header-rows: 1
+    :widths: 25 75
+
+    * - Fiber type
+      - Arguments
+    * - ``gaussian_waist``
+      - ``fiber_waist_x``, ``fiber_waist_y``, ``fiber_decenter_x``, ``fiber_decenter_y``,
+        ``fiber_aperture_x``, ``fiber_aperture_y``, ``fiber_order_x``, ``fiber_order_y``
+    * - ``gaussian_angle``
+      - ``fiber_angle_x``, ``fiber_angle_y``, ``fiber_decenter_x``, ``fiber_decenter_y``
+    * - ``gaussian_size_angle``
+      - ``fiber_size_x``, ``fiber_size_y``, ``fiber_angle_x``, ``fiber_angle_y``,
+        ``fiber_decenter_x``, ``fiber_decenter_y``
+    * - ``top_hat``
+      - ``fiber_waist_x``, ``fiber_waist_y``, ``fiber_decenter_x``, ``fiber_decenter_y``
+    * - ``astigmatic_gaussian``
+      - ``fiber_waist_x``, ``fiber_waist_y``, ``fiber_waist_position_x``, ``fiber_waist_position_y``,
+        ``fiber_decenter_x``, ``fiber_decenter_y``
+    * - ``file``
+      - ``fiber_file``; no named fiber parameters
+    * - ``dll``
+      - ``fiber_file`` and DLL-defined ``fiber_parameters``
+
+Each example below propagates a Gaussian-waist beam with 50 micrometer waist
+radii and prints its coupling to a different receiving mode. ``System`` is
+the system transmission efficiency, ``Receiver`` is the receiving-mode overlap,
+and ``Coupling`` is their product.
+
+.. tab-set::
+
+    .. tab-item:: Gaussian waist
+
+        .. jupyter-execute::
+
+            out = opsys.analyses.run_physical_optics_propagation(
+                waist_x="50 um", waist_y="50 um",
+                fiber_type="gaussian_waist",
+                fiber_waist_x="50 um", fiber_waist_y="50 um",
+            )
+            out.fiber_coupling.print()
+
+    .. tab-item:: Gaussian angle
+
+        .. jupyter-execute::
+
+            out = opsys.analyses.run_physical_optics_propagation(
+                waist_x="50 um", waist_y="50 um",
+                fiber_type="gaussian_angle",
+                fiber_angle_x="20 mrad", fiber_angle_y="20 mrad",
+            )
+            out.fiber_coupling.print()
+
+    .. tab-item:: Gaussian size and angle
+
+        .. jupyter-execute::
+
+            out = opsys.analyses.run_physical_optics_propagation(
+                waist_x="50 um", waist_y="50 um",
+                fiber_type="gaussian_size_angle",
+                fiber_size_x="50 um", fiber_size_y="50 um",
+                fiber_angle_x="20 mrad", fiber_angle_y="20 mrad",
+            )
+            out.fiber_coupling.print()
+
+    .. tab-item:: Top hat
+
+        .. jupyter-execute::
+
+            out = opsys.analyses.run_physical_optics_propagation(
+                waist_x="50 um", waist_y="50 um",
+                fiber_type="top_hat",
+                fiber_waist_x="50 um", fiber_waist_y="50 um",
+            )
+            out.fiber_coupling.print()
+
+    .. tab-item:: Astigmatic Gaussian
+
+        .. jupyter-execute::
+
+            out = opsys.analyses.run_physical_optics_propagation(
+                waist_x="50 um", waist_y="50 um",
+                fiber_type="astigmatic_gaussian",
+                fiber_waist_x="50 um", fiber_waist_y="100 um",
+                fiber_waist_position_x="-1 mm",
+            )
+            out.fiber_coupling.print()
+
+    .. tab-item:: Beam file
+
+        Use the standard ZBF sample as the receiving mode.
+
+        .. jupyter-execute::
+
+            out = opsys.analyses.run_physical_optics_propagation(
+                waist_x="50 um", waist_y="50 um",
+                fiber_type="file", fiber_file="Basic Propagation.ZBF",
+            )
+            out.fiber_coupling.print()
 
 Saving and high sampling
 -------------------------
