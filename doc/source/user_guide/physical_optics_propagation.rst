@@ -513,7 +513,7 @@ and ``Coupling`` is their product.
 
             out = opsys.analyses.run_physical_optics_propagation(
                 waist_x="50 um", waist_y="50 um",
-                fiber_type="file", fiber_file="Basic Propagation.ZBF",
+                fiber_type="file", fiber_file="test_one_64.zbf",
             )
             out.fiber_coupling.print()
 
