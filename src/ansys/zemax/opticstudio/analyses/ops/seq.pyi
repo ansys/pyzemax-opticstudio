@@ -10,6 +10,12 @@ from typing import TYPE_CHECKING as TYPE_CHECKING
 from typing import overload
 
 from ...opsys import SeqSystem as SeqSystem
+from ...results.outputs.analyses.coatings import SEQAbsorptionVsAngleOutput as SEQAbsorptionVsAngleOutput
+from ...results.outputs.analyses.coatings import SEQAbsorptionVsWavelengthOutput as SEQAbsorptionVsWavelengthOutput
+from ...results.outputs.analyses.coatings import SEQReflectionVsAngleOutput as SEQReflectionVsAngleOutput
+from ...results.outputs.analyses.coatings import SEQReflectionVsWavelengthOutput as SEQReflectionVsWavelengthOutput
+from ...results.outputs.analyses.coatings import SEQTransmissionVsAngleOutput as SEQTransmissionVsAngleOutput
+from ...results.outputs.analyses.coatings import SEQTransmissionVsWavelengthOutput as SEQTransmissionVsWavelengthOutput
 from ...results.outputs.analyses.color import ChromaticFocalShiftOutput as ChromaticFocalShiftOutput
 from ...results.outputs.analyses.color import LateralColorOutput as LateralColorOutput
 from ...results.outputs.analyses.fans import FullFieldAberrationOutput as FullFieldAberrationOutput
@@ -56,6 +62,12 @@ from ...sysdata.wavelength import Wavelength as Wavelength
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy as ConvertableToRealScalarQuantityTy
 from ...utilities._type_aliases import RealValueOrQuantityTy as RealValueOrQuantityTy
 from ...utilities.misc import filter_none_to_dict as filter_none_to_dict
+from ..coatings import SEQAbsorptionVsAngleAnalysis as SEQAbsorptionVsAngleAnalysis
+from ..coatings import SEQAbsorptionVsWavelengthAnalysis as SEQAbsorptionVsWavelengthAnalysis
+from ..coatings import SEQReflectionVsAngleAnalysis as SEQReflectionVsAngleAnalysis
+from ..coatings import SEQReflectionVsWavelengthAnalysis as SEQReflectionVsWavelengthAnalysis
+from ..coatings import SEQTransmissionVsAngleAnalysis as SEQTransmissionVsAngleAnalysis
+from ..coatings import SEQTransmissionVsWavelengthAnalysis as SEQTransmissionVsWavelengthAnalysis
 from ..color import ChromaticFocalShiftAnalysis as ChromaticFocalShiftAnalysis
 from ..color import LateralColorAnalysis as LateralColorAnalysis
 from ..fans import FullFieldAberrationAnalysis as FullFieldAberrationAnalysis
@@ -142,6 +154,90 @@ from .base import SystemAnalyses as SystemAnalyses
 _POP_BEAM_PARAMETER_DEFAULTS: dict[str, str | int | float]
 
 class SeqAnalyses(Analyses):
+    @staticmethod
+    def open_coating_reflection_vs_angle(opsys: SeqSystem | str | None = None) -> SEQReflectionVsAngleAnalysis: ...
+    @classmethod
+    def run_coating_reflection_vs_angle(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        surf: Surface | str | int = 1,
+        wave: Wavelength | str | int = "primary",
+        min_angle: ConvertableToRealScalarQuantityTy = 0,
+        max_angle: ConvertableToRealScalarQuantityTy = 90,
+    ) -> "SEQReflectionVsAngleOutput": ...
+    @staticmethod
+    def open_coating_transmission_vs_angle(opsys: SeqSystem | str | None = None) -> SEQTransmissionVsAngleAnalysis: ...
+    @classmethod
+    def run_coating_transmission_vs_angle(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        surf: Surface | str | int = 1,
+        wave: Wavelength | str | int = "primary",
+        min_angle: ConvertableToRealScalarQuantityTy = 0,
+        max_angle: ConvertableToRealScalarQuantityTy = 90,
+    ) -> "SEQTransmissionVsAngleOutput": ...
+    @staticmethod
+    def open_coating_absorption_vs_angle(opsys: SeqSystem | str | None = None) -> SEQAbsorptionVsAngleAnalysis: ...
+    @classmethod
+    def run_coating_absorption_vs_angle(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        surf: Surface | str | int = 1,
+        wave: Wavelength | str | int = "primary",
+        min_angle: ConvertableToRealScalarQuantityTy = 0,
+        max_angle: ConvertableToRealScalarQuantityTy = 90,
+    ) -> "SEQAbsorptionVsAngleOutput": ...
+    @staticmethod
+    def open_coating_reflection_vs_wavelength(
+        opsys: SeqSystem | str | None = None,
+    ) -> SEQReflectionVsWavelengthAnalysis: ...
+    @classmethod
+    def run_coating_reflection_vs_wavelength(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        surf: Surface | str | int = 1,
+        min_wave: ConvertableToRealScalarQuantityTy = 0.4,
+        max_wave: ConvertableToRealScalarQuantityTy = 0.7,
+        angle: ConvertableToRealScalarQuantityTy = 0,
+    ) -> "SEQReflectionVsWavelengthOutput": ...
+    @staticmethod
+    def open_coating_transmission_vs_wavelength(
+        opsys: SeqSystem | str | None = None,
+    ) -> SEQTransmissionVsWavelengthAnalysis: ...
+    @classmethod
+    def run_coating_transmission_vs_wavelength(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        surf: Surface | str | int = 1,
+        min_wave: ConvertableToRealScalarQuantityTy = 0.4,
+        max_wave: ConvertableToRealScalarQuantityTy = 0.7,
+        angle: ConvertableToRealScalarQuantityTy = 0,
+    ) -> "SEQTransmissionVsWavelengthOutput": ...
+    @staticmethod
+    def open_coating_absorption_vs_wavelength(
+        opsys: SeqSystem | str | None = None,
+    ) -> SEQAbsorptionVsWavelengthAnalysis: ...
+    @classmethod
+    def run_coating_absorption_vs_wavelength(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        surf: Surface | str | int = 1,
+        min_wave: ConvertableToRealScalarQuantityTy = 0.4,
+        max_wave: ConvertableToRealScalarQuantityTy = 0.7,
+        angle: ConvertableToRealScalarQuantityTy = 0,
+    ) -> "SEQAbsorptionVsWavelengthOutput": ...
     @staticmethod
     def open_single_ray_trace(opsys: SeqSystem | str | None = None) -> SingleRayTraceAnalysis: ...
     @classmethod
@@ -4546,6 +4642,66 @@ class SeqAnalyses(Analyses):
 
 class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
     def __init__(self, opsys: SeqSystem) -> None: ...
+    def open_coating_reflection_vs_angle(self) -> SEQReflectionVsAngleAnalysis: ...
+    def run_coating_reflection_vs_angle(
+        self,
+        name: str | None = None,
+        *,
+        surf: Surface | str | int = 1,
+        wave: Wavelength | str | int = "primary",
+        min_angle: ConvertableToRealScalarQuantityTy = 0,
+        max_angle: ConvertableToRealScalarQuantityTy = 90,
+    ) -> "SEQReflectionVsAngleOutput": ...
+    def open_coating_transmission_vs_angle(self) -> SEQTransmissionVsAngleAnalysis: ...
+    def run_coating_transmission_vs_angle(
+        self,
+        name: str | None = None,
+        *,
+        surf: Surface | str | int = 1,
+        wave: Wavelength | str | int = "primary",
+        min_angle: ConvertableToRealScalarQuantityTy = 0,
+        max_angle: ConvertableToRealScalarQuantityTy = 90,
+    ) -> "SEQTransmissionVsAngleOutput": ...
+    def open_coating_absorption_vs_angle(self) -> SEQAbsorptionVsAngleAnalysis: ...
+    def run_coating_absorption_vs_angle(
+        self,
+        name: str | None = None,
+        *,
+        surf: Surface | str | int = 1,
+        wave: Wavelength | str | int = "primary",
+        min_angle: ConvertableToRealScalarQuantityTy = 0,
+        max_angle: ConvertableToRealScalarQuantityTy = 90,
+    ) -> "SEQAbsorptionVsAngleOutput": ...
+    def open_coating_reflection_vs_wavelength(self) -> SEQReflectionVsWavelengthAnalysis: ...
+    def run_coating_reflection_vs_wavelength(
+        self,
+        name: str | None = None,
+        *,
+        surf: Surface | str | int = 1,
+        min_wave: ConvertableToRealScalarQuantityTy = 0.4,
+        max_wave: ConvertableToRealScalarQuantityTy = 0.7,
+        angle: ConvertableToRealScalarQuantityTy = 0,
+    ) -> "SEQReflectionVsWavelengthOutput": ...
+    def open_coating_transmission_vs_wavelength(self) -> SEQTransmissionVsWavelengthAnalysis: ...
+    def run_coating_transmission_vs_wavelength(
+        self,
+        name: str | None = None,
+        *,
+        surf: Surface | str | int = 1,
+        min_wave: ConvertableToRealScalarQuantityTy = 0.4,
+        max_wave: ConvertableToRealScalarQuantityTy = 0.7,
+        angle: ConvertableToRealScalarQuantityTy = 0,
+    ) -> "SEQTransmissionVsWavelengthOutput": ...
+    def open_coating_absorption_vs_wavelength(self) -> SEQAbsorptionVsWavelengthAnalysis: ...
+    def run_coating_absorption_vs_wavelength(
+        self,
+        name: str | None = None,
+        *,
+        surf: Surface | str | int = 1,
+        min_wave: ConvertableToRealScalarQuantityTy = 0.4,
+        max_wave: ConvertableToRealScalarQuantityTy = 0.7,
+        angle: ConvertableToRealScalarQuantityTy = 0,
+    ) -> "SEQAbsorptionVsWavelengthOutput": ...
     def open_single_ray_trace(self) -> SingleRayTraceAnalysis: ...
     def run_single_ray_trace(
         self,
