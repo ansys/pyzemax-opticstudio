@@ -117,11 +117,39 @@ are integers; ``scale`` is dimensionless.
     * - ``dll``
       - ``beam_file`` and DLL-defined ``beam_parameters``
 
-The first example covers ``gaussian_waist``. These tabs illustrate the other
-distributions on the same system; the file-backed examples use standard Zemax
+These tabs illustrate beam distributions on the same system; the file-backed examples use standard Zemax
 sample files.
 
 .. tab-set::
+
+    .. tab-item:: Gaussian waist
+
+        .. jupyter-execute::
+
+            waist = opsys.analyses.run_physical_optics_propagation(
+                beam_type="gaussian_waist",
+                waist_x="50 um", waist_y="50 um",
+                order_x=3, order_y=2,
+                zoom=4,
+            )
+
+        .. container:: only-light
+
+            .. jupyter-execute::
+                :hide-code:
+
+                zmx.env.use_light_theme()
+                fig, _ = waist.plot(show=False)
+                fig.set_size_inches(8, 6)
+
+        .. container:: only-dark
+
+            .. jupyter-execute::
+                :hide-code:
+
+                zmx.env.use_dark_theme()
+                fig, _ = waist.plot(show=False)
+                fig.set_size_inches(8, 6)
 
     .. tab-item:: Gaussian angle
 

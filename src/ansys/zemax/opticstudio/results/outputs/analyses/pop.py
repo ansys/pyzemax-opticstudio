@@ -28,6 +28,7 @@ from ....utilities.plotting import (
     get_fig_ax,
     get_fig_ax3d,
 )
+from ....utilities.strings import indent
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
@@ -233,6 +234,22 @@ class PhysicalOpticsPropagationOutput(AnalysisOutput[PhysicalOpticsPropagationEx
                 self._text,
             )
         }
+
+    def __str__(self) -> str:
+        """Make a string representation of the output."""
+        s = super().__str__()
+        if pilot_beams := self.pilot_beams:
+            if beam := pilot_beams.get("beam"):
+                s += f"\n\n    Pilot Beam:\n{indent(beam, ind=" " * 8)}"
+            else:
+                if beamx := pilot_beams.get("x"):
+                    s += f"\n\n    Pilot Beam X:\n{indent(beamx, ind=" " * 8)}"
+                if beamy := pilot_beams.get("y"):
+                    s += f"\n\n    Pilot Beam Y:\n{indent(beamy, ind=" " * 8)}"
+        if fiber_coupling := self.fiber_coupling:
+            s += f"\n\n    Fiber Coupling:\n{indent(fiber_coupling, ind=" " * 8)}"
+
+        return s
 
     def _parse_quantity(self, pattern: str, units: PlainUnit) -> RealQuantityTy | None:
         match = re.search(pattern, self._text)
