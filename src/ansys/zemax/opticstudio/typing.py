@@ -114,6 +114,7 @@ from .surfaces.irregular import IrregularSurface
 from .surfaces.paraxial import ParaxialSurface, ParaxialXYSurface
 from .surfaces.polarizers import JonesMatrixSurface, MuellerMatrixSurface
 from .surfaces.polynomial import ExtendedPolynomialSurface, PolynomialSurface
+from .surfaces.pop import PhysicalOpticsSurfaceSettings
 from .surfaces.spline import CubicSpline, ExtendedCubicSpline
 from .surfaces.standard import BiconicSurface, Standard
 from .surfaces.surface import Surface

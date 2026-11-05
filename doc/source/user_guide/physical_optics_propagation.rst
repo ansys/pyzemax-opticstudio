@@ -84,6 +84,51 @@ the ``"x"`` and ``"y"`` keys, respectively. Otherwise, a single ``"beam"`` key c
     print("Pilot beams dict:", pilot_beams)
     pilot_beams.get("beam").print()
 
+Configure propagation at a surface
+----------------------------------
+
+Each surface exposes its Physical Optics tab through
+:attr:`.Surface.physical_optics_settings`, a
+:class:`.PhysicalOpticsSurfaceSettings` instance. These settings are distinct
+from the analysis's initial beam settings.
+
+.. code-block:: python
+
+    pop = opsys[1].physical_optics_settings
+    pop.resample = True
+    pop.auto_resample = False
+    pop.sampling_x = 256
+    pop.sampling_y = 512
+    pop.width_x = "2 mm"
+    pop.width_y = "3 mm"
+    pop.pilot_radius_mode = "user"
+    pop.pilot_radius_x = "100 mm"
+    pop.pilot_radius_y = 0  # Infinite phase radius
+
+Sampling counts are powers of two from 32 through 16384, not API enum indices.
+Widths and pilot radii return quantities in the owning system's lens units.
+Bare numbers use those units, and a zero pilot radius denotes infinity.
+The radius modes are ``"best_fit"`` (recommended), ``"shorter"``, ``"longer"``,
+``"x"``, ``"y"``, ``"plane"``, and ``"user"``.
+
+Enable ``resample`` before enabling ``auto_resample``. To assign manual
+sampling counts or widths, enable ``resample`` and disable ``auto_resample``
+first. To assign pilot radii, select ``pilot_radius_mode = "user"`` first.
+Writes to disabled controls raise an error instead of being silently ignored.
+
+``use_rays`` enables ray-based propagation to the next surface; OpticStudio
+ignores resampling in that case. ``auto_resample`` refits the pilot beam and
+chooses new widths without changing the sampling counts. ``rescale_beam`` uses
+ray data to scale the beam; it is the inverse of the API's
+``DoNotRescaleBeamSizeUsingRayData`` flag.
+
+Other options include ``use_angular_spectrum`` to force constant-width angular
+spectrum propagation, ``recompute_pilot_beam`` to refit after a beam-altering
+surface, and ``use_x_axis_reference`` to align the transfer-function ray grid
+with the X-axis instead of the Y-axis. ``draw_beam`` draws a saved ZBF file in
+shaded model layouts instead of the surface, when a file with the lens name
+and four-digit surface-number suffix exists.
+
 Choose a beam distribution
 ---------------------------
 
