@@ -105,7 +105,7 @@ from the analysis's initial beam settings.
     pop.pilot_radius_x = "100 mm"
     pop.pilot_radius_y = 0  # Infinite phase radius
 
-Sampling counts are powers of two from 32 through 16384, not API enum indices.
+Sampling counts are powers of two from 32 through 16384, not ZOS-API enum indices.
 Widths and pilot radii return quantities in the owning system's lens units.
 Bare numbers use those units, and a zero pilot radius denotes infinity.
 The radius modes are ``"best_fit"`` (recommended), ``"shorter"``, ``"longer"``,
@@ -119,7 +119,7 @@ Writes to disabled controls raise an error instead of being silently ignored.
 ``use_rays`` enables ray-based propagation to the next surface; OpticStudio
 ignores resampling in that case. ``auto_resample`` refits the pilot beam and
 chooses new widths without changing the sampling counts. ``rescale_beam`` uses
-ray data to scale the beam; it is the inverse of the API's
+ray data to scale the beam; it is the inverse of the ZOS-API
 ``DoNotRescaleBeamSizeUsingRayData`` flag.
 
 Other options include ``use_angular_spectrum`` to force constant-width angular

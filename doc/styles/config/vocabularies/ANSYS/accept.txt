@@ -27,6 +27,7 @@ plot_type
 pytest
 Pythonic
 PyZemax
+[Rr]esampling
 Seidel
 subclassing
 subnamespaces
