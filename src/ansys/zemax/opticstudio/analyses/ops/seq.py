@@ -26,6 +26,7 @@ from ...sysdata.field import Field
 from ...sysdata.wavelength import Wavelength
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealValueOrQuantityTy
 from ...utilities.misc import filter_none_to_dict
+from ...versioning import AZOSVersion
 from ..coatings import (
     SEQAbsorptionVsAngleAnalysis,
     SEQAbsorptionVsWavelengthAnalysis,
@@ -6509,13 +6510,19 @@ class SeqAnalyses(Analyses):
 
         with cls.open_physical_optics_propagation(opsys) as an:
             if output_beam_file is True:
+                from ...launcher import get_zos
+
                 lens_file = an.opsys.filepath
                 if not lens_file.name:
                     raise ValueError(
                         "Automatic POP output beam naming requires a lens filename; "
                         "save the lens or supply an explicit output_beam_file."
                     )
-                output_beam_file = lens_file.with_suffix(".zbf").name
+
+                if get_zos().version >= AZOSVersion("26R1.01"):
+                    output_beam_file = lens_file.with_suffix(".zbf2").name
+                else:
+                    output_beam_file = lens_file.with_suffix(".zbf").name
             return an.run(
                 name=name,
                 **filter_none_to_dict(

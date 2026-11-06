@@ -196,12 +196,12 @@ def _validate_pop_input_file(value, opsys, sview, *, fiber=False):
 
     if value == "":
         return ""
-    file_types = {
-        "file": (Path("POP") / "BEAMFILES", ".zbf"),
-        "dll": (Path("DLL") / "PhysicalOptics", ".dll"),
+    file_types: dict[str, tuple[Path, tuple[str, ...]]] = {
+        "file": (Path("POP") / "BEAMFILES", (".zbf", ".zbf2")),
+        "dll": (Path("DLL") / "PhysicalOptics", (".dll",)),
     }
     if not fiber:
-        file_types["multimode"] = (Path("POP") / "BEAMFILES", ".zmm")
+        file_types["multimode"] = (Path("POP") / "BEAMFILES", (".zmm",))
     file_type = sview.fiber_type if fiber else sview.beam_type
     if file_type in file_types:
         file_types = {file_type: file_types[file_type]}
@@ -218,7 +218,7 @@ def _validate_pop_input_file(value, opsys, sview, *, fiber=False):
                 available.extend(
                     file.resolve()
                     for file in directory.iterdir()
-                    if file.is_file() and file.suffix.casefold() == extension
+                    if file.is_file() and file.suffix.casefold() in (ext.casefold() for ext in extension)
                 )
     if not has_path(value):
         default_directory = roots[0] / next(iter(file_types.values()))[0]

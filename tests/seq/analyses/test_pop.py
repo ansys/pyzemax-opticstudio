@@ -1183,11 +1183,15 @@ def test_launcher_normalization_forwarding(monkeypatch, on_system, total_power, 
 
 @pytest.mark.parametrize("on_system", (False, True))
 @pytest.mark.parametrize("output_beam_file", (None, "explicit.zbf", Path("explicit.zbf"), True))
-def test_launcher_beam_saving_forwarding(monkeypatch, on_system, output_beam_file):
+@pytest.mark.parametrize("zos_version,extension", (("26R1", ".zbf"), ("26R1.01", ".zbf2"), ("26R1.02", ".zbf2")))
+def test_launcher_beam_saving_forwarding(monkeypatch, on_system, output_beam_file, zos_version, extension):
     an = MagicMock()
     an.__enter__.return_value = an
     an.opsys.filepath = Path(r"C:\lenses\my.lens.zmx")
     monkeypatch.setattr(SeqAnalyses, "open_physical_optics_propagation", Mock(return_value=an))
+    monkeypatch.setattr(
+        zmx.launcher, "get_zos", Mock(return_value=SimpleNamespace(version=zmx.versioning.AZOSVersion(zos_version)))
+    )
     system = Mock()
     if on_system:
         launch = getattr(SeqSystemAnalyses(system), "run_physical_optics_propagation")
@@ -1200,7 +1204,7 @@ def test_launcher_beam_saving_forwarding(monkeypatch, on_system, output_beam_fil
     if output_beam_file is None:
         assert "output_beam_file" not in kwargs
     else:
-        expected = "my.lens.zbf" if output_beam_file is True else output_beam_file
+        expected = f"my.lens{extension}" if output_beam_file is True else output_beam_file
         assert kwargs["output_beam_file"] == expected
 
 
@@ -1242,7 +1246,8 @@ def test_launcher_output_beam_file_rejects_false(monkeypatch, on_system):
 def test_launcher_saves_output_beam(zos_conn, tmp_path, on_system, automatic_filename):
     system = zos_conn.make_new_system("seq", f"POP saving {uuid4().hex}")
     stem = f"pyzemax_pop_saving_{uuid4().hex}"
-    file = zos_conn.data_dir / "POP" / "BEAMFILES" / f"{stem}.zbf"
+    ext = ".zbf2" if zos_conn.version >= zmx.versioning.AZOSVersion("26R1.01") else ".zbf"
+    file = zos_conn.data_dir / "POP" / "BEAMFILES" / f"{stem}{ext}"
     try:
         zos_conn.load_seq_sample(r"Physical Optics\Basic Propagation.zmx", opsys=system)
         system.save(tmp_path / f"{stem}.zmx")
