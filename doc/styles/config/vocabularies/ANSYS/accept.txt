@@ -6,6 +6,7 @@ aspheric
 Colorcet
 colormap
 cmap
+[Dd]ecenter
 declaratively
 [Ee]num
 [Ee]nums

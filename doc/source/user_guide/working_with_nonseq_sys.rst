@@ -316,10 +316,14 @@ developing a model so tracing errors are not ignored.
     print(f"Collected power: {nominal_power:.4f~P}")
     print(f"Fraction of source power: {captured_fraction:.1%}")
 
+.. vale off
+
 The :meth:`.DetectorObject.extract_flux_data` method returns a NumPy array
 wrapped in a :class:`pint.Quantity`. Sum ``"flux"`` to obtain collected power;
 ``"flux / area"`` is irradiance, not power per pixel. Use ``.m`` to access
 the numeric array and ``.units`` for its units.
+
+.. vale on
 
 .. container:: only-light
 
