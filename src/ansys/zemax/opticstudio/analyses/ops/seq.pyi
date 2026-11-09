@@ -62,6 +62,7 @@ from ...sysdata.wavelength import Wavelength as Wavelength
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy as ConvertableToRealScalarQuantityTy
 from ...utilities._type_aliases import RealValueOrQuantityTy as RealValueOrQuantityTy
 from ...utilities.misc import filter_none_to_dict as filter_none_to_dict
+from ...versioning import AZOSVersion as AZOSVersion
 from ..coatings import SEQAbsorptionVsAngleAnalysis as SEQAbsorptionVsAngleAnalysis
 from ..coatings import SEQAbsorptionVsWavelengthAnalysis as SEQAbsorptionVsWavelengthAnalysis
 from ..coatings import SEQReflectionVsAngleAnalysis as SEQReflectionVsAngleAnalysis
