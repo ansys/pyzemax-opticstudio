@@ -379,16 +379,17 @@ fraction of emitted power that still lands on the detector.
     tilts = np.linspace(-20, 20, 13)
     collected_percent = []
 
-    with bench.temp_params():
-        for tilt in tilts:
-            source.ty = zmx.Quantity(tilt, "deg")
-            bench.tools.run_nsc_ray_trace(
-                num_rays_per_source=100000,
-                clear_detectors=True,
-                ignore_err=False,
-            )
-            power = screen.extract_flux_data("flux").sum()
-            collected_percent.append(100 * (power / source.power.value).to("").m)
+    with zmx.temp_log_level("WARNING"):
+        with bench.temp_params():
+            for tilt in tilts:
+                source.ty = zmx.Quantity(tilt, "deg")
+                bench.tools.run_nsc_ray_trace(
+                    num_rays_per_source=100000,
+                    clear_detectors=True,
+                    ignore_err=False,
+                )
+                power = screen.extract_flux_data("flux").sum()
+                collected_percent.append(100 * (power / source.power.value).to("").m)
 
     # Parameter rollback does not restore detector data. Re-trace the nominal model.
     bench.tools.run_nsc_ray_trace(clear_detectors=True, ignore_err=False);

@@ -456,8 +456,8 @@ each element; it does not increase the number of array positions.
         plt.show()
 
 Use ``"Hexagonal"`` with ``n_rings`` and ``spacing`` for a hexagonal grid.
-``source.change_array_settings(None)`` removes an array. Array positions are
-defined in the source's local frame, so source tilts and reference objects
+``source.remove_array()``, which is equivalent to ``source.change_array_settings(None)``, removes an array.
+Array positions are defined in the source's local frame, so source tilts and reference objects
 transform the entire pattern.
 
 The trial closes automatically, while the extracted arrays remain available.
