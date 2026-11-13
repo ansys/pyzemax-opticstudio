@@ -22,12 +22,19 @@ import numpy as np
 import pytest
 
 import ansys.zemax.opticstudio as zmx
+from ansys.zemax.opticstudio.results.outputs.analyses.coatings import (
+    BaseRTAAngleOutput,
+    BaseRTAWavelengthOutput,
+)
 
 from ...utils import assert_max_log_level, assert_no_nan_or_inf, evaluate_lazy_settings
 
 
 def _assert_rta_output_shape(out):
-    assert out.units_x == zmx.Unit("degrees")
+    if isinstance(out, BaseRTAAngleOutput):
+        assert out.units_x == zmx.Unit("degrees")
+    if isinstance(out, BaseRTAWavelengthOutput):
+        assert out.units_x == zmx.Unit("um")
     assert out.units_y.dimensionless
     assert out.keys() == ("s", "p", "avg")
     assert out.x.shape == out.y.shape

@@ -167,6 +167,7 @@ class BaseSEQRTAAngleAnalysis(Analysis[T_Out]):
 
         meta = SEQRTAAngleExecMetadata(
             **base_meta.asdict(),
+            coating=stg_surf.coating.value,
             surf_info=stg_surf.get_basic_info(),
             wave=stg_wave.getdata(),
         )
@@ -406,6 +407,7 @@ class BaseSEQRTAWavelengthAnalysis(Analysis[T_Out]):
 
         meta = SEQRTAWavelengthExecMetadata(
             **base_meta.asdict(),
+            coating=stg_surf.coating.value,
             surf_info=stg_surf.get_basic_info(),
             angle=settings_cache["angle"],
         )
