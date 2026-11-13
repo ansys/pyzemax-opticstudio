@@ -1514,7 +1514,7 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
 
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
-        ax.legend(handles=legend_elements)
+        ax.legend(handles=legend_elements, ncol=2, fontsize="small")
 
         if title == True:
             title = self.title

@@ -954,7 +954,8 @@ MTF
             .. jupyter-execute::
                 :hide-code:
 
-                out.plot(cmap="cet_CET_L19");
+                fig, _ = out.plot(cmap="cet_CET_L19")
+                fig.set_size_inches(8, 6);
 
         .. container:: only-dark
 
@@ -967,7 +968,8 @@ MTF
             .. jupyter-execute::
                 :hide-code:
 
-                out.plot(cmap="cet_CET_L19");
+                fig, _ = out.plot(cmap="cet_CET_L19")
+                fig.set_size_inches(8, 6);
 
 RMS
 ~~~
