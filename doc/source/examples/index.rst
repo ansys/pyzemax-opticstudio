@@ -8,10 +8,6 @@ be as simple and self-contained as possible, while still demonstrating the key s
 comprehensive or exhaustive examples of everything that can be done with PyZemax - rather, they are meant to serve as starting points and inspiration for users to build
 upon and modify as needed for their own specific use cases.
 
-If you are new to PyZemax, or just want to get a quick overview of how to use it, the best place to start is the :doc:`Getting Started Guide <../using/index>` - it contains
-step-by-step installation instructions, as well as tutorials for beginners. Once you have a good understanding of the basics, you can then explore the examples collected on
-these pages to see how to accomplish specific tasks and workflows with PyZemax.
-
 Unless otherwise specified, where code snippets are included in the pages below, the following import aliases are used:
 
 .. code:: python
