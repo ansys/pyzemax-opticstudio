@@ -1341,7 +1341,7 @@ Coatings
 
         .. code:: python
 
-            opsys.analyses.run_coating_reflection_vs_angle().plot()
+            opsys.analyses.run_coating_reflection_vs_angle().plot(logy=True, cmap="jet")
 
         .. jupyter-execute::
             :hide-code:
@@ -1359,7 +1359,7 @@ Coatings
             .. jupyter-execute::
                 :hide-code:
 
-                out.plot();
+                out.plot(logy=True, cmap="jet");
 
         .. container:: only-dark
 
@@ -1372,18 +1372,18 @@ Coatings
             .. jupyter-execute::
                 :hide-code:
 
-                out.plot();
+                out.plot(logy=True, cmap="jet");
 
     .. tab-item:: Transmission vs wavelength
 
         .. code:: python
 
-            opsys.analyses.run_coating_transmission_vs_wavelength(surf=opsys.last_surface, angle="2 deg").plot()
+            opsys.analyses.run_coating_transmission_vs_wavelength(surf=opsys.last_surface, angle="23 deg").plot(logy=True)
 
         .. jupyter-execute::
             :hide-code:
 
-            out = opsys.analyses.run_coating_transmission_vs_wavelength(surf=opsys.last_surface, angle="2 deg")
+            out = opsys.analyses.run_coating_transmission_vs_wavelength(surf=opsys.last_surface, angle="23 deg")
 
         .. container:: only-light
 
@@ -1396,7 +1396,7 @@ Coatings
             .. jupyter-execute::
                 :hide-code:
 
-                out.plot();
+                out.plot(logy=True);
 
         .. container:: only-dark
 
@@ -1409,7 +1409,7 @@ Coatings
             .. jupyter-execute::
                 :hide-code:
 
-                out.plot();
+                out.plot(logy=True);
 
 Access analysis results
 -----------------------
