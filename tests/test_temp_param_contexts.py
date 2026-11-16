@@ -25,6 +25,15 @@ import ansys.zemax.opticstudio as zmx
 from .utils import assert_max_log_level
 
 
+def _assert_value_approx(actual, expected):
+    if isinstance(actual, zmx.Quantity):
+        expected_value = expected.to(actual.u).magnitude if isinstance(expected, zmx.Quantity) else expected
+        assert pytest.approx(actual.magnitude, abs=1e-12) == expected_value
+    else:
+        expected_value = expected.magnitude if isinstance(expected, zmx.Quantity) else expected
+        assert pytest.approx(actual, abs=1e-12) == expected_value
+
+
 @pytest.fixture(scope="module")
 def double_gauss_sys(zos_conn):
     yield zos_conn.load_seq_sample("Sequential/Objectives/Double Gauss 28 degree field.zmx")
@@ -59,19 +68,19 @@ def test_single_temp_param_context(double_gauss_sys, param_info, caplog):
         if pname == "material" or pname == "coating":
             assert param.value == expect_value
         else:
-            assert pytest.approx(param.value, abs=1e-12) == expect_value
+            _assert_value_approx(param.value, expect_value)
 
         if second_temp_value is not None:
             param.value = second_temp_value
             if pname == "material" or pname == "coating":
                 assert param.value == second_temp_value
             else:
-                assert pytest.approx(param.value, abs=1e-12) == second_temp_value
+                _assert_value_approx(param.value, second_temp_value)
 
     if pname == "material" or pname == "coating":
         assert param.value == original_value
     else:
-        assert pytest.approx(param.value, abs=1e-12) == original_value
+        _assert_value_approx(param.value, original_value)
 
     assert_max_log_level(caplog.records, logging.INFO)
 
@@ -97,9 +106,9 @@ def test_single_temp_nocell_param_context(double_gauss_sys, param_info, caplog):
     original_value = param.value
     with param.temp_value(temp_value):
         expect_value = zmx.Quantity(temp_value).to(original_value.u) if isinstance(temp_value, str) else temp_value
-        assert pytest.approx(param.value, abs=1e-12) == expect_value
+        _assert_value_approx(param.value, expect_value)
 
-    assert pytest.approx(param.value, abs=1e-12) == original_value
+    _assert_value_approx(param.value, original_value)
 
     assert_max_log_level(caplog.records, logging.INFO)
 
@@ -132,14 +141,14 @@ def test_surface_temp_param_context(double_gauss_sys, param_info, caplog):
                 assert param.value == temp_value
             else:
                 expect_value = zmx.Quantity(temp_value).to(param.value.u) if isinstance(temp_value, str) else temp_value
-                assert pytest.approx(param.value, abs=1e-12) == expect_value
+                _assert_value_approx(param.value, expect_value)
 
     for pname, original_value in original_values.items():
         param = getattr(surf, pname)
         if pname == "material" or pname == "coating":
             assert param.value == original_value
         else:
-            assert pytest.approx(param.value, abs=1e-12) == original_value
+            _assert_value_approx(param.value, original_value)
 
     assert_max_log_level(caplog.records, logging.INFO)
 
@@ -181,7 +190,7 @@ def test_opsys_temp_param_context(double_gauss_sys, param_info, caplog):
                     expect_value = (
                         zmx.Quantity(temp_value).to(param.value.u) if isinstance(temp_value, str) else temp_value
                     )
-                    assert pytest.approx(param.value, abs=1e-12) == expect_value
+                    _assert_value_approx(param.value, expect_value)
 
     for surf_num, temp_values in original_values.items():
         surf = opsys[surf_num]
@@ -190,6 +199,6 @@ def test_opsys_temp_param_context(double_gauss_sys, param_info, caplog):
             if pname == "material" or pname == "coating":
                 assert param.value == original_value
             else:
-                assert pytest.approx(param.value, abs=1e-12) == original_value
+                _assert_value_approx(param.value, original_value)
 
     assert_max_log_level(caplog.records, logging.INFO)

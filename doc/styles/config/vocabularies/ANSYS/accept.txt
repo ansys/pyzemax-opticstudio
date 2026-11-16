@@ -18,6 +18,7 @@ jupyter
 Jupyter
 lookups
 [Mm]atplotlib
+[Mm]ultimode
 namespace
 namespaces
 param
@@ -26,6 +27,7 @@ plot_type
 pytest
 Pythonic
 PyZemax
+[Rr]esampling
 Seidel
 subclassing
 subnamespaces

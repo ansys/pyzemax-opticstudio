@@ -48,6 +48,14 @@ aliases:
 
         Visualize optical systems and trace ray paths.
 
+    .. grid-item-card:: Physical optics propagation
+        :padding: 2 2 2 2
+        :link: physical_optics_propagation
+        :link-type: doc
+
+        Perform physical optics propagation analyses.
+
+
     .. grid-item-card:: Access the ZOS-API
         :padding: 2 2 2 2
         :link: accessing_zos_api
@@ -63,4 +71,5 @@ aliases:
     working_with_seq_sys
     working_with_nonseq_sys
     visualizing_optical_systems
+    physical_optics_propagation
     accessing_zos_api

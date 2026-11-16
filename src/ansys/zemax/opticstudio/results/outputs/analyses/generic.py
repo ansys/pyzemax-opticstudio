@@ -49,7 +49,7 @@ class AnalysisOutput(Output[T_ExecMetaData]):
 
         self.__TheResults = TheResults
         self.__analysis_type = analysis_type
-        if MetaData := self.TheResults.MetaData:
+        if TheResults is not None and (MetaData := self.TheResults.MetaData):
             self.__base_descr = str(MetaData.FeatureDescription).strip()
         else:
             self.__base_descr = ""

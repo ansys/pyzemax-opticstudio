@@ -69,6 +69,7 @@ from .apertures import (
     UserDefinedObscurationSettings,
     _wrap_aperture_settings,
 )
+from .pop import PhysicalOpticsSurfaceSettings
 
 if TYPE_CHECKING:
     from matplotlib.colors import Colormap
@@ -235,7 +236,7 @@ class SurfaceData(ComponentData, abc.ABC):
 
             Default: 0.0.
         """
-        curv = cast(RealQuantityTy, to_quantity(curv, 1 / get_lens_units()))
+        curv = cast(RealQuantityTy, to_quantity(curv, get_lens_units() ** -1))
         radius = cast(RealQuantityTy, lens_quantity(radius))
 
         if curv.m != 0 and not math.isinf(radius.m):
@@ -301,6 +302,7 @@ class Surface(Component[T_SurfData], abc.ABC):
         super().__init__(Row, owner)
 
         self._refresh_aperture()
+        self.__physical_optics_settings = PhysicalOpticsSurfaceSettings(self)
 
     def _refresh_aperture(self):
         self.__aperture = _wrap_aperture_settings(self)
@@ -375,6 +377,11 @@ class Surface(Component[T_SurfData], abc.ABC):
         if pickup_surf := self.aperture_pickup_from:
             return pickup_surf.aperture
         return self.__aperture
+
+    @property
+    def physical_optics_settings(self) -> PhysicalOpticsSurfaceSettings:
+        """The physical optics propagation settings for this surface."""
+        return self.__physical_optics_settings
 
     @property
     def aperture_pickup_from(self) -> Optional["Surface"]:

@@ -286,6 +286,18 @@ def test_close_all_open_analyses(seq_sys_for_analyses):
             },
         ),
         (
+            "physical_optics_propagation",
+            {
+                "x_sampling": 64,
+                "y_sampling": 128,
+                "beam_type": "gaussian_waist",
+                "waist_x": 0.01,
+                "waist_y": 0.02,
+                "data_type": "phase",
+                "zoom": 1,
+            },
+        ),
+        (
             "relative_illumination",
             {
                 "wave": "opsys.primary_wavelength",
