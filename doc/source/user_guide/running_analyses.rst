@@ -1178,6 +1178,58 @@ Extended scene
 
                 out.plot(cmap="Greys_r");
 
+Lasers and fibers
+~~~~~~~~~~~~~~~~~
+
+.. tab-set::
+
+    .. tab-item:: Physical optics propagation
+
+        See :ref:`physical_optics_propagation` for more details and usage examples.
+
+        .. code:: python
+
+            opsys.analyses.run_physical_optics_propagation(
+                beam_type="gaussian_waist",
+                waist_x="50 um", waist_y="50 um",
+                order_x=1, order_y=2,
+            ).plot()
+
+        .. jupyter-execute::
+            :hide-code:
+
+            out = opsys.analyses.run_physical_optics_propagation(
+                beam_type="gaussian_waist",
+                waist_x="50 um", waist_y="50 um",
+                order_x=1, order_y=2,
+            )
+
+        .. container:: only-light
+
+            .. jupyter-execute::
+                :hide-code:
+                :hide-output:
+
+                zmx.env.use_light_theme()
+
+            .. jupyter-execute::
+                :hide-code:
+
+                out.plot();
+
+        .. container:: only-dark
+
+            .. jupyter-execute::
+                :hide-code:
+                :hide-output:
+
+                zmx.env.use_dark_theme()
+
+            .. jupyter-execute::
+                :hide-code:
+
+                out.plot();
+
 Surface
 ~~~~~~~
 
@@ -2037,6 +2089,84 @@ Extended scene
             print("Edge-field illumination:", out.ri[-1])
             print("Edge-field effective f-number:", out.effective_fnum[-1])
             print("Structured columns:", out.y.m.dtype.names)
+
+Lasers and fibers
+~~~~~~~~~~~~~~~~~
+
+.. tab-set::
+
+    .. tab-item:: Physical optics propagation
+
+        The :class:`.PhysicalOpticsPropagationOutput` object exposes
+        one-dimensional coordinate arrays in ``x`` and ``y`` and a
+        two-dimensional data array in ``z``. All three carry units. With
+        ``data_type="irradiance"``, ``z`` contains irradiance samples indexed
+        as ``[y, x]``.
+
+        .. jupyter-execute::
+
+            out = opsys.analyses.run_physical_optics_propagation(
+                beam_type="gaussian_waist",
+                waist_x="50 um", waist_y="50 um",
+                data_type="irradiance",
+            )
+            x, y = out.x, out.y
+            irradiance = out.z
+
+            print("Grid shape (Y, X):", irradiance.shape)
+            print("First five X coordinates:", x[:5])
+            print("Beam widths:", out.beam_width_x, out.beam_width_y)
+            print("Peak irradiance:", out.peak_irradiance)
+
+        Extract a horizontal cross-section by selecting the row nearest
+        ``y=0``. Slicing preserves the irradiance units; use ``.m`` to pass
+        the numeric arrays to Matplotlib and the output's labels to retain
+        units on the axes.
+
+        .. jupyter-execute::
+
+            row = np.argmin(np.abs(y.m))
+            profile = irradiance[row, :]
+            print("Cross-section Y coordinate:", y[row])
+            print("First five irradiance samples:", profile[:5])
+
+        .. container:: only-light
+
+            .. jupyter-execute::
+                :hide-code:
+                :hide-output:
+
+                zmx.env.use_light_theme()
+
+            .. jupyter-execute::
+
+                fig, ax = plt.subplots(layout="constrained")
+                ax.semilogy(x.m, profile.m)
+                ax.set(
+                    xlabel=out.xlabel, ylabel=out.zlabel,
+                    title=f"Cross-section at Y = {y[row]:.3g~P}",
+                )
+                plt.show()
+
+        .. container:: only-dark
+
+            .. jupyter-execute::
+                :hide-code:
+                :hide-output:
+
+                zmx.env.use_dark_theme()
+
+            .. jupyter-execute::
+
+                fig, ax = plt.subplots(layout="constrained")
+                ax.semilogy(x.m, profile.m)
+                ax.set(
+                    xlabel=out.xlabel, ylabel=out.zlabel,
+                    title=f"Cross-section at Y = {y[row]:.3g~P}",
+                )
+                plt.show()
+
+        See :ref:`physical_optics_propagation` for more details and usage examples.
 
 Surface
 ~~~~~~~
