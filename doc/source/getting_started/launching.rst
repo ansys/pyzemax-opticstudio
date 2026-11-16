@@ -113,6 +113,8 @@ is whether you launch a new application or link to an existing one.
 Find sample files
 -----------------
 
+.. vale off
+
 Use :meth:`.ZOS.find_samples` to search recursively through
 :attr:`.ZOS.samples_dir` with a case-insensitive glob pattern. It yields
 :class:`pathlib.Path` objects for files only, ranked by descending filename
@@ -122,6 +124,8 @@ If the pattern does not end in ``".zmx"`` (ignoring case), the helpers append
 ``"*.zmx"``, reusing any trailing wildcard. For example, ``"*gauss"`` and
 ``"*gauss*"`` both search for ``"*gauss*.zmx"``. Patterns that already end in
 ``".zmx"``, including exact filenames, stay unchanged.
+
+.. vale on
 
 .. code-block:: python
 
