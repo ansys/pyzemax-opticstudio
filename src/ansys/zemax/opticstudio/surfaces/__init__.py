@@ -56,6 +56,7 @@ from .polynomial import (
     ExtendedPolynomialSurfaceData,
     PolynomialSurfaceData,
 )
+from .pop import PhysicalOpticsSurfaceSettings
 from .spline import CubicSpline, CubicSplineData, ExtendedCubicSpline, ExtendedCubicSplineData
 from .standard import BiconicData, Standard, StandardData
 from .surface import Surface, SurfaceData

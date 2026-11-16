@@ -17,9 +17,11 @@
 """Wrappers around the OpticStudio instance."""
 
 from collections import defaultdict
+from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date
+from difflib import SequenceMatcher
 from io import StringIO
 import logging
 import numbers
@@ -303,6 +305,65 @@ class ZOS(PrintableBase):
 
         logger.info("Closed %d open analyses across all optical systems.", num_closed)
         return num_closed
+
+    def find_sample(self, pattern: str) -> Path:
+        """Return the closest matching sample file.
+
+        Parameters
+        ----------
+        pattern : str
+            A case-insensitive glob pattern, as accepted by :meth:`.ZOS.find_samples`.
+
+        Returns
+        -------
+        sample : pathlib.Path
+            The first path yielded by :meth:`.ZOS.find_samples`.
+
+        Raises
+        ------
+        ex_f : FileNotFoundError
+            If no sample file matches the pattern.
+        """
+        try:
+            return next(self.find_samples(pattern))
+        except StopIteration:
+            raise FileNotFoundError(
+                f"No sample files matching pattern '{pattern}' found in '{self.samples_dir}'."
+            ) from None
+
+    def find_samples(self, pattern: str) -> Iterator[Path]:
+        """Find sample files recursively, ordered from closest to least similar.
+
+        Parameters
+        ----------
+        pattern : str
+            A case-insensitive glob pattern relative to :attr:`.ZOS.samples_dir`,
+            such as ``"*gauss*.zmx"``. Directory components are supported.
+            If the pattern does not end in ``".zmx"`` (ignoring case), ``"*.zmx"``
+            is appended, reusing any trailing wildcard.
+
+        Yields
+        ------
+        sample : pathlib.Path
+            Paths to matching files, excluding directories.
+
+        Notes
+        -----
+        Matches are ranked by descending :class:`difflib.SequenceMatcher` similarity
+        between the case-folded filename and the filename component of the normalized
+        pattern, including its wildcard characters. Ties are ordered by case-folded path.
+        """
+        if not pattern.casefold().endswith(".zmx"):
+            pattern = pattern.rstrip("*") + "*.zmx"
+        filename_pattern = Path(pattern).name.casefold()
+        matches = (path for path in self.samples_dir.rglob(pattern, case_sensitive=False) if path.is_file())
+        yield from sorted(
+            matches,
+            key=lambda path: (
+                -SequenceMatcher(None, filename_pattern, path.name.casefold()).ratio(),
+                str(path).casefold(),
+            ),
+        )
 
     def get_open_analyses(self) -> defaultdict[str, list[Analysis]]:
         """Get all open analyses for each optical system.

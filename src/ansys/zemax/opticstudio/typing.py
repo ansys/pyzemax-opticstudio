@@ -75,6 +75,7 @@ from .results.outputs.analyses.fans import (
 from .results.outputs.analyses.image_simulation import ImageSimulationOutput
 from .results.outputs.analyses.mtf import FftMtfOutput, GeometricMtfOutput, HuygensMtfOutput, NscGeometricMtfOutput
 from .results.outputs.analyses.nscspot import NscSpotOutput
+from .results.outputs.analyses.pop import PhysicalOpticsPropagationOutput, PopFiberCouplingData, PopPilotBeamData
 from .results.outputs.analyses.psf import FftPsfOutput, HuygensPsfOutput
 from .results.outputs.analyses.rms import RmsFieldOutput, RmsFocusOutput, RmsWavelengthOutput
 from .results.outputs.analyses.spot import StandardSpotOutput
@@ -113,6 +114,7 @@ from .surfaces.irregular import IrregularSurface
 from .surfaces.paraxial import ParaxialSurface, ParaxialXYSurface
 from .surfaces.polarizers import JonesMatrixSurface, MuellerMatrixSurface
 from .surfaces.polynomial import ExtendedPolynomialSurface, PolynomialSurface
+from .surfaces.pop import PhysicalOpticsSurfaceSettings
 from .surfaces.spline import CubicSpline, ExtendedCubicSpline
 from .surfaces.standard import BiconicSurface, Standard
 from .surfaces.surface import Surface

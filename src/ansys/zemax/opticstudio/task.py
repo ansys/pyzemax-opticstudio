@@ -1060,6 +1060,7 @@ class Task(abc.ABC):
     _unreadable_settings: ClassVar[tuple[str, ...]] = ()
 
     _only_enabled_for: ClassVar[str | None] = None
+    _settings_view_cls: ClassVar[type[SettingsView] | None] = None
 
     def __init__(self, opsys: SeqSystem | NscSystem | str | None = None) -> None:
         """Initialize the task."""
@@ -1087,9 +1088,8 @@ class Task(abc.ABC):
 
     def _initialize(self, TheSettingsInterface, has_interface: bool, support_cfg_files=False):
         self._TheSettingsInterface = TheSettingsInterface
-        self.__settings_view = (
-            ConfigSettingsView(self, has_interface) if support_cfg_files else SettingsView(self, has_interface)
-        )
+        view_cls = self._settings_view_cls or (ConfigSettingsView if support_cfg_files else SettingsView)
+        self.__settings_view = view_cls(self, has_interface)
         self._is_open = True
 
     @net.suppress_remoting_exception

@@ -45,6 +45,7 @@ from .mtf import (
 from .nscmtf import NscGeometricMtfAnalysis
 from .nscspot import NscSpotAnalysis
 from .nscsurf import NscSurfaceSagAnalysis
+from .pop import PhysicalOpticsPropagationAnalysis
 from .psf import FftPsfAnalysis, FftPsfLineEdgeSpreadAnalysis, HuygensPsfAnalysis
 from .ri import RelativeIlluminationAnalysis
 from .rms import RmsFieldAnalysis, RmsFocusAnalysis, RmsWavelengthAnalysis
@@ -69,6 +70,8 @@ from .wavefront import WavefrontMapAnalysis
 def _get_analysis_cls_from_type(analysis_type: AnalysisType):
     """Get the Analysis subclass corresponding to analysis_type."""
     match analysis_type:
+        case AnalysisType.PhysicalOpticsPropagation:
+            return PhysicalOpticsPropagationAnalysis
         case AnalysisType.FftMtf:
             return FftMtfAnalysis
         case AnalysisType.FftThroughFocusMtf:
