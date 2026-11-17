@@ -120,3 +120,25 @@ To test against a specific OpticStudio version, use the ``--zos-version`` option
 .. code:: bash
 
     pytest tests --zos-version="26R1.01"
+
+Test Jupyter rendering
+~~~~~~~~~~~~~~~~~~~~~
+
+The sequential drawing tests use ``nbclient`` to execute notebooks in real Jupyter
+kernels, using the same Python executable as the test runner. Install the
+``jupyter`` and ``tests`` extras (both included in ``all-dev``), then run:
+
+.. code:: powershell
+
+    .\.venv\Scripts\python.exe -m pytest tests\seq\test_draw_jupyter.py -v
+
+These tests require a licensed OpticStudio installation and honor ``--zos-version``.
+They load the Double Gauss sequential sample and call ``draw`` with every supported
+``jupyter_backend``, including the default ``None``. They check notebook display
+payloads and reject rendering ``UserWarning`` warnings, including interactive-to-static fallbacks.
+The ``"none"`` backend intentionally produces no notebook display and is rendered
+off-screen to avoid opening a blocking native window. Each test closes its
+plotters, OpticStudio connection, and kernel.
+
+This covers kernel-side rendering and output generation, not browser-side
+JavaScript execution or interactive controls.
