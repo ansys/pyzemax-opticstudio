@@ -17,7 +17,7 @@
 """Coating RTA analysis output classes."""
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Literal, Optional, Union
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional, Union
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -46,6 +46,8 @@ if TYPE_CHECKING:
 class SEQRTAAngleExecMetadata(BaseExecMetadata):
     """Metadata for RTAAngle analysis in SEQ mode."""
 
+    coating: str
+    """Name of the coating evaluated."""
     surf_info: BasicEditorRowInfo
     """Information about the surface at which the coating data was evaluated."""
     wave: WavelengthData
@@ -57,10 +59,7 @@ class SEQRTAAngleExecMetadata(BaseExecMetadata):
         "wave": "Wavelength",
     }
 
-    _value_formatter = {
-        **BaseExecMetadata._value_formatter,
-        "surf_info": lambda surf_info: surf_info.number,
-    }
+    _exclude_from_title: ClassVar[tuple[str, ...]] = ("surf_info", "coating")
 
 
 T_SEQRTAAngleExecMetadata = TypeVar(
@@ -72,6 +71,8 @@ T_SEQRTAAngleExecMetadata = TypeVar(
 class SEQRTAWavelengthExecMetadata(BaseExecMetadata):
     """Metadata for RTAWavelength analysis in SEQ mode."""
 
+    coating: str
+    """Name of the coating evaluated."""
     surf_info: BasicEditorRowInfo
     """Information about the surface at which the coating data was evaluated."""
     angle: float
@@ -82,6 +83,8 @@ class SEQRTAWavelengthExecMetadata(BaseExecMetadata):
         "surf_info": "Surface",
         "angle": "Angle",
     }
+
+    _exclude_from_title: ClassVar[tuple[str, ...]] = ("surf_info", "coating")
 
 
 T_SEQRTAWavelengthExecMetadata = TypeVar(
@@ -166,7 +169,7 @@ class BaseRTAOutput(AnalysisOutput[T_BaseExecMetadata]):
 
     @property
     def x(self) -> DoubleArrayQuantityTy:
-        """The spatial frequency values."""
+        """The angle of incidence or wavelength values."""
         return self._x.copy()  # pyright: ignore[reportAttributeAccessIssue]
 
     @property
@@ -188,11 +191,6 @@ class BaseRTAOutput(AnalysisOutput[T_BaseExecMetadata]):
     def avg_pol(self) -> DoubleArrayQuantityTy:
         """Average polarization data."""
         return Quantity(self.y.m["avg"], self.units_y)
-
-    @property
-    def units_x(self) -> PlainUnit:
-        """The units of the x-axis data."""
-        return Unit("degrees")
 
     @property
     def units_y(self) -> PlainUnit:
@@ -372,12 +370,17 @@ T_RTAWavelengthExecMetadata = TypeVar(
 class BaseRTAAngleOutput(BaseRTAOutput[T_RTAAngleExecMetadata]):
     """The base output class for RTAAngle analyses."""
 
-    __xlabel = "Incident Angle In Degrees"
+    __xlabel = "Incident Angle"
 
     @property
     def xlabel(self) -> str:
         """Label for the x-axis."""
-        return self.__xlabel
+        return self.__xlabel + f" [{self.units_x:~P}]"
+
+    @property
+    def units_x(self) -> PlainUnit:
+        """The units of the x-axis data."""
+        return Unit("degrees")
 
 
 class ReflectionVsAngleOutput(BaseRTAAngleOutput[T_RTAAngleExecMetadata]):
@@ -388,6 +391,11 @@ class ReflectionVsAngleOutput(BaseRTAAngleOutput[T_RTAAngleExecMetadata]):
     def __init__(self, TheResults, metadata, *args, **kwargs):
         """Initialize the output."""
         super().__init__(TheResults, AnalysisType.ReflectionvsAngle, metadata, *args, **kwargs)
+
+    @property
+    def description(self) -> str:
+        """Description of the output."""
+        return f"Reflection vs Angle for coating: {self.metadata.coating}"
 
     @property
     def ylabel(self) -> str:
@@ -411,6 +419,11 @@ class TransmissionVsAngleOutput(BaseRTAAngleOutput[T_RTAAngleExecMetadata]):
         super().__init__(TheResults, AnalysisType.TransmissionvsAngle, metadata, *args, **kwargs)
 
     @property
+    def description(self) -> str:
+        """Description of the output."""
+        return f"Transmission vs Angle for coating: {self.metadata.coating}"
+
+    @property
     def ylabel(self) -> str:
         """Label for the y-axis."""
         return self.__ylabel
@@ -432,6 +445,11 @@ class AbsorptionVsAngleOutput(BaseRTAAngleOutput[T_RTAAngleExecMetadata]):
         super().__init__(TheResults, AnalysisType.AbsorptionvsAngle, metadata, *args, **kwargs)
 
     @property
+    def description(self) -> str:
+        """Description of the output."""
+        return f"Absorption vs Angle for coating: {self.metadata.coating}"
+
+    @property
     def ylabel(self) -> str:
         """Label for the y-axis."""
         return self.__ylabel
@@ -451,12 +469,12 @@ class BaseRTAWavelengthOutput(BaseRTAOutput[T_RTAWavelengthExecMetadata]):
     @property
     def xlabel(self) -> str:
         """Label for the x-axis."""
-        return self.__xlabel
+        return self.__xlabel + f" [{self.units_x:~P}]"
 
     @property
-    def unit_x(self) -> str:
+    def units_x(self) -> PlainUnit:
         """Unit for the x-axis."""
-        return "μm"
+        return Unit("um")
 
 
 class ReflectionVsWavelengthOutput(BaseRTAWavelengthOutput[T_RTAWavelengthExecMetadata]):
@@ -467,6 +485,11 @@ class ReflectionVsWavelengthOutput(BaseRTAWavelengthOutput[T_RTAWavelengthExecMe
     def __init__(self, TheResults, metadata, *args, **kwargs):
         """Initialize the output."""
         super().__init__(TheResults, AnalysisType.ReflectionvsWavelength, metadata, *args, **kwargs)
+
+    @property
+    def description(self) -> str:
+        """Description of the output."""
+        return f"Reflection vs Wavelength for coating: {self.metadata.coating}"
 
     @property
     def ylabel(self) -> str:
@@ -490,6 +513,11 @@ class TransmissionVsWavelengthOutput(BaseRTAWavelengthOutput[T_RTAWavelengthExec
         super().__init__(TheResults, AnalysisType.TransmissionvsWavelength, metadata, *args, **kwargs)
 
     @property
+    def description(self) -> str:
+        """Description of the output."""
+        return f"Transmission vs Wavelength for coating: {self.metadata.coating}"
+
+    @property
     def ylabel(self) -> str:
         """Label for the y-axis."""
         return self.__ylabel
@@ -509,6 +537,11 @@ class AbsorptionVsWavelengthOutput(BaseRTAWavelengthOutput[T_RTAWavelengthExecMe
     def __init__(self, TheResults, metadata, *args, **kwargs):
         """Initialize the output."""
         super().__init__(TheResults, AnalysisType.AbsorptionvsWavelength, metadata, *args, **kwargs)
+
+    @property
+    def description(self) -> str:
+        """Description of the output."""
+        return f"Absorption vs Wavelength for coating: {self.metadata.coating}"
 
     @property
     def ylabel(self) -> str:

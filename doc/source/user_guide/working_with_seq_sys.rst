@@ -54,16 +54,95 @@ Draw the system layout
 See the :ref:`visualizing_optical_systems` page for examples and tips on
 visualizing sequential and non-sequential systems with PyZemax tools and PyVista.
 
+Static drawing
+~~~~~~~~~~~~~~
+
 Use the :meth:`.SeqSystem.static_draw` method to generate a fixed layout diagram.
-Choose one of the following modes:
 
-.. vale off
+.. tab-set::
 
-* ``"cross-section"``: Draws a side view that shows surface Y profiles and ray paths.
-* ``"3d layout"``: Draws a 3D layout that shows surface shapes and ray paths.
-* ``"shaded model"``: Draws a shaded 3D layout that shows surface shapes and ray paths.
+    .. tab-item:: Cross-section
 
-.. vale on
+        .. container:: only-light
+
+            .. jupyter-execute::
+                :hide-code:
+                :hide-output:
+
+                zmx.env.use_light_theme()
+
+            .. jupyter-execute::
+
+                opsys.static_draw(mode="cross-section", surf_line_thickness="thick", fletch_rays=True);
+
+        .. container:: only-dark
+
+            .. jupyter-execute::
+                :hide-code:
+                :hide-output:
+
+                zmx.env.use_dark_theme()
+
+            .. jupyter-execute::
+
+                opsys.static_draw(mode="cross-section", surf_line_thickness="thick", fletch_rays=True);
+
+    .. tab-item:: 3D layout
+
+        .. container:: only-light
+
+            .. jupyter-execute::
+                :hide-code:
+                :hide-output:
+
+                zmx.env.use_light_theme()
+
+            .. jupyter-execute::
+
+                opsys.static_draw(mode="3d layout", surf_line_thickness="thickest");
+
+        .. container:: only-dark
+
+            .. jupyter-execute::
+                :hide-code:
+                :hide-output:
+
+                zmx.env.use_dark_theme()
+
+            .. jupyter-execute::
+
+                opsys.static_draw(mode="3d layout", surf_line_thickness="thickest");
+
+    .. tab-item:: Shaded model
+
+        .. container:: only-light
+
+            .. jupyter-execute::
+                :hide-code:
+                :hide-output:
+
+                zmx.env.use_light_theme()
+
+            .. jupyter-execute::
+
+                opsys.static_draw(mode="shaded model", num_rays=5, ray_pattern="grid");
+
+        .. container:: only-dark
+
+            .. jupyter-execute::
+                :hide-code:
+                :hide-output:
+
+                zmx.env.use_dark_theme()
+
+            .. jupyter-execute::
+
+                opsys.static_draw(mode="shaded model", num_rays=5, ray_pattern="grid");
+
+Interactive 3D model
+~~~~~~~~~~~~~~~~~~~~
+
+Use the :meth:`.SeqSystem.draw` method to generate an interactive 3D model of the sequential system.
 
 .. container:: only-light
 
@@ -75,7 +154,7 @@ Choose one of the following modes:
 
     .. jupyter-execute::
 
-        opsys.static_draw(mode="cross-section", surf_line_thickness="thick", fletch_rays=True);
+        opsys.draw(ray_color_by="field");
 
 .. container:: only-dark
 
@@ -87,7 +166,8 @@ Choose one of the following modes:
 
     .. jupyter-execute::
 
-        opsys.static_draw(mode="cross-section", surf_line_thickness="thick", fletch_rays=True);
+        opsys.draw(ray_color_by="field");
+
 
 Container-style access and iteration
 ------------------------------------
@@ -285,8 +365,20 @@ Use the :meth:`.Surface.temp_change_type` method to change a surface temporarily
 Edit system structure
 ---------------------
 
-For structural edits such as appending, inserting, or removing surfaces, use a
-temporary system copy to keep the original system unchanged while you prototype.
+Use :meth:`.OpticalSystem.make_copy` to try structural changes without modifying
+the original design. In a ``with`` block, the copy is an independent system that
+you can edit, draw, and analyze. It closes automatically when the block ends,
+including if an exception occurs.
+
+For example, suppose you want to add a protective window in front of a camera
+sensor. Model it as two flat surfaces enclosing 1 mm of N-BK7 glass, with a 2 mm
+air gap between the rear face and IMAGE. Shorten the existing final air gap by
+3 mm so that the original lenses and IMAGE stay at their original positions.
+
+The :meth:`.SeqSystem.append` method adds a surface immediately before IMAGE by
+default. Pass surface properties directly as keyword arguments; without an
+explicit surface type, it creates a :class:`.Standard` surface. The ``key``
+argument gives each surface an alias for later access.
 
 .. container:: only-light
 
@@ -298,23 +390,36 @@ temporary system copy to keep the original system unchanged while you prototype.
 
     .. jupyter-execute::
 
-        with opsys.make_copy("sandbox") as sandbox:
-            # Insert a new surface modelling an offset obscuration placed
-            # halfway between the STOP and last surface.
-            sandbox.stop_surface.thickness.value *= 0.5
-            sandbox.insert(
-                sandbox.stop_surface.number + 1,
-                key="obscuration",
-                thickness=sandbox.stop_surface.thickness.value,
-                clear_sdia=sandbox.stop_surface.clear_sdia.value,
-            ).change_aperture_type("CircularObscuration", max_radius=0.5, decenter_y=2)
+        with opsys.make_copy("Sensor cover glass trial") as trial:
+            window_thickness = zmx.Quantity(1, "mm")
+            sensor_gap = zmx.Quantity(2, "mm")
+            trial.last_surface.thickness.value -= window_thickness + sensor_gap
 
-            sandbox.static_draw(
-                "3d layout",
-                num_rays=65,
-                camera_azim=0, camera_elev=0, camera_roll=0,
-                title="Sandbox system with obscuration defect",
+            trial.append(
+                key="window_front",
+                comment="Cover glass front",
+                material="N-BK7",
+                thickness=window_thickness,
+                clear_sdia="22 mm",
             )
+            window_back = trial.append(
+                key="window_back",
+                comment="Cover glass back",
+                thickness=sensor_gap,
+                clear_sdia="22 mm",
+            )
+
+            # Optional: limit the clear opening to a 40 mm diameter.
+            window_back.change_aperture_type("CircularAperture", max_radius="20 mm")
+
+            trial.static_draw(
+                "cross-section",
+                surf_line_thickness="thick",
+                title="Cooke objective with sensor cover glass",
+            );
+
+            with zmx.temp_log_level("INFO"):
+                trial.analyses.run_standard_spot(field=1).plot();
 
 .. container:: only-dark
 
@@ -326,23 +431,54 @@ temporary system copy to keep the original system unchanged while you prototype.
 
     .. jupyter-execute::
 
-        with opsys.make_copy("sandbox") as sandbox:
-            # Insert a new surface modelling an offset obscuration placed
-            # halfway between the STOP and last surface.
-            sandbox.stop_surface.thickness.value *= 0.5
-            sandbox.insert(
-                sandbox.stop_surface.number + 1,
-                key="obscuration",
-                thickness=sandbox.stop_surface.thickness.value,
-                clear_sdia=sandbox.stop_surface.clear_sdia.value,
-            ).change_aperture_type("CircularObscuration", max_radius=0.5, decenter_y=2)
+        with opsys.make_copy("Sensor cover glass trial") as trial:
+            window_thickness = zmx.Quantity(1, "mm")
+            sensor_gap = zmx.Quantity(2, "mm")
+            trial.last_surface.thickness.value -= window_thickness + sensor_gap
 
-            sandbox.static_draw(
-                "3d layout",
-                num_rays=65,
-                camera_azim=0, camera_elev=0, camera_roll=0,
-                title="Sandbox system with obscuration defect",
+            trial.append(
+                key="window_front",
+                comment="Cover glass front",
+                material="N-BK7",
+                thickness=window_thickness,
+                clear_sdia="22 mm",
             )
+            window_back = trial.append(
+                key="window_back",
+                comment="Cover glass back",
+                thickness=sensor_gap,
+                clear_sdia="22 mm",
+            )
+
+            # Optional: limit the clear opening to a 40 mm diameter.
+            window_back.change_aperture_type("CircularAperture", max_radius="20 mm")
+
+            trial.static_draw(
+                "cross-section",
+                surf_line_thickness="thick",
+                title="Cooke objective with sensor cover glass",
+            );
+
+            with zmx.temp_log_level("INFO"):
+                trial.analyses.run_standard_spot(field=1).plot();
+
+Each surface's ``thickness`` is the distance to the next surface, and its
+``material`` fills that interval. Omitting ``material`` leaves air, so the first
+new surface defines the glass thickness and the second defines the gap to IMAGE.
+Both surfaces are flat because no curvature is specified.
+
+Apertures are optional. The :meth:`.Surface.change_aperture_type` call adds a
+circular opening to the rear face; omit it to leave that surface without an
+explicit aperture.
+
+The spot diagram shows the modified system at the original image plane. Adding
+glass changes the optical path and shifts the focus, even though the mechanical
+positions are unchanged; this example deliberately does not refocus. After the
+block, ``opsys`` still contains the original Cooke objective without the window.
+
+To add surfaces elsewhere, use :meth:`.SeqSystem.insert` with the surface number
+to insert before, such as ``trial["window_front"].number``. Like ``append``, it
+accepts surface properties as keyword arguments and returns the new surface.
 
 Build systems declaratively with construction specifications
 ------------------------------------------------------------

@@ -3,6 +3,10 @@
     max-width: 100%;
   }
 
+html[data-theme="dark"] img:not(.only-dark,.dark-light) {
+    filter: brightness(1) contrast(1);
+}
+
 html[data-theme="dark"] .sd-card img[src*=".svg"] {
     filter: invert(0.82) brightness(0.8) contrast(1.2);
 }
