@@ -42,7 +42,7 @@ graphics = [
     "matplotlib>=3.7.1,<4.0.0",
     "colorcet>=3.2.1",
     "pyvista[all]>=0.47.1,<1.0.0",
-    "trame-pyvista>=0.1.7,<0.2.0",
+    "trame-pyvista>=0.1.7,<0.4.0",
     "trame-vtk>=2.11.16,<2.12.0",
 ]
 
@@ -82,7 +82,7 @@ build = [
 ]
 
 # Optional dev requirements
-dev = ["pre-commit>=3.3.3,<5.0.0", "black==25.9.0", "isort==6.1.0"]
+dev = ["pre-commit>=3.3.3,<5.0.0", "black==26.10.1", "isort==9.0.2"]
 
 [project.urls]
 Homepage = "https://github.com/ansys/pyzemax-opticstudio"
