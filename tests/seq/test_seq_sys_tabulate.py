@@ -17,12 +17,17 @@
 """Test tabulation of surface data in sequential systems."""
 
 import logging
+from unittest.mock import Mock
 
 import numpy as np
 import pytest
 
 import ansys.zemax.opticstudio as zmx
 from ansys.zemax.opticstudio.opsys.base import _normalize_cmap_value
+from ansys.zemax.opticstudio.results.outputs.tools.shaded_model_visualization_export import (
+    ShadedModelVisualizationExportOutput,
+)
+from ansys.zemax.opticstudio.results.outputs.tools.tracing import StructuredMultiRayCollection
 
 from ..utils import assert_max_log_level
 
@@ -142,6 +147,76 @@ def test_draw_system(double_gauss_sys, settings, tmp_path, caplog):
 
     if out_file.is_file():
         out_file.unlink()
+
+
+@pytest.fixture(scope="module")
+def single_ray_output(double_gauss_sys):
+    return double_gauss_sys.analyses.run_single_ray_trace(px=0.2, py=0.3)
+
+
+@pytest.fixture(scope="module")
+def structured_ray_data(double_gauss_sys):
+    return double_gauss_sys.tools.run_full_sequential_ray_path(pupil=True, px=0.2, py=0.3).ray_data
+
+
+@pytest.mark.parametrize("as_sequence", (False, True))
+def test_draw_system_normalizes_single_ray_outputs(double_gauss_sys, single_ray_output, as_sequence, monkeypatch):
+    pvplot = Mock()
+    monkeypatch.setattr(ShadedModelVisualizationExportOutput, "pvplot", pvplot)
+    rays = (single_ray_output, single_ray_output) if as_sequence else single_ray_output
+
+    double_gauss_sys.draw(rays=rays, show=False)
+
+    assert pvplot.call_args is not None
+    normalized = pvplot.call_args.kwargs["rays"]
+    assert len(normalized) == (4 if as_sequence else 2)
+    assert all(isinstance(ray, StructuredMultiRayCollection) and ray.num_rays == 1 for ray in normalized)
+
+
+@pytest.mark.parametrize("ray_form", ("collection", "segments", "sequence", "empty", "none"))
+def test_draw_system_preserves_structured_rays(double_gauss_sys, structured_ray_data, ray_form, monkeypatch):
+    pvplot = Mock()
+    monkeypatch.setattr(ShadedModelVisualizationExportOutput, "pvplot", pvplot)
+    rays = {
+        "collection": structured_ray_data,
+        "segments": structured_ray_data[0],
+        "sequence": (structured_ray_data, structured_ray_data[0]),
+        "empty": (),
+        "none": None,
+    }[ray_form]
+
+    double_gauss_sys.draw(rays=rays, show=False)
+
+    assert pvplot.call_args is not None
+    normalized = pvplot.call_args.kwargs["rays"]
+    if ray_form in ("sequence", "empty"):
+        assert len(normalized) == len(rays)
+        assert all(actual is expected for actual, expected in zip(normalized, rays))
+    else:
+        assert normalized is rays
+
+
+@pytest.mark.parametrize("invalid_item", ("unsupported", "structured"))
+def test_draw_system_rejects_invalid_ray_sequences(
+    double_gauss_sys, single_ray_output, structured_ray_data, invalid_item, monkeypatch
+):
+    pvplot = Mock()
+    monkeypatch.setattr(ShadedModelVisualizationExportOutput, "pvplot", pvplot)
+    item = object() if invalid_item == "unsupported" else structured_ray_data
+    message = r"Expected rays\[1\]" if invalid_item == "unsupported" else "Cannot mix SingleRayTraceOutput"
+
+    with pytest.raises(TypeError, match=message):
+        double_gauss_sys.draw(rays=[single_ray_output, item], show=False)
+
+    pvplot.assert_not_called()
+
+
+@pytest.mark.parametrize("ray_trace_type", ("TangentAngle", "YmUmYcUc"))
+def test_draw_system_rejects_unsupported_single_ray_outputs(double_gauss_sys, ray_trace_type):
+    ray = double_gauss_sys.analyses.run_single_ray_trace(ray_trace_type=ray_trace_type)
+
+    with pytest.raises(ValueError, match="Unsupported ray trace type"):
+        double_gauss_sys.draw(rays=ray, show=False)
 
 
 @pytest.mark.parametrize(

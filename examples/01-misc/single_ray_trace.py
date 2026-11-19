@@ -47,10 +47,11 @@ opsys = zos.load_seq_sample(zos.find_sample("wide angle*100"))
 # -----------------------------------
 #
 # In this example, a single ray trace is performed using the global coordinate system. The results include
-# the real ray data, which can be tabulated and plotted.
+# both the real and paraxial ray data, which can be tabulated and plotted.
 
-out = opsys.analyses.run_single_ray_trace(use_global=True)
+out = opsys.analyses.run_single_ray_trace(use_global=True, hx=-0.3, hy=0.7, py=0.0)
 out.real_ray_data.tabulate()
+out.paraxial_ray_data.tabulate()
 
 ###############################################################################
 # Plot the ray trace results, using the built-in plotting method. The ``plot_type`` argument specifies
@@ -64,6 +65,12 @@ out.plot(plot_type=("z", "y"))
 # could use:
 
 out.plot(plot_type=("z", "angle"))
+
+###############################################################################
+# The single ray trace output can also be visualized in the system geometry using the :meth:`.SeqSystem.draw`
+# method. This results in both the real and paraxial ray paths being shown in the system.
+
+opsys.draw(rays=out)
 
 ###############################################################################
 # Close OpticStudio

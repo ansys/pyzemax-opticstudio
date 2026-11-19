@@ -68,6 +68,7 @@ if TYPE_CHECKING:
 
     from ..analyses import SeqSystemAnalyses
     from ..enums.surfaces import _Ty_ProxySurfaceTypes
+    from ..results.outputs.analyses.seqsrt import SingleRayTraceOutput
     from ..results.outputs.tools.tracing import StructuredMultiRayCollection, StructuredRaySegmentArray
     from ..surfaces.abcd import ABCDData, ABCDSurface
     from ..surfaces.asphere import (
@@ -2626,6 +2627,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
                 "StructuredMultiRayCollection",
                 "StructuredRaySegmentArray",
                 Sequence[Union["StructuredRaySegmentArray", "StructuredMultiRayCollection"]],
+                "SingleRayTraceOutput",
+                Sequence["SingleRayTraceOutput"],
                 T_SeqDrawRayTraceOptions,
             ]
         ] = SeqDrawHexapolarRayTraceOptions(num_rings=6, rays_per_ring=6),
@@ -2697,6 +2700,9 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             - A single :class:`StructuredMultiRayCollection` or :class:`StructuredRaySegmentArray`.
             - A sequence of :class:`StructuredMultiRayCollection` or :class:`StructuredRaySegmentArray` objects, for
               visualizing multiple ray sets in the same plot.
+            - A :class:`SingleRayTraceOutput` or a sequence of these outputs, using
+              ``DirectionCosines`` ray data. Both real and paraxial paths are traced and drawn.
+              These outputs cannot be mixed with structured ray data in the same sequence.
             - A subclass instance of :class:`SeqDrawRayTraceOptionsBase`, which is used to generate rays via
               an automatic ray trace of the system using the specified options.
             - Or ``None``, to only visualize the system geometry without any rays.
@@ -2803,11 +2809,76 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         -------
         pl : :class:`pyvista.Plotter`
             The plotter instance used for visualization.
+
+        Raises
+        ------
+        TypeError
+            If a ray sequence contains unsupported elements or mixes single-ray trace
+            outputs with structured ray data.
+        ValueError
+            If a single-ray trace output does not contain ``DirectionCosines`` ray data.
         """
         if title == True:
             title = self.title or f"Visualization of '{self.filepath.name}'"
         with tighten_log_level("WARNING"):
-            if isinstance(rays, SeqDrawRayTraceOptionsBase):
+            from ..results.outputs.analyses.seqsrt import SingleRayTraceOutput
+            from ..results.outputs.tools.tracing import StructuredMultiRayCollection, StructuredRaySegmentArray
+
+            if isinstance(rays, SingleRayTraceOutput):
+                rays = [rays]
+            if isinstance(rays, Sequence):
+                single_ray_outputs: list[SingleRayTraceOutput] = []
+                structured_rays: list[StructuredMultiRayCollection | StructuredRaySegmentArray] = []
+                for i, ray in enumerate(rays):
+                    if isinstance(ray, SingleRayTraceOutput):
+                        single_ray_outputs.append(ray)
+                    elif isinstance(ray, (StructuredMultiRayCollection, StructuredRaySegmentArray)):
+                        structured_rays.append(ray)
+                    else:
+                        raise TypeError(
+                            f"Expected rays[{i}] to be a SingleRayTraceOutput, StructuredMultiRayCollection, "
+                            f"or StructuredRaySegmentArray, got {type(ray).__name__}."
+                        )
+
+                if single_ray_outputs and structured_rays:
+                    raise TypeError("Cannot mix SingleRayTraceOutput objects with structured ray data.")
+                if any(r.metadata.ray_trace_type != "DirectionCosines" for r in single_ray_outputs):
+                    raise ValueError("Unsupported ray trace type found in rays.")
+
+                for r in single_ray_outputs:
+                    wavelength = next(w for w in self.wavelengths if w.getdata() == r.metadata.wavelength)
+                    index = 1 if self.object_surface.is_inf_thick else 0
+
+                    structured_rays.append(
+                        self.tools.run_full_sequential_ray_path(
+                            pupil=False,
+                            start_surf="object",
+                            wave=wavelength,
+                            x=r.real_ray_data.x[index],  # pyright: ignore[reportIndexIssue]
+                            y=r.real_ray_data.y[index],  # pyright: ignore[reportIndexIssue]
+                            z=r.real_ray_data.z[index],  # pyright: ignore[reportIndexIssue]
+                            l=r.real_ray_data.l[index],
+                            m=r.real_ray_data.m[index],
+                            n=r.real_ray_data.n[index],
+                            ray_trace_type="real",
+                        ).ray_data
+                    )
+                    structured_rays.append(
+                        self.tools.run_full_sequential_ray_path(
+                            pupil=False,
+                            start_surf="object",
+                            wave=wavelength,
+                            x=r.paraxial_ray_data.x[index],  # pyright: ignore[reportIndexIssue]
+                            y=r.paraxial_ray_data.y[index],  # pyright: ignore[reportIndexIssue]
+                            z=r.paraxial_ray_data.z[index],  # pyright: ignore[reportIndexIssue]
+                            l=r.paraxial_ray_data.l[index],
+                            m=r.paraxial_ray_data.m[index],
+                            n=r.paraxial_ray_data.n[index],
+                            ray_trace_type="paraxial",
+                        ).ray_data
+                    )
+                rays_ = structured_rays
+            elif isinstance(rays, SeqDrawRayTraceOptionsBase):
                 gen_rays: dict[int, "StructuredMultiRayCollection"] = {}
                 px, py = rays.generate_pupil_arrays()
                 if px.size > 0 and py.size > 0:
