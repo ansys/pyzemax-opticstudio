@@ -6,6 +6,7 @@ import os
 os.environ["PYVISTA_OFF_SCREEN"] = "true"
 
 from ansys_sphinx_theme import ansys_favicon, get_version_match
+import pyvista
 from sphinx_gallery.sorting import FileNameSortKey
 
 from ansys.zemax.opticstudio import __version__
@@ -17,6 +18,8 @@ copyright = f"(c) {datetime.now().year} {author} All rights reserved"
 release = version = __version__
 switcher_version = get_version_match(version)
 cname = os.getenv("DOCUMENTATION_CNAME", "docs.pyansys.com")
+
+pyvista.BUILDING_GALLERY = True
 
 # Select desired logo, theme, and declare the html title
 html_theme = "ansys_sphinx_theme"
@@ -111,8 +114,10 @@ sphinx_gallery_conf = {
     "backreferences_dir": None,
     # Modules for which function level galleries are created.  In
     "doc_module": "ansys-zemax-opticstudio",
+    "image_scrapers": ("matplotlib", "pyvista"),
     "thumbnail_size": (350, 350),
-    "matplotlib_animations": True,
+    "remove_config_comments": True,
+    # "matplotlib_animations": True,
 }
 # static path
 html_static_path = ["_static"]
@@ -131,6 +136,10 @@ suppress_warnings = ["autoapi"]
 # Note: Uncomment the following line to exclude type-hints from the signatures
 #       of documented symbols.
 # autodoc_typehints = "description"
+
+
+# Broken anchors:
+linkcheck_ignore = []
 
 # If we are on a release, we have to ignore the "release" URLs, since it is not
 # available until the release is published.

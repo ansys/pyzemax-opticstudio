@@ -365,7 +365,6 @@ class SingleRayTraceExecMetadata(BaseExecMetadata):
 
     _exclude_from_title: ClassVar[tuple[str, ...]] = (
         "field",
-        "wavelength",
         "in_global_coords",
         "ray_trace_type",
         "hx",
@@ -552,16 +551,25 @@ class SingleRayTraceOutput(AnalysisOutput[SingleRayTraceExecMetadata]):
     @property
     def description(self) -> str:
         """Brief description of the single ray trace analysis results."""
-        s = "Single Ray Trace "
+        s = "Single Ray Trace: "
         if self.metadata.ray_trace_type == "YmUmYcUc":
-            s += " for paraxial marginal and chief rays; "
+            s += " Paraxial marginal and chief rays"
         else:
+
+            def _format_norm_value(value: float | None) -> str:
+                if value is None or value == 0:
+                    return "0"
+                if value == 1:
+                    return "1"
+                return f"{value:.3f}"
+
             if self.metadata.field is not None:
-                s += f"for {self.metadata.field.description}"
+                s += f"{self.metadata.field.description}"
             else:
-                s += f"for (Hx, Hy) = ({self.metadata.hx:.3f}, {self.metadata.hy:.3f})"
-            s += f" -> (Px, Py) = ({self.metadata.px:.3f}, {self.metadata.py:.3f}); "
-        s += f"at {self.metadata.wavelength.description}"
+                hx, hy = self.metadata.hx, self.metadata.hy
+                s += f"(Hx, Hy) = ({_format_norm_value(hx)}, {_format_norm_value(hy)})"
+            px, py = self.metadata.px, self.metadata.py
+            s += f" -> (Px, Py) = ({_format_norm_value(px)}, {_format_norm_value(py)})"
         return s
 
     @property
