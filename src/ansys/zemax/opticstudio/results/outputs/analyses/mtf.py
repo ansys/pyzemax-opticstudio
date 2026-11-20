@@ -517,7 +517,7 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
 
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
-        ax.legend(handles=legend_elements)
+        ax.legend(handles=legend_elements, fontsize="small")
 
         if title == True:
             title = self.title
@@ -985,7 +985,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
 
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
-        ax.legend(handles=legend_elements)
+        ax.legend(handles=legend_elements, fontsize="small")
 
         if title == True:
             title = self.title

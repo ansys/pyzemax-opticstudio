@@ -1,32 +1,38 @@
+.. toctree::
+   :hidden:
+   :maxdepth: 2
+
+   gallery_examples/00-workflows/index.rst
+   gallery_examples/01-misc/index.rst
+   gallery_examples/02-zos-api-conversions/index.rst
+
+
 .. _example_workflows:
 
 Examples
 ========
 
-The examples collected on these pages are intended to demonstrate complete end-to-end workflows for accomplishing a variety of tasks with PyZemax. They are designed to
-be as simple and self-contained as possible, while still demonstrating the key steps and features needed to accomplish the task at hand. They are not intended to be
-comprehensive or exhaustive examples of everything that can be done with PyZemax - rather, they are meant to serve as starting points and inspiration for users to build
-upon and modify as needed for their own specific use cases.
+Here are a series of examples using OpticStudio with the ``ansys-zemax-opticstudio`` library.
 
-Unless otherwise specified, where code snippets are included in the pages below, the following import aliases are used:
+.. grid:: 3
 
-.. code:: python
+    .. grid-item-card:: Full examples using PyZemax
+        :padding: 2 2 2 2
+        :link: sphx_glr_examples_gallery_examples_00-workflows
+        :link-type: ref
 
-    import ansys.zemax.opticstudio as zmx
-    import matplotlib.pyplot as plt
-    import numpy as np
+        These examples demonstrate full workflows using the PyZemax library.
 
-    # Each page will also typically need to launch an OpticStudio application instance, so
-    # to avoid repetition this is the default pattern used in the examples:
-    zos = zmx.launch_zos()
+    .. grid-item-card:: Miscellaneous examples
+        :padding: 2 2 2 2
+        :link: sphx_glr_examples_gallery_examples_01-misc
+        :link-type: ref
 
-The scripts below are the primary example workflows collected in the repository:
+        These examples cover various miscellaneous use cases with the PyZemax library.
 
-.. toctree::
-   :maxdepth: 1
-   :glob:
-   :hidden:
+    .. grid-item-card:: ZOS-API example conversions
+        :padding: 2 2 2 2
+        :link: sphx_glr_examples_gallery_examples_02-zos-api-conversions
+        :link-type: ref
 
-   gallery_examples/*
-
-.. include:: gallery_examples/index.rst
+        These examples represent the sample ZOS-API scripts converted to use the PyZemax library.

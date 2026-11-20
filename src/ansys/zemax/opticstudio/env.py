@@ -523,6 +523,10 @@ def configure(
             case _:
                 raise ValueError()
 
+        existing_rich_handler = next((h for h in LOGGER.handlers if isinstance(h, RichHandler)), None)
+        if existing_rich_handler is not None:
+            LOGGER.removeHandler(existing_rich_handler)
+
         handler = RichHandler(
             console=Console(stderr=stderr),
             show_time=log_datefmt is not None,
@@ -552,6 +556,11 @@ def configure(
             log_to_file = Path(filename).with_suffix(".pyzemax.log")
 
         log_to_file = Path(log_to_file).resolve()
+
+        existing_file_handler = next((h for h in LOGGER.handlers if isinstance(h, logging.FileHandler)), None)
+        if existing_file_handler is not None and existing_file_handler.baseFilename != str(log_to_file):
+            LOGGER.removeHandler(existing_file_handler)
+
         handler = logging.FileHandler(log_to_file, encoding="utf-8", mode=log_file_open_mode)
         handler.addFilter(SkipRenderableFilter())
         handler.setFormatter(
