@@ -84,7 +84,7 @@ build = [
 ]
 
 # Optional dev requirements
-dev = ["pre-commit>=3.3.3,<5.0.0", "black==25.9.0", "isort==6.1.0"]
+dev = ["pre-commit>=3.3.3,<5.0.0", "black==26.10.1", "isort==9.0.2"]
 
 [project.urls]
 Homepage = "https://github.com/ansys/pyzemax-opticstudio"
