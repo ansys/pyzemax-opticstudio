@@ -83,7 +83,7 @@ nsc_sys.tools.run_nsc_ray_trace(num_rays_per_source=250, split_rays=True, genera
 # Visualize second order ghosts
 # -----------------------------
 #
-# Finally, draw the system using a ray trace with only second order ghosts filtered, and mark
+# Draw the system using a ray trace with only second order ghosts filtered, and mark
 # the ray intercepts at each surface with a dot colored by source.
 
 model = nsc_sys.draw(
@@ -96,6 +96,35 @@ model = nsc_sys.draw(
     ray_color_by="source",
     mark_ray_intercepts="only",
 )
+
+###############################################################################
+# Spot diagram for top 2nd order ghosts
+# -------------------------------------
+#
+# Select the top 6 sequences with the highest flux (default ordering of sequences) among second order ghosts
+# and create a new group for them. This allows for focused analysis on the most significant second order ghost
+# sequences, in this case via a spot diagram.
+#
+# Before performing this analysis, first ensure that sequences with negligible flux are removed as the spot
+# analysis is slow to open when there are thousands of sequences defined in the system. Here this is done by
+# removing sequences with flux below 0.001% of the mean flux of the direct field sequences.
+
+direct_group = nsc_sys.sequences.get_sequence_group(
+    "DirectFields" if "DirectFields" in nsc_sys.sequences.group_names else "Direct"
+)
+direct_mean_flux = sum(seq.flux for seq in direct_group) / len(direct_group)
+
+threshold = 0.00001 * direct_mean_flux
+num_deleted = nsc_sys.sequences.delete_sequences_below_flux(threshold)
+zmx.LOGGER.info(f"Deleted {num_deleted} sequences below flux threshold ({threshold:~P})")
+
+nsc_sys.sequences.make_new_group("GhostOrder2_Top6")
+for i, seq in enumerate(nsc_sys.sequences.get_sequence_group("GhostOrder2")):
+    if i >= 6:
+        break
+    nsc_sys.sequences.add_sequence_to_group("GhostOrder2_Top6", seq)
+
+nsc_sys.analyses.run_nsc_spot(group="GhostOrder2_Top6").plot(cmap="cet_isolum")
 
 ###############################################################################
 # Close OpticStudio
