@@ -16,56 +16,48 @@
 .. _ref_nonsequential_tir_workflow:
 
 Non-sequential TIR lens design and optimization
-================================================
+===============================================
 
-This example builds and optimizes a total internal reflection (TIR) lens for an illumination system. The complete
-non-sequential system is created programmatically using PyZemax, without loading a starting ZMX file.
+This example demonstrates a non-sequential workflow for designing and optimizing
+a total internal reflection (TIR) lens for an illumination system. The complete
+system is built programmatically using PyZemax, without loading a starting ZMX
+file.
 
-Step 1: Build and evaluate the initial TIR lens
-Create the initial TIR lens system and evaluate its performance using an ideal Source Point.
+The workflow consists of three main steps:
 
-    - Configure the system units, wavelength, and material catalog.
-    - Add the CPC, entrance cutout, Source Point, and Detector Rectangle.
-    - Trace the Source Point through the initial TIR lens.
-    - Save the initial detector data for comparison after optimization.
+**Step 1- Build and assess the starting TIR design**
+    Build the TIR lens with an ideal Source Point and evaluate its starting performance.
 
-Step 2: Optimize and evaluate the TIR lens
-Optimize the TIR lens for improved collimation using individual Source Rays, then evaluate the optimized design using
-the original Source Point.
+**Step 2- Optimize for collimation**
+    Replace the Source Point with a small set of Source Rays and optimize the lens for improved collimation.
+    The rotational symmetry of the TIR lens allows a small number of representative rays to be used,
+    reducing the ray-tracing time and speeding up the optimization. The optimized design is then evaluated
+    with the original Source Point and compared with the starting design.
 
-    - Add nine Source Rays spanning directions from 0 to 80 degrees.
-    - Define the CPC angle, back radius, and back conic as optimization variables.
-    - Build a merit function of NSRA operands targeting a y-direction cosine of zero.
-    - Run a local optimization.
-    - Compare the Source Ray propagation before and after optimization.
-    - Remove the temporary Source Rays and NSRA operands.
-    - Trace the Source Point through the optimized TIR lens.
-    - Compare the detector flux per area and flux per solid angle before and after optimization in a 2x2 grid.
+**Step 3- Evaluate with a measured LED source**
+    Replace the ideal Source Point with a measured LED Source File and continue the optimization
+    using a more realistic source distribution.
 
-Step 3: Replace the ideal source with a measured LED Source File
-Replace the ideal Source Point with a measured LED source and further optimize the TIR lens for the realistic
-source distribution.
-    - Replace the Source Point with a Source File object.
-    - Load and configure the measured LED source data.
-    - Trace the measured source through the TIR lens.
-    - Define the merit function and variables for the second optimization.
-    - Run the second optimization.
-    - Evaluate and compare the final detector results.
-
-
-PyZemax is used for the main non-sequential workflow. Direct ZOS-API access is used where the required operation
-is not currently available through a PyZemax wrapper.
+PyZemax is used for the main non-sequential workflow. Direct ZOS-API access is
+used where the required functionality is not currently available through
+PyZemax.
 """
 
+
+# %%
+# Imports and configuration
+# -------------------------
+# Import the required packages, configure PyZemax, and define the output directory.
 
 import os
 from pathlib import Path
 import matplotlib.pyplot as plt
-
 import ansys.zemax.opticstudio as zmx
 
+# Configure PyZemax and show INFO-level messages during execution.
 zmx.auto_configure(log_level="INFO")
 
+# Specify an output directory to save the OpticStudio files generated in this example.
 OUT = Path.cwd() / "Example 2"
 OUT.mkdir(exist_ok=True)
 
@@ -73,19 +65,25 @@ OUT.mkdir(exist_ok=True)
 # Launch OpticStudio
 # ------------------
 #
-# Start OpticStudio in the standalone mode.
+# Launch a new OpticStudio instance in standalone mode.
 
 zos = zmx.launch_zos()
 
 ###############################################################################
-# Step 1: Build and evaluate the initial TIR lens
-# -----------------------------------------------
+# Step 1: Build and assess the starting TIR design
+# ------------------------------------------------
+#
+# In this step, create the non-sequential system and build the starting TIR lens
+# using an ideal Source Point. Define the lens geometry, material, and source
+# units, trace the rays through the system, and save the detector data as
+# a baseline for comparison with the optimized design.
 
 ###############################################################################
 # Create a non-sequential system
 # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 #
-# Start a new non-sequential OpticStudio system.
+# OpticStudio starts with a sequential system by default. Reset the system and
+# switch to non-sequential mode to create the TIR lens.
 
 opsys = zos.reset_system(mode="nsc")
 
@@ -108,14 +106,14 @@ opsys.system_data.units.analysis_units = "W/mm^2"
 opsys.wavelengths[1].setdata(wavelength=0.55, weight=1.0)
 
 ###############################################################################
-# Build the initial TIR lens
-# ^^^^^^^^^^^^^^^^^^^^^^^^^^
+# Build the starting TIR lens
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 #
-# Add the CPC, entrance cutout, ideal Source Point, and Detector Rectangle.
+# Add a CPC that forms the main body of the TIR lens, followed by the entrance
+# cutout, ideal Source Point, and a Detector Rectangle.
 
-# Object 1: CPC representing the main body of the TIR lens.
-# PyZemax does not currently provide a dedicated wrapper for this object type.
-# Its parameters therefore use their native ZOS-API names.
+# Object 1: CPC forming the main body of the TIR lens.
+# The CPC object is not currently wrapped by PyZemax, so its parameters are set using their native ZOS-API names.
 cpc = opsys[1].change_type("CPC")
 cpc.setdata(
     comment="TIR lens",
@@ -124,12 +122,12 @@ cpc.setdata(
     Length=12,
     IsVolume=True,
 )
-# The CPC must be defined as a volume before its material can be assigned.
-cpc.setdata(material="PMMA", VolumeIndex =1)
+
+# Define the CPC as a volume before assigning the PMMA material.
+cpc.setdata(material="PMMA", VolumeIndex=1)
 
 # Object 2: Standard Lens used to create the entrance cutout.
-# The inside_object setting places the cutout inside the CPC according to
-# the non-sequential object-nesting rules.
+# Place the cutout inside the CPC using the non-sequential object nesting rule.
 cutout = opsys.append("StandardLens")
 cutout.setdata(
     comment="cutout",
@@ -144,21 +142,20 @@ cutout.setdata(
     back_mech_sdia=3,
 )
 
-# Object 3: Ideal point source used to evaluate the initial and optimized TIR lens designs.
+# Object 3: Ideal Source Point used to represent the source in the starting design.
 main_source = opsys.append("SourcePoint")
 main_source.setdata(
     comment="main source",
     inside_object=2,
     z=0.5,
     power=1,
-    cone_angle = 80,
+    cone_angle=80,
     num_analysis_rays=int(1E5),
-    num_layout_rays=50
+    num_layout_rays=50,
 )
 
-# Object 4: Rectangular detector used to evaluate the output distribution.
-# The detector position is referenced to the Source Point.
-# The ABSORB material prevents detected rays from propagating farther.
+# Object 4: Detector Rectangle used to record the output irradiance distribution.
+# Position the detector relative to the Source Point and use ABSORB to stop rays after they reach the detector.
 detector = opsys.append("DetectorRectangle")
 detector.setdata(
     ref_object=3,
@@ -170,28 +167,35 @@ detector.setdata(
     num_y_pixels=100,
 )
 
-# Check the system before running the initial ray trace.
+# Check the system for any warnings before tracing the rays.
 status = opsys.check_current_status()
 print("System status:", status or "OK (no warnings)")
-print("Elements OK:", len(opsys), "objects;", opsys.num_sources, "source(s),", opsys.num_detectors, "detector(s)")
+print(
+    "Elements OK:", len(opsys), "objects;",
+    opsys.num_sources, "source(s),",
+    opsys.num_detectors, "detector(s)"
+)
 
 ###############################################################################
-# Tabulate the starting system
-# ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+# Review and save the starting design
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 #
-# Display the Non-sequential Component Editor (NCE) in a table and save the starting system in a .zmx file.
+# Display the Non-Sequential Component Editor (NCE) as a table to review the
+# starting system, then set the system title and save the design as a ZMX file.
 
 opsys.tabulate(strip_zero_columns=True)
 
-title = "TIR for Source Point - start"
+title = "TIR with Source Point - starting"
 opsys.title = title
 opsys.save(OUT / f"1- {title}.zmx")
 
 ###############################################################################
-# Raytracing with Source Point
-# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+# Run the ray trace for the starting design
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 #
-# Trace the ideal source through the initial TIR lens and record the raytrace results.
+# Run a non-sequential ray trace for the starting TIR lens using the Source
+# Point. Clear any existing detector data before tracing. Use a filter string to
+# save only the rays that reach the detector to a ZRD file.
 
 initial_trace = opsys.tools.run_nsc_ray_trace(
     num_cores="auto",
@@ -204,6 +208,7 @@ initial_trace = opsys.tools.run_nsc_ray_trace(
     ignore_err=True,
     show_progress=False,
 )
+
 initial_metadata = initial_trace.metadata
 print(
     "Ray trace: "
@@ -214,22 +219,37 @@ print(
 opsys.save()
 
 ###############################################################################
-# Save the initial detector results
-# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+# Save the detector data for the starting design
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 #
-# Save the detector data so it can be compared with the optimized design later.
+# Save the detector data from the Source Point ray trace for later comparison
+# with the optimized design.
 
-detector_data_before = detector.save_data(OUT / "2- Detector with Source Point - initial.DDR")
-
+detector_data_before = detector.save_data(OUT / "2- Detector with Source Point - starting.DDR")
 
 ###############################################################################
-# Step 2: Add Source Rays for optimization
+# Step 2: Optimize for collimation
 # --------------------------------
 #
-# Add nine Source Rays spanning 0 to 80 degrees for the first optimization.
+# In this step, add nine Source Rays spanning directions from 0 to 80 degrees
+# to provide a small ray set for optimization. Define the CPC angle, back
+# radius, and back conic as optimization variables, and build a merit function
+# using individual NSRA operands to target a y-direction cosine of zero. Run a local
+# optimization and compare the Source Ray propagation before and after
+# optimization.
+#
+# After optimization, remove the temporary Source Rays and NSRA operands, and
+# restore the Source Point. Trace the Source Point through the optimized TIR
+# lens, then compare the detector flux per area and flux per solid angle before
+# and after optimization in a 2x2 plot.
 
-# Add nine Source Rays spanning directions from 0 to
-# 80 degrees. These provide a small, repeatable ray set for optimization.
+###############################################################################
+# Add Source Rays for optimization
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#
+# Add nine Source Rays with directions from 0 to 80 degrees in 10-degree
+# increments to provide a small, repeatable ray set for optimization.
+
 for angle in range(0, 90, 10):
     opsys.append("SourceRay").setdata(
         comment=f"Optimization ray: {angle} degrees",
