@@ -594,8 +594,16 @@ def configure(
             theme = None
 
         if theme == "auto":
-            theme = get_windows_theme()
-            LOGGER.debug("Auto-detected Windows theme: %s", theme)
+            env_override = os.environ.get("PYZEMAX_THEME")
+            if env_override is not None:
+                env_override = env_override.lower()
+                if env_override not in ("light", "dark"):
+                    env_override = None
+            theme = env_override or get_windows_theme()
+            if env_override:
+                LOGGER.debug("Environment override for theme detected: %s", env_override)
+            else:
+                LOGGER.debug("Auto-detected Windows theme: %s", theme)
         match theme:
             case None:
                 pass

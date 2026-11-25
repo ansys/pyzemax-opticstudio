@@ -5,6 +5,7 @@ import os
 
 os.environ["COLUMNS"] = "220"
 os.environ["PYVISTA_OFF_SCREEN"] = "true"
+os.environ["PYZEMAX_THEME"] = "dark"  # use dark theme for gallery examples
 
 from ansys_sphinx_theme import ansys_favicon, get_version_match
 import pyvista
