@@ -124,7 +124,7 @@ cpc.setdata(
 )
 
 # Define the CPC as a volume before assigning the PMMA material.
-cpc.setdata(material="PMMA", VolumeIndex=1)
+cpc.setdata(material="PMMA", VolumeIndex=1.49175)
 
 # Object 2: Standard Lens used to create the entrance cutout.
 # Place the cutout inside the CPC using the non-sequential object nesting rule.
@@ -163,8 +163,8 @@ detector.setdata(
     material="ABSORB",
     x_half_width=20,
     y_half_width=20,
-    num_x_pixels=100,
-    num_y_pixels=100,
+    num_x_pixels=201,
+    num_y_pixels=201,
 )
 
 # Check the system for any warnings before tracing the rays.
@@ -248,7 +248,7 @@ detector_data_before = detector.save_data(OUT / "2- Detector with Source Point -
 # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 #
 # Add nine Source Rays with directions from 0 to 80 degrees in 10-degree
-# increments to provide a small, repeatable ray set for optimization.
+# increments.
 
 for angle in range(0, 90, 10):
     opsys.append("SourceRay").setdata(
@@ -265,13 +265,12 @@ for angle in range(0, 90, 10):
 # Define the optimization variables
 # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 #
-# Vary the CPC angle, cutout back radius, and cutout back conic.
-
-# Optimize the CPC angle together with the back radius and back conic of
-# the entrance cutout.
+# Set the CPC angle and the back radius and back conic of the entrance cutout
+# as variables for optimization.
 #
-# The CPC is a proxy object, so its angle must be set as variable using
-# the native ZOS-API. The Standard Lens parameters use PyZemax solvers.
+# Since the CPC object is not currently wrapped by PyZemax, use the native
+# ZOS-API to make its angle variable. The Standard Lens parameters can be made
+# variable directly using the PyZemax solver interface.
 
 ZOSAPI = zos.ZOSAPI
 nce = opsys.TheSystem.NCE
@@ -283,20 +282,16 @@ cutout.back_radius.solver.make_variable()
 cutout.back_conic.solver.make_variable()
 
 ###############################################################################
-# Build the Source Ray merit function
-# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+# Build the merit function for collimation
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 #
-# Add NSRA operands that drive the sampled Source Rays toward collimation.
+# Build the merit function using the native ZOS-API. Add one NSRA operand for
+# each Source Ray to evaluate the y-direction cosine of its last ray segment.
+# A target value of zero drives the rays toward collimation.
 
-def build_merit_function_from_zosapi(zos, opsys, step, clear_only=False):
-    """Add or clear NSRA operands in merit function used for optimization.
+def build_merit_function_step2(zos, opsys, clear_only=False):
+    """Build or clear the Step 2 merit function using the native ZOS-API."""
 
-    When clear_only is False, one NSRA operand is added for each temporary
-    Source Ray. Data=5 evaluates the ray's y-direction cosine, which is
-    targeted to zero to drive the sampled rays toward collimation.
-
-    When clear_only is True, all merit-function rows are removed.
-    """
     mfe = opsys.TheSystem.MFE
     mfe.DeleteAllRows()
 
@@ -305,69 +300,28 @@ def build_merit_function_from_zosapi(zos, opsys, step, clear_only=False):
 
     ZOSAPI = zos.ZOSAPI
 
-    if step == 2:
-        # The nine Source Ray objects occupy NSC rows 5 through 13.
-        for source_row in range(5, 14):
-            operand = mfe.AddOperand()
-            operand.ChangeType(
-                ZOSAPI.Editors.MFE.MeritOperandType.NSRA
-            )
+    # The nine Source Ray objects occupy NCE rows 5 through 13.
+    for source_row in range(5, 14):
+        operand = mfe.AddOperand()
+        operand.ChangeType(ZOSAPI.Editors.MFE.MeritOperandType.NSRA)
 
-            operand.GetCellAt(3).IntegerValue = source_row
-            operand.GetCellAt(4).IntegerValue = 0           # Do not split rays
-            operand.GetCellAt(5).IntegerValue = 0           # Ignore polarization
-            operand.GetCellAt(6).IntegerValue = -1          # Evaluate last segment
-            operand.GetCellAt(7).IntegerValue = 5           # Y-direction cosine
-            operand.Target = 0
-            operand.Weight = 1
-
-    if step ==3:
-        wizard = mfe.NSCOptimizationWizard
-        wizard.Initialize()
-
-        # Clear data settings
-        wizard.IsClearDataSettingsUsed = True
-        wizard.ClearDetector = 0  # All
-
-        # General settings
-        wizard.StartAt = 1
-        wizard.IsOverwriteUsed = True
-        wizard.OverallWeight = 1.0
-
-        # Raytrace settings
-        wizard.IsRaytraceSettingsUsed = True
-        wizard.UseSource = 0 # All
-
-        wizard.IsSplitRaysUsed = False
-        wizard.IsScatterRaysUsed = False
-        wizard.IsUsePolarizationUsed = False
-        wizard.IsIgnoreErrorsUsed = True
-        wizard.IsUseLightningTraceUsed = False
-
-        # Criteria settings
-        wizard.IsCriterionSettingsUsed = True
-        wizard.UseDetector = 1
-        wizard.Criterion = 3 # Angular Radius
-        wizard.Boundary = 0
-        wizard.IsTargetSettingsUsed = True
-        wizard.Target = 0.0
-        wizard.IsMinimumFluxUsed = True
-        wizard.MinimumFlux = 0.8
-
-        # Build the merit function.
-        wizard.OK()
+        operand.GetCellAt(3).IntegerValue = source_row
+        operand.GetCellAt(4).IntegerValue = 0   # Do not split rays
+        operand.GetCellAt(5).IntegerValue = 0   # Ignore polarization
+        operand.GetCellAt(6).IntegerValue = -1  # Evaluate the last ray segment
+        operand.GetCellAt(7).IntegerValue = 5   # Y-direction cosine
+        operand.Target = 0
+        operand.Weight = 1
 
 
-# Add one NSRA operand for each Source Ray. Each operand targets a
-# y-direction cosine of zero to drive the sampled rays toward collimation.
-build_merit_function_from_zosapi(zos, opsys, step = 2, clear_only=False)
+build_merit_function_step2(zos, opsys)
 
-# Hide the Source Point layout rays so the saved designs display only
-# the nine Source Rays used for optimization.
+# Hide the Source Point layout rays so that only the nine Source Rays used for
+# optimization are displayed in the saved design.
 main_source.setdata(num_layout_rays=0)
 
-# Save the initial design with the Source Rays and optimization setup.
-title = "TIR for Source Rays - initial"
+# Save the starting design with the Source Rays and merit function.
+title = "TIR with Source Rays - starting"
 opsys.title = title
 opsys.save(OUT / f"2- {title}.zmx")
 
@@ -375,31 +329,31 @@ opsys.save(OUT / f"2- {title}.zmx")
 # Run a local optimization
 # ^^^^^^^^^^^^^^^^^^^^^^^^
 #
-# Optimize the TIR lens using the temporary Source Rays.
+# Run a local optimization using the merit function based on NSRA operands to
+# adjust the CPC angle, cutout back radius, and cutout back conic for improved
+# collimation.
 
 opsys.optimize(algorithm="damped least squares", cycles="auto")
 
-# Save the optimized design with the same Source Rays for comparison with the starting design.
-title = "TIR for Source Rays - optimized"
+# Save the optimized design with the Source Rays for comparison with the starting design.
+title = "TIR with Source Rays - optimized"
 opsys.title = title
 opsys.save(OUT / f"2- {title}.zmx")
 
 ###############################################################################
-# Compare Source Ray propagation
-# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+# Compare the starting and optimized designs
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 #
-# Draw the starting and optimized saved designs with the same shaded-model settings.
+# Display the starting and optimized designs side by side in shaded model,
+# using the same Source Rays to show how the ray propagation changes after optimization.
 
-# Plot the saved initial and optimized designs using the same shaded-model
-# settings for a direct comparison of the Source Ray propagation.
 zmx.visualize.static_draw_design_files(
     OUT,
-    mode = "shaded model",
-    file_pattern="2- TIR for Source Rays*.zmx",
+    mode="shaded model",
+    file_pattern="2- TIR with Source Rays*.zmx",
     nrows=1,
-    # titler = lambda _, opsys: opsys.title,
-    titler = lambda _, opsys: opsys.title.replace(" - ", "\n"),
-    header="Source Rays before and after optimization",
+    titler=lambda _, opsys: opsys.title.replace(" - ", " [") + "]",
+    header="TIR lens with Source Rays before and after optimization",
     show_progress=False,
     fletch_rays=True,
     ray_line_thickness="thick",
@@ -411,31 +365,32 @@ zmx.visualize.static_draw_design_files(
 )
 
 ###############################################################################
-# Restore the Source Point evaluation setup
-# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+# Restore the Source Point for evaluation
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 #
-# Remove the temporary Source Rays and merit-function operands before evaluating the optimized design.
+# Remove the NSRA merit-function operands and the temporary Source Rays used
+# for optimization. The optimized TIR lens can then be evaluated using the
+# original Source Point.
 
-# Remove the Source Rays and NSRA operands used for optimization before
-# evaluating the optimized design with the original Source Point.
-build_merit_function_from_zosapi(zos, opsys, step = 2, clear_only=True)
+build_merit_function_step2(zos, opsys, clear_only=True)
 
 source_rays = list(opsys.filter_type("SourceRay"))
-
 for source_ray in source_rays:
     opsys.remove(source_ray)
 
-title = "TIR for Source Point - optimized"
+# Save the optimized design with the original Source Point.
+title = "TIR with Source Point - optimized"
 opsys.title = title
 opsys.save(OUT / f"2- {title}.zmx")
 
 ###############################################################################
-# Trace the optimized design with the Source Point
-# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+# Run the ray trace for the optimized design
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 #
-# Re-evaluate the optimized lens using the original ideal Source Point.
+# Run a non-sequential ray trace for the optimized TIR lens using the original
+# Source Point. Clear any existing detector data before tracing. Use a filter string
+# to save only the rays that reach the detector to a ZRD file.
 
-# Run a ray trace.
 optimized_trace = opsys.tools.run_nsc_ray_trace(
     num_cores="auto",
     clear_detectors=True,
@@ -455,31 +410,245 @@ print(
     f"lost energy = {optimized_metadata.lost_energy:.3g~P}"
 )
 
-# Save the optimized detector data for comparison with the initial result.
+###############################################################################
+# Save the detector data for the optimized design
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#
+# Save the detector data from the optimized Source Point ray trace for
+# comparison with the starting design.
+
 detector_data_after = detector.save_data(OUT / "2- Detector with Source Point - optimized.DDR")
 
 ###############################################################################
-# Compare Source Point detector results
-# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+# Compare the Source Point detector results
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 #
-# Compare flux per area and flux per solid angle before and after optimization.
+# Compare the detector results for the starting and optimized designs. Plot
+# flux per area and flux per solid angle in separate figures, with the starting
+# and optimized results shown side by side.
 
-# Compare flux per area and flux per solid angle before and after
-# optimization in a 2x2 grid.
-fig, axes = plt.subplots(nrows=2, ncols=2)
+# Compare flux per area before and after optimization.
+fig, axes = plt.subplots(nrows=1, ncols=2)
 
-plots = [
-    (axes[0, 0], detector_data_before, "flux / area", "Before optimization"),
-    (axes[0, 1], detector_data_after, "flux / area", "After optimization"),
-    (axes[1, 0], detector_data_before, "flux / solid angle", "Before optimization"),
-    (axes[1, 1], detector_data_after, "flux / solid angle", "After optimization"),
-]
-
-for ax, data, data_type, title in plots:
+for ax, data, title in zip(axes, [detector_data_before, detector_data_after], ["Starting", "Optimized"]):
     fig.sca(ax)
     detector.plot_flux_data(
         fig=fig,
         from_file=data,
+        data_type="flux / area",
+        title=title,
+        header=False,
+        cmap="jet",
+        show=False,
+    )
+
+fig.suptitle("Flux per area before and after optimization")
+fig.tight_layout()
+fig.savefig(OUT / "2- Detector with Source Point - Flux per Area.png", dpi=300, bbox_inches="tight")
+
+# %%
+# Compare flux per solid angle before and after optimization.
+fig, axes = plt.subplots(nrows=1, ncols=2)
+
+for ax, data, title in zip(axes, [detector_data_before, detector_data_after], ["Starting", "Optimized"]):
+    fig.sca(ax)
+    detector.plot_flux_data(
+        fig=fig,
+        from_file=data,
+        data_type="flux / solid angle",
+        title=title,
+        header=False,
+        cmap="jet",
+        show=False,
+    )
+
+fig.suptitle("Flux per solid angle before and after optimization")
+fig.tight_layout()
+fig.savefig(OUT / "2- Detector with Source Point - Flux per Solid Angle.png", dpi=300, bbox_inches="tight")
+
+###############################################################################
+# Step 3: Evaluate with a measured LED source
+# -------------------------------------------
+#
+# In this step, replace the ideal Source Point with a Source File and load the
+# measured CREE LED source distribution. Configure and trace the measured source
+# through the TIR lens, then build the merit function for a second optimization.
+# Run the optimization and compare the final detector results before and after optimization.
+
+###############################################################################
+# Replace the Source Point with a Source File
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#
+# Replace the ideal Source Point with the CREE measured LED Source File. The
+# source file contains one million rays. Increase the maximum number of Source
+# File rays that can be loaded into memory so that ray randomization can be
+# used.
+
+opsys.system_data.nsc_settings.max_source_file_rays_in_memory = int(1E6) + 1000
+
+sdf_file = "CREE_XTE_1M.SDF"
+
+main_source = main_source.change_type("SourceFile").setdata(filepath=sdf_file)
+main_source.setdata(
+    num_analysis_rays=int(1E6),
+    num_layout_rays=100,
+    randomize=True,
+)
+
+# Save the starting design with the measured LED Source File.
+title = "TIR with LED Source File - starting"
+opsys.title = title
+opsys.save(OUT / f"3- {title}.zmx")
+
+###############################################################################
+# Run the ray trace with the measured LED source
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#
+# Run a non-sequential ray trace with the measured LED Source File. Clear any
+# existing detector data before tracing. Use a filter string to save only the rays
+# that reach the detector to a ZRD file.
+
+initial_trace = opsys.tools.run_nsc_ray_trace(
+    num_cores="auto",
+    clear_detectors=True,
+    use_pol=False,
+    split_rays=False,
+    scatter_rays=False,
+    rayfile=True,
+    ray_filter=f"H{detector.number}",
+    ignore_err=True,
+    show_progress=False,
+)
+
+###############################################################################
+# Save the detector data for the starting design
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#
+# Save the detector data from the measured LED Source File ray trace for later
+# comparison with the optimized design.
+
+detector_data_before = detector.save_data(OUT / "3- Detector with LED Source File - starting.DDR")
+
+###############################################################################
+# Build the merit function with optimization wizard
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#
+# Build the merit function using the Non-Sequential Optimization Wizard through
+# the native ZOS-API. Configure the wizard to minimize the angular radius at the
+# detector while maintaining a minimum flux of 0.8 W.
+
+def build_merit_function_step3(zos, opsys, clear_only=False):
+    """Build or clear the merit function used for the Step 3 optimization."""
+
+    mfe = opsys.TheSystem.MFE
+    mfe.DeleteAllRows()
+
+    if clear_only:
+        return
+
+    wizard = mfe.NSCOptimizationWizard
+    wizard.Initialize()
+
+    # Clear all detector data before each ray trace.
+    wizard.IsClearDataSettingsUsed = True
+    wizard.ClearDetector = 0  # All detectors
+
+    # Overwrite the current merit function and use an overall weight of 1.
+    wizard.StartAt = 1
+    wizard.IsOverwriteUsed = True
+    wizard.OverallWeight = 1.0
+
+    # Trace all active sources without splitting, scattering, or polarization.
+    wizard.IsRaytraceSettingsUsed = True
+    wizard.UseSource = 0  # All sources
+    wizard.IsSplitRaysUsed = False
+    wizard.IsScatterRaysUsed = False
+    wizard.IsUsePolarizationUsed = False
+    wizard.IsIgnoreErrorsUsed = True
+    wizard.IsUseLightningTraceUsed = False
+
+    # Minimize the angular radius at the detector while maintaining the
+    # specified minimum flux.
+    wizard.IsCriterionSettingsUsed = True
+    wizard.UseDetector = 1
+    wizard.Criterion = 3  # Angular radius
+    wizard.Boundary = 0
+    wizard.IsTargetSettingsUsed = True
+    wizard.Target = 0.0
+    wizard.IsMinimumFluxUsed = True
+    wizard.MinimumFlux = 0.8
+
+    # Apply the wizard settings and build the merit function.
+    wizard.OK()
+
+
+build_merit_function_step3(zos, opsys, clear_only=False)
+
+opsys.save()
+
+###############################################################################
+# Run the second local optimization
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#
+# Run a local optimization using the merit function created with the
+# Non-Sequential Optimization Wizard to improve collimation for the measured
+# LED source. [REMEMBER TO CHANGE DURATION]
+
+opsys.optimize(algorithm="damped least squares", duration="10 s")
+
+# Save the optimized design with the measured LED Source File.
+title = "TIR with LED Source File - optimized"
+opsys.title = title
+opsys.save(OUT / f"3- {title}.zmx")
+
+###############################################################################
+# Run the ray trace for the optimized design
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#
+# Run a non-sequential ray trace for the optimized TIR lens using the measured
+# LED Source File. Clear any existing detector data before tracing. Use a ray
+# filter to save only the rays that reach the detector to a ZRD file for later
+# analysis.
+
+optimized_trace = opsys.tools.run_nsc_ray_trace(
+    num_cores="auto",
+    clear_detectors=True,
+    use_pol=False,
+    split_rays=False,
+    scatter_rays=False,
+    rayfile=True,
+    ray_filter=f"H{detector.number}",
+    ignore_err=True,
+    show_progress=False,
+)
+
+###############################################################################
+# Save the detector data for the optimized design
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#
+# Save the detector data from the optimized LED Source File ray trace for
+# comparison with the starting design.
+
+detector_data_final = detector.save_data(OUT / "3- Detector with LED Source File - optimized.DDR")
+
+###############################################################################
+# Plot the final detector results
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#
+# Plot the flux per area and flux per solid angle for the optimized design with
+# the measured LED Source File.
+
+fig, axes = plt.subplots(nrows=1, ncols=2)
+
+for ax, data_type, title in zip(
+    axes,
+    ["flux / area", "flux / solid angle"],
+    ["Flux per area", "Flux per solid angle"],
+):
+    fig.sca(ax)
+    detector.plot_flux_data(
+        fig=fig,
+        from_file=detector_data_final,
         data_type=data_type,
         title=title,
         header=False,
@@ -487,9 +656,31 @@ for ax, data, data_type, title in plots:
         show=False,
     )
 
-fig.suptitle("Source Point detector results")
+fig.suptitle("Detector results for the optimized TIR lens with LED Source File")
 fig.tight_layout()
-fig.savefig(OUT / "2- Detector Results with Source Point.png", dpi=300,bbox_inches="tight")
+
+
+###############################################################################
+# Visualize the final TIR lens
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#
+# Display the optimized TIR lens with rays from the measured LED Source File.
+
+plotter = opsys.draw(
+    title="Optimized TIR lens with LED Source File",
+    color_by="object",
+    cmap="Pastel1",
+    surface_opacity=0.75,
+    ray_max=100,
+    ray_line_width=2,
+    ray_color_by="segment",
+    show_ray_read_progress=False,
+    show=False,
+)
+
+# Display the interactive model without blocking gallery execution.
+plotter.show(interactive_update=True, auto_close=False)
+plt.show()
 
 ###############################################################################
 # Close OpticStudio
