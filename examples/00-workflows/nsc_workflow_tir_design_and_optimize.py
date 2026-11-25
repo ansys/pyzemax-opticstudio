@@ -501,35 +501,6 @@ opsys.title = title
 opsys.save(OUT / f"3- {title}.zmx")
 
 ###############################################################################
-# Run the ray trace with the measured LED source
-# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-#
-# Run a non-sequential ray trace with the measured LED Source File. Clear any
-# existing detector data before tracing. Use a filter string to save only the rays
-# that reach the detector to a ZRD file.
-
-initial_trace = opsys.tools.run_nsc_ray_trace(
-    num_cores="auto",
-    clear_detectors=True,
-    use_pol=False,
-    split_rays=False,
-    scatter_rays=False,
-    rayfile=True,
-    ray_filter=f"H{detector.number}",
-    ignore_err=True,
-    show_progress=False,
-)
-
-###############################################################################
-# Save the detector data for the starting design
-# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-#
-# Save the detector data from the measured LED Source File ray trace for later
-# comparison with the optimized design.
-
-detector_data_before = detector.save_data(OUT / "3- Detector with LED Source File - starting.DDR")
-
-###############################################################################
 # Build the merit function with optimization wizard
 # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 #
