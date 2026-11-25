@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING, Any, Literal, Optional, Sequence, Union
 import numpy as np
 
 from .. import Quantity
-from ..env import get_windows_theme, is_jupyter
+from ..env import get_current_theme, get_windows_theme, is_jupyter
 from ..utilities._type_aliases import AnyArrayTy
 from .reqs import requires_package
 
@@ -97,7 +97,8 @@ def auto_process_figure(show: bool = True, add_header: bool = True, add_logo: bo
             if header_ == True:
                 header_ = getattr(self, "header", None) or default_header_text()
             if header_:
-                fig.suptitle(header_, color="#E6B800", alpha=0.5)
+                color = "#FFB71B" if get_current_theme() == "dark" else "#573885"
+                fig.suptitle(header_, color=color)
 
             show_ = kwargs.pop("show", show)
             if show_ and not is_jupyter():
