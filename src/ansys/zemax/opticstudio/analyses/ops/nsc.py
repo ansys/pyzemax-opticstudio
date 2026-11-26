@@ -17,12 +17,25 @@
 """Non-sequential analysis launchers and executors."""
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, Unpack, overload
 
 from ...nsc_objects import NscObject, NscObjectFace
+from ...nsc_objects.detectors.polar import DetectorPolarObject
+from ...nsc_objects.detectors.rectangle import DetectorColorObject, DetectorRectangleObject
 from ...opsys import NscSystem
 from ...opsys.nsc import NscSequenceGroup
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
+from ..detector import (
+    DetectorColorViewerAnalysis,
+    DetectorPolarViewerAnalysis,
+    DetectorRectangleViewerAnalysis,
+    _ColorViewerOptions,
+    _LookupViewerOptions,
+    _open_detector_viewer,
+    _PolarViewerOptions,
+    _RectangleViewerOptions,
+    _run_detector_viewer,
+)
 from ..nscmtf import NscGeometricMtfAnalysis
 from ..nscspot import (
     _TY_OBJECT_FACE,
@@ -36,6 +49,11 @@ from ..nscsurf import _TY_SAMPLING, NscSurfaceSagAnalysis, NscSurfaceSagCrossAna
 from .base import Analyses, SystemAnalyses
 
 if TYPE_CHECKING:
+    from ...results.outputs.analyses.detector import (
+        DetectorColorViewerOutput,
+        DetectorPolarViewerOutput,
+        DetectorRectangleViewerOutput,
+    )
     from ...results.outputs.analyses.mtf import NscGeometricMtfOutput
     from ...results.outputs.analyses.nscspot import NscSpotOutput
     from ...results.outputs.analyses.surface import NscSurfaceSagCrossOutput, NscSurfaceSagOutput
@@ -43,6 +61,149 @@ if TYPE_CHECKING:
 
 class NscAnalyses(Analyses):
     """An interface through which to open and run non-sequential mode analyses."""
+
+    @overload  # noqa: E301
+    @staticmethod
+    def open_detector_viewer(
+        opsys: NscSystem | str | None = None, *, detector: DetectorRectangleObject
+    ) -> DetectorRectangleViewerAnalysis: ...
+    @overload  # noqa: E301
+    @staticmethod
+    def open_detector_viewer(
+        opsys: NscSystem | str | None = None, *, detector: DetectorColorObject
+    ) -> DetectorColorViewerAnalysis: ...
+    @overload  # noqa: E301
+    @staticmethod
+    def open_detector_viewer(
+        opsys: NscSystem | str | None = None, *, detector: DetectorPolarObject
+    ) -> DetectorPolarViewerAnalysis: ...
+    @overload  # noqa: E301
+    @staticmethod
+    def open_detector_viewer(
+        opsys: NscSystem | str | None = None, *, detector: str | int | None = None
+    ) -> DetectorRectangleViewerAnalysis | DetectorColorViewerAnalysis | DetectorPolarViewerAnalysis: ...
+
+    @staticmethod
+    def open_detector_viewer(
+        opsys: NscSystem | str | None = None,
+        *,
+        detector: DetectorRectangleObject | DetectorColorObject | DetectorPolarObject | str | int | None = None,
+    ) -> DetectorRectangleViewerAnalysis | DetectorColorViewerAnalysis | DetectorPolarViewerAnalysis:
+        """Open the viewer matching a Rectangle, Color, or Polar detector.
+
+        Parameters
+        ----------
+        opsys : NscSystem | str | None
+            System instance or registered name. Default: None, using the primary system.
+        detector : DetectorRectangleObject | DetectorColorObject | DetectorPolarObject | str | int | None
+            Detector object, name, or 1-based number. Default: None, selecting the
+            first supported detector in editor order.
+
+        Returns
+        -------
+        DetectorRectangleViewerAnalysis | DetectorColorViewerAnalysis | DetectorPolarViewerAnalysis
+            Open family-specific viewer. Typed detector arguments infer the exact
+            return type; name/index/automatic lookup returns this union.
+
+        Raises
+        ------
+        ValueError
+            If the detector is unsupported, unavailable, or belongs to another system.
+        TypeError
+            If the system is not non-sequential.
+        """
+        return _open_detector_viewer(opsys, detector=detector)
+
+    @overload  # noqa: E301
+    @classmethod
+    def run_detector_viewer(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        detector: DetectorRectangleObject,
+        show_progress: bool = False,
+        **kwargs: Unpack[_RectangleViewerOptions],
+    ) -> "DetectorRectangleViewerOutput": ...
+    @overload  # noqa: E301
+    @classmethod
+    def run_detector_viewer(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        detector: DetectorColorObject,
+        show_progress: bool = False,
+        **kwargs: Unpack[_ColorViewerOptions],
+    ) -> "DetectorColorViewerOutput": ...
+    @overload  # noqa: E301
+    @classmethod
+    def run_detector_viewer(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        detector: DetectorPolarObject,
+        show_progress: bool = False,
+        **kwargs: Unpack[_PolarViewerOptions],
+    ) -> "DetectorPolarViewerOutput": ...
+    @overload  # noqa: E301
+    @classmethod
+    def run_detector_viewer(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        detector: str | int | None = None,
+        show_progress: bool = False,
+        **kwargs: Unpack[_LookupViewerOptions],
+    ) -> "DetectorRectangleViewerOutput | DetectorColorViewerOutput | DetectorPolarViewerOutput": ...
+
+    @classmethod
+    def run_detector_viewer(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        detector: DetectorRectangleObject | DetectorColorObject | DetectorPolarObject | str | int | None = None,
+        show_progress: bool = False,
+        **kwargs: Unpack[_LookupViewerOptions],
+    ) -> "DetectorRectangleViewerOutput | DetectorColorViewerOutput | DetectorPolarViewerOutput":
+        """Execute the matching detector viewer and close it after caching results.
+
+        Parameters
+        ----------
+        opsys : NscSystem | str | None
+            System instance or registered name. Default: None, using the primary system.
+        name : str | None
+            Output name. Default: None.
+        detector : DetectorRectangleObject | DetectorColorObject | DetectorPolarObject | str | int | None
+            Detector object, name, or 1-based number. Default: None, selecting the
+            first supported detector. Typed objects select exact result types.
+        show_progress : bool
+            Request native progress reporting, which logs an unsupported-feature
+            warning when enabled. Default: False.
+        kwargs : keyword arguments
+            Family-specific settings, with None meaning unchanged. Rectangle
+            accepts irradiance/coherent irradiance/phase/intensity/radiance maps;
+            Color accepts irradiance/intensity maps, RGB, and spectra; Polar accepts
+            intensity maps, RGB, and directivity. Data/display names are Python
+            literals, not native enum aliases. Each viewer's settings documentation
+            describes its complete choices, units, and applicable image controls.
+
+        Returns
+        -------
+        DetectorRectangleViewerOutput | DetectorColorViewerOutput | DetectorPolarViewerOutput
+            Corresponding cached output, usable after the native viewer closes.
+
+        Notes
+        -----
+        Cross-section arguments are deliberately unsupported; slice ``output.z``.
+        ZRD files must be beside the system file. Spectra require recording to have
+        been enabled before tracing. This helper does not change recording or trace
+        rays automatically. Use ``open_detector_viewer`` for repeated executions.
+        """
+        return _run_detector_viewer(opsys, name=name, detector=detector, show_progress=show_progress, **kwargs)
 
     @staticmethod
     def open_nsc_geometric_mtf(opsys: NscSystem | str | None = None) -> NscGeometricMtfAnalysis:
@@ -691,6 +852,113 @@ class NscSystemAnalyses(SystemAnalyses):
             The non-sequential optical system to associate with this analyses interface.
         """
         super().__init__(opsys)
+
+    @overload  # noqa: E301
+    def open_detector_viewer(self, *, detector: DetectorRectangleObject) -> DetectorRectangleViewerAnalysis: ...
+    @overload  # noqa: E301
+    def open_detector_viewer(self, *, detector: DetectorColorObject) -> DetectorColorViewerAnalysis: ...
+    @overload  # noqa: E301
+    def open_detector_viewer(self, *, detector: DetectorPolarObject) -> DetectorPolarViewerAnalysis: ...
+    @overload  # noqa: E301
+    def open_detector_viewer(
+        self, *, detector: str | int | None = None
+    ) -> DetectorRectangleViewerAnalysis | DetectorColorViewerAnalysis | DetectorPolarViewerAnalysis: ...
+
+    def open_detector_viewer(
+        self,
+        *,
+        detector: DetectorRectangleObject | DetectorColorObject | DetectorPolarObject | str | int | None = None,
+    ) -> DetectorRectangleViewerAnalysis | DetectorColorViewerAnalysis | DetectorPolarViewerAnalysis:
+        """Open a family-specific viewer on this non-sequential system.
+
+        Parameters
+        ----------
+        detector : DetectorRectangleObject | DetectorColorObject | DetectorPolarObject | str | int | None
+            Typed detector object, name, or 1-based number. Default: None, selecting
+            the first supported detector. Reassignment must preserve its family.
+
+        Returns
+        -------
+        DetectorRectangleViewerAnalysis | DetectorColorViewerAnalysis | DetectorPolarViewerAnalysis
+            Open viewer, with an exact inferred type for a typed detector argument.
+            Close it explicitly or use it as a context manager.
+        """
+        return _open_detector_viewer(self.opsys, detector=detector)
+
+    @overload  # noqa: E301
+    def run_detector_viewer(
+        self,
+        name: str | None = None,
+        *,
+        detector: DetectorRectangleObject,
+        show_progress: bool = False,
+        **kwargs: Unpack[_RectangleViewerOptions],
+    ) -> "DetectorRectangleViewerOutput": ...
+    @overload  # noqa: E301
+    def run_detector_viewer(
+        self,
+        name: str | None = None,
+        *,
+        detector: DetectorColorObject,
+        show_progress: bool = False,
+        **kwargs: Unpack[_ColorViewerOptions],
+    ) -> "DetectorColorViewerOutput": ...
+    @overload  # noqa: E301
+    def run_detector_viewer(
+        self,
+        name: str | None = None,
+        *,
+        detector: DetectorPolarObject,
+        show_progress: bool = False,
+        **kwargs: Unpack[_PolarViewerOptions],
+    ) -> "DetectorPolarViewerOutput": ...
+    @overload  # noqa: E301
+    def run_detector_viewer(
+        self,
+        name: str | None = None,
+        *,
+        detector: str | int | None = None,
+        show_progress: bool = False,
+        **kwargs: Unpack[_LookupViewerOptions],
+    ) -> "DetectorRectangleViewerOutput | DetectorColorViewerOutput | DetectorPolarViewerOutput": ...
+
+    def run_detector_viewer(
+        self,
+        name: str | None = None,
+        *,
+        detector: DetectorRectangleObject | DetectorColorObject | DetectorPolarObject | str | int | None = None,
+        show_progress: bool = False,
+        **kwargs: Unpack[_LookupViewerOptions],
+    ) -> "DetectorRectangleViewerOutput | DetectorColorViewerOutput | DetectorPolarViewerOutput":
+        """Run the appropriate detector viewer on this system.
+
+        Parameters
+        ----------
+        name : str | None
+            Output name. Default: None.
+        detector : DetectorRectangleObject | DetectorColorObject | DetectorPolarObject | str | int | None
+            Typed detector, name, or 1-based number. Default: None, selecting the
+            first supported detector in editor order.
+        show_progress : bool
+            Request unsupported native progress reporting. Default: False.
+        kwargs : keyword arguments
+            Settings accepted by the selected family; None leaves values unchanged.
+            Rectangle supports scalar physical maps, Color adds RGB/spectrum modes,
+            and Polar adds RGB/directivity modes. See the concrete viewer's settings
+            documentation for complete parameter descriptions and prerequisites.
+
+        Returns
+        -------
+        DetectorRectangleViewerOutput | DetectorColorViewerOutput | DetectorPolarViewerOutput
+            Cached family-specific output. A typed detector infers the exact type;
+            string/index/automatic lookup requires narrowing the result union.
+
+        Notes
+        -----
+        Cross sections are slices of ``output.z[y, x]``. Spectra require a spectral
+        trace and ray filters require a selected ZRD beside the system file.
+        """
+        return _run_detector_viewer(self.opsys, name=name, detector=detector, show_progress=show_progress, **kwargs)
 
     def open_nsc_geometric_mtf(self) -> NscGeometricMtfAnalysis:
         """Open a new NSC Geometric MTF analysis.

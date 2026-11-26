@@ -236,6 +236,103 @@ Spot, rays, and aberrations
         first_ray_data = rays[0]  # the StructuredZRDSegmentData containing all segment data for the first traced ray
         first_3_rays = rays[:3] # a StructuredZRDSegmentData object containing segment data for the first 3 traced rays
 
+Detectors
+~~~~~~~~~
+
+The :meth:`.open_detector_viewer` and :meth:`.run_detector_viewer` helpers select a
+viewer from the detector's type. The three viewers share
+:class:`.BaseDetectorViewerAnalysis`, but expose different validated settings and
+tailored results.
+
+.. list-table:: Supported detector families
+    :header-rows: 1
+    :widths: 20 35 45
+
+    * - Detector
+      - Viewer
+      - Output
+    * - Rectangle
+      - :class:`.DetectorRectangleViewerAnalysis`
+      - :class:`.DetectorRectangleViewerOutput`: scalar map and named
+        wavelength-dependent centroids/RMS beam sizes.
+    * - Color
+      - :class:`.DetectorColorViewerAnalysis`
+      - :class:`.DetectorColorViewerOutput`: scalar map, normalized RGB image,
+        or wavelength-bin flux.
+    * - Polar
+      - :class:`.DetectorPolarViewerAnalysis`
+      - :class:`.DetectorPolarViewerOutput`: angular scalar/RGB map or
+        full/half directivity curves.
+
+Pass a typed detector object to infer the exact viewer/output type and its allowed
+settings. A name, 1-based object number, or omitted detector instead uses runtime
+lookup and returns a union of the supported types. Automatic lookup selects the
+first supported detector in editor order. An open viewer may switch detectors
+within its family, but must be reopened to change families.
+
+Rectangle ``data_type`` choices are ``"irradiance"`` (incoherent),
+``"coherent irradiance"``, ``"phase"``, ``"intensity"``, ``"radiance position"``,
+and ``"radiance angle"``. Color accepts ``"irradiance"`` and ``"intensity"``;
+Polar accepts ``"intensity"`` only. These Python-facing names round-trip stably,
+unlike the native enum aliases. Units and physical axis labels depend on the
+detector, data mode, and radiometric/photometric source units.
+
+New viewers display current in-memory detector data as a false-color map with linear
+scaling. They do not trace rays automatically. Set ``zrd_file`` to an existing ZRD
+beside the system file, or ``"default"`` for its matching database. Relative paths
+resolve beside the system file; external directories are rejected because the
+native viewer only accepts a filename. Use ``zrd_file=""`` to return to in-memory
+data. A non-empty ``ray_filter`` requires a selected database.
+
+Map values are quantity-wrapped arrays indexed as ``z[y, x]``; ``shape`` matches
+the array's ``(ny, nx)`` order. Flat-detector ``x``/``y`` coordinates are pixel centers.
+Polar ``polar_angles``/``azimuths`` align with columns/rows respectively.
+Cross-section display modes are intentionally absent: slice the map directly.
+
+.. code:: python
+
+    # For the converted Double Gauss sample, detector 14 is a Rectangle.
+    detector = opsys[14].infer_as("DetectorRectangle")
+    opsys.tools.run_nsc_ray_trace(num_rays_per_source=1000)
+    out = opsys.analyses.run_detector_viewer(
+        detector=detector, data_type="irradiance"
+    )
+    row = out.z[125, :]
+    column = out.z[:, 125]
+    row_positions = out.x
+    out.plot()
+
+    with opsys.analyses.open_detector_viewer(detector=detector) as viewer:
+        phase = viewer.run(data_type="phase")
+        centroid_x = phase.centroid_x  # Spatial statistics, even for angle-space maps.
+
+Color ``show_as="true color"`` exposes ``rgb_data`` with shape ``(ny, nx, 3)``,
+normalized to [0, 1]. ``show_as="spectrum"`` exposes ``wavelengths`` (bin centers in
+micrometers) and ``flux`` (per bin, not per unit wavelength). Spectral recording
+must be enabled before the trace; the viewer never changes recording flags itself.
+For example, in a system containing a Color detector:
+
+.. code:: python
+
+    color = opsys[5].infer_as("DetectorColor")
+    color.TheRow.TypeData.RecordSpectralData = True
+    opsys.tools.run_nsc_ray_trace(num_rays_per_source=1000)
+    spectrum = opsys.analyses.run_detector_viewer(
+        detector=color, show_as="spectrum"
+    )
+    wavelengths, flux = spectrum.wavelengths, spectrum.flux
+
+Polar directivity uses ``show_as="directivity full"`` or ``"directivity half"``,
+with one to five integer azimuths specified by ``angle_list``. The output exposes
+``scan_angles``, ``directivity_angles``, and intensity columns in ``directivity``.
+``scale="normalized"`` produces dimensionless directivity; maps instead support
+``"linear"``, ``"log 5"``, ``"log 10"``, or ``"log 15"``. Full/half native displays
+may expose identical scan samples; the output retains all returned data.
+
+All arrays, units, statistics, plots, and serialized results are usable after the
+viewer closes. A property that is unavailable in the selected mode raises a
+descriptive error, rather than returning an empty or unrelated result.
+
 MTF
 ~~~
 

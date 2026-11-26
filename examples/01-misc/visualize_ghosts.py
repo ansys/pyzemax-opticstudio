@@ -55,7 +55,7 @@ nsc_sys = seq_sys.convert_to_nsc(stop_mech_hwidth=stop_extent)
 ###############################################################################
 # To better represent a more realistic sensor, combine all on-axis detectors into a single large detector. This
 # is achieved programmatically here by identifying the furthest on-axis detector and resizing it to cover all
-# on-axis detectors.
+# off-axis detectors.
 
 detectors = list(nsc_sys.filter_type("DetectorRectangle"))
 furthest_detector = max(detectors, key=lambda d: max(d.x.value, d.y.value))
@@ -79,6 +79,10 @@ for det in detectors:
 
 nsc_sys.tools.run_nsc_ray_trace(num_rays_per_source=250, split_rays=True, generate_sequences="auto-grouped")
 
+second_order_ghost_seqs = nsc_sys.sequences.get_group("GhostOrder2")
+if second_order_ghost_seqs is None:
+    raise RuntimeError("Expected second order ghost sequences to be present, but none were generated!")
+
 ###############################################################################
 # Visualize second order ghosts
 # -----------------------------
@@ -91,15 +95,35 @@ model = nsc_sys.draw(
     rays=zmx.NscDrawRayTraceOptions(
         num_rays_per_source=8000,
         enable_splitting=True,
-        ray_filter="GhostOrder2",
+        ray_filter=second_order_ghost_seqs.name,
     ),
     ray_color_by="source",
     mark_ray_intercepts="only",
 )
 
 ###############################################################################
-# Spot diagram for top 2nd order ghosts
-# -------------------------------------
+# Now the radiant intensity profile for the second order ghosts is computed and visualized on the detector. Here
+# the :meth:`~OpticalModelDependentBase.temp_params` context manager is used to temporarily increase the detector
+# resolution to 1025x1025 pixels.
+
+sensor = nsc_sys["Sensor"].infer_as("DetectorRectangle")
+with sensor.temp_params():
+    sensor.num_x_pixels = 1025
+    sensor.num_y_pixels = 1025
+    out = nsc_sys.tools.run_nsc_ray_trace(
+        rayfile=zmx.ZRDFileOption("WideAngle_210_GhostOrder2"),
+        num_rays_per_source=10000,
+        split_rays=True,
+        ray_filter=second_order_ghost_seqs.name,
+    )
+    nsc_sys.analyses.run_detector_viewer(detector=sensor, data_type="intensity", zrd_file=out.zrd_file).plot(
+        log=True, cmap="cet_fire"
+    )
+    out.delete_zrd()
+
+###############################################################################
+# Spot diagram for top second order ghosts
+# ----------------------------------------
 #
 # Select the top 6 sequences with the highest flux (default ordering of sequences) among second order ghosts
 # and create a new group for them. This allows for focused analysis on the most significant second order ghost
@@ -114,12 +138,12 @@ direct_group = nsc_sys.sequences.get_sequence_group(
 )
 direct_mean_flux = sum(seq.flux for seq in direct_group) / len(direct_group)
 
-threshold = 0.00001 * direct_mean_flux
+threshold = 1e-5 * direct_mean_flux
 num_deleted = nsc_sys.sequences.delete_sequences_below_flux(threshold)
 zmx.LOGGER.info(f"Deleted {num_deleted} sequences below flux threshold ({threshold:~P})")
 
 nsc_sys.sequences.make_new_group("GhostOrder2_Top6")
-for i, seq in enumerate(nsc_sys.sequences.get_sequence_group("GhostOrder2")):
+for i, seq in enumerate(second_order_ghost_seqs):
     if i >= 6:
         break
     nsc_sys.sequences.add_sequence_to_group("GhostOrder2_Top6", seq)
