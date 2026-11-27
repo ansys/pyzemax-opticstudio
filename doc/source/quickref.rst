@@ -278,7 +278,22 @@ unlike the native enum aliases. Units and physical axis labels depend on the
 detector, data mode, and radiometric/photometric source units.
 
 New viewers display current in-memory detector data as a false-color map with linear
-scaling. They do not trace rays automatically. Set ``zrd_file`` to an existing ZRD
+scaling. The one-shot ``run_detector_viewer`` helper also explicitly disables
+smoothing, contrast enhancement, image export, frame suppression, and ray filtering,
+and disables Polar normalization. It uses irradiance for Rectangle/Color detectors,
+intensity for Polar detectors, and directivity azimuths of (0, 90) for Polar detectors.
+These defaults do not inherit saved native viewer settings. In contrast, the
+``run``, ``settings``, and ``temp_settings`` methods on an open viewer leave any
+setting passed as None unchanged.
+
+Native plot limits are not exposed because they only control the OpticStudio
+analysis window. Scalar result maps are always computed with linear scaling.
+For logarithmic data, apply NumPy operations to the array magnitudes, for example
+``np.log10(out.z.m)``, masking zero and negative values beforehand. The output's
+``plot(log=True)`` option applies logarithmic color normalization without changing
+the stored data.
+
+The viewers do not trace rays automatically. Set ``zrd_file`` to an existing ZRD
 beside the system file, or ``"default"`` for its matching database. Relative paths
 resolve beside the system file; external directories are rejected because the
 native viewer only accepts a filename. Use ``zrd_file=""`` to return to in-memory
@@ -325,8 +340,10 @@ For example, in a system containing a Color detector:
 Polar directivity uses ``show_as="directivity full"`` or ``"directivity half"``,
 with one to five integer azimuths specified by ``angle_list``. The output exposes
 ``scan_angles``, ``directivity_angles``, and intensity columns in ``directivity``.
-``scale="normalized"`` produces dimensionless directivity; maps instead support
-``"linear"``, ``"log 5"``, ``"log 10"``, or ``"log 15"``. Full/half native displays
+``normalize=True`` produces dimensionless directivity with a peak of one;
+``normalize=False`` retains physical intensity units and linear values.
+Normalization is only available for directivity: map/image modes reject
+``normalize=True``. Full/half native displays
 may expose identical scan samples; the output retains all returned data.
 
 All arrays, units, statistics, plots, and serialized results are usable after the

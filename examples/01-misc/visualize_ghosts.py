@@ -93,7 +93,7 @@ if second_order_ghost_seqs is None:
 model = nsc_sys.draw(
     title="Wide Angle 210 Degree Field Lens - Second Order Ghosts",
     rays=zmx.NscDrawRayTraceOptions(
-        num_rays_per_source=8000,
+        num_rays_per_source=5000,
         enable_splitting=True,
         ray_filter=second_order_ghost_seqs.name,
     ),
@@ -104,21 +104,20 @@ model = nsc_sys.draw(
 ###############################################################################
 # Now the radiant intensity profile for the second order ghosts is computed and visualized on the detector. Here
 # the :meth:`~OpticalModelDependentBase.temp_params` context manager is used to temporarily increase the detector
-# resolution to 1025x1025 pixels.
+# resolution to 513x513 pixels for the duration of the ray trace and detector analysis.
 
 sensor = nsc_sys["Sensor"].infer_as("DetectorRectangle")
 with sensor.temp_params():
-    sensor.num_x_pixels = 1025
-    sensor.num_y_pixels = 1025
+    sensor.num_x_pixels = 513
+    sensor.num_y_pixels = 513
     out = nsc_sys.tools.run_nsc_ray_trace(
         rayfile=zmx.ZRDFileOption("WideAngle_210_GhostOrder2"),
         num_rays_per_source=10000,
         split_rays=True,
         ray_filter=second_order_ghost_seqs.name,
     )
-    nsc_sys.analyses.run_detector_viewer(detector=sensor, data_type="intensity", zrd_file=out.zrd_file).plot(
-        log=True, cmap="cet_fire"
-    )
+    det_out = nsc_sys.analyses.run_detector_viewer(detector=sensor, data_type="intensity", zrd_file=out.zrd_file)
+    det_out.plot(log=True, cmap="cet_fire")
     out.delete_zrd()
 
 ###############################################################################

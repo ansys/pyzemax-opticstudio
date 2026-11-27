@@ -19,7 +19,7 @@
 from dataclasses import dataclass
 import importlib
 from pathlib import Path
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING, ClassVar, Literal
 
 import numpy as np
 from pint import Quantity as PintQuantity
@@ -29,7 +29,7 @@ from .... import Quantity, Unit
 from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....utilities._type_aliases import DoubleArrayTy, RealQuantityTy
-from ....utilities.plotting import auto_process_figure, get_fig_ax
+from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
@@ -51,8 +51,8 @@ class DetectorViewerExecMetadata(BaseExecMetadata):
     """Python-facing physical data mode."""
     show_as: str
     """Python-facing display mode."""
-    scale: str
-    """Display scaling, including normalized directivity where applicable."""
+    normalized: bool
+    """Whether Polar directivity values were normalized; False for maps/images."""
     smoothing: int
     """Number of native smoothing passes applied to the detector data."""
     coordinate_units: PlainUnit
@@ -76,7 +76,15 @@ class DetectorViewerExecMetadata(BaseExecMetadata):
         "lens_units",
         "source_units",
     )
-    _exclude_from_title: ClassVar[tuple[str, ...]] = ("zrd_file", "ray_filter")
+    _exclude_from_title: ClassVar[tuple[str, ...]] = (
+        "detector_info",
+        "data_type",
+        "show_as",
+        "normalized",
+        "smoothing",
+        "zrd_file",
+        "ray_filter",
+    )
 
 
 class BaseDetectorViewerOutput(AnalysisOutput[DetectorViewerExecMetadata]):
@@ -85,6 +93,8 @@ class BaseDetectorViewerOutput(AnalysisOutput[DetectorViewerExecMetadata]):
     Scalar maps use ``z[y, x]``. Coordinates refer to pixel centers for flat
     detectors and the native angular samples for Polar detectors. Mode-specific
     properties raise :class:`ValueError` when the selected display lacks that data.
+    Scalar maps are linear; use NumPy operations on their magnitudes for logarithmic
+    values, masking non-positive values before taking logarithms.
     """
 
     def __init__(self, TheResults, metadata: DetectorViewerExecMetadata, *args, **kwargs):
@@ -132,6 +142,27 @@ class BaseDetectorViewerOutput(AnalysisOutput[DetectorViewerExecMetadata]):
         if value is None:
             raise ValueError(f"The '{self.metadata.show_as}' display does not provide {description}.")
         return value
+
+    @property
+    def description(self) -> str:
+        """A brief description of the detector output."""
+        if self.metadata.show_as in ("grey scale", "inverse grey scale", "false color", "inverse false color"):
+            show_as = ""
+        else:
+            show_as = self.metadata.show_as.title() + " "
+        data_type = self.metadata.data_type.capitalize()
+        s = f"{show_as}{data_type} at Detector: {self.metadata.detector_info.label}"
+        if zrd_file := self.metadata.zrd_file:
+            s += f"\nZRD File: {zrd_file.name}"
+            if ray_filter := self.metadata.ray_filter:
+                s += f"\nRay Filter: {ray_filter}"
+        try:
+            if data_type.lower() != "phase":
+                s += f"\nTotal {data_type}: {self.z.sum():.5g~P}"
+                s += f"\nMax. {data_type}: {self.z.max():.5g~P}"
+        except Exception:
+            pass
+        return s
 
     @property
     def units_x(self) -> PlainUnit:
@@ -254,24 +285,21 @@ class BaseDetectorViewerOutput(AnalysisOutput[DetectorViewerExecMetadata]):
             label = "Luminous intensity" if photometric else "Intensity"
         return f"{label} [{self.units_z:~P}]"
 
-    def _plot_data(self, ax: "Axes", cmap: str | None, log: bool):
-        from matplotlib.colors import LogNorm
-
-        xmin, xmax, ymin, ymax = (float(v) for v in self.extent.m)
-        extent = (xmin, xmax, ymin, ymax)
+    def _plot_data(
+        self,
+        ax: "Axes",
+        plot_type: Literal["image", "surface", "contour", "contourf"],
+        cmap: str | None,
+        log: bool,
+    ):
         if self._rgb is not None:
+            xmin, xmax, ymin, ymax = (float(v) for v in self.extent.m)
+            extent = (xmin, xmax, ymin, ymax)
             ax.imshow(self._rgb, extent=extent, origin="lower")
         else:
             if log and not np.any(self.z.m > 0):
                 raise ValueError("Logarithmic plotting requires positive detector values.")
-            image = ax.imshow(
-                self.z.m,
-                extent=extent,
-                origin="lower",
-                cmap=cmap,
-                norm=LogNorm() if log else None,
-            )
-            ax.figure.colorbar(image, ax=ax, label=self.zlabel)
+            ax, _ = auto_plot_output_2D_data(self, ax=ax, plot_type=plot_type, log=log, cmap=cmap)
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
 
@@ -285,6 +313,7 @@ class BaseDetectorViewerOutput(AnalysisOutput[DetectorViewerExecMetadata]):
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
+        plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
         cmap: str | None = None,
         log: bool = False,
         **kwargs,
@@ -293,31 +322,51 @@ class BaseDetectorViewerOutput(AnalysisOutput[DetectorViewerExecMetadata]):
 
         Parameters
         ----------
-        fig : matplotlib.figure.Figure | None
-            Existing figure whose current axes are used. Default: None.
+        fig : :class:`matplotlib.figure.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure is used.
+
+            Default: None, such that a new figure is created.
+
         header : str | bool
-            Custom figure header, or whether to use the execution metadata.
-            Default: True.
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
         title : str | bool
-            Custom axes title, or whether to use the detector description.
-            Default: True.
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
         show : bool
-            Whether to display the figure. Default: True.
-        cmap : str | None
-            Scalar-map colormap. Ignored for RGB images and line modes.
-            Default: None, using the Matplotlib default.
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots are automatically
+            shown anyway after the execution of a cell.
+
+            Default: True
+
+        plot_type : {"image", "surface", "contour", "contourf"}
+            Type of plot to display. This only applies to scalar maps and is ignored for RGB images and
+            line modes.
+
+            Default: "image", such that :func:`matplotlib.pyplot.imshow` is used.
+
         log : bool
-            Apply logarithmic color normalization to a scalar map.
-            Default: False.
-        add_logo : bool
-            Whether the plotting decorator adds the PyZemax logo. Default: True.
+            Whether to apply a logarithmic normalization to the data values before plotting.
+
+            Default: False
+
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            Name of a colormap, or a colormap object itself.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         Returns
         -------
-        fig : matplotlib.figure.Figure
-            Figure containing the plot.
-        ax : matplotlib.axes.Axes
-            Axes containing the detector results.
+        fig : :class:`matplotlib.figure.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.axes.Axes` | :class:`mpl_toolkits.mplot3d.Axes3D`
+            The corresponding axes object(s).
 
         Notes
         -----
@@ -332,9 +381,9 @@ class BaseDetectorViewerOutput(AnalysisOutput[DetectorViewerExecMetadata]):
             raise TypeError(f"Unsupported detector plot settings: {', '.join(sorted(unknown))}.")
         fig, ax = self._get_plot_axes(fig)
         assert isinstance(ax, Axes)
-        self._plot_data(ax, cmap, log)
+        self._plot_data(ax, plot_type=plot_type, cmap=cmap, log=log)
         if title:
-            ax.set_title(self.metadata.detector_info.description if title is True else title)
+            ax.set_title(self.title if title is True else title)
         return fig, ax
 
 
@@ -438,9 +487,15 @@ class DetectorColorViewerOutput(BaseDetectorViewerOutput):
         """Flux per wavelength bin, not flux density per unit wavelength."""
         return Quantity(self._require(self._flux, "a spectrum").copy(), self.units_z)
 
-    def _plot_data(self, ax: "Axes", cmap: str | None, log: bool):
+    def _plot_data(
+        self,
+        ax: "Axes",
+        plot_type: Literal["image", "surface", "contour", "contourf"],
+        cmap: str | None,
+        log: bool,
+    ):
         if self._flux is None:
-            return super()._plot_data(ax, cmap, log)
+            return super()._plot_data(ax, plot_type=plot_type, cmap=cmap, log=log)
         ax.plot(self.wavelengths.m, self.flux.m)
         ax.set_xlabel("Wavelength [um]")
         ax.set_ylabel(f"Flux per bin [{self.units_z:~P}]")
@@ -525,7 +580,13 @@ class DetectorPolarViewerOutput(BaseDetectorViewerOutput):
             raise ValueError("A supplied figure must have polar axes to plot a Polar detector map.")
         return fig, ax
 
-    def _plot_data(self, ax: "Axes", cmap: str | None, log: bool):
+    def _plot_data(
+        self,
+        ax: "Axes",
+        plot_type: Literal["image", "surface", "contour", "contourf"],
+        cmap: str | None,
+        log: bool,
+    ):
         if self._directivity is None:
             from matplotlib.colors import LogNorm
 
@@ -552,7 +613,9 @@ class DetectorPolarViewerOutput(BaseDetectorViewerOutput):
             ax.set_ylabel("Polar angle [deg]")
             return
         for i, angle in enumerate(self.directivity_angles.m):
-            ax.plot(self.scan_angles.m, self.directivity.m[:, i], label=f"{angle:g} deg")
+            plot_func = ax.semilogy if log else ax.plot
+            plot_func(self.scan_angles.m, self.directivity.m[:, i], label=f"{angle:g} deg")
         ax.set_xlabel("Scan angle [deg]")
         ax.set_ylabel("Normalized intensity" if self.units_z.dimensionless else f"Intensity [{self.units_z:~P}]")
         ax.legend(title="Azimuth")
+        ax.autoscale(enable=True, tight=True)

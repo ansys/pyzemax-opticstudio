@@ -22,7 +22,7 @@ import importlib
 import logging
 from numbers import Integral
 from pathlib import Path
-from typing import ClassVar, Generator, Generic, Iterable, Literal, Sequence, TypedDict, TypeVar, Unpack
+from typing import ClassVar, Generator, Generic, Iterable, Literal, Sequence, TypeVar
 
 from .. import Unit
 from .._setting_info import _NscDetectorSettingInfo, _SettingInfo
@@ -75,53 +75,9 @@ _TY_POLAR_DISPLAY = Literal[
     "directivity full",
     "directivity half",
 ]
-_TY_MAP_SCALE = Literal["linear", "log 5", "log 10", "log 15"]
-_TY_POLAR_SCALE = Literal["linear", "log 5", "log 10", "log 15", "normalized"]
-
-
-class _CommonViewerOptions(TypedDict, total=False):
-    smoothing: int | None
-    plot_min: float | None
-    plot_max: float | None
-    zrd_file: str | Path | None
-    ray_filter: str | None
-
-
-class _ImageViewerOptions(_CommonViewerOptions, total=False):
-    contrast: int | None
-    output_file: str | Path | None
-    suppress_frame: bool | None
-
-
-class _RectangleViewerOptions(_ImageViewerOptions, total=False):
-    data_type: _TY_RECTANGLE_DATA | None
-    show_as: _TY_MAP_DISPLAY | None
-    scale: _TY_MAP_SCALE | None
-
-
-class _ColorViewerOptions(_ImageViewerOptions, total=False):
-    data_type: _TY_COLOR_DATA | None
-    show_as: _TY_COLOR_DISPLAY | None
-    scale: _TY_MAP_SCALE | None
-
-
-class _PolarViewerOptions(_CommonViewerOptions, total=False):
-    data_type: _TY_POLAR_DATA | None
-    show_as: _TY_POLAR_DISPLAY | None
-    scale: _TY_POLAR_SCALE | None
-    angle_list: Sequence[int] | None
-
-
-class _LookupViewerOptions(_ImageViewerOptions, total=False):
-    data_type: _TY_RECTANGLE_DATA | None
-    show_as: _TY_COLOR_DISPLAY | _TY_POLAR_DISPLAY | None
-    scale: _TY_POLAR_SCALE | None
-    angle_list: Sequence[int] | None
 
 
 _MAP_DISPLAY_FLAGS = {"grey scale": 0, "inverse grey scale": 1, "false color": 2, "inverse false color": 3}
-_MAP_SCALE_FLAGS = {"linear": 0, "log 5": 1, "log 10": 2, "log 15": 3}
-_DIRECTIVITY_SCALE_FLAGS = {"linear": 0, "normalized": 1}
 _SUPPORTED_DETECTORS = (DetectorRectangleObject, DetectorColorObject, DetectorPolarObject)
 T_Detector = TypeVar("T_Detector", DetectorRectangleObject, DetectorColorObject, DetectorPolarObject)
 T_ViewerOutput = TypeVar("T_ViewerOutput", bound=BaseDetectorViewerOutput, covariant=True)
@@ -222,16 +178,20 @@ def _convert_show_as(value, _, sview):
     return _convert_choice(value, type(sview.owner.TheSettings.ShowAs), sview.owner._display_types, "show_as")
 
 
-def _scale_flags(show_as):
-    return _DIRECTIVITY_SCALE_FLAGS if show_as.startswith("directivity") else _MAP_SCALE_FLAGS
+def _check_normalize(value, show_as):
+    if not isinstance(value, bool):
+        raise TypeError("normalize must be a bool.")
+    if value and not show_as.startswith("directivity"):
+        raise ValueError("normalize=True is only supported for Polar directivity displays.")
 
 
-def _validate_scale(value, _, sview):
-    return _validate_choice(value, _scale_flags(sview.show_as), "scale")
+def _validate_normalize(value, _, sview):
+    _check_normalize(value, sview.show_as)
+    return int(value)
 
 
-def _convert_scale(value, _, sview):
-    return _convert_choice(value, type(sview.owner.TheSettings.Scale), _scale_flags(sview.show_as), "scale")
+def _convert_normalize(value, _, sview):
+    return sview.show_as.startswith("directivity") and _enum_flag(value, type(sview.owner.TheSettings.Scale)) == 1
 
 
 def _validate_smoothing(value, *_):
@@ -253,6 +213,8 @@ class BaseDetectorViewerAnalysis(Analysis[T_ViewerOutput], Generic[T_Detector, T
     Each concrete viewer validates its detector family and data/display choices.
     Opening a viewer does not trace rays or alter detector recording settings.
     Cross sections are obtained from the tailored output's ``z[y, x]`` array.
+    Scalar maps are always linear. Use NumPy operations on the output magnitudes
+    for logarithmic values, masking non-positive values before taking logarithms.
     """
 
     _only_enabled_for = "nsc"
@@ -263,10 +225,7 @@ class BaseDetectorViewerAnalysis(Analysis[T_ViewerOutput], Generic[T_Detector, T
         "detector": _FamilyDetectorSettingInfo("Detector"),
         "show_as": _SettingInfo("ShowAs", validator=_validate_show_as, converter=_convert_show_as),
         "data_type": _SettingInfo("DataType", validator=_validate_data_type, converter=_convert_data_type),
-        "scale": _SettingInfo("Scale", validator=_validate_scale, converter=_convert_scale),
         "smoothing": _SettingInfo("Smoothing", validator=_validate_smoothing),
-        "plot_min": _SettingInfo("PlotScaleMinimum"),
-        "plot_max": _SettingInfo("PlotScaleMaximum"),
         "zrd_file": _SettingInfo("RayDatabaseFilename", validator=_validate_database, converter=_convert_zrd_file),
         "ray_filter": _SettingInfo("Filter"),
     }
@@ -341,24 +300,6 @@ class BaseDetectorViewerAnalysis(Analysis[T_ViewerOutput], Generic[T_Detector, T
         self.settings_view.smoothing = value
 
     @property
-    def plot_min(self) -> float:
-        """Minimum native plot value; both limits zero enable automatic scaling."""
-        return self.settings_view.plot_min
-
-    @plot_min.setter
-    def plot_min(self, value: float):
-        self.settings_view.plot_min = value
-
-    @property
-    def plot_max(self) -> float:
-        """Maximum native plot value, in the selected physical data units."""
-        return self.settings_view.plot_max
-
-    @plot_max.setter
-    def plot_max(self, value: float):
-        self.settings_view.plot_max = value
-
-    @property
     def zrd_file(self) -> Path | None:
         """Existing ray database, or None for in-memory detector data.
 
@@ -388,9 +329,9 @@ class BaseDetectorViewerAnalysis(Analysis[T_ViewerOutput], Generic[T_Detector, T
         mode = kwargs.get("show_as", self.settings_view.show_as)
         _validate_choice(mode, self._display_types, "show_as")
         mode = mode.strip().casefold()
-        if "scale" in kwargs:
-            _validate_choice(kwargs["scale"], _scale_flags(mode), "scale")
-        # Display is applied before settings whose native interpretation depends on it.
+        if "normalize" in self._setting_metadata:
+            _check_normalize(kwargs.get("normalize", self.settings_view.normalize), mode)
+        # Display is applied before normalization, whose native interpretation depends on it.
         return {name: kwargs[name] for name in self._setting_metadata if name in kwargs}
 
     def _settings(self, lock, detector, kwargs) -> ConfigSettingsView:
@@ -409,15 +350,19 @@ class BaseDetectorViewerAnalysis(Analysis[T_ViewerOutput], Generic[T_Detector, T
             raise ValueError("Spectrum display requires RecordSpectralData to be enabled before tracing rays.")
         if self.settings_view.show_as == "spectrum" and (self.settings_view.output_file or self.settings_view.contrast):
             raise ValueError("Image export and contrast enhancement are unavailable for spectrum display.")
-        if (
-            self._setting_metadata.get("contrast")
-            and self.settings_view.contrast
-            and self.settings_view.scale != "linear"
-        ):
-            raise ValueError("Contrast enhancement requires linear scaling.")
+        normalized = self.settings_view.normalize if "normalize" in self._setting_metadata else False
+        scale = int(normalized)
+        if int(self.TheSettings.Scale) != scale:
+            if not normalized:
+                logger.warning(
+                    "Resetting Detector Viewer Scale setting to 'Linear'. For logarithmic values, apply a NumPy "
+                    "operation to the returned data magnitudes, for example `np.log10(out.z.m)`, masking "
+                    "non-positive values as needed."
+                )
+            self.TheSettings.Scale = type(self.TheSettings.Scale)(scale)
 
     @Task._wraps_run
-    def run(self, name: str | None = None, *, show_progress: bool = False, **kwargs) -> T_ViewerOutput:
+    def _run(self, name: str | None = None, *, show_progress: bool = False, **kwargs) -> T_ViewerOutput:
         """Execute with temporary settings and cache the tailored result.
 
         Parameters
@@ -460,14 +405,14 @@ class BaseDetectorViewerAnalysis(Analysis[T_ViewerOutput], Generic[T_Detector, T
             value_units /= Unit("sr")
         if mode == "spectrum":
             coordinate_units, value_units = Unit("um"), units.source_units
-        elif mode.startswith("directivity") and stg["scale"] == "normalized":
+        elif stg.get("normalize", False):
             value_units = Unit("")
         meta = DetectorViewerExecMetadata(
             **base_meta.asdict(),
             detector_info=stg["detector"].get_basic_info(),
             data_type=data_type,
             show_as=mode,
-            scale=stg["scale"],
+            normalized=stg.get("normalize", False),
             smoothing=stg["smoothing"],
             coordinate_units=coordinate_units,
             value_units=Unit(str(value_units)),
@@ -554,133 +499,339 @@ class DetectorRectangleViewerAnalysis(
     def show_as(self, value: _TY_MAP_DISPLAY):
         self.settings_view.show_as = value
 
-    @property
-    def scale(self) -> _TY_MAP_SCALE:
-        """Linear or logarithmic scaling spanning 5, 10, or 15 decades."""
-        return self.settings_view.scale
-
-    @scale.setter
-    def scale(self, value: _TY_MAP_SCALE):
-        self.settings_view.scale = value
-
-    def run(
+    # Concrete viewers deliberately narrow the generic Analysis/Task keyword surface.
+    def run(  # pyright: ignore[reportIncompatibleMethodOverride]
         self,
         name: str | None = None,
         *,
         show_progress: bool = False,
         detector: DetectorRectangleObject | str | int | None = None,
-        **kwargs: Unpack[_RectangleViewerOptions],
+        data_type: _TY_RECTANGLE_DATA | None = None,
+        show_as: _TY_MAP_DISPLAY | None = None,
+        smoothing: int | None = None,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        contrast: int | None = None,
+        output_file: str | Path | None = None,
+        suppress_frame: bool | None = None,
     ) -> DetectorRectangleViewerOutput:
-        """Execute a Rectangle viewer with temporary detector-specific settings.
+        """Execute the Rectangle Detector Viewer analysis with the specified settings.
 
         Parameters
         ----------
-        name : str | None
-            Name assigned to the output. Default: None.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
-            Request unsupported native progress reporting, logging a warning when
-            enabled. Default: False.
-        detector : DetectorRectangleObject | str | int | None
-            Rectangle detector object, name, or 1-based number. Default: None,
-            retaining the current detector.
-        kwargs : keyword arguments
-            The physical data/display choices and image controls described by
-            :meth:`settings`. All default to None, preserving current values.
+            Whether to request progress reporting. ZOS-API analyses do not support active progress reporting;
+            enabling this flag logs a warning.
+
+            Default: False
+
+        detector : :class:`.DetectorRectangleObject` | str | int
+            Detector to use in the calculation. The detector must belong to this optical system.
+
+            This can be given as:
+
+                - a :class:`.DetectorRectangleObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
+
+            Reassignment must preserve this viewer's detector family.
+
+            Default: None, such that the current value of this setting is used.
+
+        data_type : {"irradiance", "coherent irradiance", "phase", "intensity", "radiance position", "radiance angle"}
+            Physical quantity to display. "irradiance" selects incoherent irradiance; "coherent irradiance" includes
+            interference; "phase" returns coherent phase in degrees. "intensity" uses angle space, and "radiance
+            position" / "radiance angle" select the corresponding radiance domain. Photometric and energy source
+            units produce the illuminance, luminance, or fluence equivalents.
+
+            Default: None, such that the current value of this setting is used.
+
+        show_as : str
+            Display mode. Use "grey scale", "inverse grey scale", "false color", or "inverse false color".
+
+            Default: None, such that the current value of this setting is used.
+
+        smoothing : int
+            Number of detector smoothing passes. Must be non-negative; zero disables smoothing.
+
+            Default: None, such that the current value of this setting is used.
+
+        zrd_file : str | pathlib.Path
+            ZRD ray database to read. The file must be beside the optical system file; relative paths resolve in
+            that directory. "default" selects the ZRD matching the system filename. An empty string selects the
+            current in-memory detector data.
+
+            Default: None, such that the current value of this setting is used.
+
+        ray_filter : str
+            Ray filter applied when reading the selected database. A non-empty filter requires zrd_file.
+
+            Default: None, such that the current value of this setting is used.
+
+        contrast : int
+            Native nonlinear contrast enhancement for Rectangle/Color detector maps.
+            Unavailable for spectra. Zero disables enhancement.
+
+            Default: None, such that the current value of this setting is used.
+
+        output_file : str | pathlib.Path
+            Optional BMP, JPG, or PNG image export for Rectangle/Color detectors. An empty string disables export.
+            Image export is unavailable for spectra.
+
+            Default: None, such that the current value of this setting is used.
+
+        suppress_frame : bool
+            Whether to suppress the native Rectangle/Color detector display frame.
+
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
-        DetectorRectangleViewerOutput
-            Cached physical map and wavelength-dependent spatial beam statistics.
+        :class:`.DetectorRectangleViewerOutput`
+            An object containing the results from the analysis execution. All data is cached and remains usable
+            after the native viewer is closed.
 
-        Raises
-        ------
-        ValueError
-            If detector ownership/family, a setting combination, or a ray-database
-            prerequisite is invalid.
-        TypeError
-            If an unsupported setting, including a cross-section setting, is given.
+        Notes
+        -----
+        Supplied settings apply only to this execution; current viewer settings are restored afterward.
+        Scalar maps always use linear scaling. For logarithmic values, apply NumPy operations such as
+        ``np.log10(out.z.m)`` to the returned magnitudes, masking non-positive values first.
+        Cross-section display settings are not supported. Obtain row or column data by slicing the output's
+        quantity-wrapped ``z[y, x]`` array.
         """
-        return super().run(name, show_progress=show_progress, detector=detector, **kwargs)
+        return self._run(
+            name,
+            show_progress=show_progress,
+            detector=detector,
+            data_type=data_type,
+            show_as=show_as,
+            smoothing=smoothing,
+            zrd_file=zrd_file,
+            ray_filter=ray_filter,
+            contrast=contrast,
+            output_file=output_file,
+            suppress_frame=suppress_frame,
+        )
 
-    def settings(
+    def settings(  # pyright: ignore[reportIncompatibleMethodOverride]
         self,
         lock: bool | str | Iterable[str] = False,
         detector: DetectorRectangleObject | str | int | None = None,
-        **kwargs: Unpack[_RectangleViewerOptions],
+        data_type: _TY_RECTANGLE_DATA | None = None,
+        show_as: _TY_MAP_DISPLAY | None = None,
+        smoothing: int | None = None,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        contrast: int | None = None,
+        output_file: str | Path | None = None,
+        suppress_frame: bool | None = None,
     ) -> ConfigSettingsView:
-        """Update or retrieve Rectangle-viewer settings.
+        """Specify / retrieve values for the Rectangle Detector Viewer analysis settings.
 
         Parameters
         ----------
         lock : bool | str | Iterable[str]
-            Settings to lock; True locks supplied settings. Default: False.
-        detector : DetectorRectangleObject | str | int | None
-            Same-family detector object, name, or 1-based number. Default: None.
-        data_type : str | None
-            "irradiance" (incoherent), "coherent irradiance", "phase" (degrees),
-            "intensity" (angle space), "radiance position", or "radiance angle".
-            Photometric/energy units produce illuminance/fluence equivalents.
-        show_as : str | None
-            "grey scale", "inverse grey scale", "false color", or "inverse false color".
-        scale : str | None
-            "linear", "log 5", "log 10", or "log 15".
-        smoothing : int | None
-            Non-negative number of smoothing passes.
-        plot_min, plot_max : float | None
-            Native plot limits; both zero enable automatic scaling.
-        zrd_file : str | pathlib.Path | None
-            Existing ZRD beside the system file; "default" selects its matching
-            database and "" selects in-memory data.
-        ray_filter : str | None
-            Ray expression applied to the selected database.
-        contrast : int | None
-            Native nonlinear contrast enhancement; requires linear scaling.
-        output_file : str | pathlib.Path | None
-            Optional BMP/JPG/PNG export; "" disables export.
-        suppress_frame : bool | None
-            Omit the native display frame.
+            See :meth:`.Task.settings`.
+
+            Default: False
+
+        detector : :class:`.DetectorRectangleObject` | str | int
+            Detector to use in the calculation. The detector must belong to this optical system.
+
+            This can be given as:
+
+                - a :class:`.DetectorRectangleObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
+
+            Reassignment must preserve this viewer's detector family.
+
+            Default: None, meaning this setting is not updated.
+
+        data_type : {"irradiance", "coherent irradiance", "phase", "intensity", "radiance position", "radiance angle"}
+            Physical quantity to display. "irradiance" selects incoherent irradiance; "coherent irradiance" includes
+            interference; "phase" returns coherent phase in degrees. "intensity" uses angle space, and "radiance
+            position" / "radiance angle" select the corresponding radiance domain. Photometric and energy source
+            units produce the illuminance, luminance, or fluence equivalents.
+
+            Default: None, meaning this setting is not updated.
+
+        show_as : str
+            Display mode. Use "grey scale", "inverse grey scale", "false color", or "inverse false color".
+
+            Default: None, meaning this setting is not updated.
+
+        smoothing : int
+            Number of detector smoothing passes. Must be non-negative; zero disables smoothing.
+
+            Default: None, meaning this setting is not updated.
+
+        zrd_file : str | pathlib.Path
+            ZRD ray database to read. The file must be beside the optical system file; relative paths resolve in
+            that directory. "default" selects the ZRD matching the system filename. An empty string selects the
+            current in-memory detector data.
+
+            Default: None, meaning this setting is not updated.
+
+        ray_filter : str
+            Ray filter applied when reading the selected database. A non-empty filter requires zrd_file.
+
+            Default: None, meaning this setting is not updated.
+
+        contrast : int
+            Native nonlinear contrast enhancement for Rectangle/Color detector maps.
+            Unavailable for spectra. Zero disables enhancement.
+
+            Default: None, meaning this setting is not updated.
+
+        output_file : str | pathlib.Path
+            Optional BMP, JPG, or PNG image export for Rectangle/Color detectors. An empty string disables export.
+            Image export is unavailable for spectra.
+
+            Default: None, meaning this setting is not updated.
+
+        suppress_frame : bool
+            Whether to suppress the native Rectangle/Color detector display frame.
+
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
-        ConfigSettingsView
-            Current settings. All optional settings default to None, leaving their
-            current values unchanged. New viewers use irradiance/false color/linear.
+        :class:`.ConfigSettingsView`
+            A view of the current settings for the Rectangle Detector Viewer analysis.
 
-        Raises
-        ------
-        ValueError
-            If a detector, data/display choice, or database is invalid.
-        TypeError
-            If an unsupported setting, including a cross-section setting, is given.
+        Notes
+        -----
         """
-        return self._settings(lock, detector, kwargs)
+        return self._settings(
+            lock,
+            detector,
+            dict(
+                data_type=data_type,
+                show_as=show_as,
+                smoothing=smoothing,
+                zrd_file=zrd_file,
+                ray_filter=ray_filter,
+                contrast=contrast,
+                output_file=output_file,
+                suppress_frame=suppress_frame,
+            ),
+        )
 
     @contextmanager
-    def temp_settings(
+    def temp_settings(  # pyright: ignore[reportIncompatibleMethodOverride]
         self,
         lock: bool | str | Iterable[str] = False,
         detector: DetectorRectangleObject | str | int | None = None,
-        **kwargs: Unpack[_RectangleViewerOptions],
+        data_type: _TY_RECTANGLE_DATA | None = None,
+        show_as: _TY_MAP_DISPLAY | None = None,
+        smoothing: int | None = None,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        contrast: int | None = None,
+        output_file: str | Path | None = None,
+        suppress_frame: bool | None = None,
     ) -> Generator[ConfigSettingsView, None, None]:
-        """Temporarily apply Rectangle settings and restore values/locks on exit.
+        """Use temporary settings in a context-managed scope.
 
         Parameters
         ----------
         lock : bool | str | Iterable[str]
-            Settings to lock for this scope. Default: False.
-        detector : DetectorRectangleObject | str | int | None
-            Matching detector object, name, or number. Default: None (unchanged).
-        kwargs : keyword arguments
-            Rectangle settings described by :meth:`settings`, with the same
-            unchanged None defaults.
+            See :meth:`.Task.temp_settings`.
+
+            Default: False
+
+        detector : :class:`.DetectorRectangleObject` | str | int
+            Detector to use in the calculation. The detector must belong to this optical system.
+
+            This can be given as:
+
+                - a :class:`.DetectorRectangleObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
+
+            Reassignment must preserve this viewer's detector family.
+
+            Default: None, meaning this setting is not updated.
+
+        data_type : {"irradiance", "coherent irradiance", "phase", "intensity", "radiance position", "radiance angle"}
+            Physical quantity to display. "irradiance" selects incoherent irradiance; "coherent irradiance" includes
+            interference; "phase" returns coherent phase in degrees. "intensity" uses angle space, and "radiance
+            position" / "radiance angle" select the corresponding radiance domain. Photometric and energy source
+            units produce the illuminance, luminance, or fluence equivalents.
+
+            Default: None, meaning this setting is not updated.
+
+        show_as : str
+            Display mode. Use "grey scale", "inverse grey scale", "false color", or "inverse false color".
+
+            Default: None, meaning this setting is not updated.
+
+        smoothing : int
+            Number of detector smoothing passes. Must be non-negative; zero disables smoothing.
+
+            Default: None, meaning this setting is not updated.
+
+        zrd_file : str | pathlib.Path
+            ZRD ray database to read. The file must be beside the optical system file; relative paths resolve in
+            that directory. "default" selects the ZRD matching the system filename. An empty string selects the
+            current in-memory detector data.
+
+            Default: None, meaning this setting is not updated.
+
+        ray_filter : str
+            Ray filter applied when reading the selected database. A non-empty filter requires zrd_file.
+
+            Default: None, meaning this setting is not updated.
+
+        contrast : int
+            Native nonlinear contrast enhancement for Rectangle/Color detector maps.
+            Unavailable for spectra. Zero disables enhancement.
+
+            Default: None, meaning this setting is not updated.
+
+        output_file : str | pathlib.Path
+            Optional BMP, JPG, or PNG image export for Rectangle/Color detectors. An empty string disables export.
+            Image export is unavailable for spectra.
+
+            Default: None, meaning this setting is not updated.
+
+        suppress_frame : bool
+            Whether to suppress the native Rectangle/Color detector display frame.
+
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
-        settings : ConfigSettingsView
-            Current settings within the context-managed scope. Previous values and
-            lock state are restored even when the body raises an exception.
+        :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
+
+        Notes
+        -----
+        Previous setting values and lock state are restored on exit from the scope, including when an exception is
+        raised.
+        Cross-section display settings are not supported. Obtain row or column data by slicing the output's
+        quantity-wrapped ``z[y, x]`` array.
         """
-        with self._temp_settings(lock, detector, kwargs) as view:
+        with self._temp_settings(
+            lock,
+            detector,
+            dict(
+                data_type=data_type,
+                show_as=show_as,
+                smoothing=smoothing,
+                zrd_file=zrd_file,
+                ray_filter=ray_filter,
+                contrast=contrast,
+                output_file=output_file,
+                suppress_frame=suppress_frame,
+            ),
+        ) as view:
             yield view
 
     def _make_output(self, results, metadata, name) -> DetectorRectangleViewerOutput:
@@ -713,132 +864,341 @@ class DetectorColorViewerAnalysis(_FlatDetectorViewerAnalysis[DetectorColorObjec
     def show_as(self, value: _TY_COLOR_DISPLAY):
         self.settings_view.show_as = value
 
-    @property
-    def scale(self) -> _TY_MAP_SCALE:
-        """Linear or logarithmic native display scaling."""
-        return self.settings_view.scale
-
-    @scale.setter
-    def scale(self, value: _TY_MAP_SCALE):
-        self.settings_view.scale = value
-
-    def run(
+    def run(  # pyright: ignore[reportIncompatibleMethodOverride]
         self,
         name: str | None = None,
         *,
         show_progress: bool = False,
         detector: DetectorColorObject | str | int | None = None,
-        **kwargs: Unpack[_ColorViewerOptions],
+        data_type: _TY_COLOR_DATA | None = None,
+        show_as: _TY_COLOR_DISPLAY | None = None,
+        smoothing: int | None = None,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        contrast: int | None = None,
+        output_file: str | Path | None = None,
+        suppress_frame: bool | None = None,
     ) -> DetectorColorViewerOutput:
-        """Execute a Color viewer with temporary map/image/spectrum settings.
+        """Execute the Color Detector Viewer analysis with the specified settings.
 
         Parameters
         ----------
-        name : str | None
-            Output name. Default: None.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
-            Request unsupported native progress reporting. Default: False.
-        detector : DetectorColorObject | str | int | None
-            Color detector object, name, or 1-based number. Default: None (unchanged).
-        kwargs : keyword arguments
-            Irradiance/intensity selection, display mode, and image controls
-            described by :meth:`settings`. None defaults preserve current values.
+            Whether to request progress reporting. ZOS-API analyses do not support active progress reporting;
+            enabling this flag logs a warning.
+
+            Default: False
+
+        detector : :class:`.DetectorColorObject` | str | int
+            Detector to use in the calculation. The detector must belong to this optical system.
+
+            This can be given as:
+
+                - a :class:`.DetectorColorObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
+
+            Reassignment must preserve this viewer's detector family.
+
+            Default: None, such that the current value of this setting is used.
+
+        data_type : {"irradiance", "intensity"}
+            Physical quantity to display: "irradiance" in position space or "intensity" in angle space. The
+            "spectrum" display returns flux per wavelength bin, independently of this map setting.
+
+            Default: None, such that the current value of this setting is used.
+
+        show_as : str
+            Display mode. Use "grey scale", "inverse grey scale", "false color", or "inverse false color". Color
+            detectors also support "true color" and "spectrum".
+
+            Default: None, such that the current value of this setting is used.
+
+        smoothing : int
+            Number of detector smoothing passes. Must be non-negative; zero disables smoothing.
+
+            Default: None, such that the current value of this setting is used.
+
+        zrd_file : str | pathlib.Path
+            ZRD ray database to read. The file must be beside the optical system file; relative paths resolve in
+            that directory. "default" selects the ZRD matching the system filename. An empty string selects the
+            current in-memory detector data.
+
+            Default: None, such that the current value of this setting is used.
+
+        ray_filter : str
+            Ray filter applied when reading the selected database. A non-empty filter requires zrd_file.
+
+            Default: None, such that the current value of this setting is used.
+
+        contrast : int
+            Native nonlinear contrast enhancement for Rectangle/Color detector maps.
+            Unavailable for spectra. Zero disables enhancement.
+
+            Default: None, such that the current value of this setting is used.
+
+        output_file : str | pathlib.Path
+            Optional BMP, JPG, or PNG image export for Rectangle/Color detectors. An empty string disables export.
+            Image export is unavailable for spectra.
+
+            Default: None, such that the current value of this setting is used.
+
+        suppress_frame : bool
+            Whether to suppress the native Rectangle/Color detector display frame.
+
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
-        DetectorColorViewerOutput
-            Cached scalar map, normalized RGB pixels, or wavelength-bin flux.
-
-        Raises
-        ------
-        ValueError
-            If a detector/setting is invalid, a filter lacks a database, or spectrum
-            display lacks recorded spectral data.
+        :class:`.DetectorColorViewerOutput`
+            An object containing the results from the analysis execution. All data is cached and remains usable
+            after the native viewer is closed.
 
         Notes
         -----
-        Recording must be enabled before the ray trace. This method never changes
-        recording flags or retraces the optical system automatically. Image export
-        and contrast enhancement are unavailable in spectrum mode.
+        Supplied settings apply only to this execution; current viewer settings are restored afterward.
+        Scalar maps always use linear scaling. For logarithmic values, apply NumPy operations such as
+        ``np.log10(out.z.m)`` to the returned magnitudes, masking non-positive values first.
+        Spectrum display requires RecordSpectralData to have been enabled before the ray trace. The viewer does not
+        change recording flags or retrace the system automatically.
+        Cross-section display settings are not supported. Obtain row or column data by slicing the output's
+        quantity-wrapped ``z[y, x]`` array.
         """
-        return super().run(name, show_progress=show_progress, detector=detector, **kwargs)
+        return self._run(
+            name,
+            show_progress=show_progress,
+            detector=detector,
+            data_type=data_type,
+            show_as=show_as,
+            smoothing=smoothing,
+            zrd_file=zrd_file,
+            ray_filter=ray_filter,
+            contrast=contrast,
+            output_file=output_file,
+            suppress_frame=suppress_frame,
+        )
 
-    def settings(
+    def settings(  # pyright: ignore[reportIncompatibleMethodOverride]
         self,
         lock: bool | str | Iterable[str] = False,
         detector: DetectorColorObject | str | int | None = None,
-        **kwargs: Unpack[_ColorViewerOptions],
+        data_type: _TY_COLOR_DATA | None = None,
+        show_as: _TY_COLOR_DISPLAY | None = None,
+        smoothing: int | None = None,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        contrast: int | None = None,
+        output_file: str | Path | None = None,
+        suppress_frame: bool | None = None,
     ) -> ConfigSettingsView:
-        """Update or retrieve Color-viewer settings.
+        """Specify / retrieve values for the Color Detector Viewer analysis settings.
 
         Parameters
         ----------
         lock : bool | str | Iterable[str]
-            Settings to lock; True locks supplied settings. Default: False.
-        detector : DetectorColorObject | str | int | None
-            Color detector object, name, or 1-based number. Default: None.
-        data_type : str | None
-            "irradiance" (position space) or "intensity" (angle space).
-        show_as : str | None
-            Grey/false-color maps and their inverse variants, "true color", or
-            "spectrum" (flux per wavelength bin).
-        scale : str | None
-            "linear", "log 5", "log 10", or "log 15".
-        smoothing : int | None
-            Non-negative number of detector smoothing passes.
-        plot_min, plot_max : float | None
-            Native plot limits; both zero enable automatic scaling.
-        zrd_file : str | pathlib.Path | None
-            Existing database beside the system file, "default", or "" for memory.
-        ray_filter : str | None
-            Filter expression; execution requires a selected database.
-        contrast : int | None
-            Native contrast enhancement; requires linear scaling.
-        output_file : str | pathlib.Path | None
-            Optional BMP/JPG/PNG export, or "" to disable export.
-        suppress_frame : bool | None
-            Whether to omit the native frame.
+            See :meth:`.Task.settings`.
+
+            Default: False
+
+        detector : :class:`.DetectorColorObject` | str | int
+            Detector to use in the calculation. The detector must belong to this optical system.
+
+            This can be given as:
+
+                - a :class:`.DetectorColorObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
+
+            Reassignment must preserve this viewer's detector family.
+
+            Default: None, meaning this setting is not updated.
+
+        data_type : {"irradiance", "intensity"}
+            Physical quantity to display: "irradiance" in position space or "intensity" in angle space. The
+            "spectrum" display returns flux per wavelength bin, independently of this map setting.
+
+            Default: None, meaning this setting is not updated.
+
+        show_as : str
+            Display mode. Use "grey scale", "inverse grey scale", "false color", or "inverse false color". Color
+            detectors also support "true color" and "spectrum".
+
+            Default: None, meaning this setting is not updated.
+
+        smoothing : int
+            Number of detector smoothing passes. Must be non-negative; zero disables smoothing.
+
+            Default: None, meaning this setting is not updated.
+
+        zrd_file : str | pathlib.Path
+            ZRD ray database to read. The file must be beside the optical system file; relative paths resolve in
+            that directory. "default" selects the ZRD matching the system filename. An empty string selects the
+            current in-memory detector data.
+
+            Default: None, meaning this setting is not updated.
+
+        ray_filter : str
+            Ray filter applied when reading the selected database. A non-empty filter requires zrd_file.
+
+            Default: None, meaning this setting is not updated.
+
+        contrast : int
+            Native nonlinear contrast enhancement for Rectangle/Color detector maps.
+            Unavailable for spectra. Zero disables enhancement.
+
+            Default: None, meaning this setting is not updated.
+
+        output_file : str | pathlib.Path
+            Optional BMP, JPG, or PNG image export for Rectangle/Color detectors. An empty string disables export.
+            Image export is unavailable for spectra.
+
+            Default: None, meaning this setting is not updated.
+
+        suppress_frame : bool
+            Whether to suppress the native Rectangle/Color detector display frame.
+
+            Default: None, meaning this setting is not updated.
 
         Returns
         -------
-        ConfigSettingsView
-            Current settings. Optional keywords default to None (unchanged).
-            New viewers use irradiance/false color/linear.
+        :class:`.ConfigSettingsView`
+            A view of the current settings for the Color Detector Viewer analysis.
 
         Notes
         -----
-        Spectrum mode requires the detector's RecordSpectralData flag and a trace
-        recorded with that flag enabled. It returns flux, not irradiance, regardless
-        of misleading native series labels.
+        Spectrum display requires RecordSpectralData to have been enabled before the ray trace. The viewer does not
+        change recording flags or retrace the system automatically.
         """
-        return self._settings(lock, detector, kwargs)
+        return self._settings(
+            lock,
+            detector,
+            dict(
+                data_type=data_type,
+                show_as=show_as,
+                smoothing=smoothing,
+                zrd_file=zrd_file,
+                ray_filter=ray_filter,
+                contrast=contrast,
+                output_file=output_file,
+                suppress_frame=suppress_frame,
+            ),
+        )
 
     @contextmanager
-    def temp_settings(
+    def temp_settings(  # pyright: ignore[reportIncompatibleMethodOverride]
         self,
         lock: bool | str | Iterable[str] = False,
         detector: DetectorColorObject | str | int | None = None,
-        **kwargs: Unpack[_ColorViewerOptions],
+        data_type: _TY_COLOR_DATA | None = None,
+        show_as: _TY_COLOR_DISPLAY | None = None,
+        smoothing: int | None = None,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        contrast: int | None = None,
+        output_file: str | Path | None = None,
+        suppress_frame: bool | None = None,
     ) -> Generator[ConfigSettingsView, None, None]:
-        """Temporarily apply Color settings and restore them on context exit.
+        """Use temporary settings in a context-managed scope.
 
         Parameters
         ----------
         lock : bool | str | Iterable[str]
-            Settings to lock for this scope. Default: False.
-        detector : DetectorColorObject | str | int | None
-            Matching detector object, name, or number. Default: None (unchanged).
-        kwargs : keyword arguments
-            Color settings described by :meth:`settings`; optional values default
-            to None, retaining their current values.
+            See :meth:`.Task.temp_settings`.
+
+            Default: False
+
+        detector : :class:`.DetectorColorObject` | str | int
+            Detector to use in the calculation. The detector must belong to this optical system.
+
+            This can be given as:
+
+                - a :class:`.DetectorColorObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
+
+            Reassignment must preserve this viewer's detector family.
+
+            Default: None, meaning this setting is not updated.
+
+        data_type : {"irradiance", "intensity"}
+            Physical quantity to display: "irradiance" in position space or "intensity" in angle space. The
+            "spectrum" display returns flux per wavelength bin, independently of this map setting.
+
+            Default: None, meaning this setting is not updated.
+
+        show_as : str
+            Display mode. Use "grey scale", "inverse grey scale", "false color", or "inverse false color". Color
+            detectors also support "true color" and "spectrum".
+
+            Default: None, meaning this setting is not updated.
+
+        smoothing : int
+            Number of detector smoothing passes. Must be non-negative; zero disables smoothing.
+
+            Default: None, meaning this setting is not updated.
+
+        zrd_file : str | pathlib.Path
+            ZRD ray database to read. The file must be beside the optical system file; relative paths resolve in
+            that directory. "default" selects the ZRD matching the system filename. An empty string selects the
+            current in-memory detector data.
+
+            Default: None, meaning this setting is not updated.
+
+        ray_filter : str
+            Ray filter applied when reading the selected database. A non-empty filter requires zrd_file.
+
+            Default: None, meaning this setting is not updated.
+
+        contrast : int
+            Native nonlinear contrast enhancement for Rectangle/Color detector maps.
+            Unavailable for spectra. Zero disables enhancement.
+
+            Default: None, meaning this setting is not updated.
+
+        output_file : str | pathlib.Path
+            Optional BMP, JPG, or PNG image export for Rectangle/Color detectors. An empty string disables export.
+            Image export is unavailable for spectra.
+
+            Default: None, meaning this setting is not updated.
+
+        suppress_frame : bool
+            Whether to suppress the native Rectangle/Color detector display frame.
+
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
-        settings : ConfigSettingsView
-            Scoped settings. Previous values and locks are restored on normal or
-            exceptional context exit.
+        :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
+
+        Notes
+        -----
+        Previous setting values and lock state are restored on exit from the scope, including when an exception is
+        raised.
+        Spectrum display requires RecordSpectralData to have been enabled before the ray trace. The viewer does not
+        change recording flags or retrace the system automatically.
+        Cross-section display settings are not supported. Obtain row or column data by slicing the output's
+        quantity-wrapped ``z[y, x]`` array.
         """
-        with self._temp_settings(lock, detector, kwargs) as view:
+        with self._temp_settings(
+            lock,
+            detector,
+            dict(
+                data_type=data_type,
+                show_as=show_as,
+                smoothing=smoothing,
+                zrd_file=zrd_file,
+                ray_filter=ray_filter,
+                contrast=contrast,
+                output_file=output_file,
+                suppress_frame=suppress_frame,
+            ),
+        ) as view:
             yield view
 
     def _make_output(self, results, metadata, name) -> DetectorColorViewerOutput:
@@ -853,6 +1213,7 @@ class DetectorPolarViewerAnalysis(BaseDetectorViewerAnalysis[DetectorPolarObject
     _display_types = {**_MAP_DISPLAY_FLAGS, "true color": 4, "directivity full": 6, "directivity half": 7}
     _setting_metadata = {
         **BaseDetectorViewerAnalysis._setting_metadata,
+        "normalize": _SettingInfo("Scale", validator=_validate_normalize, converter=_convert_normalize),
         "angle_list": _SettingInfo("AngleList", validator=_validate_angle_list, converter=_convert_angle_list),
     }
 
@@ -875,13 +1236,17 @@ class DetectorPolarViewerAnalysis(BaseDetectorViewerAnalysis[DetectorPolarObject
         self.settings_view.show_as = value
 
     @property
-    def scale(self) -> _TY_POLAR_SCALE:
-        """Map scaling, or "linear"/"normalized" for directivity curves."""
-        return self.settings_view.scale
+    def normalize(self) -> bool:
+        """Whether to normalize Polar directivity to a dimensionless peak of one.
 
-    @scale.setter
-    def scale(self, value: _TY_POLAR_SCALE):
-        self.settings_view.scale = value
+        True is only valid for directivity displays. Map/image data always uses
+        the native linear scale.
+        """
+        return self.settings_view.normalize
+
+    @normalize.setter
+    def normalize(self, value: bool):
+        self.settings_view.normalize = value
 
     @property
     def angle_list(self) -> tuple[int, ...]:
@@ -892,119 +1257,320 @@ class DetectorPolarViewerAnalysis(BaseDetectorViewerAnalysis[DetectorPolarObject
     def angle_list(self, value: Sequence[int]):
         self.settings_view.angle_list = value
 
-    def run(
+    def run(  # pyright: ignore[reportIncompatibleMethodOverride]
         self,
         name: str | None = None,
         *,
         show_progress: bool = False,
         detector: DetectorPolarObject | str | int | None = None,
-        **kwargs: Unpack[_PolarViewerOptions],
+        data_type: _TY_POLAR_DATA | None = None,
+        show_as: _TY_POLAR_DISPLAY | None = None,
+        normalize: bool | None = None,
+        smoothing: int | None = None,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        angle_list: Sequence[int] | None = None,
     ) -> DetectorPolarViewerOutput:
-        """Execute a Polar viewer with temporary angular/directivity settings.
+        """Execute the Polar Detector Viewer analysis with the specified settings.
 
         Parameters
         ----------
-        name : str | None
-            Output name. Default: None.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         show_progress : bool
-            Request unsupported native progress reporting. Default: False.
-        detector : DetectorPolarObject | str | int | None
-            Polar detector object, name, or 1-based number. Default: None (unchanged).
-        kwargs : keyword arguments
-            Intensity display, scaling, smoothing, directivity azimuths, and
-            database settings described by :meth:`settings`. None leaves values
-            unchanged.
+            Whether to request progress reporting. ZOS-API analyses do not support active progress reporting;
+            enabling this flag logs a warning.
+
+            Default: False
+
+        detector : :class:`.DetectorPolarObject` | str | int
+            Detector to use in the calculation. The detector must belong to this optical system.
+
+            This can be given as:
+
+                - a :class:`.DetectorPolarObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
+
+            Reassignment must preserve this viewer's detector family.
+
+            Default: None, such that the current value of this setting is used.
+
+        data_type : {"intensity"}
+            Physical quantity to display. Polar detectors support intensity data only.
+
+            Default: None, such that the current value of this setting is used.
+
+        show_as : str
+            Display mode. Use "grey scale", "inverse grey scale", "false color", or "inverse false color". Polar
+            detectors also support "true color", "directivity full", and "directivity half".
+
+            Default: None, such that the current value of this setting is used.
+
+        normalize : bool
+            Whether to normalize Polar directivity values using the native normalized scale. Only directivity
+            displays support True; map/image displays reject normalization. Normalized values are dimensionless.
+
+            Default: None, meaning the current normalization setting is not updated.
+
+        smoothing : int
+            Number of detector smoothing passes. Must be non-negative; zero disables smoothing. Polar smoothing
+            preserves total power.
+
+            Default: None, such that the current value of this setting is used.
+
+        zrd_file : str | pathlib.Path
+            ZRD ray database to read. The file must be beside the optical system file; relative paths resolve in
+            that directory. "default" selects the ZRD matching the system filename. An empty string selects the
+            current in-memory detector data.
+
+            Default: None, such that the current value of this setting is used.
+
+        ray_filter : str
+            Ray filter applied when reading the selected database. A non-empty filter requires zrd_file.
+
+            Default: None, such that the current value of this setting is used.
+
+        angle_list : Sequence[int]
+            One to five integer azimuth angles between 0 and 360 degrees for Polar directivity. Each angle produces
+            one intensity column in the result.
+
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
-        DetectorPolarViewerOutput
-            Cached angular map/RGB data or labeled directivity columns. Normalized
-            directivity is dimensionless.
-
-        Raises
-        ------
-        ValueError
-            If a detector, display/scale combination, angle list, or database
-            prerequisite is invalid.
-        TypeError
-            If Rectangle-only image controls or removed cross sections are supplied.
-        """
-        return super().run(name, show_progress=show_progress, detector=detector, **kwargs)
-
-    def settings(
-        self,
-        lock: bool | str | Iterable[str] = False,
-        detector: DetectorPolarObject | str | int | None = None,
-        **kwargs: Unpack[_PolarViewerOptions],
-    ) -> ConfigSettingsView:
-        """Update or retrieve Polar-viewer settings.
-
-        Parameters
-        ----------
-        lock : bool | str | Iterable[str]
-            Settings to lock; True locks supplied settings. Default: False.
-        detector : DetectorPolarObject | str | int | None
-            Polar detector object, name, or 1-based number. Default: None.
-        data_type : {"intensity"} | None
-            Physical intensity data; this detector has no irradiance/phase modes.
-        show_as : str | None
-            Grey/false-color maps and inverse variants, "true color",
-            "directivity full", or "directivity half".
-        scale : str | None
-            Maps accept "linear", "log 5", "log 10", or "log 15". Directivity
-            accepts "linear" or "normalized".
-        angle_list : Sequence[int] | None
-            One to five directivity azimuths between 0 and 360 degrees.
-        smoothing : int | None
-            Non-negative number of smoothing passes; the native Polar smoothing
-            rescales data to preserve total power.
-        plot_min, plot_max : float | None
-            Native display limits; both zero enable automatic scaling.
-        zrd_file : str | pathlib.Path | None
-            Existing database beside the system file, "default", or "" for memory.
-        ray_filter : str | None
-            Ray filter; execution requires a selected database.
-
-        Returns
-        -------
-        ConfigSettingsView
-            Current settings. Optional keywords default to None (unchanged).
-            New viewers use intensity/false color/linear.
+        :class:`.DetectorPolarViewerOutput`
+            An object containing the results from the analysis execution. All data is cached and remains usable
+            after the native viewer is closed.
 
         Notes
         -----
-        Contrast, frame suppression, image export, and cross-section settings are
-        deliberately absent. Full/half native displays can expose the same scan
-        samples; the output preserves all returned data.
+        Supplied settings apply only to this execution; current viewer settings are restored afterward.
+        Scalar maps always use linear scaling. For logarithmic values, apply NumPy operations such as
+        ``np.log10(out.z.m)`` to the returned magnitudes, masking non-positive values first.
+        Polar full/half directivity displays can return the same scan samples; all returned data is preserved.
+        Normalized directivity values are dimensionless.
+        Cross-section display settings are not supported. Obtain row or column data by slicing the output's
+        quantity-wrapped ``z[y, x]`` array.
         """
-        return self._settings(lock, detector, kwargs)
+        return self._run(
+            name,
+            show_progress=show_progress,
+            detector=detector,
+            data_type=data_type,
+            show_as=show_as,
+            normalize=normalize,
+            smoothing=smoothing,
+            zrd_file=zrd_file,
+            ray_filter=ray_filter,
+            angle_list=angle_list,
+        )
 
-    @contextmanager
-    def temp_settings(
+    def settings(  # pyright: ignore[reportIncompatibleMethodOverride]
         self,
         lock: bool | str | Iterable[str] = False,
         detector: DetectorPolarObject | str | int | None = None,
-        **kwargs: Unpack[_PolarViewerOptions],
-    ) -> Generator[ConfigSettingsView, None, None]:
-        """Temporarily apply Polar settings and restore them on context exit.
+        data_type: _TY_POLAR_DATA | None = None,
+        show_as: _TY_POLAR_DISPLAY | None = None,
+        normalize: bool | None = None,
+        smoothing: int | None = None,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        angle_list: Sequence[int] | None = None,
+    ) -> ConfigSettingsView:
+        """Specify / retrieve values for the Polar Detector Viewer analysis settings.
 
         Parameters
         ----------
         lock : bool | str | Iterable[str]
-            Settings to lock for this scope. Default: False.
-        detector : DetectorPolarObject | str | int | None
-            Matching detector object, name, or number. Default: None (unchanged).
-        kwargs : keyword arguments
-            Polar settings described by :meth:`settings`, using its unchanged None
-            defaults.
+            See :meth:`.Task.settings`.
+
+            Default: False
+
+        detector : :class:`.DetectorPolarObject` | str | int
+            Detector to use in the calculation. The detector must belong to this optical system.
+
+            This can be given as:
+
+                - a :class:`.DetectorPolarObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
+
+            Reassignment must preserve this viewer's detector family.
+
+            Default: None, meaning this setting is not updated.
+
+        data_type : {"intensity"}
+            Physical quantity to display. Polar detectors support intensity data only.
+
+            Default: None, meaning this setting is not updated.
+
+        show_as : str
+            Display mode. Use "grey scale", "inverse grey scale", "false color", or "inverse false color". Polar
+            detectors also support "true color", "directivity full", and "directivity half".
+
+            Default: None, meaning this setting is not updated.
+
+        normalize : bool
+            Whether to normalize Polar directivity values using the native normalized scale. Only directivity
+            displays support True; map/image displays reject normalization. Normalized values are dimensionless.
+
+            Default: None, meaning the current normalization setting is not updated.
+
+        smoothing : int
+            Number of detector smoothing passes. Must be non-negative; zero disables smoothing. Polar smoothing
+            preserves total power.
+
+            Default: None, meaning this setting is not updated.
+
+        zrd_file : str | pathlib.Path
+            ZRD ray database to read. The file must be beside the optical system file; relative paths resolve in
+            that directory. "default" selects the ZRD matching the system filename. An empty string selects the
+            current in-memory detector data.
+
+            Default: None, meaning this setting is not updated.
+
+        ray_filter : str
+            Ray filter applied when reading the selected database. A non-empty filter requires zrd_file.
+
+            Default: None, meaning this setting is not updated.
+
+        angle_list : Sequence[int]
+            One to five integer azimuth angles between 0 and 360 degrees for Polar directivity. Each angle produces
+            one intensity column in the result.
+
+            Default: None, meaning this setting is not updated.
+
+        Returns
+        -------
+        :class:`.ConfigSettingsView`
+            A view of the current settings for the Polar Detector Viewer analysis.
+
+        Notes
+        -----
+        Polar full/half directivity displays can return the same scan samples; all returned data is preserved.
+        Normalized directivity values are dimensionless.
+        """
+        return self._settings(
+            lock,
+            detector,
+            dict(
+                data_type=data_type,
+                show_as=show_as,
+                normalize=normalize,
+                smoothing=smoothing,
+                zrd_file=zrd_file,
+                ray_filter=ray_filter,
+                angle_list=angle_list,
+            ),
+        )
+
+    @contextmanager
+    def temp_settings(  # pyright: ignore[reportIncompatibleMethodOverride]
+        self,
+        lock: bool | str | Iterable[str] = False,
+        detector: DetectorPolarObject | str | int | None = None,
+        data_type: _TY_POLAR_DATA | None = None,
+        show_as: _TY_POLAR_DISPLAY | None = None,
+        normalize: bool | None = None,
+        smoothing: int | None = None,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        angle_list: Sequence[int] | None = None,
+    ) -> Generator[ConfigSettingsView, None, None]:
+        """Use temporary settings in a context-managed scope.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.temp_settings`.
+
+            Default: False
+
+        detector : :class:`.DetectorPolarObject` | str | int
+            Detector to use in the calculation. The detector must belong to this optical system.
+
+            This can be given as:
+
+                - a :class:`.DetectorPolarObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
+
+            Reassignment must preserve this viewer's detector family.
+
+            Default: None, meaning this setting is not updated.
+
+        data_type : {"intensity"}
+            Physical quantity to display. Polar detectors support intensity data only.
+
+            Default: None, meaning this setting is not updated.
+
+        show_as : str
+            Display mode. Use "grey scale", "inverse grey scale", "false color", or "inverse false color". Polar
+            detectors also support "true color", "directivity full", and "directivity half".
+
+            Default: None, meaning this setting is not updated.
+
+        normalize : bool
+            Whether to normalize Polar directivity values using the native normalized scale. Only directivity
+            displays support True; map/image displays reject normalization. Normalized values are dimensionless.
+
+            Default: None, meaning the current normalization setting is not updated.
+
+        smoothing : int
+            Number of detector smoothing passes. Must be non-negative; zero disables smoothing. Polar smoothing
+            preserves total power.
+
+            Default: None, meaning this setting is not updated.
+
+        zrd_file : str | pathlib.Path
+            ZRD ray database to read. The file must be beside the optical system file; relative paths resolve in
+            that directory. "default" selects the ZRD matching the system filename. An empty string selects the
+            current in-memory detector data.
+
+            Default: None, meaning this setting is not updated.
+
+        ray_filter : str
+            Ray filter applied when reading the selected database. A non-empty filter requires zrd_file.
+
+            Default: None, meaning this setting is not updated.
+
+        angle_list : Sequence[int]
+            One to five integer azimuth angles between 0 and 360 degrees for Polar directivity. Each angle produces
+            one intensity column in the result.
+
+            Default: None, meaning this setting is not updated.
 
         Yields
         ------
-        settings : ConfigSettingsView
-            Settings for this scope; previous values and locks are restored even
-            if the context body raises an exception.
+        :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
+
+        Notes
+        -----
+        Previous setting values and lock state are restored on exit from the scope, including when an exception is
+        raised.
+        Polar full/half directivity displays can return the same scan samples; all returned data is preserved.
+        Normalized directivity values are dimensionless.
+        Cross-section display settings are not supported. Obtain row or column data by slicing the output's
+        quantity-wrapped ``z[y, x]`` array.
         """
-        with self._temp_settings(lock, detector, kwargs) as view:
+        with self._temp_settings(
+            lock,
+            detector,
+            dict(
+                data_type=data_type,
+                show_as=show_as,
+                normalize=normalize,
+                smoothing=smoothing,
+                zrd_file=zrd_file,
+                ray_filter=ray_filter,
+                angle_list=angle_list,
+            ),
+        ) as view:
             yield view
 
     def _make_output(self, results, metadata, name) -> DetectorPolarViewerOutput:
@@ -1047,6 +1613,50 @@ def _open_detector_viewer(
     return _VIEWER_CLASSES[type(obj)](opsys=system, detector=obj)
 
 
-def _run_detector_viewer(opsys=None, name: str | None = None, *, detector=None, **kwargs):
+def _run_detector_viewer(
+    opsys: SeqSystem | NscSystem | str | None = None,
+    name: str | None = None,
+    *,
+    detector: DetectorRectangleObject | DetectorColorObject | DetectorPolarObject | str | int | None = None,
+    show_progress: bool = False,
+    data_type: _TY_RECTANGLE_DATA | None = None,
+    show_as: _TY_COLOR_DISPLAY | _TY_POLAR_DISPLAY = "false color",
+    normalize: bool | None = None,
+    smoothing: int = 0,
+    zrd_file: str | Path | None = None,
+    ray_filter: str | None = None,
+    contrast: int | None = None,
+    output_file: str | Path | None = None,
+    suppress_frame: bool | None = None,
+    angle_list: Sequence[int] | None = None,
+) -> DetectorRectangleViewerOutput | DetectorColorViewerOutput | DetectorPolarViewerOutput:
     with _open_detector_viewer(opsys, detector=detector) as viewer:
-        return viewer.run(name=name, **kwargs)
+        settings: dict[str, object] = {
+            "data_type": next(iter(viewer._data_types)) if data_type is None else data_type,
+            "show_as": show_as,
+            "smoothing": smoothing,
+            "zrd_file": "" if zrd_file is None else zrd_file,
+            "ray_filter": "" if ray_filter is None else ray_filter,
+        }
+        if isinstance(viewer, DetectorPolarViewerAnalysis):
+            image_settings = {
+                "contrast": contrast,
+                "output_file": output_file,
+                "suppress_frame": suppress_frame,
+            }
+            unsupported = [key for key, value in image_settings.items() if value is not None]
+            if unsupported:
+                raise TypeError(f"Unsupported Polar Detector Viewer settings: {', '.join(unsupported)}.")
+            settings["normalize"] = False if normalize is None else normalize
+            settings["angle_list"] = (0, 90) if angle_list is None else angle_list
+        else:
+            if normalize is not None:
+                raise TypeError("normalize is only supported for Polar Detector Viewers.")
+            if angle_list is not None:
+                raise TypeError("angle_list is only supported for Polar Detector Viewers.")
+            settings.update(
+                contrast=0 if contrast is None else contrast,
+                output_file="" if output_file is None else output_file,
+                suppress_frame=False if suppress_frame is None else suppress_frame,
+            )
+        return viewer._run(name=name, show_progress=show_progress, **settings)

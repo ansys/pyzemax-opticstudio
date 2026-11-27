@@ -28,6 +28,7 @@ from numpy.testing import assert_allclose, assert_array_equal
 import pytest
 
 import ansys.zemax.opticstudio as zmx
+from ansys.zemax.opticstudio.analyses import detector as detector_module
 from ansys.zemax.opticstudio.analyses.analysis import Analysis
 from ansys.zemax.opticstudio.analyses.detector import (
     DetectorColorViewerAnalysis,
@@ -43,7 +44,7 @@ from ansys.zemax.opticstudio.results.outputs.analyses.detector import (
 )
 from ansys.zemax.opticstudio.utilities.net import get_zosapi_symbol
 
-from ...utils import assert_max_log_level, assert_no_nan_or_inf
+from ...utils import assert_export_import_task_settings_json, assert_max_log_level, assert_no_nan_or_inf
 
 
 @pytest.fixture
@@ -175,7 +176,16 @@ def test_rectangle_lookup_and_family_reassignment(nsc_sys_for_analyses, color_sy
 
 
 @pytest.mark.parametrize(
-    "setting", ({"row_col": 1}, {"z_plane": 1}, {"show_as": "CrossSection_Row"}, {"data_type": "PositionSpace"})
+    "setting",
+    (
+        {"row_col": 1},
+        {"z_plane": 1},
+        {"show_as": "CrossSection_Row"},
+        {"data_type": "PositionSpace"},
+        {"scale": "linear"},
+        {"plot_min": 0.0},
+        {"plot_max": 0.0},
+    ),
 )
 def test_removed_rectangle_settings_are_rejected(nsc_sys_for_analyses, setting):
     with nsc_sys_for_analyses.analyses.open_detector_viewer() as viewer:
@@ -197,35 +207,40 @@ def test_polar_invalid_angles(polar_system, angles):
             viewer.angle_list = angles
 
 
-def test_polar_round_trips_and_restores_settings(polar_system):
+def test_polar_round_trips_and_restores_settings(polar_system, tmp_path):
     with polar_system.analyses.open_detector_viewer() as viewer:
         assert isinstance(viewer, DetectorPolarViewerAnalysis)
         before = viewer.settings_view.asdict()
-        with viewer.temp_settings(show_as="directivity full", scale="normalized", angle_list=(0, 45, 90)):
+        with viewer.temp_settings(show_as="directivity full", normalize=True, angle_list=(0, 45, 90)):
             assert viewer.show_as == "directivity full"
-            assert viewer.scale == "normalized"
+            assert viewer.normalize is True
+            assert int(viewer.TheSettings.Scale) == 1
             assert viewer.angle_list == (0, 45, 90)
         assert viewer.settings_view.asdict() == before
         for field in ("contrast", "suppress_frame", "output_file", "row_col"):
-            with pytest.raises(TypeError, match="Unsupported"):
+            with pytest.raises(TypeError, match="unexpected keyword argument"):
                 getattr(viewer, "settings")(**{field: 1})
-        with pytest.raises(ValueError, match="scale"):
-            viewer.settings(scale="normalized")
+        with pytest.raises(ValueError, match="only supported"):
+            viewer.settings(normalize=True)
+        assert_export_import_task_settings_json(
+            viewer, tmp_path, show_as="directivity full", normalize=True, angle_list=(0, 45, 90)
+        )
 
 
-@pytest.mark.parametrize(("mode", "scale"), (("directivity full", "linear"), ("directivity half", "normalized")))
-def test_polar_directivity(polar_system, mode, scale, tmp_path):
+@pytest.mark.parametrize(("mode", "normalize"), (("directivity full", False), ("directivity half", True)))
+def test_polar_directivity(polar_system, mode, normalize, tmp_path):
     out = polar_system.analyses.run_detector_viewer(
         detector=polar_system[3].infer_as("DetectorPolar"),
         show_as=mode,
-        scale=scale,
+        normalize=normalize,
         angle_list=(0, 45, 90),
     )
     assert out.directivity.shape == (21, 3)
     assert_allclose(out.directivity_angles.m, (0, 45, 90))
     assert_allclose(out.scan_angles.m[[0, -1]], (-180, 180))
     assert_no_nan_or_inf(out.directivity.m)
-    if scale == "normalized":
+    assert out.metadata.normalized is normalize
+    if normalize:
         assert out.directivity.units.dimensionless
         assert_allclose(out.directivity.m.max(), 1)
     else:
@@ -234,6 +249,68 @@ def test_polar_directivity(polar_system, mode, scale, tmp_path):
         _ = out.z
     out.save_plot(tmp_path / "directivity.png")
     assert (tmp_path / "directivity.png").is_file()
+
+
+def test_run_resets_native_log_scale(nsc_sys_for_analyses, monkeypatch, caplog):
+    with nsc_sys_for_analyses.analyses.open_detector_viewer() as viewer:
+        expected = viewer.run()
+        viewer.TheSettings.Scale = type(viewer.TheSettings.Scale)(2)
+        viewer.TheSettings.PlotScaleMinimum = 2.0
+        viewer.TheSettings.PlotScaleMaximum = 4.0
+        applied = []
+        original_hook = viewer._pre_run_hook
+
+        def capture_scale(**kwargs):
+            original_hook(**kwargs)
+            applied.append(int(viewer.TheSettings.Scale))
+
+        monkeypatch.setattr(viewer, "_pre_run_hook", capture_scale)
+        out = viewer.run()
+        assert applied == [0]
+        assert int(viewer.TheSettings.Scale) == 0
+        assert viewer.TheSettings.PlotScaleMinimum == 2.0
+        assert viewer.TheSettings.PlotScaleMaximum == 4.0
+        assert_allclose(out.z.m, expected.z.m)
+        assert out.metadata.normalized is False
+        assert {"scale", "plot_min", "plot_max"}.isdisjoint(viewer.settings_view.names)
+    assert "Resetting Detector Viewer Scale setting to 'Linear'" in caplog.text
+    assert "np.log10(out.z.m)" in caplog.text
+
+
+@pytest.mark.parametrize("normalize", (False, True))
+def test_polar_normalization_controls_native_execution(polar_system, normalize, tmp_path, monkeypatch):
+    applied = []
+    with polar_system.analyses.open_detector_viewer() as viewer:
+        original_hook = viewer._pre_run_hook
+
+        def capture_scale(**kwargs):
+            original_hook(**kwargs)
+            applied.append(int(viewer.TheSettings.Scale))
+
+        monkeypatch.setattr(viewer, "_pre_run_hook", capture_scale)
+        out = viewer.run(show_as="directivity full", normalize=normalize)
+        assert applied == [int(normalize)]
+        assert viewer.normalize is False
+        assert int(viewer.TheSettings.Scale) == 0
+    assert out.metadata.normalized is normalize
+    assert out.directivity.units == (zmx.Unit("") if normalize else zmx.Unit("W/sr"))
+    if normalize:
+        assert_allclose(out.directivity.m.max(), 1)
+    path = tmp_path / "directivity.json"
+    out.save(path)
+    restored = zmx.results.load_output(path)
+    assert isinstance(restored, DetectorPolarViewerOutput)
+    assert restored.metadata.normalized is normalize
+    assert restored == out
+
+
+@pytest.mark.parametrize("mode", ("false color", "true color"))
+def test_polar_normalization_rejects_maps(polar_system, mode):
+    with polar_system.analyses.open_detector_viewer() as viewer:
+        before = viewer.settings_view.asdict()
+        with pytest.raises(ValueError, match="only supported for Polar directivity"):
+            viewer.run(show_as=mode, normalize=True)
+        assert viewer.settings_view.asdict() == before
 
 
 @pytest.mark.parametrize("mode", ("false color", "true color"))
@@ -355,6 +432,90 @@ def test_color_physical_units(color_system, source_unit, map_unit, label):
     assert intensity.units_x == zmx.Unit("degrees")
 
 
+@pytest.mark.parametrize(
+    ("fixture_name", "route", "expected_data"),
+    (
+        ("nsc_sys_for_analyses", "system", "irradiance"),
+        ("color_system", "class", "irradiance"),
+        ("polar_system", "generic", "intensity"),
+    ),
+)
+def test_helper_defaults_override_saved_native_settings(
+    nsc_sys_for_analyses, color_system, polar_system, fixture_name, route, expected_data, tmp_path, monkeypatch
+):
+    opsys = {
+        "nsc_sys_for_analyses": nsc_sys_for_analyses,
+        "color_system": color_system,
+        "polar_system": polar_system,
+    }[fixture_name]
+    original_open = detector_module._open_detector_viewer
+    captured = {}
+    native = {}
+    stale_export = tmp_path / "stale.png"
+
+    def open_with_saved_settings(system, *, detector=None):
+        viewer = original_open(system, detector=detector)
+        viewer.settings(show_as="inverse grey scale", smoothing=2)
+        viewer.TheSettings.Scale = type(viewer.TheSettings.Scale)(2)
+        viewer.TheSettings.PlotScaleMinimum = 2.0
+        viewer.TheSettings.PlotScaleMaximum = 4.0
+        viewer.ray_filter = "H5"
+        if isinstance(viewer, DetectorPolarViewerAnalysis):
+            viewer.angle_list = (30, 60)
+        else:
+            viewer.data_type = "intensity"
+            viewer.contrast = 1
+            viewer.output_file = stale_export
+            viewer.suppress_frame = True
+        original_hook = viewer._pre_run_hook
+
+        def capture_settings(**kwargs):
+            original_hook(**kwargs)
+            captured.update(viewer.settings_view.asdict())
+            native.update(
+                scale=int(viewer.TheSettings.Scale),
+                plot_min=viewer.TheSettings.PlotScaleMinimum,
+                plot_max=viewer.TheSettings.PlotScaleMaximum,
+            )
+
+        monkeypatch.setattr(viewer, "_pre_run_hook", capture_settings)
+        return viewer
+
+    monkeypatch.setattr(detector_module, "_open_detector_viewer", open_with_saved_settings)
+    if route == "system":
+        out = opsys.analyses.run_detector_viewer()
+    elif route == "class":
+        out = NscAnalyses.run_detector_viewer(opsys)
+    else:
+        out = opsys.analyses.run(zmx.AnalysisType.DetectorViewer)
+    assert out.metadata.data_type == captured["data_type"] == expected_data
+    assert captured["show_as"] == "false color"
+    assert native["scale"] == 0
+    assert captured["smoothing"] == 0
+    assert native["plot_min"] == 2.0
+    assert native["plot_max"] == 4.0
+    assert {"scale", "plot_min", "plot_max"}.isdisjoint(captured)
+    assert captured["zrd_file"] is None
+    assert captured["ray_filter"] == ""
+    if route == "generic":
+        assert captured["angle_list"] == (0, 90)
+        assert captured["normalize"] is False
+    else:
+        assert captured["contrast"] == 0
+        assert captured["output_file"] is None
+        assert captured["suppress_frame"] is False
+    assert not stale_export.exists()
+
+
+def test_helper_lookup_rejects_inapplicable_settings(color_system, polar_system):
+    with pytest.raises(TypeError, match="angle_list is only supported"):
+        color_system.analyses.run_detector_viewer(detector=5, angle_list=(0, 90))
+    with pytest.raises(TypeError, match="Unsupported Polar"):
+        polar_system.analyses.run_detector_viewer(detector=3, contrast=0)
+    with pytest.raises(TypeError, match="normalize is only supported"):
+        color_system.analyses.run_detector_viewer(detector=5, normalize=False)
+
+
 def test_detector_overloads_typecheck(tmp_path):
     root = Path(__file__).resolve().parents[3]
     lines = [
@@ -375,6 +536,20 @@ def test_detector_overloads_typecheck(tmp_path):
         lines.append(f"    {name}_viewer = Detector{family}ViewerAnalysis(opsys, detector={name})")
         lines.append(f"    assert_type({name}_viewer.detector, Detector{family}Object)")
         lines.append(f"    assert_type({name}_viewer.run(), Detector{family}ViewerOutput)")
+        arguments = 'data_type="intensity", show_as="false color", smoothing=0, zrd_file="", ray_filter=""'
+        arguments += (
+            ", normalize=False, angle_list=(0, 90)"
+            if family == "Polar"
+            else (', contrast=0, output_file="", suppress_frame=False')
+        )
+        lines.extend(
+            (
+                f"    assert_type({name}_viewer.run({arguments}), Detector{family}ViewerOutput)",
+                f"    {name}_viewer.settings({arguments})",
+                f"    with {name}_viewer.temp_settings({arguments}):",
+                "        pass",
+            )
+        )
         for owner in ("NscAnalyses", "NscSystemAnalyses(opsys)"):
             system_arg = "opsys, " if owner == "NscAnalyses" else ""
             lines.append(
@@ -383,6 +558,10 @@ def test_detector_overloads_typecheck(tmp_path):
             )
             lines.append(
                 f"    assert_type({owner}.run_detector_viewer({system_arg}detector={name}), "
+                f"Detector{family}ViewerOutput)"
+            )
+            lines.append(
+                f"    assert_type({owner}.run_detector_viewer({system_arg}detector={name}, {arguments}), "
                 f"Detector{family}ViewerOutput)"
             )
     lines.extend(
@@ -403,6 +582,10 @@ def test_detector_overloads_typecheck(tmp_path):
         "detector=rect, angle_list=(0,90)",
         "detector=polar, contrast=1",
         "detector=rect, row_col=1",
+        'detector=rect, scale="linear"',
+        "detector=color, plot_min=0.0",
+        "detector=polar, plot_max=0.0",
+        "detector=rect, normalize=False",
     ):
         for owner in ("NscAnalyses", "NscSystemAnalyses(opsys)"):
             system_arg = "opsys, " if owner == "NscAnalyses" else ""
@@ -413,6 +596,9 @@ def test_detector_overloads_typecheck(tmp_path):
         'color_viewer.run(data_type="phase")',
         'polar_viewer.settings(data_type="irradiance")',
         'rect_viewer.temp_settings(show_as="spectrum")',
+        'rect_viewer.run(scale="linear")',
+        'polar_viewer.settings(scale="normalized")',
+        "color_viewer.temp_settings(plot_min=0.0)",
     ):
         errors_at.add(len(lines))
         lines.append(f"    {call}")
