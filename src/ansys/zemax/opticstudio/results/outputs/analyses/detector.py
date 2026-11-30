@@ -18,6 +18,7 @@
 
 from dataclasses import dataclass
 import importlib
+import logging
 from pathlib import Path
 from typing import TYPE_CHECKING, ClassVar, Literal
 
@@ -36,6 +37,8 @@ from .generic import AnalysisOutput
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
+
+logger = logging.getLogger(__name__)
 
 # The NumPy-capable quantity type exposes slicing to type checkers.
 DoubleArrayQuantityTy = PintQuantity[DoubleArrayTy]
@@ -295,6 +298,12 @@ class BaseDetectorViewerOutput(AnalysisOutput[DetectorViewerExecMetadata]):
         if self._rgb is not None:
             xmin, xmax, ymin, ymax = (float(v) for v in self.extent.m)
             extent = (xmin, xmax, ymin, ymax)
+            if cmap:
+                logger.warning("Colormap ('%s') is ignored for true-color images.", cmap)
+            if log:
+                logger.warning("Logarithmic plotting is ignored for true-color images.")
+            if plot_type != "image":
+                logger.warning("Plot type ('%s') is ignored for true-color images.", plot_type)
             ax.imshow(self._rgb, extent=extent, origin="lower")
         else:
             if log and not np.any(self.z.m > 0):

@@ -29,6 +29,8 @@ The first step is to import the package and call :func:`.auto_configure` to set 
 (logging, plotting theme, etc.).
 """
 
+# sphinx_gallery_thumbnail_number = 2
+
 import ansys.zemax.opticstudio as zmx
 
 zmx.auto_configure()
@@ -118,6 +120,26 @@ with sensor.temp_params():
     )
     det_out = nsc_sys.analyses.run_detector_viewer(detector=sensor, data_type="intensity", zrd_file=out.zrd_file)
     det_out.plot(log=True, cmap="cet_fire")
+    out.delete_zrd()
+
+
+###############################################################################
+# To analyze the true color profile of the second order ghosts, the sensor is temporarily changed to a color detector
+# and another ray trace is performed. The ``show_as`` parameter is set to ``"true color"`` to visualize the results
+# accordingly.
+
+with sensor.temp_change_type("DetectorColor") as color_sensor:
+    color_sensor.x_half_width = color_sensor.y_half_width = det_extent
+    color_sensor.num_x_pixels = 800
+    color_sensor.num_y_pixels = 800
+    out = nsc_sys.tools.run_nsc_ray_trace(
+        rayfile=zmx.ZRDFileOption("WideAngle_210_GhostOrder2_Color"),
+        num_rays_per_source=10000,
+        split_rays=True,
+        ray_filter=second_order_ghost_seqs.name,
+    )
+    det_out = nsc_sys.analyses.run_detector_viewer(detector=color_sensor, show_as="true color", zrd_file=out.zrd_file)
+    det_out.plot()
     out.delete_zrd()
 
 ###############################################################################
