@@ -1,8 +1,8 @@
 <p align="center">
    <picture>
-       <source media="(prefers-color-scheme: dark)" srcset="https://github.com/ansys/pyzemax-opticstudio/blob/main/doc/source/_static/pyzos_logo_dark.svg">
-       <source media="(prefers-color-scheme: light)" srcset="https://github.com/ansys/pyzemax-opticstudio/blob/main/doc/source/_static/pyzos_logo_light.svg">
-       <img alt="PyZemax Logo" src="https://github.com/ansys/pyzemax-opticstudio/blob/main/doc/source/_static/pyzos_logo_light.svg">
+       <source media="(prefers-color-scheme: dark)" srcset="https://github.com/ansys/pyzemax-opticstudio/blob/main/doc/source/_static/pyzos_logo_light.svg">
+       <source media="(prefers-color-scheme: light)" srcset="https://github.com/ansys/pyzemax-opticstudio/blob/main/doc/source/_static/pyzos_logo_dark.svg">
+       <img alt="PyZemax Logo" src="https://github.com/ansys/pyzemax-opticstudio/blob/main/doc/source/_static/pyzos_logo_dark.svg">
    </picture>
 </p>
 
