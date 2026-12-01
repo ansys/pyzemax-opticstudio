@@ -11,6 +11,8 @@
 PyZemax is a Python library that wraps the underlying ZOS-API provided by Ansys Zemax OpticStudio, making scripting and automation of optical design tasks more
 accessible from Python.
 
+![PyZemax notebook demonstration](https://github.com/ansys/pyzemax-opticstudio/blob/main/doc/source/_static/landing_page_demo.gif)
+
 ## Documentation and issues
 
 Documentation for the latest stable release of PyZemax is hosted at [PyZemax Documentation](https://opticstudio.zemax.docs.pyansys.com/).
