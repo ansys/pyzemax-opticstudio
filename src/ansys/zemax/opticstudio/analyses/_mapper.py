@@ -27,6 +27,7 @@ from .coatings import (
     SEQTransmissionVsWavelengthAnalysis,
 )
 from .color import ChromaticFocalShiftAnalysis, LateralColorAnalysis
+from .detector import _get_detector_viewer_class
 from .fans import FullFieldAberrationAnalysis, OpticalPathFanAnalysis, PupilAberrationFanAnalysis, RayFanAnalysis
 from .fieldcur import FieldCurvatureAndDistortionAnalysis
 from .image_simulation import ImageSimulationAnalysis
@@ -67,9 +68,13 @@ from .surface import (
 from .wavefront import WavefrontMapAnalysis
 
 
-def _get_analysis_cls_from_type(analysis_type: AnalysisType):
+def _get_analysis_cls_from_type(analysis_type: AnalysisType, *, opsys=None, existing_analysis_handle=None):
     """Get the Analysis subclass corresponding to analysis_type."""
     match analysis_type:
+        case AnalysisType.DetectorViewer:
+            if opsys is None:
+                raise ValueError("Detector Viewer mapping requires the owning optical system.")
+            return _get_detector_viewer_class(opsys, existing_analysis_handle=existing_analysis_handle)
         case AnalysisType.PhysicalOpticsPropagation:
             return PhysicalOpticsPropagationAnalysis
         case AnalysisType.FftMtf:

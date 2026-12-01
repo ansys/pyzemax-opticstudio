@@ -66,6 +66,11 @@ from .nsc_objects.standard import StandardLensObject, StandardSurfaceObject
 from .nsc_objects.stops import StopEllipticalObject, StopRectangularObject
 from .opsys import NscSystem, OpticalSystem, SeqSystem
 from .opsys.nsc import NscSequence
+from .results.outputs.analyses.detector import (
+    DetectorColorViewerOutput,
+    DetectorPolarViewerOutput,
+    DetectorRectangleViewerOutput,
+)
 from .results.outputs.analyses.fans import (
     FullFieldAberrationOutput,
     OpticalPathFanOutput,

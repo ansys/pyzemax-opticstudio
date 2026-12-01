@@ -115,7 +115,7 @@ class Analysis(Task, Generic[T_Out]):
         from ._mapper import _get_analysis_cls_from_type
 
         an_type = AnalysisType(int(TheAnalysis.AnalysisType))
-        an_cls = _get_analysis_cls_from_type(an_type)
+        an_cls = _get_analysis_cls_from_type(an_type, opsys=opsys, existing_analysis_handle=TheAnalysis)
         logtrace(
             logger,
             "Mapped existing analysis of type %s to class %s",
