@@ -15,7 +15,14 @@ accessible from Python.
 
 Documentation for the latest stable release of PyZemax is hosted at [PyZemax Documentation](https://opticstudio.zemax.docs.pyansys.com/).
 
-On the [PyZemax Issues](https://github.com/ansys/pyzemax-opticstudio/issues) page, you can create issues to report bugs and request new features.
+In the upper right corner of the documentation's title bar, there is an option
+for switching from viewing the documentation for the latest stable release
+to viewing the documentation for the development version or previously
+released versions.
+
+On the [PyZemax Issues](https://github.com/ansys/pyzemax-opticstudio/issues) page, you can create issues to report bugs and request new features. On the
+[PyZemax Discussions](https://github.com/ansys/pyzemax-opticstudio/discussions) page, or the [Discussions](https://developerforum.synopsys.com/) on the
+Ansys Developer portal, you can post questions, share ideas, and get community feedback.
 
 To reach the project support team, email [pyansys-core@synopsys.com](mailto:pyansys-core@synopsys.com).
 
