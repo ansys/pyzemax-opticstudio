@@ -34,6 +34,7 @@ from ...utils import (
 @pytest.mark.parametrize(
     "analysis_name_settings",
     (
+        ("detector_viewer", {"show_as": "false color", "smoothing": 1, "data_type": "phase"}),
         (
             "nsc_surface_sag",
             {
@@ -77,6 +78,7 @@ def test_analysis_export_import_settings_json(nsc_sys_for_analyses, analysis_nam
 @pytest.mark.parametrize(
     "analysis_name",
     (
+        "detector_viewer",
         "nsc_surface_sag",
         "nsc_surface_sag_cross",
         "nsc_geometric_mtf",
@@ -95,6 +97,7 @@ def test_analysis_output_metadata_str(nsc_sys_for_analyses, analysis_name, caplo
 @pytest.mark.parametrize(
     "analysis_name",
     (
+        "detector_viewer",
         "nsc_surface_sag",
         "nsc_surface_sag_cross",
         "nsc_geometric_mtf",
@@ -113,6 +116,7 @@ def test_analysis_output_serialize(nsc_sys_for_analyses, analysis_name, ext, tmp
 @pytest.mark.parametrize(
     "analysis_name",
     (
+        "detector_viewer",
         "nsc_surface_sag",
         "nsc_surface_sag_cross",
         "nsc_geometric_mtf",
@@ -132,6 +136,7 @@ def test_analysis_output_retrieve_results_text(nsc_sys_for_analyses, analysis_na
 @pytest.mark.parametrize(
     "analysis_name_plot_settings",
     (
+        "detector_viewer",
         "nsc_surface_sag",
         ("nsc_surface_sag", {"plot_type": "contourf"}),
         "nsc_surface_sag_cross",
