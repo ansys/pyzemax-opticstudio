@@ -21,7 +21,7 @@ Sequential lens design and optimization
 =======================================
 
 This example demonstrates an end-to-end sequential workflow for building and
-optimizing a four-element, F/4 imaging system.. The complete optical
+optimizing a four-element, F/4 imaging system. The complete optical
 system is built programmatically using PyZemax, without loading a starting ZMX
 file.
 
