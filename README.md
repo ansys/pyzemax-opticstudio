@@ -44,3 +44,29 @@ pip install ansys-zemax-opticstudio[all]
 ```
 
 As always, it is recommended to use a suitable [virtual environment](https://docs.python.org/3/tutorial/venv.html) when installing Python packages.
+
+### From source
+
+To install PyZemax from source, first clone the repository:
+
+```bash
+git clone https://github.com/ansys/pyzemax-opticstudio.git
+cd pyzemax-opticstudio
+```
+
+Then create a virtual environment and install the package using pip:
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -e ".[all]"
+```
+
+To also install all developer dependencies, use the following command:
+
+```bash
+pip install -e ".[all-dev]"
+```
+
+Note that the `-e` flag in the pip install command stands for "editable", which allows you to make changes to the source code and have them
+immediately reflected in your environment without needing to reinstall the package.
