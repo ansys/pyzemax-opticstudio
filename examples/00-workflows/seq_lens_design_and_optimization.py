@@ -29,19 +29,19 @@ The workflow consists of three main steps:
 
 **Step 1 - Build the starting design**
     Configure the system aperture, fields, wavelengths, and material catalogs.
-    Build the lens system in the Lens Data Editor and use pickup solves
-    to maintain symmetry about the STOP.
+    Build the lens system in the Lens Data Editor, use pickup solves to maintain
+    symmetry about the aperture stop, and run Quick Focus.
 
-**Step 2 - Analyze the starting design**
+**Step 2 - Assess the starting design**
     Check and tabulate the completed starting design, then visualize the optical
     layout and analyze the spot diagram to establish the performance before
     optimization.
 
 **Step 3 - Optimize and analyze the design**
-    Run Quick Focus, define the optimization variables, and build a merit
-    function that controls the effective focal length and minimizes RMS spot
-    radius. Run a local optimization, then compare the optimized layout and
-    spot diagram with the starting design.
+    Define the optimization variables and build a merit function that targets
+    the effective focal length and minimizes RMS spot radius. Run a local
+    optimization, then compare the optimized layout and spot diagram with the
+    starting design.
 
 PyZemax is used throughout the workflow to build, analyze, and optimize the
 optical system. Native ZOS-API access is used to configure the Sequential
@@ -81,7 +81,7 @@ zos = zmx.launch_zos()
 # Create a sequential optical system and configure the aperture, fields,
 # wavelengths, and material catalogs in the System Explorer. Then build the
 # lens system in the Lens Data Editor and apply pickup solves to maintain
-# symmetry about the aperture STOP.
+# symmetry about the aperture stop.
 
 ###############################################################################
 # Access the sequential optical system
@@ -137,7 +137,7 @@ for material in ("N-LAK21", "SF6"):
 # Build the four-element lens system by defining the surface radii, thicknesses,
 # and materials. Use the existing surface 1 for the front surface of the first
 # lens, append the remaining Standard surfaces, and set the central aperture
-# surface as the system STOP.
+# surface as the system stop.
 
 # Define the first lens using N-LAK21.
 opsys[1].setdata(name="L1 front", comment="L1 front", radius=30, thickness=5, material="N-LAK21")
@@ -158,7 +158,7 @@ opsys.append("Standard", name="L3 back", comment="L3 back")
 opsys.append("Standard", name="L4 front", comment="L4 front", material="N-LAK21")
 opsys.append("Standard", name="L4 back", comment="L4 back", thickness=150.0)
 
-# Apply pickup solves to maintain symmetry about the STOP. Pickup the
+# Apply pickup solves to maintain symmetry about the STOP. Copy the
 # corresponding thicknesses and clear semi-diameters from the first half of
 # the system, and copy the radii with the opposite sign.
 
@@ -176,6 +176,14 @@ opsys['L3 front'].clear_sdia.solver.pickup_from(opsys['L2 back'].clear_sdia)
 opsys['L3 back'].clear_sdia.solver.pickup_from(opsys['L2 front'].clear_sdia)
 opsys['L4 front'].clear_sdia.solver.pickup_from(opsys['L1 back'].clear_sdia)
 opsys['L4 back'].clear_sdia.solver.pickup_from(opsys['L1 front'].clear_sdia)
+
+###############################################################################
+# Run Quick Focus
+# ^^^^^^^^^^^^^^^
+#
+# Run Quick Focus to minimize the RMS spot size with respect to the centroid.
+
+opsys.tools.run_quick_focus(criterion="spot", use_centroid=True)
 
 ###############################################################################
 # Step 2: Assess the starting design
@@ -246,19 +254,9 @@ plt.savefig(OUT / "spot_diagram_starting.png", dpi=300, bbox_inches="tight")
 # Step 3: Optimize the design
 # ---------------------------
 #
-# Run Quick Focus, then define the independent radii and thicknesses as
-# optimization variables. Build a merit function to maintain an effective focal
-# length of 100 mm and minimize the RMS spot radius, then run a local
-# optimization to improve the design.
-
-###############################################################################
-# Run Quick Focus
-# ^^^^^^^^^^^^^^^
-#
-# Run Quick Focus to minimize the RMS spot size with respect to the centroid
-# before defining the optimization variables and merit function.
-
-opsys.tools.run_quick_focus(criterion="spot", use_centroid=True)
+# Define the independent radii and thicknesses as optimization variables. Build
+# a merit function that targets an effective focal length of 100 mm and
+# minimizes the RMS spot radius, then run a local optimization.
 
 ###############################################################################
 # Define the optimization variables
@@ -286,7 +284,7 @@ print("Number of variables:", len(variables))
 #
 # Build a merit function that targets an effective focal length of 100 mm
 # and minimizes the RMS spot radius. The Sequential Optimization Wizard is not
-# currently available through the PyZemax, so the merit function is
+# currently available through PyZemax, so the merit function is
 # built using the underlying native ZOS-API.
 
 def build_merit_function_from_zosapi(zos, opsys):
@@ -368,9 +366,6 @@ print("Number of merit function operands:", int(mfe.NumberOfOperands))
 merit_function_starting = mfe.CalculateMeritFunction()
 print(f"[Starting] merit function = {merit_function_starting:.6g}")
 
-# Update the saved starting design with the completed merit function.
-opsys.save()
-
 ###############################################################################
 # Run local optimization
 # ^^^^^^^^^^^^^^^^^^^^^^
@@ -396,7 +391,7 @@ opsys.static_draw(
     num_rays=9,
     fletch_rays=True,
     surf_line_thickness="thick",
-    save_path=OUT / "layout_after_local_optimization.png",
+    save_path=OUT / "layout_optimized.png",
     title=False,
     show=False,
 )
@@ -410,16 +405,18 @@ opsys.static_draw(
 # and save the result for comparison with the starting spot diagram.
 
 with zmx.temp_log_level("WARNING"):
-    spot_optimized = opsys.analyses.run_standard_spot(pattern="hexapolar", ray_density=20, refer_to = "centroid")
+    spot_optimized = opsys.analyses.run_standard_spot(
+        pattern="hexapolar",
+        ray_density=20,
+        refer_to="centroid",
+    )
 
 spot_optimized.plot(show=False, cmap="cet_CET_R2", markersize=3)
-
 plt.savefig(OUT / "spot_diagram_optimized.png", dpi=300, bbox_inches="tight")
-# plt.show()
 
 ###############################################################################
-# Visualize the final design in 3D
-# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+# Visualize the optimized design in 3D
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 #
 # Visualize the optimized system as an interactive 3D model, with the rays
 # colored by field to distinguish the different field points.
