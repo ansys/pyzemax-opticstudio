@@ -432,12 +432,21 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
 
         det_obj_data = self.getdata()
 
-        x_hw = value_magnitude(getattr(det_obj_data, "x_half_width", 1.0))
-        y_hw = value_magnitude(getattr(det_obj_data, "y_half_width", 1.0))
-
         nx, ny = self.resolution
-        X, Y = np.mgrid[-x_hw : x_hw : nx * 1j, -y_hw : y_hw : ny * 1j]
-        extent = [-x_hw, x_hw, -y_hw, y_hw]
+        if data_type == "flux / solid angle":
+            x_min = value_magnitude(getattr(det_obj_data, "min_x_angle", -90.0))
+            x_max = value_magnitude(getattr(det_obj_data, "max_x_angle", 90.0))
+            y_min = value_magnitude(getattr(det_obj_data, "min_y_angle", -90.0))
+            y_max = value_magnitude(getattr(det_obj_data, "max_y_angle", 90.0))
+
+            X, Y = np.mgrid[x_min : x_max : nx * 1j, y_min : y_max : ny * 1j]
+            extent = [x_min, x_max, y_min, y_max]
+        else:
+            x_hw = value_magnitude(getattr(det_obj_data, "x_half_width", 1.0))
+            y_hw = value_magnitude(getattr(det_obj_data, "y_half_width", 1.0))
+
+            X, Y = np.mgrid[-x_hw : x_hw : nx * 1j, -y_hw : y_hw : ny * 1j]
+            extent = [-x_hw, x_hw, -y_hw, y_hw]
 
         Z = self.extract_flux_data(data_type, from_file=from_file)
         ax, _ = auto_plot_output_2D_data(
@@ -453,12 +462,16 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
             cmap=cmap,
         )
 
-        if spatial_unit := getattr(getattr(det_obj_data, "x_half_width", None), "units", None):
-            ax.set_xlabel(f"X [{spatial_unit:~P}]")
-            ax.set_ylabel(f"Y [{spatial_unit:~P}]")
+        if data_type == "flux / solid angle":
+            ax.set_xlabel("X [deg]")
+            ax.set_ylabel("Y [deg]")
         else:
-            ax.set_xlabel("X")
-            ax.set_ylabel("Y")
+            if spatial_unit := getattr(getattr(det_obj_data, "x_half_width", None), "units", None):
+                ax.set_xlabel(f"X [{spatial_unit:~P}]")
+                ax.set_ylabel(f"Y [{spatial_unit:~P}]")
+            else:
+                ax.set_xlabel("X")
+                ax.set_ylabel("Y")
 
         if title == True:
             title = (
