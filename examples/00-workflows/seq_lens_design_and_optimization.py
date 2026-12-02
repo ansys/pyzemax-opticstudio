@@ -17,11 +17,11 @@
 """
 .. _ref_01_sequential_design_workflow:
 
-Sequential optical system design and optimization
-=================================================
+Sequential lens design and optimization
+=======================================
 
 This example demonstrates an end-to-end sequential workflow for building and
-optimizing a four-element, F/4 Double Gauss objective. The complete optical
+optimizing a four-element, F/4 imaging system.. The complete optical
 system is built programmatically using PyZemax, without loading a starting ZMX
 file.
 
@@ -91,7 +91,7 @@ zos = zmx.launch_zos()
 # assign a title to the design.
 
 opsys = zos.primary_system
-opsys.title = "4-Glass F/4 10-degree Double Gauss"
+opsys.title = "4-Element F/4 10-degree lens system"
 
 ###############################################################################
 # Configure the System Explorer
@@ -204,8 +204,8 @@ opsys.check_current_status()
 
 opsys.tabulate(strip_zero_columns=True)
 
-opsys.title = "4-Glass F/4 10-degree Double Gauss\n[Starting]"
-opsys.save(OUT / "4glass_f4_double_gauss_starting.zmx")
+opsys.title = "4-Element F/4 10-degree lens system\n[Starting]"
+opsys.save(OUT / "f4_lens_system_starting.zmx")
 
 ###############################################################################
 # Visualize the starting design
@@ -381,8 +381,8 @@ opsys.save()
 
 opsys.optimize(algorithm="damped least squares", cycles="auto")
 
-opsys.title = "4-Glass F/4 10-degree Double Gauss\n[Optimized]"
-opsys.save(OUT / "4glass_f4_double_gauss_optimized.zmx")
+opsys.title = "4-Element F/4 10-degree lens system\n[Optimized]"
+opsys.save(OUT / "f4_lens_system_optimized.zmx")
 
 ###############################################################################
 # Visualize the optimized design
