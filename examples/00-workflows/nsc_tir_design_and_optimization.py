@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 """
-.. _ref_nonsequential_tir_workflow:
+.. _ref_02_nonsequential_tir_workflow:
 
 Non-sequential TIR lens design and optimization
 ===============================================
@@ -49,7 +49,6 @@ PyZemax.
 # -------------------------
 # Import the required packages, configure PyZemax, and define the output directory.
 
-import os
 from pathlib import Path
 import matplotlib.pyplot as plt
 import ansys.zemax.opticstudio as zmx
