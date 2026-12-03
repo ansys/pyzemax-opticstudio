@@ -26,7 +26,7 @@ On the [PyZemax Issues](https://github.com/ansys/pyzemax-opticstudio/issues) pag
 [PyZemax Discussions](https://github.com/ansys/pyzemax-opticstudio/discussions) page, or the [Discussions](https://developerforum.synopsys.com/) on the
 Ansys Developer portal, you can post questions, share ideas, and get community feedback.
 
-To reach the project support team, email [pyansys-core@synopsys.com](mailto:pyansys-core@synopsys.com).
+For general PyAnsys support, email [pyansys-core@synopsys.com](mailto:pyansys-core@synopsys.com).
 
 ## Installation
 
