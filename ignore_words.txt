@@ -6,3 +6,6 @@ TAST
 Synopsys
 synopsys
 FaceIs
+REAY
+reay
+PRES
