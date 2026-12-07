@@ -119,7 +119,7 @@ Set the ``link_views`` parameter to ``False`` to use independent camera views.
 .. jupyter-execute::
     :hide-code:
 
-    out_global = opsys.global_search(duration="10 min", show_progress=False, show_designs_summary=False)
+    out_global = opsys.global_search(duration="0.1 min", show_progress=False, show_designs_summary=False)
     designs_data = out_global.process(show_progress=False)
 
 .. container:: only-light

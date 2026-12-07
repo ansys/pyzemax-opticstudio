@@ -2,6 +2,7 @@
 
 from datetime import datetime
 import os
+from pathlib import Path
 
 os.environ["COLUMNS"] = "220"
 os.environ["PYVISTA_OFF_SCREEN"] = "true"
@@ -12,6 +13,9 @@ import pyvista
 from sphinx_gallery.sorting import FileNameSortKey
 
 from ansys.zemax.opticstudio import __version__
+
+SOURCE_PATH = Path(__file__).parent.resolve().absolute()
+pyansys_light_mode_logo = SOURCE_PATH / "_static" / "pyansys-logo-light_mode.png"
 
 # Project information
 project = "ansys-zemax-opticstudio"
@@ -119,6 +123,7 @@ sphinx_gallery_conf = {
     "image_scrapers": ("matplotlib", "pyvista"),
     "thumbnail_size": (350, 350),
     "remove_config_comments": True,
+    "default_thumb_file": str(pyansys_light_mode_logo),
     # "matplotlib_animations": True,
 }
 # static path

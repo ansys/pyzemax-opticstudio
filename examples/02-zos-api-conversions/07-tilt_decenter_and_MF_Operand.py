@@ -45,20 +45,19 @@ CB_PARAMS = ("xdec", "ydec", "xtilt", "ytilt", "ztilt")
 
 zos = zmx.launch_zos()
 opsys = zos.load_seq_sample(SAMPLE)
-print(opsys.filepath)
 
 ###############################################################################
 # Run the design lockdown tool
 # ----------------------------
 #
 # Fix the diameters and remove the solves, rounding to 2 decimals. There is no dedicated executor for
-# this tool, so it is opened with the generic :meth:`open` dispatch and its settings are applied on the
+# this tool yet, so it is opened with the generic :meth:`open` dispatch and its settings are applied on the
 # raw ZOS-API tool object.
 
 with opsys.tools.open(zmx.ToolType.DesignLockdown) as tool:
     tool.TheTool.UsePrecisionRounding = True
     tool.TheTool.DecimalPrecision = 2
-    print(tool.run())
+    tool.run()
 
 ###############################################################################
 # Tilt and decenter the second element
@@ -131,15 +130,20 @@ rotation_matrix_mfe = np.array(
 print(f"Same matrix via the GLCR merit function operand:\n{rotation_matrix_mfe}")
 
 ###############################################################################
+# Draw the system
+# ---------------
+#
+# Here the system with the tilted and decentered surfaces is drawn via PyVista.
+
+opsys.draw(ray_color_by="field")
+
+###############################################################################
 # Save the system
 # ---------------
 #
 
-out_dir = zos.samples_dir / "API" / "Python"
-out_dir.mkdir(parents=True, exist_ok=True)
-
-saved = opsys.save(out_dir / "07_TiltDecenterAndMFOperand.zmx")
-print(f"Created new file: {saved}")
+saved = opsys.save(zos.samples_dir / "API" / "Python" / "07_TiltDecenterAndMFOperand.zmx")
+print(f"Saved file: {saved}")
 
 ###############################################################################
 # Close OpticStudio

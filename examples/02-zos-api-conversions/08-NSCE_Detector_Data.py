@@ -28,8 +28,6 @@ The first step is to import the package and call :func:`.auto_configure` to set 
 (logging, plotting theme, etc.).
 """
 
-import math
-
 import numpy as np
 
 import ansys.zemax.opticstudio as zmx
@@ -49,7 +47,6 @@ opsys = zos.load_nsc_sample(SAMPLE)
 print(opsys.filepath)
 
 out_dir = zos.samples_dir / "API" / "Python"
-out_dir.mkdir(parents=True, exist_ok=True)
 
 ###############################################################################
 # Replace object 3 with a polar detector
@@ -62,16 +59,11 @@ out_dir.mkdir(parents=True, exist_ok=True)
 opsys.remove(3)
 polar_det = opsys.insert(3, zmx.NscObjectType.DetectorPolar, radial_size=20)
 
-rotation, position = opsys[2].global_transform
-polar_det.x, polar_det.y, polar_det.z = position
-
-polar_det.tx = math.degrees(math.atan2(-rotation[1, 2], rotation[2, 2]))
-polar_det.ty = math.degrees(math.asin(rotation[0, 2]))
-polar_det.tz = math.degrees(math.atan2(-rotation[0, 1], rotation[0, 0]))
+polar_det.colocate_to(2)
 
 # Remove the ABSORB material from object 4, which is the rectangular detector
 rect_det = opsys[4].infer_as(zmx.NscObjectType.DetectorRectangle)
-rect_det.material = ""
+rect_det.material.clear()
 
 ###############################################################################
 # Run a non-sequential ray trace
@@ -107,21 +99,19 @@ rect_det.load_data(rect_file)
 # Read polar detector data
 # ------------------------
 #
-# Single values such as the radial RMS (pixel -4) and the chromaticity of the whole detector (pixel 0)
-# have no PyZemax wrapper, so they are read with the raw ZOS-API ``GetPolarDetectorData``. Full grids
-# are read natively; the CIE 1931 tristimulus data is returned with the X, Y and Z grids stacked along
-# the first axis.
+# Read single-value and full-grid data from the polar detector. The radial RMS is obtained from pixel -4,
+# the chromaticity from the detector property, and full grids are extracted using the provided methods.
 
 the_nce = opsys.NCE
 flag_power = zmx.get_zosapi_symbol("Editors.NCE.PolarDetectorDataType.Power")
-flag_cx = zmx.get_zosapi_symbol("Editors.NCE.PolarDetectorDataType.Cx")
-flag_cy = zmx.get_zosapi_symbol("Editors.NCE.PolarDetectorDataType.Cy")
 
 _, polar_radial_rms = the_nce.GetPolarDetectorData(polar_det.number, -4, flag_power)
-_, polar_chrom_x = the_nce.GetPolarDetectorData(polar_det.number, 0, flag_cx)
-_, polar_chrom_y = the_nce.GetPolarDetectorData(polar_det.number, 0, flag_cy)
+polar_chrom_x, polar_chrom_y = polar_det.chromaticity
 print(f"Polar detector radial RMS: {polar_radial_rms:.6f} deg")
 print(f"Polar detector chromaticity: Cx = {polar_chrom_x:.6f}, Cy = {polar_chrom_y:.6f}")
+
+polar_cxy = polar_det.extract_polar_data("CIE 1931 xy")
+print(f"Polar detector CIE 1931 xy sums: X = {polar_cxy[0].sum():.6f}, Y = {polar_cxy[1].sum():.6f}")
 
 tristimulus = polar_det.extract_polar_data("CIE 1931 tristimulus xyz")
 tri_x, tri_y, tri_z = tristimulus
@@ -130,15 +120,15 @@ print(f"Tristimulus grids {tri_x.shape}, totals: X = {tri_x.sum():~P}, Y = {tri_
 polar_power = polar_det.extract_polar_data("power")
 print(f"Polar detector total power: {polar_power.sum():~P}")
 
+polar_det.plot_polar_data(data_type="CIE 1931 tristimulus xyz", log=True)
+
 ###############################################################################
 # Read rectangular detector data
 # ------------------------------
 #
-# The standard deviation over the whole detector (pixel -4) is read with the raw ZOS-API
-# ``GetDetectorData``. The flux grids are extracted natively, with units attached.
+# The flux grids are extracted natively, with units attached. To compute the standard deviation,
+# the native NumPy methods are used.
 
-_, rect_std_dev = the_nce.GetDetectorData(rect_det.number, -4, 0)
-print(f"Rectangular detector flux standard deviation: {rect_std_dev:.6g}")
 print(f"Rectangular detector incident rays: {rect_det.num_incident_rays}")
 
 rect_flux = rect_det.extract_flux_data("flux")
@@ -147,6 +137,13 @@ rect_flux_solid_angle = rect_det.extract_flux_data("flux / solid angle")
 print(f"Total flux: {rect_flux.sum():~P}")
 print(f"Peak flux / area: {rect_flux_area.max():~P}")
 print(f"Peak flux / solid angle: {rect_flux_solid_angle.max():~P}")
+
+print(f"Flux standard deviation (excluding zeros): {rect_flux.std(where=rect_flux != 0):~P}")
+print(f"Flux standard deviation (including zeros): {rect_flux.std():~P}")
+
+rect_det.plot_flux_data(data_type="flux", log=True)
+rect_det.plot_flux_data(data_type="flux / area", log=True)
+rect_det.plot_flux_data(data_type="flux / solid angle", log=True)
 
 ###############################################################################
 # Read coherent data

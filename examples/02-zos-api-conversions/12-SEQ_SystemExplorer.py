@@ -40,10 +40,7 @@ zmx.auto_configure()
 
 zos = zmx.launch_zos()
 
-out_dir = zos.samples_dir / "API" / "Python"
-out_dir.mkdir(parents=True, exist_ok=True)
-
-opsys = zos.primary_system.reset("seq").infer_as("seq")
+opsys = zos.primary_system.reset("seq")
 sysdata = opsys.system_data
 
 ###############################################################################
@@ -114,7 +111,7 @@ sysdata.print()
 # ---------------
 #
 
-opsys.save(out_dir / "12_seq_system_explorer.zmx")
+opsys.save(zos.samples_dir / "API" / "Python" / "12_seq_system_explorer.zmx")
 print(f"Saved file: {opsys.filepath}")
 
 ###############################################################################

@@ -44,7 +44,6 @@ SOLVE = "Editors.SolveType."
 zos = zmx.launch_zos()
 
 out_dir = zos.samples_dir / "API" / "Python"
-out_dir.mkdir(parents=True, exist_ok=True)
 
 opsys = zos.load_seq_sample("Sequential/Objectives/Double Gauss 28 degree field.zmx")
 

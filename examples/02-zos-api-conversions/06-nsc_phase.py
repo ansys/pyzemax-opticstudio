@@ -28,6 +28,8 @@ The first step is to import the package and call :func:`.auto_configure` to set 
 (logging, plotting theme, etc.).
 """
 
+# sphinx_gallery_thumbnail_number = 2
+
 import matplotlib.pyplot as plt
 
 import ansys.zemax.opticstudio as zmx
@@ -38,16 +40,11 @@ zmx.auto_configure()
 # Launch OpticStudio
 # ------------------
 #
-# Next, start OpticStudio and reset the primary system to an empty non-sequential system. The
-# ``infer_as("nsc")`` call ensures it is treated as a :class:`.NscSystem` by any static analysis /
-# type-hinting system.
+# Next, start OpticStudio and reset the primary system to an empty non-sequential system.
 
 zos = zmx.launch_zos()
 
-out_dir = zos.samples_dir / "API" / "Python"
-out_dir.mkdir(parents=True, exist_ok=True)
-
-opsys = zos.primary_system.reset("nsc").infer_as("nsc")
+opsys = zos.primary_system.reset("nsc")
 
 ###############################################################################
 # Build the source and detector
@@ -76,14 +73,7 @@ detector = opsys.append(
 #
 # Trace with scattering enabled and without ray splitting or polarization. No ray file is saved.
 
-out = opsys.tools.run_nsc_ray_trace(
-    clear_detectors=True,
-    split_rays=False,
-    scatter_rays=True,
-    use_pol=False,
-    ignore_err=True,
-)
-print(out)
+out = opsys.tools.run_nsc_ray_trace(scatter_rays=True)
 
 ###############################################################################
 # Extract irradiance and phase
@@ -104,7 +94,7 @@ print(f"Coherent phase range: {phase.min():~P} to {phase.max():~P}")
 #
 # Plot both maps. The figures are shown together once OpticStudio has been closed.
 
-detector.plot_flux_data(data_type="flux / area", cmap="jet", show=False)
+detector.plot_flux_data(data_type="flux / area", show=False)
 detector.plot_coherent_data(data_type="phase", cmap="jet", show=False)
 
 ###############################################################################
@@ -112,8 +102,7 @@ detector.plot_coherent_data(data_type="phase", cmap="jet", show=False)
 # ---------------
 #
 
-saved = opsys.save(out_dir / "06_nsc_phase.zmx")
-print(f"Saved system to: {saved}")
+saved = opsys.save(zos.samples_dir / "API" / "Python" / "06_nsc_phase.zmx")
 
 ###############################################################################
 # Close OpticStudio

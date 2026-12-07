@@ -32,10 +32,7 @@ import ansys.zemax.opticstudio as zmx
 
 zmx.auto_configure()
 
-SAMPLE = "Non-sequential/Ray Splitting/Beam splitter.zmx"
-ZRD_NAME = "10_API_RayTrace.ZRD"
 RAY_FILTER = "X_HIT(2, 4)"  # Only rays which hit object 2 exactly 4 times pass this filter
-DETECTOR_NUMBER = 4
 
 ###############################################################################
 # Launch OpticStudio
@@ -44,12 +41,11 @@ DETECTOR_NUMBER = 4
 # Next, start OpticStudio, load the beam splitter sample and save it under a new name.
 
 zos = zmx.launch_zos()
-opsys = zos.load_nsc_sample(SAMPLE)
+opsys = zos.load_nsc_sample("Non-sequential/Ray Splitting/Beam splitter.zmx")
 
-out_dir = zos.samples_dir / "API" / "Python"
-out_dir.mkdir(parents=True, exist_ok=True)
-opsys.save(out_dir / "10_NSC_ray_trace.zmx")
-print(f"Working on: {opsys.filepath}")
+detector = opsys[4].infer_as("DetectorRectangle")
+
+opsys.save(zos.samples_dir / "API" / "Python" / "10_NSC_ray_trace.zmx")
 
 ###############################################################################
 # Run a ray trace and save a ZRD file
@@ -57,8 +53,7 @@ print(f"Working on: {opsys.filepath}")
 #
 # Clear all detectors, trace, and save the rays to a ZRD file.
 
-out = opsys.tools.run_nsc_ray_trace(clear_detectors=True, ignore_err=True, rayfile=ZRD_NAME)
-print(f"Ray trace completed, ZRD file written to: {out.zrd_file}")
+out = opsys.tools.run_nsc_ray_trace(split_rays=True, rayfile=zmx.ZRDFileOption("10_API_RayTrace.ZRD"))
 
 ###############################################################################
 # Show a filtered detector viewer
@@ -68,12 +63,7 @@ print(f"Ray trace completed, ZRD file written to: {out.zrd_file}")
 # wrapper, so the analysis is opened with the generic :meth:`open` dispatch and configured through its
 # raw ZOS-API settings.
 
-with opsys.analyses.open(zmx.AnalysisType.DetectorViewer) as detector_view:
-    settings = detector_view.TheSettings.__implementation__
-    settings.RayDatabaseFilename = ZRD_NAME
-    settings.ShowAs = zmx.get_zosapi_symbol("Analysis.DetectorViewerShowAsTypes.FalseColor")
-    settings.Filter = RAY_FILTER
-    detector_view.run()
+opsys.analyses.run_detector_viewer(detector=detector, zrd_file=out.zrd_file, ray_filter=RAY_FILTER).plot()
 
 ###############################################################################
 # Read the ZRD file with a filter
@@ -95,11 +85,6 @@ with opsys.tools.open_zrd_reader() as reader:
 #
 # Retrieve the total hits, total flux and per-pixel flux of the detector.
 
-detector = opsys[DETECTOR_NUMBER]
-if not detector.is_detector:
-    zos.close()
-    raise RuntimeError(f"Object {DETECTOR_NUMBER} is not a detector object.")
-
 total_hits = detector.num_incident_rays
 pixel_flux = detector.extract_flux_data("flux")
 total_flux = pixel_flux.sum()
@@ -119,19 +104,8 @@ print(f" first pixel flux = {pix[0]:~P}")
 # Export a Ray Path Analysis text file. This analysis requires a Premium license and has no PyZemax
 # wrapper, so its settings and text export use the raw ZOS-API objects.
 
-if zos.license_type.name in ("PremiumEdition", "EnterpriseEdition"):
-    # PyZemax cannot open Path Analysis (no settings interface), so the raw ZOS-API is used.
-    AnalysisIDM = zmx.get_zosapi_symbol("Analysis.AnalysisIDM")
-    ray_path = opsys.TheSystem.Analyses.New_Analysis(AnalysisIDM.PathAnalysis)
-    ray_path.GetSettings().__implementation__.RayDatabaseFile = ZRD_NAME
-    ray_path.ApplyAndWaitForCompletion()
-
-    text_file = out_dir / "10_RayPathAnalysis.txt"
-    ray_path.GetResults().GetTextFile(str(text_file))
-    ray_path.Close()
-    print(f"Ray path analysis written to: {text_file}")
-else:
-    print("Ray Path Analysis skipped: a Premium or Enterprise edition license is required.")
+opsys.tools.run_sequence_generator(mode="via-ray-database", zrd_file=out.zrd_file.name, ray_filter=RAY_FILTER)
+opsys.sequences.tabulate()
 
 ###############################################################################
 # Save the system
@@ -139,7 +113,6 @@ else:
 #
 
 opsys.save()
-print(f"Saved system to: {opsys.filepath}")
 
 ###############################################################################
 # Close OpticStudio

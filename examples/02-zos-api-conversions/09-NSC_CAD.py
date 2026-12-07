@@ -28,8 +28,6 @@ The first step is to import the package and call :func:`.auto_configure` to set 
 (logging, plotting theme, etc.).
 """
 
-from pathlib import Path
-
 import ansys.zemax.opticstudio as zmx
 
 zmx.auto_configure()
@@ -89,15 +87,10 @@ def set_object_file(obj, obj_type_name: str, filename: str):
 
 zos = zmx.launch_zos()
 
-out_dir = zos.samples_dir / "API" / "Python"
-out_dir.mkdir(parents=True, exist_ok=True)
-
 opsys = zos.primary_system.reset("nsc").infer_as("nsc")
-opsys.save(out_dir / "09_NSC_CAD.zmx")
+opsys.save(zos.samples_dir / "API" / "Python" / "09_NSC_CAD.zmx")
 
-objects_dir = Path(zos.TheApplication.ObjectsDir)
-
-cad_path = objects_dir / "CAD Files" / CAD_FILE
+cad_path = zos.objects_dir / "CAD Files" / CAD_FILE
 if not cad_path.is_file():
     zos.close()
     raise ImportError(f"CAD file not found: {cad_path}")
@@ -119,7 +112,6 @@ set_object_file(cad_obj, "CADPartSTEPIGESSAT", CAD_FILE)
 opsys.reload_all()
 
 cad_data = cad_obj.TheRow.CADData
-
 if cad_data.HasFaceData and cad_data.NumberOfSurfaces > 1:
     cad_data.SetSurfaceFace(0, cad_data.NumberOfSurfaces - 1)
     print(f"Mapped surface 0 onto face {cad_data.NumberOfSurfaces - 1}")
@@ -130,7 +122,7 @@ if cad_data.HasFaceData and cad_data.NumberOfSurfaces > 1:
 #
 # Write the cube ``.POB`` file into the Objects folder and insert a Polygon Object that uses it.
 
-pob_path = objects_dir / "Polygon Objects" / POB_FILE
+pob_path = zos.objects_dir / "Polygon Objects" / POB_FILE
 pob_path.write_text(POB_CONTENTS, encoding="utf-8")
 print(f"Wrote polygon object file: {pob_path}")
 
@@ -138,20 +130,15 @@ poly_obj = opsys.append("PolygonObject")
 set_object_file(poly_obj, "PolygonObject", POB_FILE)
 opsys.reload_all()
 
-# ``opsys.print()`` is not used because PyZemax has no data wrapper for Polygon Objects.
-nce = zos.TheApplication.PrimarySystem.NCE
-for i in range(1, nce.NumberOfObjects + 1):
-    row = nce.GetObjectAt(i)
-    print(f"Object {i}: {row.TypeName}, z = {row.ZPosition}")
+opsys.tabulate()
 
 ###############################################################################
 # Draw and save the system
 # ------------------------
 #
-# Open an NSC 3D Layout analysis window (stored with the file on save) and save the system.
+# Render the system and save it.
 
-AnalysisIDM = zmx.get_zosapi_symbol("Analysis.AnalysisIDM")
-zos.TheApplication.PrimarySystem.Analyses.New_Analysis(AnalysisIDM.NSC3DLayout)
+opsys.draw(color_by="object")
 
 opsys.save()
 print(f"Saved system to: {opsys.filepath}")

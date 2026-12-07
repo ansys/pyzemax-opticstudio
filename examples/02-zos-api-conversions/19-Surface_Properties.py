@@ -41,20 +41,18 @@ zmx.auto_configure()
 zos = zmx.launch_zos()
 
 out_dir = zos.samples_dir / "API" / "Python"
-out_dir.mkdir(parents=True, exist_ok=True)
 
-opsys = zos.primary_system.reset("seq").infer_as("seq")
+opsys = zos.primary_system.reset("seq")
 
 ###############################################################################
 # Setup system data
 # -----------------
 #
 # Set a 10 lens unit aperture, afocal image space and a single 0.55 um wavelength, and activate the
-# SCHOTT catalog. The afocal image space setting is read-only in PyZemax, so it is set on the raw
-# ZOS-API aperture object.
+# SCHOTT catalog.
 
 opsys.aperture_value = 10
-opsys.system_data.aperture.TheAperture.AFocalImageSpace = True
+opsys.system_data.is_afocal = True
 opsys.wavelengths[1].wavelength = 0.55
 
 opsys.system_data.material_catalogs.activate("SCHOTT")

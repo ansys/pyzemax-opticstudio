@@ -214,6 +214,11 @@ class ZOS(PrintableBase):
         return Path(self.TheApplication.SamplesDir)
 
     @property
+    def objects_dir(self) -> Path:
+        """The path to the Objects directory of the OpticStudio installation."""
+        return Path(self.TheApplication.ObjectsDir)
+
+    @property
     def tools(self):
         """An interface to open and run tools on any existing optical system."""
         return ToolsInterface

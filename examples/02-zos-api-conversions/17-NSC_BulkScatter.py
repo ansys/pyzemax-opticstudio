@@ -28,6 +28,8 @@ The first step is to import the package and call :func:`.auto_configure` to set 
 (logging, plotting theme, etc.).
 """
 
+# sphinx_gallery_thumbnail_number = 2
+
 import ansys.zemax.opticstudio as zmx
 
 zmx.auto_configure()
@@ -41,12 +43,9 @@ zmx.auto_configure()
 
 zos = zmx.launch_zos()
 
-out_dir = zos.samples_dir / "API" / "Python"
-out_dir.mkdir(parents=True, exist_ok=True)
-
-opsys = zos.primary_system.reset("nsc").infer_as("nsc")
+opsys = zos.primary_system.reset("nsc")
 opsys.system_data.material_catalogs.activate("SCHOTT")
-opsys.save(out_dir / "17_NSC_BulkScatter.zmx")
+opsys.save(zos.samples_dir / "API" / "Python" / "17_NSC_BulkScatter.zmx")
 
 ###############################################################################
 # Insert the source and volume
@@ -109,30 +108,7 @@ print(opsys)
 # counterpart, so the ``.cfg`` file is edited with the raw ``ModifySettings`` call. The analysis is
 # opened through the raw ZOS-API and left open so that it is stored with the file when it is saved.
 
-cfg_file = out_dir / "17_NSC_BulkScatter.cfg"
-shaded = opsys.TheSystem.Analyses.New_Analysis(zmx.get_zosapi_symbol("Analysis.AnalysisIDM.NSCShadedModel"))
-shaded_settings = shaded.GetSettings()
-shaded_settings.SaveTo(str(cfg_file))
-shaded_settings.ModifySettings(str(cfg_file), "SHA_ROTX", "20")
-shaded_settings.ModifySettings(str(cfg_file), "SHA_ROTY", "-20")
-shaded_settings.ModifySettings(str(cfg_file), "SHA_ROTZ", "30")
-shaded_settings.LoadFrom(str(cfg_file))
-shaded.ApplyAndWaitForCompletion()
-
-###############################################################################
-# Open a detector viewer
-# ----------------------
-#
-# Show the detector as a false-color cross-section with smoothing enabled, using the same approach.
-
-det_cfg_file = out_dir / "17_DetectorViewer.cfg"
-det_viewer = opsys.TheSystem.Analyses.New_Analysis(zmx.get_zosapi_symbol("Analysis.AnalysisIDM.DetectorViewer"))
-det_settings = det_viewer.GetSettings()
-det_settings.SaveTo(str(det_cfg_file))
-det_settings.ModifySettings(str(det_cfg_file), "DVW_SHOW", "2")
-det_settings.ModifySettings(str(det_cfg_file), "DVW_SMOOTHING", "1")
-det_settings.LoadFrom(str(det_cfg_file))
-det_viewer.ApplyAndWaitForCompletion()
+opsys.static_draw("shaded model", camera_elev=20, camera_azim=-20, camera_roll=30)
 
 ###############################################################################
 # Run a non-sequential ray trace
@@ -140,15 +116,15 @@ det_viewer.ApplyAndWaitForCompletion()
 #
 # Trace with scattering enabled, without ray splitting or polarization and without saving a ZRD file.
 
-out = opsys.tools.run_nsc_ray_trace(
-    clear_detectors=True,
-    split_rays=False,
-    scatter_rays=True,
-    use_pol=False,
-    ignore_err=True,
-    rayfile=False,
-)
-print(out)
+out = opsys.tools.run_nsc_ray_trace(scatter_rays=True)
+
+###############################################################################
+# Open a detector viewer
+# ----------------------
+#
+# Plot the irradiance data at the detector with a single smoothing pass.
+
+opsys.analyses.run_detector_viewer(detector=detector, smoothing=1).plot()
 
 ###############################################################################
 # Save the system
@@ -156,7 +132,6 @@ print(out)
 #
 
 opsys.save()
-print(f"Saved system to: {opsys.filepath}")
 
 ###############################################################################
 # Close OpticStudio

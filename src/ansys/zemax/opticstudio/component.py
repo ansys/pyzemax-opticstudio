@@ -122,7 +122,14 @@ class Component(EditorRowBase[T_CompData, Union["SeqSystem", "NscSystem"]], abc.
         """The underlying component data object."""
         api_data_name = self._api_data_name
         if not api_data_name:
-            api_data_name = f"I{self._attr_name}{self.data_type.name}"
+            from .enums.nscobjects import NscObjectType
+
+            # Note: workaround for PolygonObject which has a different API data name format. This
+            # can be removed once a dedicated wrapper for PolygonObject is implemented.
+            if self.data_type == NscObjectType.PolygonObject:
+                api_data_name = f"IObjectPolygon"
+            else:
+                api_data_name = f"I{self._attr_name}{self.data_type.name}"
         DataSym = get_zosapi_symbol(f"Editors.{self._api_editor_name}.{api_data_name}")
         return DataSym(getattr(self.TheRow, f"{self._attr_name}Data"))
 

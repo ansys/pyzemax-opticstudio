@@ -143,7 +143,6 @@ print(f"Saved system to: {opsys.filepath}")
 # ------------------
 #
 # Extract and plot the color detector data and the incoherent irradiance of the rectangular detector.
-# PyZemax has no true-color RGB data grid, so the CIE 1931 tristimulus values are extracted instead.
 
 tic = time.time()
 

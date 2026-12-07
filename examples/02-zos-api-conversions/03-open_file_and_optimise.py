@@ -27,6 +27,8 @@ The first step is to import the package and call :func:`.auto_configure` to set 
 (logging, plotting theme, etc.).
 """
 
+# sphinx_gallery_thumbnail_number = 2
+
 import ansys.zemax.opticstudio as zmx
 
 zmx.auto_configure()
@@ -66,8 +68,8 @@ surface_3.thickness.solver.make_variable()
 # Build the merit function
 # ------------------------
 #
-# Build a merit function from ASTI and COMA plus air and glass boundary operands. PyZemax has no
-# wrapper for the Merit Function Editor, so the raw ZOS-API editor is used through
+# Build a merit function from ASTI and COMA plus air and glass boundary operands. PyZemax does not
+# have awrapper for the Merit Function Editor yet, so the raw ZOS-API editor is used through
 # ``opsys.TheSystem.MFE``, with the operand types resolved by :func:`.get_zosapi_symbol`.
 
 the_mfe = opsys.TheSystem.MFE
@@ -101,19 +103,32 @@ set_operand(the_mfe.AddOperand(), "MNEG", target=3.0, weight=1.0, surf_1=1, surf
 print(f"Initial merit function: {opsys.calculate_merit_function():.6g}")
 
 ###############################################################################
+# Initial spot diagram
+# --------------------
+#
+# Display the initial spot diagram before any optimization is performed.
+
+with zmx.temp_log_level("WARNING"):
+    opsys.analyses.run_standard_spot(ray_density=24).plot(cmap="cet_rainbow")
+
+###############################################################################
 # Run local and hammer optimization
 # ---------------------------------
 #
 # Run a damped least squares local optimization until completion, then a hammer optimization for
 # 10 seconds. Both executors manage the tool lifetime for you.
 
-print("Running Local Optimization")
 out_local = opsys.optimize(algorithm="damped least squares", cycles="auto", num_cores=8)
-print(out_local)
-
-print("Running Hammer Optimization")
 out_hammer = opsys.hammer(duration="10 s")
-print(out_hammer)
+
+###############################################################################
+# Final spot diagram
+# ------------------
+#
+# Display the final spot diagram after optimization.
+
+with zmx.temp_log_level("WARNING"):
+    opsys.analyses.run_standard_spot(ray_density=24).plot(cmap="cet_rainbow")
 
 ###############################################################################
 # Save the system

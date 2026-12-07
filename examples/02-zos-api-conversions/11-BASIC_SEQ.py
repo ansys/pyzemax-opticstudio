@@ -40,11 +40,8 @@ zmx.auto_configure()
 
 zos = zmx.launch_zos()
 
-out_dir = zos.samples_dir / "API" / "Python"
-out_dir.mkdir(parents=True, exist_ok=True)
-
-opsys = zos.primary_system.reset("seq").infer_as("seq")
-opsys.save(out_dir / "11_basic_seq.zmx")
+opsys = zos.primary_system.reset("seq")
+opsys.save(zos.samples_dir / "API" / "Python" / "11_basic_seq.zmx")
 
 ###############################################################################
 # Setup system data
@@ -99,7 +96,7 @@ print(f"Lens units after scaling: {opsys.system_data.units.lens_units:~P}")
 
 surface_1.change_aperture_type("RectangularAperture", half_width_x=0.1, half_width_y=0.1)
 
-print(opsys.tools.run_quick_focus())
+opsys.tools.run_quick_focus()
 
 ###############################################################################
 # Open a universal plot

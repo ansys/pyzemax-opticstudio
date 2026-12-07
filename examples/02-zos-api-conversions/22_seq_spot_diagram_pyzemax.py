@@ -124,6 +124,8 @@ geo = [spot[(field, primary)].geo_spot_size for field in fields]
 print("RMS radius: " + "  ".join(f"{value:~P}" for value in rms))
 print("GEO radius: " + "  ".join(f"{value:~P}" for value in geo))
 
+spot.plot(cmap="cet_rainbow")
+
 ###############################################################################
 # Close OpticStudio
 # -----------------

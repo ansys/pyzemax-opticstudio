@@ -65,7 +65,6 @@ def set_object_file(obj, obj_type_name: str, filename: str):
 zos = zmx.launch_zos()
 
 out_dir = zos.samples_dir / "API" / "Python"
-out_dir.mkdir(parents=True, exist_ok=True)
 
 opsys = zos.primary_system.reset("nsc").infer_as("nsc")
 
@@ -86,18 +85,15 @@ opsys.system_data.units.source_units = "lumen"
 #
 # Turn object 1 into a source file using the measured LED ray file. The file name is checked against
 # the Objects/Sources/Source Files folder. The source is pre-propagated and arranged as a 5 x 5
-# rectangular array. Only the wavelength range has no PyZemax wrapper and uses the raw object cells.
+# rectangular array.
 
 source = opsys[1].change_type(zmx.NscObjectType.SourceFile)
 source.filename = RAY_FILE
 source.num_layout_rays = 5
 source.num_analysis_rays = 1000
-source.power = 2.485572
-object_cell(source, "Par8").DoubleValue = 0.47  # minimum wavelength
-object_cell(source, "Par9").DoubleValue = 0.47  # maximum wavelength
 
 source.pre_propagation_distance = -0.2
-source.change_array_settings("Rectangular", nx=5, ny=5)
+source.make_rectangular_array(nx=5, ny=5)
 
 ###############################################################################
 # Add the LED geometry
@@ -176,7 +172,6 @@ opsys.print()
 #
 # Trace with scattering enabled, clearing the detectors first and without saving a ZRD file.
 
-print("Starting Tracing...")
 out = opsys.tools.run_nsc_ray_trace(
     show_progress=True,
     clear_detectors=True,
@@ -186,33 +181,15 @@ out = opsys.tools.run_nsc_ray_trace(
     ignore_err=True,
     rayfile=False,
 )
-print("Finished!")
-print(out)
 
 ###############################################################################
 # Open detector viewers
 # ---------------------
 #
-# Open two true-color detector viewers, one in position space and one in angle space. PyZemax has no
-# Detector Viewer wrapper, so both are opened and configured through the raw ZOS-API. They are left
-# open so that they are stored with the file when it is saved.
+# Open two true-color detector viewers, one in position space and one in angle space.
 
-ShowAs = zmx.get_zosapi_symbol("Analysis.DetectorViewerShowAsTypes.TrueColor")
-AngleSpace = zmx.get_zosapi_symbol("Analysis.DetectorViewerShowDataTypes.AngleSpace")
-DetectorViewer = zmx.get_zosapi_symbol("Analysis.AnalysisIDM.DetectorViewer")
-
-det_position = opsys.TheSystem.Analyses.New_Analysis(DetectorViewer)
-settings = det_position.GetSettings().__implementation__
-settings.ShowAs = ShowAs
-settings.Smoothing = 3
-det_position.ApplyAndWaitForCompletion()
-
-det_angle = opsys.TheSystem.Analyses.New_Analysis(DetectorViewer)
-settings = det_angle.GetSettings().__implementation__
-settings.ShowAs = ShowAs
-settings.Smoothing = 3
-settings.DataType = AngleSpace
-det_angle.ApplyAndWaitForCompletion()
+opsys.analyses.run_detector_viewer(detector=detector, show_as="true color", data_type="irradiance", smoothing=3).plot()
+opsys.analyses.run_detector_viewer(detector=detector, show_as="true color", data_type="intensity", smoothing=3).plot()
 
 ###############################################################################
 # Save the system
@@ -220,7 +197,6 @@ det_angle.ApplyAndWaitForCompletion()
 #
 
 opsys.save(out_dir / "21_White_LED_Phosphor.zmx")
-print(f"Saved system to: {opsys.filepath}")
 
 ###############################################################################
 # Close OpticStudio

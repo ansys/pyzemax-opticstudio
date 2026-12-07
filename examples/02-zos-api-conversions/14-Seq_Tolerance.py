@@ -28,11 +28,11 @@ The first step is to import the package and call :func:`.auto_configure` to set 
 (logging, plotting theme, etc.).
 """
 
+import matplotlib.pyplot as plt
+
 import ansys.zemax.opticstudio as zmx
 
 zmx.auto_configure()
-
-SAMPLE = "Sequential/Objectives/Double Gauss 28 degree field.zmx"
 
 ###############################################################################
 # Launch OpticStudio
@@ -41,8 +41,7 @@ SAMPLE = "Sequential/Objectives/Double Gauss 28 degree field.zmx"
 # Next, start OpticStudio and load the Double Gauss sample file.
 
 zos = zmx.launch_zos()
-opsys = zos.load_seq_sample(SAMPLE)
-print(opsys.filepath)
+opsys = zos.load_seq_sample("Sequential/Objectives/Double Gauss 28 degree field.zmx")
 
 ###############################################################################
 # Run the tolerance wizard
@@ -78,10 +77,7 @@ twiz.OK()
 #
 
 out_dir = zos.samples_dir / "API" / "Python" / "14_seq_tolerance"
-out_dir.mkdir(parents=True, exist_ok=True)
-
-seq_file = opsys.save(out_dir / "Double Gauss (seq).zmx")
-print(f"File saved: {seq_file}")
+seq_file = opsys.save(out_dir / "Double Gauss seq.zmx")
 
 ###############################################################################
 # Run a sensitivity analysis
@@ -91,21 +87,36 @@ print(f"File saved: {seq_file}")
 # executor for the Tolerancing tool, so it is opened with the generic :meth:`open` dispatch and its
 # settings are applied on the raw ZOS-API tool object.
 
-with opsys.tools.open(zmx.ToolType.Tolerancing) as tool:
-    tol = tool.TheTool
+tol = opsys.tools.run(
+    zmx.ToolType.Tolerancing,
+    # Select Sensitivity mode
+    SetupMode=zmx.get_zosapi_symbol("Tools.Tolerancing.SetupModes.Sensitivity"),
+    # Select Criterion and related settings
+    Criterion=zmx.get_zosapi_symbol("Tools.Tolerancing.Criterions.RMSSpotRadius"),
+    CriterionSampling=3,
+    CriterionComp=zmx.get_zosapi_symbol("Tools.Tolerancing.CriterionComps.OptimizeAll_DLS"),
+    CriterionCycle=2,
+    CriterionField=zmx.get_zosapi_symbol("Tools.Tolerancing.CriterionFields.UserDefined"),
+    # Select number of MC runs and files to save
+    NumberOfRuns=20,
+    NumberToSave=20,
+)
 
-    tol.SetupMode = zmx.get_zosapi_symbol("Tools.Tolerancing.SetupModes.Sensitivity")
-    tol.Criterion = zmx.get_zosapi_symbol("Tools.Tolerancing.Criterions.RMSSpotRadius")
-    tol.CriterionSampling = 3
-    tol.CriterionComp = zmx.get_zosapi_symbol("Tools.Tolerancing.CriterionComps.OptimizeAll_DLS")
-    tol.CriterionCycle = 2
-    tol.CriterionField = zmx.get_zosapi_symbol("Tools.Tolerancing.CriterionFields.UserDefined")
-    tol.NumberOfRuns = 20
-    tol.NumberToSave = 20
+###############################################################################
+# Compare MTF of the nominal and toleranced systems
+# -------------------------------------------------
+#
 
-    print("Running the tolerancing analysis...")
-    tol.RunAndWaitForCompletion()
-    print("Tolerancing analysis completed.")
+opsys_tol = zos.load_new_system(out_dir / "MC_T0001.zmx", name="MC1").infer_as("seq")
+
+# Plot the MTF of the nominal and toleranced systems side-by-side for comparison
+fig, (ax_nominal, ax_tol) = plt.subplots(1, 2, figsize=(10, 5), constrained_layout=True)
+
+fig.sca(ax_nominal)
+opsys.analyses.run_fft_mtf(max_freq=300).plot(fig=fig, cmap="cet_isolum", title="Nominal System", show=False)
+
+fig.sca(ax_tol)
+opsys_tol.analyses.run_fft_mtf(max_freq=300).plot(fig=fig, cmap="cet_isolum", title="Toleranced System - MC Run 1")
 
 ###############################################################################
 # Convert to non-sequential mode
@@ -116,8 +127,8 @@ with opsys.tools.open(zmx.ToolType.Tolerancing) as tool:
 
 nsc_opsys = opsys.convert_to_nsc()
 
-ns_file = nsc_opsys.save(out_dir / "Double Gauss (NS).zmx")
-print(f"File saved: {ns_file}")
+nsc_file = nsc_opsys.save(out_dir / "Double Gauss nsc.zmx")
+print(f"NSC file saved: {nsc_file}")
 
 ###############################################################################
 # Close OpticStudio

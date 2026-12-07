@@ -80,10 +80,8 @@ for i, field in enumerate(fields):
     hy = 1.0 if max_field == 0 else field.y.value.m / max_field
     chief_ary[i] = opsys.TheSystem.MFE.GetOperandValue(reay, image_surf_num, primary_wave_num, 0, hy, 0, 0, 0, 0)
 
-manual_axes = []
 for i, field in enumerate(fields):
     ax = plt.subplot(2, num_fields, i + 1 + num_fields)
-    manual_axes.append(ax)
 
     out_trace = opsys.tools.run_batch_ray_trace(
         pupil=True, polarization=False, field=field, px=np.zeros_like(py_ary), py=py_ary
@@ -105,12 +103,9 @@ manual = round(time.time() - tic, 3)
 tic = time.time()
 
 out_fan = opsys.analyses.run_ray_fan(num_rays=MAX_RAYS // 2, field="all", wave="all")
-print(f"{out_fan.description}, units: {out_fan.units_y:~P}")
 
-native_axes = []
 for i, (field, field_name) in enumerate(zip(fields, out_fan.metadata.fields)):
     ax = plt.subplot(2, num_fields, i + 1)
-    native_axes.append(ax)
 
     for wave_name in out_fan.metadata.waves:
         tangential, _sagittal = out_fan[field_name, wave_name]
@@ -131,11 +126,6 @@ print(f"Tracing {MAX_RAYS + 1} number of rays")
 print(f"Elapsed time is {native} seconds with native code")
 print(f"Elapsed time is {manual} seconds with manual code")
 print(f"The native code is {round((manual - native) / native * 100, 2)}% faster")
-
-manual_axes[0].set_ylabel("Manual Code (%.3fs)" % manual)
-native_axes[0].set_ylabel("Native Code (%.3fs)" % native)
-
-plt.subplots_adjust(wspace=0.5)
 
 ###############################################################################
 # Close OpticStudio

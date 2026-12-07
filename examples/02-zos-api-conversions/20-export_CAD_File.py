@@ -27,29 +27,28 @@ The first step is to import the package and call :func:`.auto_configure` to set 
 (logging, plotting theme, etc.).
 """
 
-from pathlib import Path
-
 import ansys.zemax.opticstudio as zmx
 
 zmx.auto_configure()
-
-SAMPLE = "Non-sequential/Miscellaneous/Digital_projector_flys_eye_homogenizer.zmx"
-CAD_NAME = "API_CADexport_sample.step"
 
 ###############################################################################
 # Launch OpticStudio
 # ------------------
 #
 # Next, start OpticStudio and load the non-sequential sample system. The CAD file is written to the
-# Objects/CAD Files folder, which is read from the raw application object since PyZemax does not expose
-# it.
+# Objects/CAD Files folder.
 
 zos = zmx.launch_zos()
-opsys = zos.load_nsc_sample(SAMPLE)
-print(opsys.filepath)
+opsys = zos.load_nsc_sample("Non-sequential/Miscellaneous/Digital_projector_flys_eye_homogenizer.zmx")
 
-objects_dir = Path(zos.TheApplication.ObjectsDir)
-output_file = objects_dir / "CAD Files" / CAD_NAME
+output_file = zos.objects_dir / "CAD Files" / "API_CADexport_sample.step"
+
+###############################################################################
+# Draw the system
+# ---------------
+#
+
+opsys.draw()
 
 ###############################################################################
 # Export to CAD
@@ -57,8 +56,6 @@ output_file = objects_dir / "CAD Files" / CAD_NAME
 #
 # Export objects 1 to 8 of the current configuration as a STEP file. The executor opens the tool,
 # applies the settings, runs it to completion with a progress bar and closes it.
-
-print("Starting exporting...")
 
 out = opsys.tools.run_export_to_cad(
     show_progress=True,
@@ -79,13 +76,10 @@ out = opsys.tools.run_export_to_cad(
     use_polarization=False,
 )
 
-print("Completed!")
-print(out)
-print(f"CAD file written to: {out.metadata.output_file} ({out.metadata.file_size:~P})")
-
 ###############################################################################
 # Close OpticStudio
 # -----------------
 #
 
+out.delete_output_file()
 zos.close()

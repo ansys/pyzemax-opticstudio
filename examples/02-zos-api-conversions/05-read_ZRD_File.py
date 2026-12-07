@@ -28,11 +28,9 @@ The first step is to import the package and call :func:`.auto_configure` to set 
 """
 
 import ansys.zemax.opticstudio as zmx
+from ansys.zemax.opticstudio.utilities.strings import indent
 
 zmx.auto_configure()
-
-SAMPLE = "Non-sequential/Miscellaneous/Digital_projector_flys_eye_homogenizer.zmx"
-ZRD_NAME = "Digital_projector_flys_eye_homogenizer.ZRD"
 
 ###############################################################################
 # Launch OpticStudio
@@ -41,8 +39,7 @@ ZRD_NAME = "Digital_projector_flys_eye_homogenizer.ZRD"
 # Next, start OpticStudio and load the non-sequential sample system.
 
 zos = zmx.launch_zos()
-opsys = zos.load_nsc_sample(SAMPLE)
-print(opsys.filepath)
+opsys = zos.load_nsc_sample("Non-sequential/Miscellaneous/Digital_projector_flys_eye_homogenizer.zmx")
 
 ###############################################################################
 # Limit the source rays
@@ -60,14 +57,10 @@ source.num_analysis_rays = 2
 # Trace with ray splitting and polarization enabled, saving the result to a ZRD file.
 
 out = opsys.tools.run_nsc_ray_trace(
-    clear_detectors=True,
     split_rays=True,
-    scatter_rays=False,
     use_pol=True,
-    ignore_err=True,
-    rayfile=ZRD_NAME,
+    rayfile=True,  # this saves a ZRD file with the same name as the lens file
 )
-print(f"Ray trace completed, ZRD file written to: {out.zrd_file}")
 
 ###############################################################################
 # Read the ZRD file
@@ -75,65 +68,25 @@ print(f"Ray trace completed, ZRD file written to: {out.zrd_file}")
 #
 # Open the generated file with the Ray Database Reader and read every ray into a structured
 # container. Coordinates, intensity, path length and phases are returned with units attached.
+# The :meth:`.read_all_rays` convenience method is used here, which automatically opens the
+# Ray Database Reader and reads all rays into memory.
 
-with opsys.tools.open_zrd_reader() as reader:
-    reader.zrd_file = out.zrd_file
-    print(reader.zrd_file)
+rays = out.read_all_rays()
 
-    zrd = reader.run()
+wavelengths = rays.wavelengths
+for ray_number, segments in enumerate(rays):
+    print(f"\n\nRay: {ray_number + 1}, Wavelength: {wavelengths[ray_number]:~P}, Segments: {segments.num_segments}\n")
 
-    rays = zrd.read_all(show_progress=False)
-    print(f"Read {rays.num_rays} rays from the ZRD file.\n")
+    for i in range(segments.num_segments):
+        print("\n" + indent(segments.get_segment(i)))
 
-    wavelengths = rays.wavelengths
-    for ray_number, segments in enumerate(rays, start=1):
-        print(
-            "\n\nrayNumber: %d, wavelength: %s, numSegments: %d\n"
-            % (ray_number, f"{wavelengths[ray_number - 1]:~P}", segments.num_segments)
-        )
+###############################################################################
+# Draw the rays in the system
+# ---------------------------
+#
+# This enables visualization of the previously traced rays in a PyVista model of the system.
 
-        for i in range(segments.num_segments):
-            print(
-                """segmentLevel: %d, segmentParent: %d,
-hitObj: %d, hitFace: %d, insideOf: %d, status: %s,
-x: %s, y: %s, z: %s, l: %f, m: %f, n: %f,
-exr: %f, exi: %f, eyr: %f, eyi: %f, ezr: %f, ezi: %f,
-intensity: %s, pathLength: %s, xybin: %d, lmbin: %d,
-xNorm: %f, yNorm: %f, zNorm: %f,
-index: %f, startingPhase: %s, phaseOf: %s, phaseAt: %s
-"""
-                % (
-                    segments.level[i],
-                    segments.parent[i],
-                    segments.hit_obj[i],
-                    segments.hit_face[i],
-                    segments.inside_of[i],
-                    segments.status[i],
-                    f"{segments.x[i]:~P}",
-                    f"{segments.y[i]:~P}",
-                    f"{segments.z[i]:~P}",
-                    segments.l[i],
-                    segments.m[i],
-                    segments.n[i],
-                    segments.ex[i].real,
-                    segments.ex[i].imag,
-                    segments.ey[i].real,
-                    segments.ey[i].imag,
-                    segments.ez[i].real,
-                    segments.ez[i].imag,
-                    f"{segments.intensity[i]:~P}",
-                    f"{segments.path_length[i]:~P}",
-                    segments.xy_bin[i],
-                    segments.lm_bin[i],
-                    segments.xnorm[i],
-                    segments.ynorm[i],
-                    segments.znorm[i],
-                    segments.nr[i],
-                    f"{segments.phase_init[i]:~P}",
-                    f"{segments.phase_of[i]:~P}",
-                    f"{segments.phase_at[i]:~P}",
-                )
-            )
+opsys.draw(rays=rays)
 
 ###############################################################################
 # Close OpticStudio

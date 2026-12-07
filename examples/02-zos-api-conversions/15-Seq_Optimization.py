@@ -20,15 +20,13 @@
 Sequential optimization
 =======================
 
-This example demonstrates how to set up a double Gauss design, draw a shaded model, set solves and
+This example demonstrates how to set up a Double Gauss design, draw a shaded model, set solves and
 variables, build an RMS spot radius merit function with the Sequential Optimization Wizard, and run a
 local optimization, a global search and a hammer optimization.
 
 The first step is to import the package and call :func:`.auto_configure` to set up the environment
 (logging, plotting theme, etc.).
 """
-
-import time
 
 import ansys.zemax.opticstudio as zmx
 
@@ -49,11 +47,9 @@ SAMPLES = (
 zos = zmx.launch_zos()
 
 out_dir = zos.samples_dir / "API" / "Python" / "15_Seq_Optimization"
-out_dir.mkdir(parents=True, exist_ok=True)
 
 sample = next(s for s in SAMPLES if (zos.samples_dir / s).is_file())
 opsys = zos.load_seq_sample(sample)
-print("Double Gauss Design:")
 
 opsys.save(out_dir / "OptimizedFile.zmx")
 
@@ -95,7 +91,6 @@ opsys.save(out_dir / "OptimizedFile1.zmx")
 
 surface_last.thickness = 40.0
 out_qf = opsys.tools.run_quick_focus(criterion="spot", use_centroid=True)
-print(out_qf)
 opsys.save(out_dir / "OptimizedFile2.zmx")
 
 ###############################################################################
@@ -153,13 +148,7 @@ print(f"Merit function value: {opsys.calculate_merit_function():g}")
 #
 # Run a damped least squares local optimization until completion and measure how long it takes.
 
-print("Local Optimization...")
-t0 = time.perf_counter()
 out_local = opsys.optimize(algorithm="damped least squares", cycles="auto", num_cores=8)
-elapsed = time.perf_counter() - t0
-print(f"Initial Merit Function  {out_local.metadata.initial_merit_function:g}")
-print(f"Final Merit Function    {out_local.metadata.final_merit_function:g}")
-print(f"Time elapsed            {elapsed:.3f}s")
 
 ###############################################################################
 # Run global search and hammer
@@ -169,23 +158,9 @@ print(f"Time elapsed            {elapsed:.3f}s")
 # 5 seconds. The global search runs through the raw ZOS-API, because the PyZemax
 # ``global_search`` wrapper fails here with "No setting named 'filtering' exists!".
 
-print("Global Optimization for 5 seconds...")
-global_opt = opsys.TheSystem.Tools.OpenGlobalOptimization()
-global_opt.Algorithm = zmx.get_zosapi_symbol("Tools.Optimization.OptimizationAlgorithm.DampedLeastSquares")
-global_opt.NumberOfCores = 8
-global_opt.NumberToSave = zmx.get_zosapi_symbol("Tools.Optimization.OptimizationSaveCount.Save_10")
-print(f"Initial Merit Function  {global_opt.InitialMeritFunction:g}")
-global_opt.RunAndWaitWithTimeout(5)
-for j in range(1, 11):
-    print(f"{j}: {global_opt.CurrentMeritFunction(j):g}")
-global_opt.Cancel()
-global_opt.WaitForCompletion()
-global_opt.Close()
+out_global = opsys.global_search(num_cores=8, duration="5 s")
 
-print("Hammer Optimization for 5 seconds...")
 out_hammer = opsys.hammer(algorithm="damped least squares", num_cores=8, duration="5 s")
-print(f"Initial Merit Function  {out_hammer.metadata.initial_merit_function:g}")
-print(f"Final Merit Function    {out_hammer.metadata.final_merit_function:g}")
 
 ###############################################################################
 # Save the system
@@ -193,7 +168,6 @@ print(f"Final Merit Function    {out_hammer.metadata.final_merit_function:g}")
 #
 
 opsys.save()
-print(f"Saved system to: {opsys.filepath}")
 
 ###############################################################################
 # Close OpticStudio
