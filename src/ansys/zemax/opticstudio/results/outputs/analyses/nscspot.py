@@ -30,6 +30,7 @@ from ....sysdata.wavelength import Wavelength, WavelengthData
 from ....utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, RealQuantityTy
 from ....utilities.misc import PrintableBase, is_iterable
 from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
+from ....utilities.units import value_magnitude
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
@@ -640,7 +641,6 @@ class NscSpotOutput(AnalysisOutput[NscSpotExecMetadata]):
     ):
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
-        weights = 0.0
         geo_spot: RealQuantityTy = Quantity(0.0, "um")
         rms_spot: RealQuantityTy = Quantity(0.0, "um")
         for wave_name, color in zip(wave_names, colors):
@@ -657,19 +657,22 @@ class NscSpotOutput(AnalysisOutput[NscSpotExecMetadata]):
                 label=True,
             )
             weight = float(info.total_flux.m)
-            weights += weight
             geo_spot += cast(RealQuantityTy, info.geo_spot_size * weight)
             rms_spot += cast(RealQuantityTy, info.rms_spot_size * weight)
 
+        weights = sum(self.__spot_info[sequence_name, wave_name].total_flux for wave_name in wave_names)
+        num_hits = sum(self.__spot_info[sequence_name, wave_name].num_points for wave_name in wave_names)
         ax.legend()
         ax_title = sequence_name
-        if weights != 0.0:
-            geo_spot /= weights
-            rms_spot /= weights
+        if value_magnitude(weights) != 0.0:
+            ax_title += f"\nTotal Flux: {weights:.3g~P}"
+            ax_title += f"\nTotal Hits: {num_hits}"
+            geo_spot /= weights.m
+            rms_spot /= weights.m
             if len(wave_names) > 1:
-                ax_title += f"\nFlux-weighted GEO Spot: {geo_spot:.3f~P}\nFlux-weighted RMS Spot: {rms_spot:.3f~P}"
+                ax_title += f"\nFlux-weighted GEO Spot: {geo_spot:.3f~#P}\nFlux-weighted RMS Spot: {rms_spot:.3f~#P}"
             else:
-                ax_title += f"\nGEO Spot: {geo_spot:.3f~P}\nRMS Spot: {rms_spot:.3f~P}"
+                ax_title += f"\nGEO Spot: {geo_spot:.3f~#P}\nRMS Spot: {rms_spot:.3f~#P}"
         ax.set_title(ax_title)
 
     def _plot_single_axis(
@@ -707,9 +710,11 @@ class NscSpotOutput(AnalysisOutput[NscSpotExecMetadata]):
             wave_label = wave_name if wave_data is None else wave_data.description
             ax.set_title(
                 f"{sequence_name}; {wave_label}"
-                f"\nGEO Spot: {info.geo_spot_size:.3f~P}"
-                f"\nRMS Spot: {info.rms_spot_size:.3f~P}"
-                f"\nAiry Disk Radius: {info.airy_disk_radius:.3f~P}"
+                f"\nTotal Flux: {info.total_flux:.3g~P}"
+                f"\nTotal Hits: {info.num_points}"
+                f"\nGEO Spot: {info.geo_spot_size:.3f~#P}"
+                f"\nRMS Spot: {info.rms_spot_size:.3f~#P}"
+                f"\nAiry Disk Radius: {info.airy_disk_radius:.3f~#P}"
                 if info.airy_is_valid
                 else ""
             )

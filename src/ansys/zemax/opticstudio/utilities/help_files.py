@@ -43,3 +43,32 @@ def get_help_topic_link(topic_name: str) -> str:
     """
     base_url = _get_base_help_url()
     return f"{base_url}/{topic_name.replace(' ', '-')}.html"
+
+
+def get_pyzemax_doc_link(section: str | None = None, page: str | None = None, topic: str | None = None) -> str:
+    """Get the PyZemax documentation link for a specific section, page, or topic.
+
+    Parameters
+    ----------
+    section : str | None
+        The section of the documentation. If None, the link will point to the main page.
+
+    page : str | None
+        The specific page within the section. If None, the link will point to the section's main page.
+
+    topic : str | None
+        The specific topic within the page. If None, the link will point to the page's main content.
+
+    Returns
+    -------
+    str
+        The URL to the PyZemax documentation.
+    """
+    url = "https://opticstudio.zemax.docs.pyansys.com/version/stable/"
+    if section:
+        url += f"{section.replace(' ', '_').lower()}/"
+    if page:
+        url += f"{page.replace(' ', '_').lower()}.html"
+    if topic:
+        url += f"#{topic.replace(' ', '-').lower()}"
+    return url

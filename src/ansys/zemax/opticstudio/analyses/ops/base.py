@@ -37,6 +37,7 @@ class Analyses:
     """An interface through which to open and run analyses on any open optical system."""
 
     __specialized: ClassVar[dict[AnalysisType, tuple[str, str]]] = {
+        AnalysisType.DetectorViewer: ("detector._open_detector_viewer", "detector_viewer"),
         AnalysisType.PhysicalOpticsPropagation: (
             "pop.PhysicalOpticsPropagationAnalysis",
             "physical_optics_propagation",
@@ -282,6 +283,10 @@ class Analyses:
         out : :class:`.AnalysisOutput`
             An object containing the results from the analysis execution.
         """
+        if analysis_type in (AnalysisType.DetectorViewer, "DetectorViewer"):
+            from ..detector import _run_detector_viewer
+
+            return _run_detector_viewer(opsys, **kwargs)
         with cls.open(analysis_type, opsys=opsys) as an:
             return an.run(**kwargs)
 

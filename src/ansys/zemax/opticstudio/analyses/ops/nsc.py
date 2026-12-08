@@ -17,12 +17,27 @@
 """Non-sequential analysis launchers and executors."""
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, Sequence, overload
 
 from ...nsc_objects import NscObject, NscObjectFace
+from ...nsc_objects.detectors.polar import DetectorPolarObject
+from ...nsc_objects.detectors.rectangle import DetectorColorObject, DetectorRectangleObject
 from ...opsys import NscSystem
 from ...opsys.nsc import NscSequenceGroup
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
+from ..detector import (
+    _TY_COLOR_DATA,
+    _TY_COLOR_DISPLAY,
+    _TY_MAP_DISPLAY,
+    _TY_POLAR_DATA,
+    _TY_POLAR_DISPLAY,
+    _TY_RECTANGLE_DATA,
+    DetectorColorViewerAnalysis,
+    DetectorPolarViewerAnalysis,
+    DetectorRectangleViewerAnalysis,
+    _open_detector_viewer,
+    _run_detector_viewer,
+)
 from ..nscmtf import NscGeometricMtfAnalysis
 from ..nscspot import (
     _TY_OBJECT_FACE,
@@ -36,6 +51,11 @@ from ..nscsurf import _TY_SAMPLING, NscSurfaceSagAnalysis, NscSurfaceSagCrossAna
 from .base import Analyses, SystemAnalyses
 
 if TYPE_CHECKING:
+    from ...results.outputs.analyses.detector import (
+        DetectorColorViewerOutput,
+        DetectorPolarViewerOutput,
+        DetectorRectangleViewerOutput,
+    )
     from ...results.outputs.analyses.mtf import NscGeometricMtfOutput
     from ...results.outputs.analyses.nscspot import NscSpotOutput
     from ...results.outputs.analyses.surface import NscSurfaceSagCrossOutput, NscSurfaceSagOutput
@@ -43,6 +63,298 @@ if TYPE_CHECKING:
 
 class NscAnalyses(Analyses):
     """An interface through which to open and run non-sequential mode analyses."""
+
+    @overload  # noqa: E301
+    @staticmethod
+    def open_detector_viewer(
+        opsys: NscSystem | str | None = None, *, detector: DetectorRectangleObject
+    ) -> DetectorRectangleViewerAnalysis: ...
+    @overload  # noqa: E301
+    @staticmethod
+    def open_detector_viewer(
+        opsys: NscSystem | str | None = None, *, detector: DetectorColorObject
+    ) -> DetectorColorViewerAnalysis: ...
+    @overload  # noqa: E301
+    @staticmethod
+    def open_detector_viewer(
+        opsys: NscSystem | str | None = None, *, detector: DetectorPolarObject
+    ) -> DetectorPolarViewerAnalysis: ...
+    @overload  # noqa: E301
+    @staticmethod
+    def open_detector_viewer(
+        opsys: NscSystem | str | None = None, *, detector: str | int | None = None
+    ) -> DetectorRectangleViewerAnalysis | DetectorColorViewerAnalysis | DetectorPolarViewerAnalysis: ...
+
+    @staticmethod
+    def open_detector_viewer(
+        opsys: NscSystem | str | None = None,
+        *,
+        detector: DetectorRectangleObject | DetectorColorObject | DetectorPolarObject | str | int | None = None,
+    ) -> DetectorRectangleViewerAnalysis | DetectorColorViewerAnalysis | DetectorPolarViewerAnalysis:
+        """Open the viewer matching a Rectangle, Color, or Polar detector.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+            is used to look up the system by name.
+
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+        detector : :class:`.NscObject` | str | int
+            Detector to use in the calculation. The detector must belong to this optical system.
+
+            This can be given as:
+
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
+
+            Typed Rectangle, Color, and Polar detector arguments select their corresponding
+            analysis and output types. Name/index/automatic lookup returns a union of these types.
+
+            Default: None, such that the first supported detector in editor order is selected.
+
+        Returns
+        -------
+        :class:`.DetectorRectangleViewerAnalysis` | :class:`.DetectorColorViewerAnalysis` | :class:`.DetectorPolarViewerAnalysis`
+            Open family-specific viewer. Typed detector arguments infer the exact
+            return type; name/index/automatic lookup returns this union.
+
+        Raises
+        ------
+        ValueError
+            If the detector is unsupported, unavailable, or belongs to another system.
+        TypeError
+            If the system is not non-sequential.
+        """
+        return _open_detector_viewer(opsys, detector=detector)
+
+    @overload  # noqa: E301
+    @classmethod
+    def run_detector_viewer(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        detector: DetectorRectangleObject,
+        show_progress: bool = False,
+        data_type: _TY_RECTANGLE_DATA = "irradiance",
+        show_as: _TY_MAP_DISPLAY = "false color",
+        smoothing: int = 0,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        contrast: int = 0,
+        output_file: str | Path | None = None,
+        suppress_frame: bool = False,
+    ) -> "DetectorRectangleViewerOutput": ...
+    @overload  # noqa: E301
+    @classmethod
+    def run_detector_viewer(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        detector: DetectorColorObject,
+        show_progress: bool = False,
+        data_type: _TY_COLOR_DATA = "irradiance",
+        show_as: _TY_COLOR_DISPLAY = "false color",
+        smoothing: int = 0,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        contrast: int = 0,
+        output_file: str | Path | None = None,
+        suppress_frame: bool = False,
+    ) -> "DetectorColorViewerOutput": ...
+    @overload  # noqa: E301
+    @classmethod
+    def run_detector_viewer(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        detector: DetectorPolarObject,
+        show_progress: bool = False,
+        data_type: _TY_POLAR_DATA = "intensity",
+        show_as: _TY_POLAR_DISPLAY = "false color",
+        normalize: bool = False,
+        smoothing: int = 0,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        angle_list: Sequence[int] = (0, 90),
+    ) -> "DetectorPolarViewerOutput": ...
+    @overload  # noqa: E301
+    @classmethod
+    def run_detector_viewer(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        detector: str | int | None = None,
+        show_progress: bool = False,
+        data_type: _TY_RECTANGLE_DATA | None = None,
+        show_as: _TY_COLOR_DISPLAY | _TY_POLAR_DISPLAY = "false color",
+        normalize: bool | None = None,
+        smoothing: int = 0,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        contrast: int | None = None,
+        output_file: str | Path | None = None,
+        suppress_frame: bool | None = None,
+        angle_list: Sequence[int] | None = None,
+    ) -> "DetectorRectangleViewerOutput | DetectorColorViewerOutput | DetectorPolarViewerOutput": ...
+
+    @classmethod
+    def run_detector_viewer(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        detector: DetectorRectangleObject | DetectorColorObject | DetectorPolarObject | str | int | None = None,
+        show_progress: bool = False,
+        data_type: _TY_RECTANGLE_DATA | None = None,
+        show_as: _TY_COLOR_DISPLAY | _TY_POLAR_DISPLAY = "false color",
+        normalize: bool | None = None,
+        smoothing: int = 0,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        contrast: int | None = None,
+        output_file: str | Path | None = None,
+        suppress_frame: bool | None = None,
+        angle_list: Sequence[int] | None = None,
+    ) -> "DetectorRectangleViewerOutput | DetectorColorViewerOutput | DetectorPolarViewerOutput":
+        """Execute a new Detector Viewer analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method is used
+            to look up the system by name.
+
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to request progress reporting. ZOS-API analyses do not support active progress reporting;
+            enabling this flag logs a warning.
+
+            Default: False
+
+        detector : :class:`.NscObject` | str | int
+            Detector to use in the calculation. The detector must belong to this optical system.
+
+            This can be given as:
+
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
+
+            Typed Rectangle, Color, and Polar detector arguments select their corresponding
+            analysis and output types. Name/index/automatic lookup returns a union of these types.
+
+            Default: None, such that the first supported detector in editor order is selected.
+
+        data_type : str
+            Physical quantity to display. Rectangle detectors accept incoherent/coherent irradiance, phase,
+            intensity, and position-/angle-space radiance; Color detectors accept irradiance or intensity; Polar
+            detectors accept intensity only.
+
+            Default: None, selecting "irradiance" for Rectangle/Color and "intensity" for Polar detectors.
+
+        show_as : str
+            Display mode. Use "grey scale", "inverse grey scale", "false color", or "inverse false color". Color and
+            Polar detectors also support "true color". Only Color supports "spectrum", and only Polar supports
+            "directivity full" / "directivity half".
+
+            Default: "false color"
+
+        normalize : bool
+            Whether to normalize Polar directivity values using the native normalized scale. Only directivity
+            displays support True; map/image displays reject normalization. Normalized values are dimensionless.
+
+            Default: None, selecting False for Polar detectors and omitting this setting for other detectors.
+
+        smoothing : int
+            Number of detector smoothing passes. Must be non-negative; zero disables smoothing. Polar smoothing
+            preserves total power.
+
+            Default: 0
+
+        zrd_file : str | pathlib.Path
+            ZRD ray database to read. The file must be beside the optical system file; relative paths resolve in
+            that directory. "default" selects the ZRD matching the system filename. An empty string selects the
+            current in-memory detector data.
+
+            Default: None, which uses the current detector data cached from the last ray trace execution.
+
+        ray_filter : str
+            Ray filter applied when reading the selected database. A non-empty filter requires zrd_file.
+
+            Default: None, such that no ray filter is applied.
+
+        contrast : int
+            Native nonlinear contrast enhancement for Rectangle/Color detector maps.
+            Unavailable for spectra. Zero disables enhancement.
+
+            Default: None, selecting 0 for Rectangle/Color detectors and omitting this setting for Polar detectors.
+
+        output_file : str | pathlib.Path
+            Optional BMP, JPG, or PNG image export for Rectangle/Color detectors. An empty string disables export.
+            Image export is unavailable for spectra.
+
+            Default: None, such that no image file is exported.
+
+        suppress_frame : bool
+            Whether to suppress the native Rectangle/Color detector display frame.
+
+            Default: None, selecting False for Rectangle/Color detectors and omitting this setting for Polar
+            detectors.
+
+        angle_list : Sequence[int]
+            One to five integer azimuth angles between 0 and 360 degrees for Polar directivity. Each angle produces
+            one intensity column in the result.
+
+            Default: None, selecting (0, 90) for Polar detectors and omitting this setting for other detectors.
+
+        Returns
+        -------
+        :class:`.DetectorRectangleViewerOutput` | :class:`.DetectorColorViewerOutput` | :class:`.DetectorPolarViewerOutput`
+            An object containing the results from the analysis execution. All data is cached and remains usable
+            after the native viewer is closed.
+
+        Notes
+        -----
+        One-shot defaults are applied explicitly rather than inherited from saved native viewer settings. Opening or
+        running this analysis does not trace rays automatically.
+        Scalar maps always use linear scaling. Apply NumPy operations such as ``np.log10(out.z.m)`` to the
+        returned magnitudes for logarithmic values, masking non-positive values first.
+        Spectrum display requires RecordSpectralData to have been enabled before the ray trace. The viewer does not
+        change recording flags or retrace the system automatically.
+        Polar full/half directivity displays can return the same scan samples; all returned data is preserved.
+        Normalized directivity values are dimensionless.
+        Cross-section display settings are not supported. Obtain row or column data by slicing the output's
+        quantity-wrapped ``z[y, x]`` array.
+        """
+        return _run_detector_viewer(
+            opsys,
+            name=name,
+            detector=detector,
+            show_progress=show_progress,
+            data_type=data_type,
+            show_as=show_as,
+            normalize=normalize,
+            smoothing=smoothing,
+            zrd_file=zrd_file,
+            ray_filter=ray_filter,
+            contrast=contrast,
+            output_file=output_file,
+            suppress_frame=suppress_frame,
+            angle_list=angle_list,
+        )
 
     @staticmethod
     def open_nsc_geometric_mtf(opsys: NscSystem | str | None = None) -> NscGeometricMtfAnalysis:
@@ -691,6 +1003,258 @@ class NscSystemAnalyses(SystemAnalyses):
             The non-sequential optical system to associate with this analyses interface.
         """
         super().__init__(opsys)
+
+    @overload  # noqa: E301
+    def open_detector_viewer(self, *, detector: DetectorRectangleObject) -> DetectorRectangleViewerAnalysis: ...
+    @overload  # noqa: E301
+    def open_detector_viewer(self, *, detector: DetectorColorObject) -> DetectorColorViewerAnalysis: ...
+    @overload  # noqa: E301
+    def open_detector_viewer(self, *, detector: DetectorPolarObject) -> DetectorPolarViewerAnalysis: ...
+    @overload  # noqa: E301
+    def open_detector_viewer(
+        self, *, detector: str | int | None = None
+    ) -> DetectorRectangleViewerAnalysis | DetectorColorViewerAnalysis | DetectorPolarViewerAnalysis: ...
+
+    def open_detector_viewer(
+        self,
+        *,
+        detector: DetectorRectangleObject | DetectorColorObject | DetectorPolarObject | str | int | None = None,
+    ) -> DetectorRectangleViewerAnalysis | DetectorColorViewerAnalysis | DetectorPolarViewerAnalysis:
+        """Open a family-specific viewer on this non-sequential system.
+
+        Parameters
+        ----------
+        detector : :class:`.NscObject` | str | int
+            Detector to use in the calculation. The detector must belong to this optical system.
+
+            This can be given as:
+
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
+
+            Typed Rectangle, Color, and Polar detector arguments select their corresponding
+            analysis and output types. Name/index/automatic lookup returns a union of these types.
+
+            Default: None, such that the first supported detector in editor order is selected.
+
+        Returns
+        -------
+        :class:`.DetectorRectangleViewerAnalysis` | :class:`.DetectorColorViewerAnalysis` | :class:`.DetectorPolarViewerAnalysis`
+            Open family-specific viewer. Typed detector arguments infer the exact
+            return type; name/index/automatic lookup returns this union.
+        """
+        return _open_detector_viewer(self.opsys, detector=detector)
+
+    @overload  # noqa: E301
+    def run_detector_viewer(
+        self,
+        name: str | None = None,
+        *,
+        detector: DetectorRectangleObject,
+        show_progress: bool = False,
+        data_type: _TY_RECTANGLE_DATA = "irradiance",
+        show_as: _TY_MAP_DISPLAY = "false color",
+        smoothing: int = 0,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        contrast: int = 0,
+        output_file: str | Path | None = None,
+        suppress_frame: bool = False,
+    ) -> "DetectorRectangleViewerOutput": ...
+    @overload  # noqa: E301
+    def run_detector_viewer(
+        self,
+        name: str | None = None,
+        *,
+        detector: DetectorColorObject,
+        show_progress: bool = False,
+        data_type: _TY_COLOR_DATA = "irradiance",
+        show_as: _TY_COLOR_DISPLAY = "false color",
+        smoothing: int = 0,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        contrast: int = 0,
+        output_file: str | Path | None = None,
+        suppress_frame: bool = False,
+    ) -> "DetectorColorViewerOutput": ...
+    @overload  # noqa: E301
+    def run_detector_viewer(
+        self,
+        name: str | None = None,
+        *,
+        detector: DetectorPolarObject,
+        show_progress: bool = False,
+        data_type: _TY_POLAR_DATA = "intensity",
+        show_as: _TY_POLAR_DISPLAY = "false color",
+        normalize: bool = False,
+        smoothing: int = 0,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        angle_list: Sequence[int] = (0, 90),
+    ) -> "DetectorPolarViewerOutput": ...
+    @overload  # noqa: E301
+    def run_detector_viewer(
+        self,
+        name: str | None = None,
+        *,
+        detector: str | int | None = None,
+        show_progress: bool = False,
+        data_type: _TY_RECTANGLE_DATA | None = None,
+        show_as: _TY_COLOR_DISPLAY | _TY_POLAR_DISPLAY = "false color",
+        normalize: bool | None = None,
+        smoothing: int = 0,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        contrast: int | None = None,
+        output_file: str | Path | None = None,
+        suppress_frame: bool | None = None,
+        angle_list: Sequence[int] | None = None,
+    ) -> "DetectorRectangleViewerOutput | DetectorColorViewerOutput | DetectorPolarViewerOutput": ...
+
+    def run_detector_viewer(
+        self,
+        name: str | None = None,
+        *,
+        detector: DetectorRectangleObject | DetectorColorObject | DetectorPolarObject | str | int | None = None,
+        show_progress: bool = False,
+        data_type: _TY_RECTANGLE_DATA | None = None,
+        show_as: _TY_COLOR_DISPLAY | _TY_POLAR_DISPLAY = "false color",
+        normalize: bool | None = None,
+        smoothing: int = 0,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        contrast: int | None = None,
+        output_file: str | Path | None = None,
+        suppress_frame: bool | None = None,
+        angle_list: Sequence[int] | None = None,
+    ) -> "DetectorRectangleViewerOutput | DetectorColorViewerOutput | DetectorPolarViewerOutput":
+        """Execute a new Detector Viewer analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to request progress reporting. ZOS-API analyses do not support active progress reporting;
+            enabling this flag logs a warning.
+
+            Default: False
+
+        detector : :class:`.NscObject` | str | int
+            Detector to use in the calculation. The detector must belong to this optical system.
+
+            This can be given as:
+
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
+
+            Typed Rectangle, Color, and Polar detector arguments select their corresponding
+            analysis and output types. Name/index/automatic lookup returns a union of these types.
+
+            Default: None, such that the first supported detector in editor order is selected.
+
+        data_type : str
+            Physical quantity to display. Rectangle detectors accept incoherent/coherent irradiance, phase,
+            intensity, and position-/angle-space radiance; Color detectors accept irradiance or intensity; Polar
+            detectors accept intensity only.
+
+            Default: None, selecting "irradiance" for Rectangle/Color and "intensity" for Polar detectors.
+
+        show_as : str
+            Display mode. Use "grey scale", "inverse grey scale", "false color", or "inverse false color". Color and
+            Polar detectors also support "true color". Only Color supports "spectrum", and only Polar supports
+            "directivity full" / "directivity half".
+
+            Default: "false color"
+
+        normalize : bool
+            Whether to normalize Polar directivity values using the native normalized scale. Only directivity
+            displays support True; map/image displays reject normalization. Normalized values are dimensionless.
+
+            Default: None, selecting False for Polar detectors and omitting this setting for other detectors.
+
+        smoothing : int
+            Number of detector smoothing passes. Must be non-negative; zero disables smoothing. Polar smoothing
+            preserves total power.
+
+            Default: 0
+
+        zrd_file : str | pathlib.Path
+            ZRD ray database to read. The file must be beside the optical system file; relative paths resolve in
+            that directory. "default" selects the ZRD matching the system filename. An empty string selects the
+            current in-memory detector data.
+
+            Default: None, which uses the current detector data cached from the last ray trace execution.
+
+        ray_filter : str
+            Ray filter applied when reading the selected database. A non-empty filter requires zrd_file.
+
+            Default: None, such that no ray filter is applied.
+
+        contrast : int
+            Native nonlinear contrast enhancement for Rectangle/Color detector maps.
+            Unavailable for spectra. Zero disables enhancement.
+
+            Default: None, selecting 0 for Rectangle/Color detectors and omitting this setting for Polar detectors.
+
+        output_file : str | pathlib.Path
+            Optional BMP, JPG, or PNG image export for Rectangle/Color detectors. An empty string disables export.
+            Image export is unavailable for spectra.
+
+            Default: None, such that no image file is exported.
+
+        suppress_frame : bool
+            Whether to suppress the native Rectangle/Color detector display frame.
+
+            Default: None, selecting False for Rectangle/Color detectors and omitting this setting for Polar
+            detectors.
+
+        angle_list : Sequence[int]
+            One to five integer azimuth angles between 0 and 360 degrees for Polar directivity. Each angle produces
+            one intensity column in the result.
+
+            Default: None, selecting (0, 90) for Polar detectors and omitting this setting for other detectors.
+
+        Returns
+        -------
+        :class:`.DetectorRectangleViewerOutput` | :class:`.DetectorColorViewerOutput` | :class:`.DetectorPolarViewerOutput`
+            An object containing the results from the analysis execution. All data is cached and remains usable
+            after the native viewer is closed.
+
+        Notes
+        -----
+        One-shot defaults are applied explicitly rather than inherited from saved native viewer settings. Opening or
+        running this analysis does not trace rays automatically.
+        Scalar maps always use linear scaling. Apply NumPy operations such as ``np.log10(out.z.m)`` to the
+        returned magnitudes for logarithmic values, masking non-positive values first.
+        Spectrum display requires RecordSpectralData to have been enabled before the ray trace. The viewer does not
+        change recording flags or retrace the system automatically.
+        Polar full/half directivity displays can return the same scan samples; all returned data is preserved.
+        Normalized directivity values are dimensionless.
+        Cross-section display settings are not supported. Obtain row or column data by slicing the output's
+        quantity-wrapped ``z[y, x]`` array.
+        """
+        return _run_detector_viewer(
+            self.opsys,
+            name=name,
+            detector=detector,
+            show_progress=show_progress,
+            data_type=data_type,
+            show_as=show_as,
+            normalize=normalize,
+            smoothing=smoothing,
+            zrd_file=zrd_file,
+            ray_filter=ray_filter,
+            contrast=contrast,
+            output_file=output_file,
+            suppress_frame=suppress_frame,
+            angle_list=angle_list,
+        )
 
     def open_nsc_geometric_mtf(self) -> NscGeometricMtfAnalysis:
         """Open a new NSC Geometric MTF analysis.

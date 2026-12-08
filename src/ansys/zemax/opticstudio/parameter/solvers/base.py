@@ -38,7 +38,7 @@ from ...utilities.strings import indent
 from ...utilities.units import value_magnitude
 
 if TYPE_CHECKING:
-    from ..base import NumericParameter, Parameter
+    from ..base import NumericParameter, Parameter, T_NumericValueType
     from .settings.base import (
         BaseParameterSolveSettings,
         BaseParameterSolveSettingsData,
@@ -331,7 +331,7 @@ class CommonParameterSolver(BaseParameterSolver[T_ParValueType]):
             "ObjectPickup",
         ],
         *,
-        pickup_param: "NumericParameter" = ...,
+        pickup_param: "NumericParameter[T_NumericValueType]" = ...,
         scale_factor: float | None = ...,
         offset: ConvertableToRealScalarQuantityTy | None = ...,
     ) -> ParameterSolveResults[T_ParValueType]: ...
@@ -360,7 +360,7 @@ class CommonParameterSolver(BaseParameterSolver[T_ParValueType]):
 
     def pickup_from(
         self,
-        from_param: "NumericParameter",
+        from_param: "NumericParameter[T_NumericValueType]",
         scale_factor: float | None = 1.0,
         offset: ConvertableToRealScalarQuantityTy | None = 0,
     ) -> ParameterSolveResults[T_ParValueType]:
@@ -369,7 +369,7 @@ class CommonParameterSolver(BaseParameterSolver[T_ParValueType]):
         Parameters
         ----------
         from_param : :class:`.NumericParameter`
-            The parameter to pick up the value from.
+            The numeric parameter to pick up the value from, with or without physical units.
 
         scale_factor : float | None
             The scale factor to apply when picking up the value.

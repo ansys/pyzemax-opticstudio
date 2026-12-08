@@ -39,6 +39,7 @@ from .task import Task
 from .tools import Tool
 from .tools.ops import ToolsInterface
 from .utilities.data import BaseFrozenData
+from .utilities.help_files import get_pyzemax_doc_link
 from .utilities.misc import PrintableBase, timed_op
 from .utilities.net import get_zosapi_symbol, raise_if_disconnected, suppress_remoting_exception
 from .utilities.reqs import requires_zos_version
@@ -211,6 +212,11 @@ class ZOS(PrintableBase):
     def samples_dir(self) -> Path:
         """The path to the Samples directory of the OpticStudio installation."""
         return Path(self.TheApplication.SamplesDir)
+
+    @property
+    def objects_dir(self) -> Path:
+        """The path to the Objects directory of the OpticStudio installation."""
+        return Path(self.TheApplication.ObjectsDir)
 
     @property
     def tools(self):
@@ -978,9 +984,11 @@ def _make_proxy_comps_warning(opsys: SeqSystem | NscSystem):
     if not proxy_types:
         return None
 
+    link = get_pyzemax_doc_link(
+        section="user_guide", page="accessing_zos_api", topic="work-with-proxy-surfaces-and-objects"
+    )
     return (
         f"The loaded system contains component types ({', '.join(quoted(t.name) for t in proxy_types)}) which "
         "have not yet been directly wrapped in PyZemax. They will be represented as proxy objects instead. See "
-        "the documentation (Getting Started -> Accessing the Underlying ZOS-API -> Working with Proxy Surfaces "
-        "and Objects) for details on working with these objects."
+        f"the documentation ({link}) for details on working with these objects."
     )

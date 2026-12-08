@@ -2684,8 +2684,22 @@ class NscSequenceList:
             self._mark_structural_change()
         return deleted
 
-    def delete_sequences_below_flux(self, min_flux: float) -> int:
-        """Delete sequences with flux values lower than ``min_flux``."""
+    def delete_sequences_below_flux(self, min_flux: ConvertableToRealScalarQuantityTy) -> int:
+        """Delete sequences with flux values lower than ``min_flux``.
+
+        Parameters
+        ----------
+        min_flux : :class:`pint.Quantity` | float | int | str
+            Minimum flux threshold below which sequences are deleted.
+
+            If a value is specified without units, it is assumed to be in the source units of the system.
+
+        Returns
+        -------
+        int
+            Number of sequences deleted.
+        """
+        min_flux = float(to_quantity(min_flux, self.opsys.system_data.units.source_units).m)
         with self._selector_context() as selector:
             deleted = int(selector.DeleteSequencesBelowFlux(min_flux))
 
