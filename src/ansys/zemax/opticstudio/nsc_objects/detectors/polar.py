@@ -344,6 +344,16 @@ class DetectorPolarObject(DetectorObject[DetectorPolarObjectData]):
         """Get detector shape as (num_radial_pixels, num_angular_pixels)."""
         return self.resolution
 
+    @property
+    def chromaticity(self) -> tuple[float, float]:
+        """Get the chromaticity of the polar detector as (Cx, Cy)."""
+        the_nce = self.owner.NCE
+        flag_cx = get_zosapi_symbol("Editors.NCE.PolarDetectorDataType.Cx")
+        flag_cy = get_zosapi_symbol("Editors.NCE.PolarDetectorDataType.Cy")
+        _, chrom_x = the_nce.GetPolarDetectorData(self.number, 0, flag_cx)
+        _, chrom_y = the_nce.GetPolarDetectorData(self.number, 0, flag_cy)
+        return chrom_x, chrom_y
+
     # fmt: off
     @overload
     def extract_polar_data(

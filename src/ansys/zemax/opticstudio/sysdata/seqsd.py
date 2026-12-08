@@ -75,3 +75,7 @@ class SeqSystemData(SystemData):
     def is_afocal(self) -> bool:
         """Whether the system is in afocal imaging mode."""
         return bool(self.aperture.TheAperture.AFocalImageSpace)
+
+    @is_afocal.setter
+    def is_afocal(self, value: bool):
+        self.aperture.TheAperture.AFocalImageSpace = bool(value)

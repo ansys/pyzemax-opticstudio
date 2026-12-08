@@ -18,6 +18,7 @@
 
 from collections.abc import Callable
 from dataclasses import Field, dataclass, fields
+from enum import IntFlag
 from typing import Any, Callable, ClassVar
 
 import numpy as np
@@ -249,12 +250,14 @@ class BaseFrozenData(PrintableBase):
                         sp += "P"
 
                 return f"{val:{sp}}" if sp else f"{val:~P}"
+            elif isinstance(val, IntFlag):
+                return repr(val)
             elif isinstance(val, bool):
                 return make_flag_str(val)
 
             return f"{val:{sp}}" if sp else str(val)
 
-        if is_iterable(value):
+        if not isinstance(value, IntFlag) and is_iterable(value):
             if isinstance(value, dict):
                 return ", ".join(f"'{k}': {_format_single(v, sp=spec)}" for k, v in value.items())
 

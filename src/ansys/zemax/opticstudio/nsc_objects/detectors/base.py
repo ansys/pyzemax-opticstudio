@@ -661,6 +661,10 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
                         f"Unsupported value for on_overwrite: {on_overwrite!r}. Expected one of "
                         "'pass', 'warn', or 'raise'."
                     )
+        else:
+            if not filename.parent.is_dir():
+                logger.warning("Directory '%s' does not exist, it will be created.", filename.parent)
+                filename.parent.mkdir(parents=True, exist_ok=True)
 
         flag = self.owner.NCE.SaveDetector(self.number, str(filename))
         if not flag:
