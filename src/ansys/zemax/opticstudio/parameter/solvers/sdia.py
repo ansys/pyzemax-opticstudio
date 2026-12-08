@@ -28,7 +28,7 @@ from .base import (
 )
 
 if TYPE_CHECKING:
-    from ..base import NumericParameter
+    from ..base import NumericParameter, T_NumericValueType
 
 
 class ClearSDIAParameterSolver(BaseParameterSolver[PlainQuantity[float]]):
@@ -50,7 +50,7 @@ class ClearSDIAParameterSolver(BaseParameterSolver[PlainQuantity[float]]):
         self,
         solve_type: Literal[ParameterSolveType.SurfacePickup, "Pickup", "pickup", "SurfacePickup"],
         *,
-        pickup_param: "NumericParameter" = ...,
+        pickup_param: "NumericParameter[T_NumericValueType]" = ...,
         scale_factor: float | None = ...,
     ) -> ParameterSolveResults[PlainQuantity[float]]: ...
     @overload # noqa: E301
@@ -82,7 +82,7 @@ class ClearSDIAParameterSolver(BaseParameterSolver[PlainQuantity[float]]):
 
     def pickup_from(
         self,
-        from_param: "NumericParameter",
+        from_param: "NumericParameter[T_NumericValueType]",
         scale_factor: float = 1.0,
     ) -> ParameterSolveResults[PlainQuantity[float]]:
         """Pickup the clear semi-diameter parameter value from another numeric parameter.
@@ -158,7 +158,7 @@ class MechanicalSDIAParameterSolver(BaseParameterSolver[PlainQuantity[float]]):
         self,
         solve_type: Literal[ParameterSolveType.SurfacePickup, "Pickup", "pickup", "SurfacePickup"],
         *,
-        pickup_param: "NumericParameter" = ...,
+        pickup_param: "NumericParameter[T_NumericValueType]" = ...,
         scale_factor: float | None = ...,
     ) -> ParameterSolveResults[PlainQuantity[float]]: ...
     @overload # noqa: E301
@@ -188,7 +188,7 @@ class MechanicalSDIAParameterSolver(BaseParameterSolver[PlainQuantity[float]]):
 
     def pickup_from(
         self,
-        from_param: "NumericParameter",
+        from_param: "NumericParameter[T_NumericValueType]",
         scale_factor: float = 1.0,
     ) -> ParameterSolveResults[PlainQuantity[float]]:
         """Pickup the mechanical semi-diameter parameter value from another numeric parameter.
@@ -253,7 +253,7 @@ class ChipZoneParameterSolver(BaseParameterSolver[PlainQuantity[float]]):
         self,
         solve_type:  Literal[ParameterSolveType.SurfacePickup, "Pickup", "pickup", "SurfacePickup"],
         *,
-        pickup_param: "NumericParameter" = ...,
+        pickup_param: "NumericParameter[T_NumericValueType]" = ...,
         scale_factor: float | None = ...,
     ) -> ParameterSolveResults[PlainQuantity[float]]: ...
     @overload # noqa: E301
@@ -281,7 +281,7 @@ class ChipZoneParameterSolver(BaseParameterSolver[PlainQuantity[float]]):
 
     def pickup_from(
         self,
-        from_param: "NumericParameter",
+        from_param: "NumericParameter[T_NumericValueType]",
         scale_factor: float = 1.0,
     ) -> ParameterSolveResults[PlainQuantity[float]]:
         """Pickup the chip zone semi-diameter parameter value from another numeric parameter.

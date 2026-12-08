@@ -48,16 +48,25 @@ PyZemax.
 # Imports and configuration
 # -------------------------
 # Import the required packages, configure PyZemax, and define the output directory.
+#
+# Note: this step for determining the directory of the example script is necessary to correctly
+# locate the design files relative to this script. It is only needed here to ensure that the gallery
+# example instance can locate the design files correctly.
 
+import inspect
 from pathlib import Path
+
 import matplotlib.pyplot as plt
+
 import ansys.zemax.opticstudio as zmx
 
 # Configure PyZemax and show INFO-level messages during execution.
 zmx.auto_configure(log_level="INFO")
 
+EXAMPLE_DIR = Path(globals().get("__file__", inspect.getframeinfo(inspect.currentframe()).filename)).resolve().parent
+
 # Specify an output directory to save the OpticStudio files generated in this example.
-OUT = Path.cwd() / "Example 2"
+OUT = EXAMPLE_DIR / "Example 2"
 OUT.mkdir(exist_ok=True)
 
 ###############################################################################
@@ -149,7 +158,7 @@ main_source.setdata(
     z=0.5,
     power=1,
     cone_angle=80,
-    num_analysis_rays=int(1E5),
+    num_analysis_rays=int(1e5),
     num_layout_rays=50,
 )
 
@@ -169,11 +178,7 @@ detector.setdata(
 # Check the system for any warnings before tracing the rays.
 status = opsys.check_current_status()
 print("System status:", status or "OK (no warnings)")
-print(
-    "Elements OK:", len(opsys), "objects;",
-    opsys.num_sources, "source(s),",
-    opsys.num_detectors, "detector(s)"
-)
+print("Elements OK:", len(opsys), "objects;", opsys.num_sources, "source(s),", opsys.num_detectors, "detector(s)")
 
 ###############################################################################
 # Review and save the starting design
@@ -288,6 +293,7 @@ cutout.back_conic.solver.make_variable()
 # each Source Ray to evaluate the y-direction cosine of its last ray segment.
 # A target value of zero drives the rays toward collimation.
 
+
 def build_merit_function_step2(zos, opsys, clear_only=False):
     """Build or clear the Step 2 merit function using the native ZOS-API."""
 
@@ -305,10 +311,10 @@ def build_merit_function_step2(zos, opsys, clear_only=False):
         operand.ChangeType(ZOSAPI.Editors.MFE.MeritOperandType.NSRA)
 
         operand.GetCellAt(3).IntegerValue = source_row
-        operand.GetCellAt(4).IntegerValue = 0   # Do not split rays
-        operand.GetCellAt(5).IntegerValue = 0   # Ignore polarization
+        operand.GetCellAt(4).IntegerValue = 0  # Do not split rays
+        operand.GetCellAt(5).IntegerValue = 0  # Ignore polarization
         operand.GetCellAt(6).IntegerValue = -1  # Evaluate the last ray segment
-        operand.GetCellAt(7).IntegerValue = 5   # Y-direction cosine
+        operand.GetCellAt(7).IntegerValue = 5  # Y-direction cosine
         operand.Target = 0
         operand.Weight = 1
 
@@ -483,13 +489,13 @@ fig.savefig(OUT / "2- Detector with Source Point - Flux per Solid Angle.png", dp
 # File rays that can be loaded into memory so that ray randomization can be
 # used.
 
-opsys.system_data.nsc_settings.max_source_file_rays_in_memory = int(1E6) + 1000
+opsys.system_data.nsc_settings.max_source_file_rays_in_memory = int(1e6) + 1000
 
 sdf_file = "CREE_XTE_1M.SDF"
 
 main_source = main_source.change_type("SourceFile").setdata(filepath=sdf_file)
 main_source.setdata(
-    num_analysis_rays=int(1E6),
+    num_analysis_rays=int(1e6),
     num_layout_rays=100,
     randomize=True,
 )
@@ -506,6 +512,7 @@ opsys.save(OUT / f"3- {title}.zmx")
 # Build the merit function using the Non-Sequential Optimization Wizard through
 # the native ZOS-API. Configure the wizard to minimize the angular radius at the
 # detector while maintaining a minimum flux of 0.8 W.
+
 
 def build_merit_function_step3(zos, opsys, clear_only=False):
     """Build or clear the merit function used for the Step 3 optimization."""

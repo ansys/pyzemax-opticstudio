@@ -1,3 +1,4 @@
 *.png
 *.pkl
 *.json
+00-workflows/Example */*
