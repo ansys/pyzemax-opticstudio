@@ -20,6 +20,7 @@ import logging
 
 from ..enums import SurfaceType
 from ..env import are_nyi_warnings_enabled
+from ..utilities.help_files import get_pyzemax_doc_link
 from .abcd import ABCDSurface
 from .asphere import (
     AlternateEvenAsphere,
@@ -122,10 +123,13 @@ def wrap_surface(LDERow, opsys):
     cls = get_surface_class(surf_type)
     if cls is ProxySurface:
         if are_nyi_warnings_enabled():
+            link = get_pyzemax_doc_link(
+                section="user_guide", page="accessing_zos_api", topic="work-with-proxy-surfaces-and-objects"
+            )
             logger.warning(
                 "Wrapper class for '%s' not yet implemented, returning a ProxySurface object instead. See "
-                "the documentation (Getting Started -> Accessing the Underlying ZOS-API -> Working with Proxy "
-                "Surfaces and Objects) for details on working with these objects.",
+                "the documentation (%s) for details on working with these objects.",
                 surf_type.name,
+                link,
             )
     return cls(LDERow, opsys)

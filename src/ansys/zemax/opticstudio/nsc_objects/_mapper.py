@@ -20,6 +20,7 @@ import logging
 
 from ..enums import NscObjectType
 from ..env import are_nyi_warnings_enabled
+from ..utilities.help_files import get_pyzemax_doc_link
 from .detectors.polar import DetectorPolarObject
 from .detectors.rectangle import DetectorColorObject, DetectorRectangleObject
 from .nscobj import ProxyNscObject
@@ -128,10 +129,13 @@ def wrap_nsc_object(NCERow, opsys):
     cls = get_nsc_object_class(obj_type)
     if cls is ProxyNscObject:
         if are_nyi_warnings_enabled():
+            link = get_pyzemax_doc_link(
+                section="user_guide", page="accessing_zos_api", topic="work-with-proxy-surfaces-and-objects"
+            )
             logger.warning(
                 "Wrapper class for '%s' not yet implemented, returning a ProxyNscObject object instead. See "
-                "the documentation (Getting Started -> Accessing the Underlying ZOS-API -> Working with Proxy "
-                "Surfaces and Objects) for details on working with these objects.",
+                "the documentation (%s) for details on working with these objects.",
                 obj_type.name,
+                link,
             )
     return cls(NCERow, opsys)
