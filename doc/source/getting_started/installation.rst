@@ -14,11 +14,6 @@ Before you install PyZemax, install the following prerequisites:
 Install PyZemax in user mode
 ----------------------------
 
-.. warning::
-
-    PyZemax is in the early stages of development, so a release is not yet
-    available. Follow these instructions when a release becomes available.
-
 To install PyZemax in user mode, open a terminal (such as PowerShell or Command Prompt
 on Windows) and perform the following steps.
 
