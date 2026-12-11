@@ -125,8 +125,8 @@ grating.material = "MIRROR"
 detector.y = 8.45
 detector.tx = 40
 
-grating.TheRow.ObjectData.__implementation__.LinesPerMicron = 0.6
-grating.TheRow.ObjectData.__implementation__.DiffOrder = 1
+grating.LinesPerMicron = 0.6
+grating.DiffOrder = 1
 
 detector.x_half_width = X_HALF_WIDTH
 detector.y_half_width = Y_HALF_WIDTH
