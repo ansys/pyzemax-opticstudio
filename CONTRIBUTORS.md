@@ -10,4 +10,12 @@
 
 * [Kerry McAdams](https://github.com/klmcadams)
 
+* [Roberto Pastor Muela](https://github.com/RobPasMue)
+
 * [Maxime Rey](https://github.com/MaxJPRey)
+
+* [Kathy Pippert](https://github.com/PipKat)
+
+* [Elham Sarbazi](https://github.com/elhamsarbazi)
+
+* [Matthias Schlich](https://github.com/MatthiasSchlich)
