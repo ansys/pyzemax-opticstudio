@@ -67,7 +67,7 @@ aliases:
         :link: accessing_zos_api
         :link-type: doc
 
-        Use ZOS-API functionality that PyZemax does not yet wrap.
+        Use ZOS-API capabilities that PyZemax does not yet wrap.
 
 .. toctree::
     :maxdepth: 1
