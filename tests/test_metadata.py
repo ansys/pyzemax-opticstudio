@@ -22,7 +22,7 @@ from ansys.zemax.opticstudio.parameter.radius import CurvatureAuxParameter, Radi
 
 
 def test_pkg_version():
-    assert zmx.__version__ == "0.1.dev0"
+    assert zmx.__version__ == "0.1.0"
 
 
 def test_parameter_cmap_cutoffs():
