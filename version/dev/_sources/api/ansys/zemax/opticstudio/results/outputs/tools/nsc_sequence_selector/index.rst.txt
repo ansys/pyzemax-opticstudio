@@ -1,0 +1,104 @@
+
+
+
+
+
+
+The ``nsc_sequence_selector.py`` module
+=======================================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.tools.nsc_sequence_selector
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: nsc_sequence_selector
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.nsc_sequence_selector.NscSequenceGenerationExecMetadata`
+            - Non-sequential sequence generation execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.nsc_sequence_selector.NscSequenceGenerationOutput`
+            - Results from the execution of sequence generation.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> NscSequenceGenerationExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/nsc_sequence_selector/NscSequenceGenerationExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> NscSequenceGenerationOutput</api/ansys/zemax/opticstudio/results/outputs/tools/nsc_sequence_selector/NscSequenceGenerationOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Result classes for NSC sequence selector tool executions.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

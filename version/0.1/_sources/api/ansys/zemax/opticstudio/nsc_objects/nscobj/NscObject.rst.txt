@@ -1,0 +1,1061 @@
+
+
+
+
+
+
+:class:`NscObject`
+==================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.nscobj.NscObject(Row, owner: ansys.zemax.opticstudio.model_dep_base.T_Owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.component.Component`\ [\ :py:obj:`T_NscObjData`\ ], :py:obj:`abc.ABC`
+
+
+   
+   Abstract base type for a non-sequential mode object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: NscObject
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~infer_as`
+            - Infer this NSC object as a more specific object type, if possible.
+          * - :py:attr:`~change_type`
+            - Change the NSC object type of this object.
+          * - :py:attr:`~temp_change_type`
+            - Temporarily change the NSC object type of this object within a context manager.
+          * - :py:attr:`~colocate_to`
+            - Colocate this object to another NSC object.
+          * - :py:attr:`~reload`
+            - Reload the data file(s) that this NSC object depends on.
+          * - :py:attr:`~remove_material`
+            - Remove the material applied to the surface.
+          * - :py:attr:`~set_tilt_from_rotation`
+            - Set the tilt parameters from a rotation matrix.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_type`
+            - The :class:`.NscObjectType` literal corresponding to this NSC object.
+          * - :py:attr:`~faces`
+            - The faces of the object.
+          * - :py:attr:`~has_material`
+            - Whether a material has been applied to the object.
+          * - :py:attr:`~is_detector`
+            - Whether the object is a detector.
+          * - :py:attr:`~is_source`
+            - Whether the object is a source.
+          * - :py:attr:`~is_stop_object`
+            - Whether the object is a stop object.
+          * - :py:attr:`~local_position`
+            - The local position of the object.
+          * - :py:attr:`~local_rotation`
+            - The local rotation matrix of the object.
+          * - :py:attr:`~local_transform`
+            - The local rotation matrix and coordinates of the object.
+          * - :py:attr:`~material`
+            - Material applied to the object.
+          * - :py:attr:`~obj_type`
+            - The :class:`.NscObjectType` literal corresponding to this NSC object.
+          * - :py:attr:`~opsys`
+            - The :class:`.NscSystem` which owns this NSC object.
+          * - :py:attr:`~ref_object`
+            - The :class:`.NscObject` that this NSC object references, if any.
+          * - :py:attr:`~inside_object`
+            - The :class:`.NscObject` that this NSC object is inside of, if any.
+          * - :py:attr:`~x`
+            - Position along the x-axis, in the local coordinate system.
+          * - :py:attr:`~y`
+            - Position along the y-axis, in the local coordinate system.
+          * - :py:attr:`~z`
+            - Position along the z-axis, in the local coordinate system.
+          * - :py:attr:`~tx`
+            - Tilt angle about the x-axis, in the local coordinate system.
+          * - :py:attr:`~ty`
+            - Tilt angle about the y-axis, in the local coordinate system.
+          * - :py:attr:`~tz`
+            - Tilt angle about the z-axis, in the local coordinate system.
+          * - :py:attr:`~TheNCERow`
+            - The underlying NCE row object.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the NSC object.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.nscobj import NscObject
+
+Property detail
+---------------
+
+.. py:property:: data_type
+   :type: ansys.zemax.opticstudio.enums.NscObjectType
+
+
+   
+   The :class:`.NscObjectType` literal corresponding to this NSC object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: faces
+   :type: ansys.zemax.opticstudio.nsc_objects.faces.NscObjectFaces
+
+
+   
+   The faces of the object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_material
+   :type: bool
+
+
+   
+   Whether a material has been applied to the object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_detector
+   :type: bool
+
+
+   
+   Whether the object is a detector.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_source
+   :type: bool
+
+
+   
+   Whether the object is a source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_stop_object
+   :type: bool
+
+
+   
+   Whether the object is a stop object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: local_position
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The local position of the object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: local_rotation
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The local rotation matrix of the object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: local_transform
+   :type: tuple[ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy, ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy]
+
+
+   
+   The local rotation matrix and coordinates of the object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: material
+   :type: ansys.zemax.opticstudio.parameter.material.MaterialParameter
+
+
+   
+   Material applied to the object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: obj_type
+   :type: ansys.zemax.opticstudio.enums.NscObjectType
+
+
+   
+   The :class:`.NscObjectType` literal corresponding to this NSC object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: opsys
+   :type: ansys.zemax.opticstudio.opsys.nsc.NscSystem
+
+
+   
+   The :class:`.NscSystem` which owns this NSC object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ref_object
+   :type: Union[NscObject, None]
+
+
+   
+   The :class:`.NscObject` that this NSC object references, if any.
+
+   When setting this property, the value can be given as:
+       - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+       - a string representing the object name (for example, "Front Lens")
+       - an integer object number (1-based indexing)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: inside_object
+   :type: Union[NscObject, None]
+
+
+   
+   The :class:`.NscObject` that this NSC object is inside of, if any.
+
+   When setting this property, the value can be given as:
+       - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+       - a string representing the object name (for example, "Front Lens")
+       - an integer object number (1-based indexing)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x
+   :type: ansys.zemax.opticstudio.parameter.coord.PositionParameter
+
+
+   
+   Position along the x-axis, in the local coordinate system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y
+   :type: ansys.zemax.opticstudio.parameter.coord.PositionParameter
+
+
+   
+   Position along the y-axis, in the local coordinate system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: z
+   :type: ansys.zemax.opticstudio.parameter.coord.PositionParameter
+
+
+   
+   Position along the z-axis, in the local coordinate system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: tx
+   :type: ansys.zemax.opticstudio.parameter.coord.TiltParameter
+
+
+   
+   Tilt angle about the x-axis, in the local coordinate system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ty
+   :type: ansys.zemax.opticstudio.parameter.coord.TiltParameter
+
+
+   
+   Tilt angle about the y-axis, in the local coordinate system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: tz
+   :type: ansys.zemax.opticstudio.parameter.coord.TiltParameter
+
+
+   
+   Tilt angle about the z-axis, in the local coordinate system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheNCERow
+
+   
+   The underlying NCE row object.
+
+   Type: ``ZOSAPI.Editors.NCE.INCERow``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the NSC object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.NullObject, 'NullObject']) -> ansys.zemax.opticstudio.nsc_objects.nullobj.NullObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.StandardLens, 'StandardLens']) -> ansys.zemax.opticstudio.nsc_objects.standard.StandardLensObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.StandardSurface, 'StandardSurface']) -> ansys.zemax.opticstudio.nsc_objects.standard.StandardSurfaceObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.StopElliptical, 'StopElliptical']) -> ansys.zemax.opticstudio.nsc_objects.stops.StopEllipticalObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.StopRectangular, 'StopRectangular']) -> ansys.zemax.opticstudio.nsc_objects.stops.StopRectangularObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceDiffractive, 'SourceDiffractive']) -> ansys.zemax.opticstudio.nsc_objects.sources.diffractive.SourceDiffractiveObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceDiode, 'SourceDiode']) -> ansys.zemax.opticstudio.nsc_objects.sources.diode.SourceDiodeObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceDLL, 'SourceDLL']) -> ansys.zemax.opticstudio.nsc_objects.sources.file.SourceDLLObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceEllipse, 'SourceEllipse']) -> ansys.zemax.opticstudio.nsc_objects.sources.ellipse.SourceEllipseObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceEULUMDATFile, 'SourceEULUMDATFile']) -> ansys.zemax.opticstudio.nsc_objects.sources.file.SourceEULUMDATFileObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceFilament, 'SourceFilament']) -> ansys.zemax.opticstudio.nsc_objects.sources.filament.SourceFilamentObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceFile, 'SourceFile']) -> ansys.zemax.opticstudio.nsc_objects.sources.file.SourceFileObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceGaussian, 'SourceGaussian']) -> ansys.zemax.opticstudio.nsc_objects.sources.gauss.SourceGaussianObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceIESNAFile, 'SourceIESNAFile']) -> ansys.zemax.opticstudio.nsc_objects.sources.file.SourceIESNAFileObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceImported, 'SourceImported']) -> ansys.zemax.opticstudio.nsc_objects.sources.file.SourceImportedObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourcePoint, 'SourcePoint']) -> ansys.zemax.opticstudio.nsc_objects.sources.point.SourcePointObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceRadial, 'SourceRadial']) -> ansys.zemax.opticstudio.nsc_objects.sources.radial.SourceRadialObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceRay, 'SourceRay']) -> ansys.zemax.opticstudio.nsc_objects.sources.ray.SourceRayObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceObject, 'SourceObject']) -> ansys.zemax.opticstudio.nsc_objects.sources.reference.SourceReferenceObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceRectangle, 'SourceRectangle']) -> ansys.zemax.opticstudio.nsc_objects.sources.rectangle.SourceRectangleObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceTube, 'SourceTube']) -> ansys.zemax.opticstudio.nsc_objects.sources.tube.SourceTubeObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceTwoAngle, 'SourceTwoAngle']) -> ansys.zemax.opticstudio.nsc_objects.sources.two_angle.SourceTwoAngleObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceVolumeCylindrical, 'SourceVolumeCylindrical']) -> ansys.zemax.opticstudio.nsc_objects.sources.volume.SourceVolumeCylindricalObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceVolumeElliptical, 'SourceVolumeElliptical']) -> ansys.zemax.opticstudio.nsc_objects.sources.volume.SourceVolumeEllipseObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceVolumeRectangular, 'SourceVolumeRectangular']) -> ansys.zemax.opticstudio.nsc_objects.sources.volume.SourceVolumeRectangularObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.DetectorRectangle, 'DetectorRectangle']) -> ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorRectangleObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.DetectorColor, 'DetectorColor']) -> ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorColorObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.DetectorPolar, 'DetectorPolar']) -> ansys.zemax.opticstudio.nsc_objects.detectors.polar.DetectorPolarObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.Annulus, 'Annulus']) -> ansys.zemax.opticstudio.nsc_objects.plane_geometries.AnnulusObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.Ellipse, 'Ellipse']) -> ansys.zemax.opticstudio.nsc_objects.plane_geometries.EllipseObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.Rectangle, 'Rectangle']) -> ansys.zemax.opticstudio.nsc_objects.plane_geometries.RectangleObject
+               infer_as(obj_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.Triangle, 'Triangle']) -> ansys.zemax.opticstudio.nsc_objects.plane_geometries.TriangleObject
+               infer_as(obj_type: ansys.zemax.opticstudio.enums.nscobjects._Ty_ProxyNscObjectTypes) -> ProxyNscObject
+
+   
+   Infer this NSC object as a more specific object type, if possible.
+
+   This does not change the underlying object type or class of this NSC object, it only returns the
+   object itself with no modifications or any other operations. It primarily exists as a convenience method
+   for type hinting purposes. For example, if you have a NSC object that you know is actually a
+   :class:`.StopEllipticalObject` but is currently typed as a :class:`.NscObject`, you can call
+   ``obj.infer_as(zmx.NscObjectType.StopElliptical)`` to get an object of type :class:`.StopEllipticalObject`
+   which has the appropriate type hints for stop-elliptical-specific parameters and methods.
+
+   :Parameters:
+
+       **obj_type** : :class:`.NscObjectType` | :class:`python:str`
+           The object type to infer as.
+
+
+
+   :Returns:
+
+       **object** : :class:`.NscObject`
+           This NSC object (``self``), but with type hints corresponding to the inferred object type.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.NullObject, 'NullObject']) -> ansys.zemax.opticstudio.nsc_objects.nullobj.NullObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.StandardLens, 'StandardLens']) -> ansys.zemax.opticstudio.nsc_objects.standard.StandardLensObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.StandardSurface, 'StandardSurface']) -> ansys.zemax.opticstudio.nsc_objects.standard.StandardSurfaceObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.StopElliptical, 'StopElliptical']) -> ansys.zemax.opticstudio.nsc_objects.stops.StopEllipticalObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.StopRectangular, 'StopRectangular']) -> ansys.zemax.opticstudio.nsc_objects.stops.StopRectangularObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceDiffractive, 'SourceDiffractive']) -> ansys.zemax.opticstudio.nsc_objects.sources.diffractive.SourceDiffractiveObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceDiode, 'SourceDiode']) -> ansys.zemax.opticstudio.nsc_objects.sources.diode.SourceDiodeObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceDLL, 'SourceDLL']) -> ansys.zemax.opticstudio.nsc_objects.sources.file.SourceDLLObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceEllipse, 'SourceEllipse']) -> ansys.zemax.opticstudio.nsc_objects.sources.ellipse.SourceEllipseObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceEULUMDATFile, 'SourceEULUMDATFile']) -> ansys.zemax.opticstudio.nsc_objects.sources.file.SourceEULUMDATFileObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceFilament, 'SourceFilament']) -> ansys.zemax.opticstudio.nsc_objects.sources.filament.SourceFilamentObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceFile, 'SourceFile']) -> ansys.zemax.opticstudio.nsc_objects.sources.file.SourceFileObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceGaussian, 'SourceGaussian']) -> ansys.zemax.opticstudio.nsc_objects.sources.gauss.SourceGaussianObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceIESNAFile, 'SourceIESNAFile']) -> ansys.zemax.opticstudio.nsc_objects.sources.file.SourceIESNAFileObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceImported, 'SourceImported']) -> ansys.zemax.opticstudio.nsc_objects.sources.file.SourceImportedObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourcePoint, 'SourcePoint']) -> ansys.zemax.opticstudio.nsc_objects.sources.point.SourcePointObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceRadial, 'SourceRadial']) -> ansys.zemax.opticstudio.nsc_objects.sources.radial.SourceRadialObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceRay, 'SourceRay']) -> ansys.zemax.opticstudio.nsc_objects.sources.ray.SourceRayObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceObject, 'SourceObject']) -> ansys.zemax.opticstudio.nsc_objects.sources.reference.SourceReferenceObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceRectangle, 'SourceRectangle']) -> ansys.zemax.opticstudio.nsc_objects.sources.rectangle.SourceRectangleObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceTube, 'SourceTube']) -> ansys.zemax.opticstudio.nsc_objects.sources.tube.SourceTubeObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceTwoAngle, 'SourceTwoAngle']) -> ansys.zemax.opticstudio.nsc_objects.sources.two_angle.SourceTwoAngleObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceVolumeCylindrical, 'SourceVolumeCylindrical']) -> ansys.zemax.opticstudio.nsc_objects.sources.volume.SourceVolumeCylindricalObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceVolumeElliptical, 'SourceVolumeElliptical']) -> ansys.zemax.opticstudio.nsc_objects.sources.volume.SourceVolumeEllipseObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceVolumeRectangular, 'SourceVolumeRectangular']) -> ansys.zemax.opticstudio.nsc_objects.sources.volume.SourceVolumeRectangularObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.DetectorRectangle, 'DetectorRectangle']) -> ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorRectangleObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.DetectorColor, 'DetectorColor']) -> ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorColorObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.DetectorPolar, 'DetectorPolar']) -> ansys.zemax.opticstudio.nsc_objects.detectors.polar.DetectorPolarObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.Annulus, 'Annulus']) -> ansys.zemax.opticstudio.nsc_objects.plane_geometries.AnnulusObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.Ellipse, 'Ellipse']) -> ansys.zemax.opticstudio.nsc_objects.plane_geometries.EllipseObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.Rectangle, 'Rectangle']) -> ansys.zemax.opticstudio.nsc_objects.plane_geometries.RectangleObject
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.Triangle, 'Triangle']) -> ansys.zemax.opticstudio.nsc_objects.plane_geometries.TriangleObject
+               change_type(new_type: ansys.zemax.opticstudio.enums.nscobjects._Ty_ProxyNscObjectTypes) -> ProxyNscObject
+               change_type(new_type: ansys.zemax.opticstudio.enums.NscObjectType | str) -> NscObject
+
+   
+   Change the NSC object type of this object.
+
+   .. note::
+
+       This dynamically changes the class of the instance to the type corresponding
+       to the new object type. For example, if ``obj`` is a :class:`.NullObject` instance,
+       and you call ``obj.change_type(zmx.NscObjectType.StandardLens)`` then ``obj``
+       becomes a :class:`.StandardLensObject` instance on completion of the call.
+
+   :Parameters:
+
+       **new_type** : :class:`.NscObjectType` | :class:`python:str`
+           The object type to change to.
+
+
+
+   :Returns:
+
+       **object** : :class:`.NscObject`
+           This NSC object, with the type changed to the new object type.
+
+
+
+
+
+
+
+   .. seealso::
+
+       
+       :meth:`.temp_change_type`
+           For changing the object type temporarily within a context managed block.
+       
+       
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.NullObject, 'NullObject']) -> Generator[ansys.zemax.opticstudio.nsc_objects.nullobj.NullObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.StandardLens, 'StandardLens']) -> Generator[ansys.zemax.opticstudio.nsc_objects.standard.StandardLensObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.StandardSurface, 'StandardSurface']) -> Generator[ansys.zemax.opticstudio.nsc_objects.standard.StandardSurfaceObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.StopElliptical, 'StopElliptical']) -> Generator[ansys.zemax.opticstudio.nsc_objects.stops.StopEllipticalObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.StopRectangular, 'StopRectangular']) -> Generator[ansys.zemax.opticstudio.nsc_objects.stops.StopRectangularObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceDiffractive, 'SourceDiffractive']) -> Generator[ansys.zemax.opticstudio.nsc_objects.sources.diffractive.SourceDiffractiveObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceDiode, 'SourceDiode']) -> Generator[ansys.zemax.opticstudio.nsc_objects.sources.diode.SourceDiodeObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceDLL, 'SourceDLL']) -> Generator[ansys.zemax.opticstudio.nsc_objects.sources.file.SourceDLLObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceEllipse, 'SourceEllipse']) -> Generator[ansys.zemax.opticstudio.nsc_objects.sources.ellipse.SourceEllipseObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceEULUMDATFile, 'SourceEULUMDATFile']) -> Generator[ansys.zemax.opticstudio.nsc_objects.sources.file.SourceEULUMDATFileObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceFilament, 'SourceFilament']) -> Generator[ansys.zemax.opticstudio.nsc_objects.sources.filament.SourceFilamentObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceFile, 'SourceFile']) -> Generator[ansys.zemax.opticstudio.nsc_objects.sources.file.SourceFileObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceGaussian, 'SourceGaussian']) -> Generator[ansys.zemax.opticstudio.nsc_objects.sources.gauss.SourceGaussianObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceIESNAFile, 'SourceIESNAFile']) -> Generator[ansys.zemax.opticstudio.nsc_objects.sources.file.SourceIESNAFileObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceImported, 'SourceImported']) -> Generator[ansys.zemax.opticstudio.nsc_objects.sources.file.SourceImportedObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourcePoint, 'SourcePoint']) -> Generator[ansys.zemax.opticstudio.nsc_objects.sources.point.SourcePointObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceRadial, 'SourceRadial']) -> Generator[ansys.zemax.opticstudio.nsc_objects.sources.radial.SourceRadialObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceRay, 'SourceRay']) -> Generator[ansys.zemax.opticstudio.nsc_objects.sources.ray.SourceRayObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceObject, 'SourceObject']) -> Generator[ansys.zemax.opticstudio.nsc_objects.sources.reference.SourceReferenceObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceRectangle, 'SourceRectangle']) -> Generator[ansys.zemax.opticstudio.nsc_objects.sources.rectangle.SourceRectangleObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceTube, 'SourceTube']) -> Generator[ansys.zemax.opticstudio.nsc_objects.sources.tube.SourceTubeObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceTwoAngle, 'SourceTwoAngle']) -> Generator[ansys.zemax.opticstudio.nsc_objects.sources.two_angle.SourceTwoAngleObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceVolumeCylindrical, 'SourceVolumeCylindrical']) -> Generator[ansys.zemax.opticstudio.nsc_objects.sources.volume.SourceVolumeCylindricalObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceVolumeElliptical, 'SourceVolumeElliptical']) -> Generator[ansys.zemax.opticstudio.nsc_objects.sources.volume.SourceVolumeEllipseObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.SourceVolumeRectangular, 'SourceVolumeRectangular']) -> Generator[ansys.zemax.opticstudio.nsc_objects.sources.volume.SourceVolumeRectangularObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.DetectorRectangle, 'DetectorRectangle']) -> Generator[ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorRectangleObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.DetectorColor, 'DetectorColor']) -> Generator[ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorColorObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.DetectorPolar, 'DetectorPolar']) -> Generator[ansys.zemax.opticstudio.nsc_objects.detectors.polar.DetectorPolarObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.Annulus, 'Annulus']) -> Generator[ansys.zemax.opticstudio.nsc_objects.plane_geometries.AnnulusObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.Ellipse, 'Ellipse']) -> Generator[ansys.zemax.opticstudio.nsc_objects.plane_geometries.EllipseObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.Rectangle, 'Rectangle']) -> Generator[ansys.zemax.opticstudio.nsc_objects.plane_geometries.RectangleObject, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.NscObjectType.Triangle, 'Triangle']) -> Generator[ansys.zemax.opticstudio.nsc_objects.plane_geometries.TriangleObject, None, None]
+               temp_change_type(new_type: ansys.zemax.opticstudio.enums.nscobjects._Ty_ProxyNscObjectTypes) -> Generator[ProxyNscObject, None, None]
+               temp_change_type(new_type: ansys.zemax.opticstudio.enums.NscObjectType | str) -> Generator[NscObject, None, None]
+
+   
+   Temporarily change the NSC object type of this object within a context manager.
+
+
+   :Parameters:
+
+       **new_type** : :class:`.NscObjectType` | :class:`python:str`
+           The new type to temporarily change to.
+
+
+
+
+   :Yields:
+
+       **object** : :class:`.NscObject`
+           This NSC object, with the type temporarily changed to the new object type.
+
+
+
+
+
+
+   .. seealso::
+
+       
+       :meth:`.change_type`
+           For changing the object type.
+       
+       
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: colocate_to(other: Union[NscObject, str, int])
+
+   
+   Colocate this object to another NSC object.
+
+   This sets the position and orientation of this object to match that of the other
+   specified object.
+
+   .. note::
+
+       This is intended as a "one-off" operation to quickly set the position and orientation
+       of an object to match another. If the other object is moved later, this object does not
+       follow. To have this object follow another, set the :attr:`.ref_object` property
+       instead.
+
+   :Parameters:
+
+       **other** : :class:`.NscObject` | :class:`python:str` | :class:`python:int`
+           The other NSC object, or its name or number, to which to colocate this object.
+           
+           This can be given as:
+           
+               - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+               - a string representing the object name (for example, "Front Lens")
+               - an integer object number (1-based indexing)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: reload() -> bool
+
+   
+   Reload the data file(s) that this NSC object depends on.
+
+
+
+
+
+   :Returns:
+
+       **was_reloaded** : :ref:`bool <python:bltin-boolean-values>`
+           Whether the reload operation was performed. If ``False``, then this NSC object type does not
+           support reloading, and no operation was performed.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: remove_material()
+
+   
+   Remove the material applied to the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_tilt_from_rotation(R: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   Set the tilt parameters from a rotation matrix.
+
+
+   :Parameters:
+
+       **R** : :class:`~numpy.ndarray`
+           A 3x3 rotation matrix, e.g., as returned by :attr:`.Component.global_rotation`.
+
+
+
+   :Returns:
+
+       **tilts** : :obj:`pint.Quantity`
+           The set of tilt angles (tx, ty, tz) in degrees.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

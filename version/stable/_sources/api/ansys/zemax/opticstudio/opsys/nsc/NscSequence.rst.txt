@@ -1,0 +1,1172 @@
+
+
+
+
+
+
+:class:`NscSequence`
+====================
+
+
+.. py:class:: ansys.zemax.opticstudio.opsys.nsc.NscSequence(owner: NscSequenceList, index: int, generation: int)
+
+   
+   A mutable view onto one sequence entry in :class:`.NscSequenceList`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+
+
+.. py:currentmodule:: NscSequence
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_element_at`
+            - Get one sequence element from the snapshot by zero-based index.
+          * - :py:attr:`~snapshot`
+            - Return the underlying :class:`ISequence` snapshot copy.
+          * - :py:attr:`~rename`
+            - Rename this sequence.
+          * - :py:attr:`~enable`
+            - Enable this sequence.
+          * - :py:attr:`~disable`
+            - Disable this sequence.
+          * - :py:attr:`~replace`
+            - Replace this sequence with new sequence content.
+          * - :py:attr:`~offset_object_numbers`
+            - Offset object numbers in this sequence.
+          * - :py:attr:`~add_to_group`
+            - Add this sequence to a named group.
+          * - :py:attr:`~remove_from_group`
+            - Remove this sequence from a named group.
+          * - :py:attr:`~delete`
+            - Delete this sequence from its owner list.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~owner`
+            - The :class:`.NscSequenceList` which owns this sequence view.
+          * - :py:attr:`~is_stale`
+            - Whether this sequence view is stale due to structural list changes.
+          * - :py:attr:`~index`
+            - Zero-based index in the owning sequence list.
+          * - :py:attr:`~index1`
+            - One-based index in the owning sequence list.
+          * - :py:attr:`~name`
+            - Name of the sequence.
+          * - :py:attr:`~is_enabled`
+            - Whether the sequence is currently enabled.
+          * - :py:attr:`~is_valid`
+            - Whether the sequence is currently valid.
+          * - :py:attr:`~is_complete`
+            - Whether the sequence is complete, meaning it ends at a detector.
+          * - :py:attr:`~is_resolved`
+            - Whether the sequence has been resolved, such that the physical data are available.
+          * - :py:attr:`~flux`
+            - Total ending flux of the sequence.
+          * - :py:attr:`~mean_path_length`
+            - Mean path length of contributing rays.
+          * - :py:attr:`~num_rays`
+            - Number of rays contributing to this sequence.
+          * - :py:attr:`~num_diffractive_events`
+            - Number of diffractive events in the sequence.
+          * - :py:attr:`~num_diffractive_elements`
+            - Number of diffractive elements in the sequence.
+          * - :py:attr:`~has_defined_stop`
+            - Whether the sequence has an explicitly defined stop element.
+          * - :py:attr:`~has_ghost_order`
+            - Whether a ghost order value is resolved.
+          * - :py:attr:`~ghost_order`
+            - Ghost order of the sequence (or -1 when unresolved).
+          * - :py:attr:`~has_tir_order`
+            - Whether a TIR order value is resolved.
+          * - :py:attr:`~tir_order`
+            - TIR order of the sequence (or -1 when unresolved).
+          * - :py:attr:`~requires_splitting`
+            - Whether the sequence requires ray splitting to be enabled for correct ray tracing.
+          * - :py:attr:`~are_all_elements_unique`
+            - Whether all sequence elements are unique.
+          * - :py:attr:`~num_elements`
+            - Number of elements in this sequence.
+          * - :py:attr:`~source`
+            - Source sequence element, wrapped as :class:`.NscSequenceElement`.
+          * - :py:attr:`~stop`
+            - Stop sequence element, wrapped as :class:`.NscSequenceElement` when present.
+          * - :py:attr:`~image`
+            - Image sequence element, wrapped as :class:`.NscSequenceElement`.
+          * - :py:attr:`~elements`
+            - Elements of the sequence as immutable wrapper values.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__len__`
+            - Get the number of elements in the sequence.
+          * - :py:attr:`~__iter__`
+            - Iterate through sequence elements from a snapshot.
+          * - :py:attr:`~__getitem__`
+            - Get a sequence element by index.
+          * - :py:attr:`~__str__`
+            - Make a string representation of the sequence content.
+          * - :py:attr:`~__repr__`
+            - Make a representation of the sequence view.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.opsys.nsc import NscSequence
+
+Property detail
+---------------
+
+.. py:property:: owner
+   :type: NscSequenceList
+
+
+   
+   The :class:`.NscSequenceList` which owns this sequence view.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_stale
+   :type: bool
+
+
+   
+   Whether this sequence view is stale due to structural list changes.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: index
+   :type: int
+
+
+   
+   Zero-based index in the owning sequence list.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: index1
+   :type: int
+
+
+   
+   One-based index in the owning sequence list.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: name
+   :type: str
+
+
+   
+   Name of the sequence.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_enabled
+   :type: bool
+
+
+   
+   Whether the sequence is currently enabled.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_valid
+   :type: bool
+
+
+   
+   Whether the sequence is currently valid.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_complete
+   :type: bool
+
+
+   
+   Whether the sequence is complete, meaning it ends at a detector.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_resolved
+   :type: bool
+
+
+   
+   Whether the sequence has been resolved, such that the physical data are available.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: flux
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Total ending flux of the sequence.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: mean_path_length
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Mean path length of contributing rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_rays
+   :type: int
+
+
+   
+   Number of rays contributing to this sequence.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_diffractive_events
+   :type: int
+
+
+   
+   Number of diffractive events in the sequence.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_diffractive_elements
+   :type: int
+
+
+   
+   Number of diffractive elements in the sequence.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_defined_stop
+   :type: bool
+
+
+   
+   Whether the sequence has an explicitly defined stop element.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_ghost_order
+   :type: bool
+
+
+   
+   Whether a ghost order value is resolved.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ghost_order
+   :type: int
+
+
+   
+   Ghost order of the sequence (or -1 when unresolved).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_tir_order
+   :type: bool
+
+
+   
+   Whether a TIR order value is resolved.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: tir_order
+   :type: int
+
+
+   
+   TIR order of the sequence (or -1 when unresolved).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: requires_splitting
+   :type: bool
+
+
+   
+   Whether the sequence requires ray splitting to be enabled for correct ray tracing.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: are_all_elements_unique
+   :type: bool
+
+
+   
+   Whether all sequence elements are unique.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_elements
+   :type: int
+
+
+   
+   Number of elements in this sequence.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: source
+   :type: NscSequenceElement
+
+
+   
+   Source sequence element, wrapped as :class:`.NscSequenceElement`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: stop
+   :type: NscSequenceElement | None
+
+
+   
+   Stop sequence element, wrapped as :class:`.NscSequenceElement` when present.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: image
+   :type: NscSequenceElement
+
+
+   
+   Image sequence element, wrapped as :class:`.NscSequenceElement`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: elements
+   :type: tuple[NscSequenceElement, ...]
+
+
+   
+   Elements of the sequence as immutable wrapper values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: get_element_at(index: int) -> NscSequenceElement
+
+   
+   Get one sequence element from the snapshot by zero-based index.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: snapshot()
+
+   
+   Return the underlying :class:`ISequence` snapshot copy.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: rename(new_name: str)
+
+   
+   Rename this sequence.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: enable()
+
+   
+   Enable this sequence.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: disable()
+
+   
+   Disable this sequence.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: replace(sequence: _Ty_SequenceSpec)
+
+   
+   Replace this sequence with new sequence content.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: offset_object_numbers(start_at_object: int, off: int, end_at_object: int | None = None) -> int
+
+   
+   Offset object numbers in this sequence.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: add_to_group(group_name: str)
+
+   
+   Add this sequence to a named group.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: remove_from_group(group_name: str)
+
+   
+   Remove this sequence from a named group.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: delete()
+
+   
+   Delete this sequence from its owner list.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __len__() -> int
+
+   
+   Get the number of elements in the sequence.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __iter__() -> Iterator[NscSequenceElement]
+
+   
+   Iterate through sequence elements from a snapshot.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getitem__(key: int) -> NscSequenceElement
+
+   
+   Get a sequence element by index.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the sequence content.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __repr__() -> str
+
+   
+   Make a representation of the sequence view.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

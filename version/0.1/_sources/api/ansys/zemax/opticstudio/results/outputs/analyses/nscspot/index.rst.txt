@@ -1,0 +1,101 @@
+
+
+
+
+
+
+The ``nscspot.py`` module
+=========================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.analyses.nscspot
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: nscspot
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.nscspot.NscSpotExecMetadata`
+            - NSC spot analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.nscspot.NscSpotRayData`
+            - Ray intercept data for one NSC spot result.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.nscspot.NscSpotResultInfo`
+            - Information about one NSC spot analysis result.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.nscspot.NscSpotOutput`
+            - Analysis results class for NSC Spot analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> NscSpotExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/nscspot/NscSpotExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> NscSpotRayData</api/ansys/zemax/opticstudio/results/outputs/analyses/nscspot/NscSpotRayData>
+    <span class="nf nf-cod-symbol_class"></span> NscSpotResultInfo</api/ansys/zemax/opticstudio/results/outputs/analyses/nscspot/NscSpotResultInfo>
+    <span class="nf nf-cod-symbol_class"></span> NscSpotOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/nscspot/NscSpotOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+NSC spot diagram output classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

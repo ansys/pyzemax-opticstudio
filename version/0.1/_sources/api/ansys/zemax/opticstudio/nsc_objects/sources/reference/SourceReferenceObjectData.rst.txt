@@ -1,0 +1,157 @@
+
+
+
+
+
+
+:class:`SourceReferenceObjectData`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.reference.SourceReferenceObjectData(*, num_analysis_rays: int = 1000, num_layout_rays: int = 11, power: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0, wave_number: int = 0, parent_obj: NscObject | int | str | None = None, chord_tol: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, cos_factor: float = 1.0, x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, z: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tx: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, ty: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tz: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.sources.base.SourceObjectData`
+
+
+   
+   Data associated with a non-sequential source object reference.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SourceReferenceObjectData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~parent_obj`
+            - The parent object used as the geometric reference for the source object.
+          * - :py:attr:`~chord_tol`
+            - Chord tolerance for representing the parent object as triangles.
+          * - :py:attr:`~cos_factor`
+            - Cosine factor for the source object reference.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.reference import SourceReferenceObjectData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: parent_obj
+   :type:  NscObject | int | str | None
+   :value: None
+
+
+   
+   The parent object used as the geometric reference for the source object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: chord_tol
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Chord tolerance for representing the parent object as triangles.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: cos_factor
+   :type:  float
+   :value: 1.0
+
+
+   
+   Cosine factor for the source object reference.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

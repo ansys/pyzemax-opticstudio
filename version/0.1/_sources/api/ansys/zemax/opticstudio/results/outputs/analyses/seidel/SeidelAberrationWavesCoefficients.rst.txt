@@ -1,0 +1,257 @@
+
+
+
+
+
+
+:class:`SeidelAberrationWavesCoefficients`
+==========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.seidel.SeidelAberrationWavesCoefficients
+
+   Bases: :py:obj:`BaseSeidelCoefficients`
+
+
+   
+   Seidel aberration coefficients in waves for a single surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SeidelAberrationWavesCoefficients
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~spherical_w040`
+            - The spherical aberration coefficient in waves.
+          * - :py:attr:`~coma_w131`
+            - The coma aberration coefficient in waves.
+          * - :py:attr:`~astigmatism_w222`
+            - The astigmatism aberration coefficient in waves.
+          * - :py:attr:`~field_curvature_w220`
+            - The field curvature aberration coefficient in waves.
+          * - :py:attr:`~distortion_w311`
+            - The distortion aberration coefficient in waves.
+          * - :py:attr:`~longitudinal_color_w020`
+            - The longitudinal color aberration coefficient in waves.
+          * - :py:attr:`~transverse_color_w111`
+            - The transverse color aberration coefficient in waves.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.seidel import SeidelAberrationWavesCoefficients
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: spherical_w040
+   :type:  numpy.float64
+
+   
+   The spherical aberration coefficient in waves.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: coma_w131
+   :type:  numpy.float64
+
+   
+   The coma aberration coefficient in waves.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: astigmatism_w222
+   :type:  numpy.float64
+
+   
+   The astigmatism aberration coefficient in waves.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: field_curvature_w220
+   :type:  numpy.float64
+
+   
+   The field curvature aberration coefficient in waves.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: distortion_w311
+   :type:  numpy.float64
+
+   
+   The distortion aberration coefficient in waves.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: longitudinal_color_w020
+   :type:  numpy.float64
+
+   
+   The longitudinal color aberration coefficient in waves.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: transverse_color_w111
+   :type:  numpy.float64
+
+   
+   The transverse color aberration coefficient in waves.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

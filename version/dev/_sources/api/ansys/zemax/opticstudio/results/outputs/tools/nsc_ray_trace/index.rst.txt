@@ -1,0 +1,152 @@
+
+
+
+
+
+
+The ``nsc_ray_trace.py`` module
+===============================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: nsc_ray_trace
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace.NscRayTraceExecMetadata`
+            - Non-sequential ray trace execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace.NscRayTraceOutput`
+            - Results from the execution of :meth:`.NscRayTraceTool.run`.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace.NscRayTraceGenZRDExecMetadata`
+            - Non-sequential ray trace, with ZRD generation, execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace.NscRayTraceZRDOutput`
+            - Specialization of :class:`.NscRayTraceOutput` when the ray trace produced a ZRD file.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace.NscRayTraceExplicitRaysExecMetadata`
+            - Non-sequential ray trace, with explicit rays, execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace.NscRayTraceExplicitRaysOutput`
+            - Specialization of :class:`.NscRayTraceOutput` when the ray trace used explicit rays.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace.NscRayTraceGenSourceExecMetadata`
+            - Non-sequential ray trace, with source file generation, execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace.NscRayTraceSourceOutput`
+            - Specialization of :class:`.NscRayTraceOutput` when the ray trace produced a "source" file.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_NscRayTraceExecMetaData`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> NscRayTraceExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/nsc_ray_trace/NscRayTraceExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> NscRayTraceOutput</api/ansys/zemax/opticstudio/results/outputs/tools/nsc_ray_trace/NscRayTraceOutput>
+    <span class="nf nf-cod-symbol_class"></span> NscRayTraceGenZRDExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/nsc_ray_trace/NscRayTraceGenZRDExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> NscRayTraceZRDOutput</api/ansys/zemax/opticstudio/results/outputs/tools/nsc_ray_trace/NscRayTraceZRDOutput>
+    <span class="nf nf-cod-symbol_class"></span> NscRayTraceExplicitRaysExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/nsc_ray_trace/NscRayTraceExplicitRaysExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> NscRayTraceExplicitRaysOutput</api/ansys/zemax/opticstudio/results/outputs/tools/nsc_ray_trace/NscRayTraceExplicitRaysOutput>
+    <span class="nf nf-cod-symbol_class"></span> NscRayTraceGenSourceExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/nsc_ray_trace/NscRayTraceGenSourceExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> NscRayTraceSourceOutput</api/ansys/zemax/opticstudio/results/outputs/tools/nsc_ray_trace/NscRayTraceSourceOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Result classes for NSC ray tracing tool executions.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_NscRayTraceExecMetaData
+
+
+

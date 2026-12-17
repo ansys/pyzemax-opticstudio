@@ -1,0 +1,156 @@
+
+
+
+
+
+
+:class:`SurfacePhaseOutput`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfacePhaseOutput(TheResults, metadata: SurfacePhaseExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseSurfaceOutput`\ [\ :py:obj:`SurfacePhaseExecMetadata`\ ]
+
+
+   
+   Surface phase analysis output class.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SurfacePhaseOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of what this surface phase output represents.
+          * - :py:attr:`~zlabel`
+            - Label for the z-axis.
+          * - :py:attr:`~units_z`
+            - Units of the computed phase error data (dimensionless).
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.surface import SurfacePhaseOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of what this surface phase output represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: zlabel
+   :type: str
+
+
+   
+   Label for the z-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_z
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units of the computed phase error data (dimensionless).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

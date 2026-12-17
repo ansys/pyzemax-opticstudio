@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``image_simulation.py`` module
+==================================
+
+.. py:module:: ansys.zemax.opticstudio.analyses.image_simulation
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: image_simulation
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.image_simulation.ImageSimulationAnalysis`
+            - Image Simulation analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> ImageSimulationAnalysis</api/ansys/zemax/opticstudio/analyses/image_simulation/ImageSimulationAnalysis>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Image Simulation analysis classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

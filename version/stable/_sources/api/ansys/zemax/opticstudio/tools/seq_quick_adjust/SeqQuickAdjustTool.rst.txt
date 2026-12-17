@@ -1,0 +1,368 @@
+
+
+
+
+
+
+:class:`SeqQuickAdjustTool`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.seq_quick_adjust.SeqQuickAdjustTool(opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.tool.Tool`
+
+
+   
+   A sequential quick adjust optimizer tool.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SeqQuickAdjustTool
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the Quick Adjust with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Quick Adjust settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~parameter`
+            - The parameter to be adjusted.
+          * - :py:attr:`~criterion`
+            - The optimization criterion.
+          * - :py:attr:`~evaluation_surface`
+            - The evaluation surface for the quick adjust calculation.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.seq_quick_adjust import SeqQuickAdjustTool
+
+Property detail
+---------------
+
+.. py:property:: parameter
+   :type: ansys.zemax.opticstudio.parameter.radius.SeqRadiusOfCurvParameter | ansys.zemax.opticstudio.parameter.thickness.ThicknessParameter
+
+
+   
+   The parameter to be adjusted.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: criterion
+   :type: _TY_CRITERION_TYPE
+
+
+   
+   The optimization criterion.
+
+   Options are:
+
+   - "spot": Spot size radial (default)
+   - "xspot": Spot size X only
+   - "yspot": Spot size Y only
+   - "angular": Angular size radial
+   - "xangular": Angular size X only
+   - "yangular": Angular size Y only
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: evaluation_surface
+   :type: ansys.zemax.opticstudio.surfaces.Surface
+
+
+   
+   The evaluation surface for the quick adjust calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, parameter: ansys.zemax.opticstudio.parameter.radius.SeqRadiusOfCurvParameter | ansys.zemax.opticstudio.parameter.thickness.ThicknessParameter | None = None, criterion: _TY_CRITERION_TYPE | None = None, evaluation_surface: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.tools.seq_quick_adjust.SeqQuickAdjustOutput
+
+   
+   Execute the Quick Adjust with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the progress.
+           
+           Default: False
+
+       **parameter** : :class:`.SeqRadiusOfCurvParameter` | :class:`.ThicknessParameter`
+           The parameter to be adjusted.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **criterion** : {'spot', 'xspot', 'yspot', 'angular', 'xangular', 'yangular'}
+           The optimization criterion.
+           
+           Options are:
+             - "spot": Spot size radial
+             - "xspot": Spot size X only
+             - "yspot": Spot size Y only
+             - "angular": Angular size radial
+             - "xangular": Angular size X only
+             - "yangular": Angular size Y only
+           
+           Default: None, such that the current value of this setting is used.
+
+       **evaluation_surface** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The evaluation surface for the quick adjust calculation.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.SeqQuickAdjustOutput`
+           The results from the execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, parameter: ansys.zemax.opticstudio.parameter.radius.SeqRadiusOfCurvParameter | ansys.zemax.opticstudio.parameter.thickness.ThicknessParameter | None = None, criterion: _TY_CRITERION_TYPE | None = None, evaluation_surface: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, **_) -> ansys.zemax.opticstudio.task.SettingsView
+
+   
+   Specify / retrieve values for the Quick Adjust settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **parameter** : :class:`.SeqRadiusOfCurvParameter` | :class:`.ThicknessParameter`
+           The parameter to be adjusted.
+           
+           Default: None, meaning this setting is not updated.
+
+       **criterion** : {'spot', 'xspot', 'yspot', 'angular', 'xangular', 'yangular'}
+           The optimization criterion.
+           
+           Options are:
+             - "spot": Spot size radial
+             - "xspot": Spot size X only
+             - "yspot": Spot size Y only
+             - "angular": Angular size radial
+             - "xangular": Angular size X only
+             - "yangular": Angular size Y only
+           
+           Default: None, meaning this setting is not updated.
+
+       **evaluation_surface** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The evaluation surface for the quick adjust calculation.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, parameter: ansys.zemax.opticstudio.parameter.radius.SeqRadiusOfCurvParameter | ansys.zemax.opticstudio.parameter.thickness.ThicknessParameter | None = None, criterion: _TY_CRITERION_TYPE | None = None, evaluation_surface: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.SettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **parameter** : :class:`.SeqRadiusOfCurvParameter` | :class:`.ThicknessParameter`
+           The parameter to be adjusted.
+           
+           Default: None, meaning this setting is not updated.
+
+       **criterion** : {'spot', 'xspot', 'yspot', 'angular', 'xangular', 'yangular'}
+           The optimization criterion.
+           
+           Options are:
+             - "spot": Spot size radial
+             - "xspot": Spot size X only
+             - "yspot": Spot size Y only
+             - "angular": Angular size radial
+             - "xangular": Angular size X only
+             - "yangular": Angular size Y only
+           
+           Default: None, meaning this setting is not updated.
+
+       **evaluation_surface** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The evaluation surface for the quick adjust calculation.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

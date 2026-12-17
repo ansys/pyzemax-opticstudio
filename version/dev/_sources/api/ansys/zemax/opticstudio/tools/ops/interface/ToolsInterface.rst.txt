@@ -1,0 +1,88 @@
+
+
+
+
+
+
+:class:`ToolsInterface`
+=======================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.ops.interface.ToolsInterface
+
+   
+   An interface through which to run both sequential and non-sequential tools.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ToolsInterface
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~open`
+            - 
+          * - :py:attr:`~run`
+            - 
+          * - :py:attr:`~seq`
+            - 
+          * - :py:attr:`~nsc`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.ops.interface import ToolsInterface
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: open
+
+.. py:attribute:: run
+
+.. py:attribute:: seq
+
+.. py:attribute:: nsc
+
+
+
+
+

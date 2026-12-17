@@ -1,0 +1,117 @@
+
+
+
+
+
+
+:class:`ConcentricSurfaceParameterSolveSettings`
+================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ConcentricSurfaceParameterSolveSettings(owner, NewSolveData=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettings`\ [\ :py:obj:`ConcentricSurfaceParameterSolveSettingsData`\ ]
+
+
+   
+   Solve settings for a concentric surface solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ConcentricSurfaceParameterSolveSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~surf`
+            - The surface about which the concentric surface solve is applied.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.curvature import ConcentricSurfaceParameterSolveSettings
+
+Property detail
+---------------
+
+.. py:property:: surf
+   :type: ansys.zemax.opticstudio.surfaces.surface.Surface
+
+
+   
+   The surface about which the concentric surface solve is applied.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

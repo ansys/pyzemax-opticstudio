@@ -1,0 +1,182 @@
+
+
+
+
+
+
+The ``surfaces`` package
+============================
+
+.. py:module:: ansys.zemax.opticstudio.surfaces
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: surfaces
+.. tab-set::
+
+
+    .. tab-item:: Submodules
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.abcd`
+            - ABCD surface type and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures`
+            - Sequential surface apertures.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.asphere`
+            - Aspheric surface types and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.atmospheric`
+            - Atmospheric surface type and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.blackbox`
+            - Black box lens surface types and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.coordbrk`
+            - Coordinate break surface types and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.fresnel`
+            - Fresnel surface types and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.geometries`
+            - Basic geometric surface types and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.grating`
+            - Grating surface types and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.gridsag`
+            - Grid Sag sequential surface type and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.irregular`
+            - Irregular surface type and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.paraxial`
+            - Paraxial surface types and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.polarizers`
+            - Polarizer-like surface types and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.polynomial`
+            - Polynomial surface types and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.pop`
+            - Surface settings for physical optics propagation.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.spline`
+            - Cubic spline surface type and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.standard`
+            - Standard surface type and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.surface`
+            - Base surface type and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.zernike`
+            - Zernike sequential surface types and associated logic.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-fa-file"></span> abcd</api/ansys/zemax/opticstudio/surfaces/abcd/index>
+    <span class="nf nf-fa-file"></span> apertures</api/ansys/zemax/opticstudio/surfaces/apertures/index>
+    <span class="nf nf-fa-file"></span> asphere</api/ansys/zemax/opticstudio/surfaces/asphere/index>
+    <span class="nf nf-fa-file"></span> atmospheric</api/ansys/zemax/opticstudio/surfaces/atmospheric/index>
+    <span class="nf nf-fa-file"></span> blackbox</api/ansys/zemax/opticstudio/surfaces/blackbox/index>
+    <span class="nf nf-fa-file"></span> coordbrk</api/ansys/zemax/opticstudio/surfaces/coordbrk/index>
+    <span class="nf nf-fa-file"></span> fresnel</api/ansys/zemax/opticstudio/surfaces/fresnel/index>
+    <span class="nf nf-fa-file"></span> geometries</api/ansys/zemax/opticstudio/surfaces/geometries/index>
+    <span class="nf nf-fa-file"></span> grating</api/ansys/zemax/opticstudio/surfaces/grating/index>
+    <span class="nf nf-fa-file"></span> gridsag</api/ansys/zemax/opticstudio/surfaces/gridsag/index>
+    <span class="nf nf-fa-file"></span> irregular</api/ansys/zemax/opticstudio/surfaces/irregular/index>
+    <span class="nf nf-fa-file"></span> paraxial</api/ansys/zemax/opticstudio/surfaces/paraxial/index>
+    <span class="nf nf-fa-file"></span> polarizers</api/ansys/zemax/opticstudio/surfaces/polarizers/index>
+    <span class="nf nf-fa-file"></span> polynomial</api/ansys/zemax/opticstudio/surfaces/polynomial/index>
+    <span class="nf nf-fa-file"></span> pop</api/ansys/zemax/opticstudio/surfaces/pop/index>
+    <span class="nf nf-fa-file"></span> spline</api/ansys/zemax/opticstudio/surfaces/spline/index>
+    <span class="nf nf-fa-file"></span> standard</api/ansys/zemax/opticstudio/surfaces/standard/index>
+    <span class="nf nf-fa-file"></span> surface</api/ansys/zemax/opticstudio/surfaces/surface/index>
+    <span class="nf nf-fa-file"></span> zernike</api/ansys/zemax/opticstudio/surfaces/zernike/index>
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+
+Sequential surface wrappers and tools.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+

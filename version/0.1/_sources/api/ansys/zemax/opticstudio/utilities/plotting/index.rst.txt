@@ -1,0 +1,706 @@
+
+
+
+
+
+
+The ``plotting.py`` module
+==========================
+
+.. py:module:: ansys.zemax.opticstudio.utilities.plotting
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: plotting
+.. tab-set::
+
+
+
+
+
+
+
+    .. tab-item:: Functions
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~add_logo_to_figure`
+            - Embed the PyZemax logo in the lower-left (default) corner of the matplotlib figure ``fig``.
+
+
+          * - :py:obj:`~auto_process_figure`
+            - Decorate automated plotting functions.
+
+
+          * - :py:obj:`~auto_process_plotter`
+            - Decorate automated PyVista plotting functions.
+
+
+          * - :py:obj:`~add_logo_to_plotter`
+            - Embed the PyZemax logo in the lower-left corner of a PyVista plotter.
+
+
+          * - :py:obj:`~auto_plot_output_2D_data`
+            - Automatically plot 2D data from the ``z`` attribute of the object ``out``.
+
+
+          * - :py:obj:`~auto_plot_pv_mesh_data`
+            - Automatically plot 2D data from the ``z`` attribute of the object ``out`` onto a PyVista plotter.
+
+
+          * - :py:obj:`~auto_plot_pv_triangle_data`
+            - Automatically plot triangle mesh data from a shaded-model-like output onto a PyVista plotter.
+
+
+          * - :py:obj:`~auto_plot_pv_ray_data`
+            - Automatically overlay ray segment data onto a PyVista plotter.
+
+
+          * - :py:obj:`~get_fig_ax`
+            - Retrieve or construct a figure and its current Axes handle.
+
+
+          * - :py:obj:`~get_fig_ax3d`
+            - Retrieve or construct a figure and its current Axes3D handle.
+
+
+          * - :py:obj:`~has_dark_background`
+            - Check whether the background ``color`` is dark.
+
+
+          * - :py:obj:`~load_style_sheet`
+            - Load a matplotlib style sheet via :func:`matplotlib.style.use`.
+
+
+          * - :py:obj:`~make_scaled_colorbar`
+            - Attach a colorbar to a matplotlib Axes object with default scaling.
+
+
+          * - :py:obj:`~replace_with_3d_ax`
+            - Replace the given Axes object with a new one in 3D projection mode.
+
+
+          * - :py:obj:`~register_cet_colormaps`
+            - Register the colorcet colormaps necessary for visualizations.
+
+
+          * - :py:obj:`~default_header_text`
+            - Construct a string of default super-title / header text for the given ``opsys``.
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Plotting utility functions.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:function:: add_logo_to_figure(fig: matplotlib.figure.Figure, **kwargs: Any) -> Optional[matplotlib.image.FigureImage]
+
+   
+   Embed the PyZemax logo in the lower-left (default) corner of the matplotlib figure ``fig``.
+
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           A handle to a figure object.
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Optional arguments to forward to :meth:`matplotlib.Figure.figimage`.
+
+
+
+   :Returns:
+
+       **figimage** : :class:`matplotlib.image.FigureImage`
+           The image object added to the figure.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: auto_process_figure(show: bool = True, add_header: bool = True, add_logo: bool = True)
+
+   
+   Decorate automated plotting functions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: auto_process_plotter(show: bool = True, add_logo: bool = True, jupyter_backend: Optional[pyvista.jupyter.JupyterBackendOptions] = None)
+
+   
+   Decorate automated PyVista plotting functions.
+
+   This is the PyVista equivalent of :func:`auto_process_figure`. It wraps a
+   plotting method that returns a :class:`pyvista.Plotter`, optionally adding
+   the PyZemax logo and calling :meth:`pyvista.Plotter.show`.
+
+   :Parameters:
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to call :meth:`pyvista.Plotter.show` after the plot function
+           has returned.
+           
+           Default: True
+
+       **add_logo** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to embed the PyZemax logo in the plotter window.
+           
+           Default: True
+
+       **jupyter_backend** : :class:`python:str`
+           The name of the Jupyter backend to use when displaying the plotter in a Jupyter notebook.
+           
+           Default: None, such that PyVista chooses the default backend based on the environment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: add_logo_to_plotter(plotter: pyvista.Plotter, avoid_duplicate: bool = True) -> None
+
+   
+   Embed the PyZemax logo in the lower-left corner of a PyVista plotter.
+
+
+   :Parameters:
+
+       **plotter** : :class:`pyvista.Plotter`
+           A PyVista plotter instance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: auto_plot_output_2D_data(out, ax: matplotlib.axes.Axes, plot_type: Literal['image', 'surface', 'contour', 'contourf'] = 'image', log: bool = False, cmap: Optional[Union[str, matplotlib.colors.Colormap]] = None, **surface_kwargs)
+
+   
+   Automatically plot 2D data from the ``z`` attribute of the object ``out``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: auto_plot_pv_mesh_data(out, plotter: pyvista.Plotter, **kwargs) -> pyvista.Plotter
+
+   
+   Automatically plot 2D data from the ``z`` attribute of the object ``out`` onto a PyVista plotter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: auto_plot_pv_triangle_data(out, plotter: pyvista.Plotter, color_by: Optional[Literal['surface', 'object', 'none']] = 'surface', surface_opacity: float | dict[int, float] | None = None, **kwargs) -> pyvista.Plotter
+
+   
+   Automatically plot triangle mesh data from a shaded-model-like output onto a PyVista plotter.
+
+   The object ``out`` is expected to expose these attributes:
+
+   - ``coords`` with shape ``(N, 3, 3)``
+   - ``normals`` with shape ``(N, 3, 3)`` (optional but recommended)
+   - ``surface_index`` with shape ``(N, 3)``
+   - ``object_index`` with shape ``(N, 3)``
+
+   :Parameters:
+
+       **color_by** : {"surface", "object", "none"} | :data:`python:None`
+           Categorical index to use for mesh coloring.
+           
+           - ``"surface"``: color by triangle surface index.
+           - ``"object"``: color by triangle object index.
+           - ``"none"`` or ``None``: use a uniform mesh color.
+           
+           Default: "surface"
+
+       **surface_opacity** : :class:`python:float` | :class:`python:dict`\[:class:`python:int`, :class:`python:float`] | :data:`python:None`
+           Mesh opacity as a fraction in [0, 1].
+           
+           - If a float, this is applied to all surfaces.
+           - If a dict, keys are surface numbers and values are per-surface opacity fractions.
+             The special key ``-1`` acts as the default for surfaces not explicitly listed.
+           
+           Default: None, such that standard PyVista opacity behavior applies.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: auto_plot_pv_ray_data(rays, plotter: pyvista.Plotter, color: str = 'gold', color_by: Optional[Literal['none', 'segment', 'wavelength', 'source']] = 'none', cmap: Optional[Union[str, matplotlib.colors.Colormap]] = None, opacity: float = 0.85, line_width: float = 1.5, render_lines_as_tubes: bool = True, tube_radius: float | None = None, split_on_level_reset: bool = True, max_rays: int | None = None, mark_intercepts: bool | Literal['only'] = False, **kwargs) -> pyvista.Plotter
+
+   
+   Automatically overlay ray segment data onto a PyVista plotter.
+
+
+   :Parameters:
+
+       **rays**
+           Ray data provided as one of:
+           
+           - :class:`.StructuredRaySegmentArray`
+           - :class:`.StructuredMultiRayCollection`
+           - sequence of :class:`.StructuredRaySegmentArray` or :class:`.StructuredMultiRayCollection`
+           
+           In each case, segment data must provide ``x``, ``y``, and ``z`` entries.
+
+       **plotter** : :class:`pyvista.Plotter`
+           Plotter on which to overlay line segments.
+
+       **color** : :class:`python:str`
+           Color of overlaid rays.
+           
+           Default: "gold"
+
+       **color_by** : {"none", "segment", "wavelength", "source"} | :data:`python:None`
+           Coloring mode for overlaid rays.
+           
+           - ``"none"`` or ``None``: use a single color for all rays.
+           - ``"segment"``: color each consecutive interaction segment along a ray. Ray spans
+             are determined from start until ``RayStatus.Terminated``.
+           - ``"wavelength"``: color rays by wavelength (requires ``StructuredZRDRayData`` input).
+           - ``"source"``: color rays by the starting object number of each ray.
+           
+           Default: "none"
+
+       **cmap** : :class:`python:str` | :class:`matplotlib.colors.Colormap` | :data:`python:None`
+           Colormap used when ``color_by`` is not ``"none"``.
+           
+           Default: None, such that matplotlib defaults are used.
+
+       **opacity** : :class:`python:float`
+           Opacity of overlaid rays.
+           
+           Default: 0.85
+
+       **line_width** : :class:`python:float`
+           Width of rendered ray lines when not using explicit tube geometry.
+           
+           Default: 1.5
+
+       **render_lines_as_tubes** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to render lines as tubes via PyVista line rendering.
+           
+           Default: True
+
+       **tube_radius** : :class:`python:float` | :data:`python:None`
+           Optional explicit tube radius. If set, each ray polyline is converted to tube geometry.
+           
+           Default: None
+
+       **split_on_level_reset** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to split a single segment block into separate rays when ``level == 0`` appears
+           after index 0.
+           
+           Default: True
+
+       **max_rays** : :class:`python:int` | :data:`python:None`
+           Optional cap on number of rays drawn.
+           
+           Default: None
+
+       **mark_intercepts** : :ref:`bool <python:bltin-boolean-values>` | "only" = :data:`python:False`
+           Whether to mark intercept points where rendered ray segments end.
+           
+           - ``False``: draw only ray lines.
+           - ``True``: draw ray lines and intercept markers.
+           - ``"only"``: draw only intercept markers.
+           
+           Default: False
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Additional keyword arguments forwarded to :meth:`pyvista.Plotter.add_mesh`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: get_fig_ax(fig: Optional[matplotlib.figure.Figure] = None, **kwargs) -> tuple[matplotlib.figure.Figure, Union[matplotlib.axes.Axes, Sequence[matplotlib.axes.Axes], ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy]]
+
+   
+   Retrieve or construct a figure and its current Axes handle.
+
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           A pre-existing figure. The current Axes of this figure is used.
+           
+           Default: None, such that a new figure is created with one Axes is created.
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Arguments to pass to :func:`matplotlib.pyplot.subplots` if ``fig`` is None.
+
+
+
+   :Returns:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           The figure object.
+
+       **ax** : :class:`matplotlib.axes.Axes`
+           The corresponding current axes object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: get_fig_ax3d(fig: Optional[matplotlib.figure.Figure] = None) -> tuple[matplotlib.figure.Figure, mpl_toolkits.mplot3d.Axes3D]
+
+   
+   Retrieve or construct a figure and its current Axes3D handle.
+
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           A pre-existing figure. The current Axes3D of this figure is used
+           (or replaced with a new Axes3D if not in 3D projection).
+           
+           Default: None, such that a new figure is created with one Axes is created.
+
+
+
+   :Returns:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           The figure object.
+
+       **ax** : :class:`matplotlib.Axes3D`
+           The corresponding current axes object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: has_dark_background(color: tuple[float, float, float] | str | None = None, lum_thresh: float = 0.5) -> bool
+
+   
+   Check whether the background ``color`` is dark.
+
+
+   :Parameters:
+
+       **color** : :class:`python:tuple`\[:class:`python:float`] | :class:`python:str`
+           A color value.
+           
+           Default: None, such that ``matplotlib.rcParams["figure.facecolor"]`` is used.
+
+       **lum_thresh** : :class:`python:float`
+           The threshold for luminance. If the luminance of ``color`` is below ``lum_thresh``
+           then the color is considered dark.
+           
+           Default: 0.5
+
+
+
+   :Returns:
+
+       **flag** : :ref:`bool <python:bltin-boolean-values>`
+           True if the luminance of ``color`` is less than ``lum_thresh``, False otherwise.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: load_style_sheet(style: str | dict[str, Any] | pathlib.Path)
+
+   
+   Load a matplotlib style sheet via :func:`matplotlib.style.use`.
+
+
+   :Parameters:
+
+       **style** : :class:`python:str` | :class:`python:dict`\[:class:`python:str`] | :obj:`pathlib.Path`
+           The style specification to use. This is simply forwarded to the
+           function :func:`matplotlib.style.use`, except in the cases where
+           ``style`` matches a `.mplstyle` file name in the assets of this
+           package. In that case, the matching style sheet file is used.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: make_scaled_colorbar(ax: matplotlib.axes.Axes, mappable, position: Literal['left', 'right', 'bottom', 'top'] = 'right', size='5%', pad=0.05, **kwargs)
+
+   
+   Attach a colorbar to a matplotlib Axes object with default scaling.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: replace_with_3d_ax(ax: matplotlib.axes.Axes) -> mpl_toolkits.mplot3d.Axes3D
+
+   
+   Replace the given Axes object with a new one in 3D projection mode.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: register_cet_colormaps()
+
+   
+   Register the colorcet colormaps necessary for visualizations.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: default_header_text(opsys=None) -> str
+
+   
+   Construct a string of default super-title / header text for the given ``opsys``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:data:: logger
+
+
+

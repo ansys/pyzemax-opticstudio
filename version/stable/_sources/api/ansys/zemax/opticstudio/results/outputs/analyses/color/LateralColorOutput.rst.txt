@@ -1,0 +1,487 @@
+
+
+
+
+
+
+:class:`LateralColorOutput`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.color.LateralColorOutput(TheResults, metadata: LateralColorExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.generic.AnalysisOutput`\ [\ :py:obj:`LateralColorExecMetadata`\ ]
+
+
+   
+   Analysis results class for Lateral Color analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: LateralColorOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get`
+            - Retrieve the Lateral Color, or Airy disk, data for a given wavelength or name.
+          * - :py:attr:`~has_wave_data`
+            - Check whether the output holds data for the specified wavelength or its name.
+          * - :py:attr:`~keys`
+            - Retrieve the entry names of the structured array :attr:`LateralColorOutput.y`.
+          * - :py:attr:`~plot`
+            - Plot the Lateral Color output results on a single figure.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~labels`
+            - A list of labels for each wavelength.
+          * - :py:attr:`~description`
+            - Description of the output.
+          * - :py:attr:`~xlabel`
+            - Label for the x-axis.
+          * - :py:attr:`~ylabel`
+            - Label for the y-axis.
+          * - :py:attr:`~x`
+            - The values for the normalized distance to entrance pupil edge.
+          * - :py:attr:`~y`
+            - The lateral color data for each wavelength (or extremes), and possible Airy disk data.
+          * - :py:attr:`~units_y`
+            - Units of the y data.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__getitem__`
+            - Get Lateral Color, or Airy disk, data by wavelength object or name.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.color import LateralColorOutput
+
+Property detail
+---------------
+
+.. py:property:: labels
+   :type: list[str]
+
+
+   
+   A list of labels for each wavelength.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xlabel
+   :type: str
+
+
+   
+   Label for the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ylabel
+   :type: str
+
+
+   
+   Label for the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The values for the normalized distance to entrance pupil edge.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleOrStructArrayQuantityTy
+
+
+   
+   The lateral color data for each wavelength (or extremes), and possible Airy disk data.
+
+   This represents different data in focal, afocal systems:
+
+   - Focal: distance between chief ray intercepts.
+   - Afocal: angle between chief rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_y
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units of the y data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __getitem__(key: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   Get Lateral Color, or Airy disk, data by wavelength object or name.
+
+
+   :Parameters:
+
+       **key** : :class:`.Wavelength` | :class:`python:str`
+           This can be: a wavelength object or the name of a wavelength, or "airy+" / "airy-" for
+           the Airy disk data (if included in the output).
+
+
+
+   :Returns:
+
+       **out** : :obj:`pint.Quantity`
+           The array containing the relevant data, as outlined above.
+
+
+
+
+   :Raises:
+
+       :obj:`TypeError`
+           If the key is not a Wavelength object or a string.
+
+       :obj:`KeyError`
+           If the key does not correspond to any data in the output.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get(key: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy | None
+
+   
+   Retrieve the Lateral Color, or Airy disk, data for a given wavelength or name.
+
+
+   :Parameters:
+
+       **key** : :class:`.Wavelength` | :class:`python:str`
+           This can be: a wavelength object or the name of a wavelength, or "airy+" / "airy-" for
+           the Airy disk data (if included in the output).
+
+
+
+   :Returns:
+
+       **out** : :obj:`pint.Quantity` | :data:`python:None`
+           The array containing the relevant data, as outlined above. If the output does
+           not hold data corresponding to ``key``, then ``None`` is returned instead.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: has_wave_data(wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str) -> bool
+
+   
+   Check whether the output holds data for the specified wavelength or its name.
+
+
+   :Parameters:
+
+       **wave** : :class:`.Wavelength` | :class:`python:str`
+           The wave object, or name of the wave, to query this object for.
+
+
+
+   :Returns:
+
+       **flag** : :ref:`bool <python:bltin-boolean-values>`
+           True if the output holds data for the given wave, False otherwise.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: keys() -> tuple[str, ...]
+
+   
+   Retrieve the entry names of the structured array :attr:`LateralColorOutput.y`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: plot(fig: Optional[matplotlib.figure.Figure] = None, header: str | bool = True, title: str | bool = True, show: bool = True, cmap: Optional[Union[str, matplotlib.colors.Colormap]] = None, tight_autoscale: bool = True, **_) -> tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]
+
+   
+   Plot the Lateral Color output results on a single figure.
+
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure` | :data:`python:None`
+           A pre-existing figure to plot the results onto. The current axis of this figure is used.
+           
+           Default: None, such that a new figure is created.
+
+       **header** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Figure super-title, or flag indicating whether to use default header.
+           
+           Default: True, such that the default header is used.
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Axes title string, or flag indicating whether to use default title.
+           
+           Default: True, such that the default title is used.
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the resulting figure. This argument is effectively ignored when
+           in an IPython environment such as a Jupyter Notebook, as plots are automatically
+           shown anyway after the execution of a cell.
+           
+           Default: True
+
+       **cmap** : :class:`python:str` | :class:`matplotlib.colors.Colormap` | :data:`python:None`
+           Name of a colormap, or a colormap object itself. This is sampled from
+           to plot the individual wavelength data traces.
+           
+           Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+       **tight_autoscale** : :ref:`bool <python:bltin-boolean-values>`
+           See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
+           
+           Default: True
+
+
+
+   :Returns:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           The figure object.
+
+       **ax** : :class:`matplotlib.axes.Axes`
+           The corresponding axes object(s).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

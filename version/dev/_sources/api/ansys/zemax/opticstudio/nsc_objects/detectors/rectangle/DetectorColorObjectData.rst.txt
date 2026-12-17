@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`DetectorColorObjectData`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorColorObjectData(*, x_half_width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0, y_half_width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0, num_x_pixels: int = 129, num_y_pixels: int = 129, min_x_angle: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = -90.0, max_x_angle: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 90.0, min_y_angle: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = -90.0, max_y_angle: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 90.0, polarization: ansys.zemax.opticstudio.enums.detectors.DetectorPolarizationMode | ansys.zemax.opticstudio.enums.detectors._TY_POLARIZATION_MODE = PolMode.IGNORE, mirroring: ansys.zemax.opticstudio.enums.detectors.DetectorMirroringMode | ansys.zemax.opticstudio.enums.detectors._TY_MIRRORING_MODE = MirrMode.OFF, mirroring_conserve_energy: bool = True, front_only: bool = False, x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, z: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tx: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, ty: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tz: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, material: str = '')
+
+   Bases: :py:obj:`BaseDetectorRectangleObjectData`
+
+
+   
+   Data associated with a non-sequential detector color object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.detectors.rectangle import DetectorColorObjectData
+
+
+
+
+

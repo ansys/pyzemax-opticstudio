@@ -1,0 +1,376 @@
+
+
+
+
+
+
+:class:`HuygensMtfAnalysis`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.mtf.HuygensMtfAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`BaseHuygensAnalysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.mtf.HuygensMtfOutput`\ ], :py:obj:`BaseMtfAnalysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.mtf.HuygensMtfOutput`\ ]
+
+
+   
+   A sequential mode Huygens MTF analysis base class.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: HuygensMtfAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the Huygens MTF analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Huygens MTF analysis settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~image_sampling`
+            - Resolution of ray grid used to sample the pupil.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.mtf import HuygensMtfAnalysis
+
+Property detail
+---------------
+
+.. py:property:: image_sampling
+   :type: _TY_SAMPLING
+
+
+   
+   Resolution of ray grid used to sample the pupil.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, image_sampling: _TY_SAMPLING | None = None, pupil_sampling: _TY_SAMPLING | None = None, image_delta: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, use_pol: bool | None = None, max_freq: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.mtf.HuygensMtfOutput
+
+   
+   Execute the Huygens MTF analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | {"all"}
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+               - the string "all" to indicate all fields should be used
+           
+           Default: None, such that the current value of this setting is used.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, such that the current value of this setting is used.
+
+       **image_sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+           Size of the grid on which diffraction image intensity is computed.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **pupil_sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+           Size of the ray grid used to sample the pupil.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **image_delta** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Distance between points in image space.
+           
+           If zero, a default spacing is used. If negative, the image delta is set to the
+           maximum allowed value and the full sampling grid is used.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **max_freq** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The maximum frequency. If not given then this is determined automatically. If a value is given
+           then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
+           optical system.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.HuygensMtfOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, image_sampling: _TY_SAMPLING | None = None, pupil_sampling: _TY_SAMPLING | None = None, image_delta: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, use_pol: bool | None = None, max_freq: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, **_) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Specify / retrieve values for the Huygens MTF analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | {"all"}
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+               - the string "all" to indicate all fields should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **image_sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+           Size of the grid on which diffraction image intensity is computed.
+           
+           Default: None, meaning this setting is not updated.
+
+       **pupil_sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+           Size of the ray grid used to sample the pupil.
+           
+           Default: None, meaning this setting is not updated.
+
+       **image_delta** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Distance between points in image space.
+           
+           If zero, a default spacing is used. If negative, the image delta is set to the
+           maximum allowed value and the full sampling grid is used.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, meaning this setting is not updated.
+
+       **max_freq** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The maximum frequency. If not given then this is determined automatically. If a value is given
+           then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
+           optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, image_sampling: _TY_SAMPLING | None = None, pupil_sampling: _TY_SAMPLING | None = None, image_delta: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, use_pol: bool | None = None, max_freq: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | {"all"}
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+               - the string "all" to indicate all fields should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **image_sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+           Size of the grid on which diffraction image intensity is computed.
+           
+           Default: None, meaning this setting is not updated.
+
+       **pupil_sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+           Size of the ray grid used to sample the pupil.
+           
+           Default: None, meaning this setting is not updated.
+
+       **image_delta** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Distance between points in image space.
+           
+           If zero, a default spacing is used. If negative, the image delta is set to the
+           maximum allowed value and the full sampling grid is used.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, meaning this setting is not updated.
+
+       **max_freq** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The maximum frequency. If not given then this is determined automatically. If a value is given
+           then it is automatically converted to the :attr:`.SystemUnits.mtf_units` of the associated
+           optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

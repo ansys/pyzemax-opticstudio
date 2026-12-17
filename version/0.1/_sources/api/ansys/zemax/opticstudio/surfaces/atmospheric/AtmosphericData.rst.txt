@@ -1,0 +1,259 @@
+
+
+
+
+
+
+:class:`AtmosphericData`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.atmospheric.AtmosphericData(*, zenith: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, height: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, temperature: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 293.0, pressure: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1013.0, humidity: ansys.zemax.opticstudio.utilities._type_aliases.RealValueOrQuantityTy = 0.5, latitude: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, is_absolute: bool = False, thickness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, clear_sdia: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.SurfaceData`
+
+
+   
+   Data associated with an atmospheric surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: AtmosphericData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~zenith`
+            - Observed zenith angle of the source.
+          * - :py:attr:`~height`
+            - Height of the observer above the Earth's surface.
+          * - :py:attr:`~temperature`
+            - Temperature of the atmosphere at the observer's location.
+          * - :py:attr:`~pressure`
+            - Pressure of the atmosphere at the observer's location.
+          * - :py:attr:`~humidity`
+            - Relative humidity of the atmosphere at the observer's location.
+          * - :py:attr:`~latitude`
+            - Latitude of the observer's location.
+          * - :py:attr:`~is_absolute`
+            - Indicates whether the atmospheric parameters are absolute values.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.atmospheric import AtmosphericData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: zenith
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Observed zenith angle of the source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: height
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Height of the observer above the Earth's surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: temperature
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Temperature of the atmosphere at the observer's location.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: pressure
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Pressure of the atmosphere at the observer's location.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: humidity
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Relative humidity of the atmosphere at the observer's location.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: latitude
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Latitude of the observer's location.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: is_absolute
+   :type:  bool
+   :value: False
+
+
+   
+   Indicates whether the atmospheric parameters are absolute values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

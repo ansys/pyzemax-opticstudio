@@ -1,0 +1,237 @@
+
+
+
+
+
+
+:class:`BatchRayTracePupilBase`
+===============================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTracePupilBase(opsys=None)
+
+   Bases: :py:obj:`BatchRayTraceBase`
+
+
+   
+   Batch ray trace tool base class for batch ray traces that use normalized pupil coordinates.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BatchRayTracePupilBase
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~start_surf`
+            - The starting surface, which is always the object surface for this batch ray trace.
+          * - :py:attr:`~field`
+            - The field for which the ray trace is performed, if applicable.
+          * - :py:attr:`~hx`
+            - The normalized object height in X for the batch ray trace, if applicable.
+          * - :py:attr:`~hy`
+            - The normalized object height in Y for the batch ray trace, if applicable.
+          * - :py:attr:`~px`
+            - The normalized object height in X for the batch ray trace.
+          * - :py:attr:`~py`
+            - The normalized object height in Y for the batch ray trace.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.seq_ray_trace import BatchRayTracePupilBase
+
+Property detail
+---------------
+
+.. py:property:: start_surf
+   :type: ansys.zemax.opticstudio.surfaces.surface.Surface
+
+
+   
+   The starting surface, which is always the object surface for this batch ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: field
+   :type: ansys.zemax.opticstudio.sysdata.field.Field | None
+
+
+   
+   The field for which the ray trace is performed, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: hx
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy | None
+
+
+   
+   The normalized object height in X for the batch ray trace, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: hy
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy | None
+
+
+   
+   The normalized object height in Y for the batch ray trace, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: px
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy
+
+
+   
+   The normalized object height in X for the batch ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: py
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy
+
+
+   
+   The normalized object height in Y for the batch ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

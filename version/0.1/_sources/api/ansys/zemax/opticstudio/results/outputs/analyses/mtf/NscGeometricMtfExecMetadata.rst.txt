@@ -1,0 +1,153 @@
+
+
+
+
+
+
+:class:`NscGeometricMtfExecMetadata`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.mtf.NscGeometricMtfExecMetadata
+
+   Bases: :py:obj:`BaseMtfExecMetadata`
+
+
+   
+   NSC Geometric MTF analysis execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscGeometricMtfExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~detector_info`
+            - Information about the detector used in the NSC Geometric MTF analysis.
+          * - :py:attr:`~zrd_file`
+            - Path to the possible ray database file used in the NSC Geometric MTF analysis.
+          * - :py:attr:`~ray_filter`
+            - The ray filter applied in the NSC Geometric MTF analysis.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.mtf import NscGeometricMtfExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: detector_info
+   :type:  ansys.zemax.opticstudio.editor_row_base.BasicEditorRowInfo
+
+   
+   Information about the detector used in the NSC Geometric MTF analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: zrd_file
+   :type:  Optional[pathlib.Path]
+
+   
+   Path to the possible ray database file used in the NSC Geometric MTF analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: ray_filter
+   :type:  str
+
+   
+   The ray filter applied in the NSC Geometric MTF analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

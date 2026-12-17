@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`Seq3DViewExportExecMetadata`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.seq_layout_export.Seq3DViewExportExecMetadata
+
+   Bases: :py:obj:`SeqLayoutExportExecMetadata`
+
+
+   
+   Execution metadata for sequential 3D view export tool executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.seq_layout_export import Seq3DViewExportExecMetadata
+
+
+
+
+

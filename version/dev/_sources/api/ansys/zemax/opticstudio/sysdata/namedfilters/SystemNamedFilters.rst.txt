@@ -1,0 +1,619 @@
+
+
+
+
+
+
+:class:`SystemNamedFilters`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.sysdata.namedfilters.SystemNamedFilters(TheNamedFilters, owner: ansys.zemax.opticstudio.sysdata.nscsd.NscSystemData)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   Wrapper for system explorer named filters data.
+
+   Behaves like a dictionary mapping filter names to their definitions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: SystemNamedFilters
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~clear`
+            - Clear all named filter definitions.
+          * - :py:attr:`~get`
+            - Get a named filter definition by name, or a default value if not found.
+          * - :py:attr:`~pop`
+            - Get and remove a named filter definition by name, or a default value if not found.
+          * - :py:attr:`~keys`
+            - Get an iterator over the named filter names.
+          * - :py:attr:`~items`
+            - Get an iterator over the named filter (name, definition) pairs.
+          * - :py:attr:`~values`
+            - Get an iterator over the named filter definitions.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~num`
+            - The number of named filters.
+          * - :py:attr:`~owner`
+            - The :class:`.SystemData` which owns this system named filters object.
+          * - :py:attr:`~text`
+            - The full named filters text block.
+          * - :py:attr:`~TheNamedFilters`
+            - The underlying system named filters object.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the system named filters data.
+          * - :py:attr:`~__getitem__`
+            - Get a named filter definition by name.
+          * - :py:attr:`~__setitem__`
+            - Set a named filter definition by name.
+          * - :py:attr:`~__delitem__`
+            - Delete a named filter definition by name.
+          * - :py:attr:`~__contains__`
+            - Check if a named filter definition exists by name.
+          * - :py:attr:`~__iter__`
+            - Get an iterator over the named filter names.
+          * - :py:attr:`~__reversed__`
+            - Get a reversed iterator over the named filter names.
+          * - :py:attr:`~__len__`
+            - Get the number of named filters.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.sysdata.namedfilters import SystemNamedFilters
+
+Property detail
+---------------
+
+.. py:property:: num
+   :type: int
+
+
+   
+   The number of named filters.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: owner
+   :type: ansys.zemax.opticstudio.sysdata.nscsd.NscSystemData
+
+
+   
+   The :class:`.SystemData` which owns this system named filters object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: text
+   :type: str
+
+
+   
+   The full named filters text block.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheNamedFilters
+
+   
+   The underlying system named filters object.
+
+   Type: ``ZOSAPI.SystemData.ISDNamedFilters``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the system named filters data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getitem__(key: str) -> str
+
+   
+   Get a named filter definition by name.
+
+
+   :Parameters:
+
+       **key** : :class:`python:str`
+           Name of the named filter.
+
+
+
+   :Returns:
+
+       **definition** : :class:`python:str`
+           The definition of the named filter.
+
+
+
+
+   :Raises:
+
+       :obj:`KeyError`
+           If the named filter with the specified name is not found.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __setitem__(key: str, value: str)
+
+   
+   Set a named filter definition by name.
+
+
+   :Parameters:
+
+       **key** : :class:`python:str`
+           Name of the named filter.
+
+       **value** : :class:`python:str`
+           The definition of the named filter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __delitem__(key: str)
+
+   
+   Delete a named filter definition by name.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __contains__(key: str) -> bool
+
+   
+   Check if a named filter definition exists by name.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __iter__()
+
+   
+   Get an iterator over the named filter names.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __reversed__()
+
+   
+   Get a reversed iterator over the named filter names.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __len__() -> int
+
+   
+   Get the number of named filters.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: clear()
+
+   
+   Clear all named filter definitions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get(key: str, default=None) -> str | None
+
+   
+   Get a named filter definition by name, or a default value if not found.
+
+
+   :Parameters:
+
+       **key** : :class:`python:str`
+           Name of the named filter.
+
+       **default** : :class:`python:str` | :data:`python:None`
+           The value to return if the named filter is not found.
+           
+           Default: None
+
+
+
+   :Returns:
+
+       **definition** : :class:`python:str` | :data:`python:None`
+           The definition of the named filter, or the default value if not found.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: pop(key: str, default=None) -> str | None
+
+   
+   Get and remove a named filter definition by name, or a default value if not found.
+
+
+   :Parameters:
+
+       **key** : :class:`python:str`
+           Name of the named filter.
+
+       **default** : :class:`python:str` | :data:`python:None`
+           The value to return if the named filter is not found.
+           
+           Default: None
+
+
+
+   :Returns:
+
+       **definition** : :class:`python:str` | :data:`python:None`
+           The definition of the named filter, or the default value if not found.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: keys() -> Generator[str, None, None]
+
+   
+   Get an iterator over the named filter names.
+
+
+
+
+
+
+   :Yields:
+
+       **name** : :class:`python:str`
+           The name of the named filter.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: items() -> Generator[tuple[str, str], None, None]
+
+   
+   Get an iterator over the named filter (name, definition) pairs.
+
+
+
+
+
+
+   :Yields:
+
+       **name** : :class:`python:str`
+           The name of the named filter.
+
+       **definition** : :class:`python:str`
+           The definition of the named filter.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: values() -> Generator[str, None, None]
+
+   
+   Get an iterator over the named filter definitions.
+
+
+
+
+
+
+   :Yields:
+
+       **definition** : :class:`python:str`
+           The definition of the named filter.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

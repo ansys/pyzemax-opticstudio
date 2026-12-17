@@ -1,0 +1,144 @@
+
+
+
+
+
+
+:class:`ParaxialXYSurface`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.paraxial.ParaxialXYSurface(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.Surface`\ [\ :py:obj:`ParaxialXYData`\ ]
+
+
+   
+   A paraxial XY surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ParaxialXYSurface
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~power_x`
+            - Optical power in the X direction.
+          * - :py:attr:`~power_y`
+            - Optical power in the Y direction.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.paraxial import ParaxialXYSurface
+
+Property detail
+---------------
+
+.. py:property:: power_x
+   :type: ansys.zemax.opticstudio.parameter.radius.OpticalPowerParameter
+
+
+   
+   Optical power in the X direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: power_y
+   :type: ansys.zemax.opticstudio.parameter.radius.OpticalPowerParameter
+
+
+   
+   Optical power in the Y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

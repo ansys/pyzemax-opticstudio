@@ -1,0 +1,242 @@
+
+
+
+
+
+
+:class:`VersionInfo`
+====================
+
+
+.. py:class:: ansys.zemax.opticstudio.versioning.VersionInfo
+
+   
+   Version number data for an Ansys Zemax OpticStudio application.
+
+   Versions are ordered by release year, major release, and patch, followed by
+   pre-release stage (ALPHA before BETA) and build date. Pre-releases sort before
+   the corresponding full release.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+.. py:currentmodule:: VersionInfo
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~epoch`
+            - Release year of the OpticStudio version.
+          * - :py:attr:`~major`
+            - Major release number of the OpticStudio version.
+          * - :py:attr:`~patch`
+            - Patch release number of the OpticStudio version.
+          * - :py:attr:`~pre`
+            - Pre-release information of the OpticStudio version, if any.
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__lt__`
+            - Whether this version evaluates to less than another version.
+          * - :py:attr:`~__str__`
+            - Make a string representation of the version info.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.versioning import VersionInfo
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: epoch
+   :type:  int
+
+   
+   Release year of the OpticStudio version.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: major
+   :type:  int
+
+   
+   Major release number of the OpticStudio version.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: patch
+   :type:  int
+
+   
+   Patch release number of the OpticStudio version.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: pre
+   :type:  tuple[Literal['ALPHA', 'BETA'], datetime.date] | tuple
+
+   
+   Pre-release information of the OpticStudio version, if any.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Method detail
+-------------
+
+.. py:method:: __lt__(other: VersionInfo) -> bool
+
+   
+   Whether this version evaluates to less than another version.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the version info.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

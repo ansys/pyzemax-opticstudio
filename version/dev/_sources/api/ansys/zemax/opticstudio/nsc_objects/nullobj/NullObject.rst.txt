@@ -1,0 +1,79 @@
+
+
+
+
+
+
+:class:`NullObject`
+===================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.nullobj.NullObject(Row, owner: ansys.zemax.opticstudio.model_dep_base.T_Owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.nscobj.NscObject`\ [\ :py:obj:`NullObjectData`\ ]
+
+
+   
+   A null non-sequential object type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NullObject
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.nullobj import NullObject
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

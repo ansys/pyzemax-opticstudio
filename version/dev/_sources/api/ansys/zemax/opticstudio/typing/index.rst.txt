@@ -1,0 +1,46 @@
+
+
+
+
+
+
+The ``typing.py`` module
+========================
+
+.. py:module:: ansys.zemax.opticstudio.typing
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Common types exposed by PyZemax, to be used for type hinting to enhance API usage.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+

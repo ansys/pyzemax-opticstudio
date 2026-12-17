@@ -1,0 +1,237 @@
+
+
+
+
+
+
+:class:`DetectorPolarObjectData`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.detectors.polar.DetectorPolarObjectData(*, max_angle: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 180.0, radial_size: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 10.0, num_angular_pixels: int = 180, num_radial_pixels: int = 181, mirroring: ansys.zemax.opticstudio.enums.detectors.DetectorMirroringMode | ansys.zemax.opticstudio.enums.detectors._TY_MIRRORING_MODE = MirrMode.OFF, mirroring_conserve_energy: bool = True, x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, z: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tx: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, ty: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tz: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, material: str = '')
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.detectors.base.DetectorObjectData`
+
+
+   
+   Data associated with a non-sequential detector polar object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: DetectorPolarObjectData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~max_angle`
+            - Maximum angle of the polar detector.
+          * - :py:attr:`~radial_size`
+            - Radial size of the polar detector.
+          * - :py:attr:`~num_angular_pixels`
+            - Number of angular pixels of the polar detector.
+          * - :py:attr:`~num_radial_pixels`
+            - Number of radial pixels of the polar detector.
+          * - :py:attr:`~mirroring`
+            - Mirroring mode of the polar detector.
+          * - :py:attr:`~mirroring_conserve_energy`
+            - Whether to conserve energy when mirroring is applied.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.detectors.polar import DetectorPolarObjectData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: max_angle
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Maximum angle of the polar detector.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: radial_size
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Radial size of the polar detector.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: num_angular_pixels
+   :type:  int
+   :value: 180
+
+
+   
+   Number of angular pixels of the polar detector.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: num_radial_pixels
+   :type:  int
+   :value: 181
+
+
+   
+   Number of radial pixels of the polar detector.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: mirroring
+   :type:  ansys.zemax.opticstudio.enums.detectors.DetectorMirroringMode
+
+   
+   Mirroring mode of the polar detector.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: mirroring_conserve_energy
+   :type:  bool
+   :value: True
+
+
+   
+   Whether to conserve energy when mirroring is applied.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

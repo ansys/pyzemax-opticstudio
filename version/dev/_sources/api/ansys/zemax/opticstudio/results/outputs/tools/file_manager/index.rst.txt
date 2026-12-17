@@ -1,0 +1,132 @@
+
+
+
+
+
+
+The ``file_manager.py`` module
+==============================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.tools.file_manager
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: file_manager
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.file_manager.File`
+            - A file in the context of the File Manager tool.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.file_manager.FileWithOverwrite`
+            - A file with an overwrite status.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.file_manager.FileManagerExecMetadata`
+            - Metadata for the execution of the File Manager tool.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.file_manager.FileManagerOutput`
+            - Results from the execution of File Manager tool operations.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.file_manager.ConvertProjectToFileExecMetadata`
+            - Metadata for the execution of the Convert Project to File tool.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.file_manager.ConvertProjectToFileOutput`
+            - Results from the execution of Convert Project to File tool operations.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> File</api/ansys/zemax/opticstudio/results/outputs/tools/file_manager/File>
+    <span class="nf nf-cod-symbol_class"></span> FileWithOverwrite</api/ansys/zemax/opticstudio/results/outputs/tools/file_manager/FileWithOverwrite>
+    <span class="nf nf-cod-symbol_class"></span> FileManagerExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/file_manager/FileManagerExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> FileManagerOutput</api/ansys/zemax/opticstudio/results/outputs/tools/file_manager/FileManagerOutput>
+    <span class="nf nf-cod-symbol_class"></span> ConvertProjectToFileExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/file_manager/ConvertProjectToFileExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> ConvertProjectToFileOutput</api/ansys/zemax/opticstudio/results/outputs/tools/file_manager/ConvertProjectToFileOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Result classes for File Manager tool executions.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

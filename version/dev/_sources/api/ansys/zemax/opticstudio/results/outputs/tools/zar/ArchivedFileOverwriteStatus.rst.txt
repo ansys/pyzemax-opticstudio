@@ -1,0 +1,160 @@
+
+
+
+
+
+
+:class:`ArchivedFileOverwriteStatus`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.zar.ArchivedFileOverwriteStatus
+
+   
+   Status of a file in a Zemax Archive regarding overwriting.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ArchivedFileOverwriteStatus
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~to_string`
+            - Convert to string representation of the overwrite status.
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~filename`
+            - The name of the file in the Zemax Archive.
+          * - :py:attr:`~overwritten`
+            - Whether the file was overwritten in the Zemax Archive.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.zar import ArchivedFileOverwriteStatus
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: filename
+   :type:  str
+
+   
+   The name of the file in the Zemax Archive.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: overwritten
+   :type:  bool
+
+   
+   Whether the file was overwritten in the Zemax Archive.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Method detail
+-------------
+
+.. py:method:: to_string() -> str
+
+   
+   Convert to string representation of the overwrite status.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

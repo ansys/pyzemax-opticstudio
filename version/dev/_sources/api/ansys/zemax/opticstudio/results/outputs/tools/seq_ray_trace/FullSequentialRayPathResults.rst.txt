@@ -1,0 +1,313 @@
+
+
+
+
+
+
+:class:`FullSequentialRayPathResults`
+=====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.FullSequentialRayPathResults(ray_data: _Ty_StructuredFullSequentialRayData, per_surface_results: dict[int, BatchRayTraceResults[T_Intercept]], metadata: FullSequentialRayPathExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`Generic`\ [\ :py:obj:`T_Intercept`\ ], :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.generic.ToolOutput`\ [\ :py:obj:`FullSequentialRayPathExecMetadata`\ ]
+
+
+   
+   Stitched full sequential ray paths assembled from per-surface batch traces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+.. py:currentmodule:: FullSequentialRayPathResults
+
+Overview
+--------
+
+.. tab-set::
+
+
+   .. tab-item:: Constructors
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~from_batch_results`
+            - Construct stitched ray paths from per-surface batch ray trace results.
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~ray_data`
+            - Underlying stitched ray container.
+          * - :py:attr:`~data`
+            - All stitched segment data for all rays.
+          * - :py:attr:`~num_rays`
+            - Number of stitched rays in this result.
+          * - :py:attr:`~num_segs_per_ray`
+            - Number of stitched points per ray.
+          * - :py:attr:`~wavelengths`
+            - Wavelength value for each stitched ray.
+          * - :py:attr:`~per_surface_results`
+            - Intermediate per-surface batch results used to build stitched ray paths.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__getitem__`
+            - Get stitched segment data for a single ray or a slice of rays.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace import FullSequentialRayPathResults
+
+Property detail
+---------------
+
+.. py:property:: ray_data
+   :type: _Ty_StructuredFullSequentialRayData
+
+
+   
+   Underlying stitched ray container.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: data
+
+   
+   All stitched segment data for all rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_rays
+   :type: int
+
+
+   
+   Number of stitched rays in this result.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_segs_per_ray
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+
+
+   
+   Number of stitched points per ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wavelengths
+
+   
+   Wavelength value for each stitched ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: per_surface_results
+   :type: dict[int, BatchRayTraceResults[T_Intercept]]
+
+
+   
+   Intermediate per-surface batch results used to build stitched ray paths.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: from_batch_results(*, surfaces: tuple[int, ...], per_surface_results: dict[int, BatchRayTraceResults[T_Intercept]], opsys: ansys.zemax.opticstudio.opsys.seq.SeqSystem, name: str | None = None) -> FullSequentialRayPathResults[T_Intercept]
+   :classmethod:
+
+
+   
+   Construct stitched ray paths from per-surface batch ray trace results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getitem__(ray_index: int | slice) -> StructuredSeqSegmentData[FullSeqRaySegmentBasic] | StructuredSeqSegmentData[FullSeqRaySegmentPolarized]
+
+   
+   Get stitched segment data for a single ray or a slice of rays.
+
+
+   :Parameters:
+
+       **ray_index** : :class:`python:int` | :obj:`slice`
+           Index or slice of rays to retrieve.
+
+
+
+   :Returns:
+
+       :class:`.StructuredSeqSegmentData`
+           Stitched segment data for the specified ray(s).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

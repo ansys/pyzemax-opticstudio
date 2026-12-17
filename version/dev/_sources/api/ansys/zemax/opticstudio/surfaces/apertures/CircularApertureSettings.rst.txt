@@ -1,0 +1,144 @@
+
+
+
+
+
+
+:class:`CircularApertureSettings`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.apertures.CircularApertureSettings(owner: T_Owner)
+
+   Bases: :py:obj:`DecenterableApertureSettings`\ [\ :py:obj:`CircularApertureData`\ ]
+
+
+   
+   Aperture settings for a circular aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: CircularApertureSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~min_radius`
+            - The minimum radius for the circular aperture.
+          * - :py:attr:`~max_radius`
+            - The maximum radius for the circular aperture.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.apertures import CircularApertureSettings
+
+Property detail
+---------------
+
+.. py:property:: min_radius
+   :type: ansys.zemax.opticstudio.parameter.apertures.SurfaceCircularApertureMinRadiusParameter
+
+
+   
+   The minimum radius for the circular aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: max_radius
+   :type: ansys.zemax.opticstudio.parameter.apertures.SurfaceCircularApertureMaxRadiusParameter
+
+
+   
+   The maximum radius for the circular aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

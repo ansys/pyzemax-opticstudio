@@ -1,0 +1,413 @@
+
+
+
+
+
+
+:class:`NscSpotExecMetadata`
+============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.nscspot.NscSpotExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   NSC spot analysis execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscSpotExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~surf_info`
+            - Information about the object used in the NSC spot analysis.
+          * - :py:attr:`~face`
+            - The face of the object used in the NSC spot analysis.
+          * - :py:attr:`~group`
+            - The sequence group on which the spot analysis was performed.
+          * - :py:attr:`~sequences`
+            - The sequences involved in the NSC spot analysis.
+          * - :py:attr:`~waves`
+            - The wavelengths used in the analysis.
+          * - :py:attr:`~wave_numbers`
+            - The wave numbers corresponding to the wavelengths used in the analysis.
+          * - :py:attr:`~refer_to`
+            - The reference point used in the NSC spot analysis.
+          * - :py:attr:`~used_dir_cosines`
+            - Whether direction cosines were used in the NSC spot analysis.
+          * - :py:attr:`~used_pol`
+            - Whether polarization was used in the NSC spot analysis.
+          * - :py:attr:`~scatter_rays`
+            - Whether ray scattering was enabled in the NSC spot analysis.
+          * - :py:attr:`~split_rays`
+            - Whether ray splitting was enabled in the NSC spot analysis.
+          * - :py:attr:`~lens_units`
+            - The lens units of the underlying system that the analysis was executed on.
+          * - :py:attr:`~source_units`
+            - The source units of the underlying system that the analysis was executed on.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.nscspot import NscSpotExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: surf_info
+   :type:  ansys.zemax.opticstudio.editor_row_base.BasicEditorRowInfo
+
+   
+   Information about the object used in the NSC spot analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: face
+   :type:  str
+
+   
+   The face of the object used in the NSC spot analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: group
+   :type:  str | None
+
+   
+   The sequence group on which the spot analysis was performed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: sequences
+   :type:  dict[str, str]
+
+   
+   The sequences involved in the NSC spot analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: waves
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData | None]
+
+   
+   The wavelengths used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: wave_numbers
+   :type:  dict[str, int | None]
+
+   
+   The wave numbers corresponding to the wavelengths used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: refer_to
+   :type:  Literal['centroid', 'middle', 'vertex']
+
+   
+   The reference point used in the NSC spot analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: used_dir_cosines
+   :type:  bool
+
+   
+   Whether direction cosines were used in the NSC spot analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: used_pol
+   :type:  bool
+
+   
+   Whether polarization was used in the NSC spot analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: scatter_rays
+   :type:  bool
+
+   
+   Whether ray scattering was enabled in the NSC spot analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: split_rays
+   :type:  bool
+
+   
+   Whether ray splitting was enabled in the NSC spot analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: lens_units
+   :type:  pint.facets.plain.PlainUnit
+
+   
+   The lens units of the underlying system that the analysis was executed on.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: source_units
+   :type:  pint.facets.plain.PlainUnit
+
+   
+   The source units of the underlying system that the analysis was executed on.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

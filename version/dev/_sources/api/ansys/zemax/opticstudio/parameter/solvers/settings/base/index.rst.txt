@@ -1,0 +1,180 @@
+
+
+
+
+
+
+The ``base.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.solvers.settings.base
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: base
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettingsData`
+            - Data class representing the frozen solve settings for a parameter solve operation.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettings`
+            - Base parameter solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.base.FixedParameterSolveSettingsData`
+            - Frozen solve settings for a fixed solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.base.FixedParameterSolveSettings`
+            - Solve settings for a fixed solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.base.VariableParameterSolveSettingsData`
+            - Frozen solve settings for a variable solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.base.VariableParameterSolveSettings`
+            - Solve settings for a variable solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.base.SurfacePickupParameterSolveSettingsData`
+            - Frozen solve settings for a surface pickup solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.base.SurfacePickupParameterSolveSettings`
+            - Solve settings for a surface pickup solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.base.NscObjectPickupParameterSolveSettingsData`
+            - Frozen solve settings for a NSC object pickup solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.base.NscObjectPickupParameterSolveSettings`
+            - Solve settings for a NSC object pickup solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.base.ZPLMacroParameterSolveSettingsData`
+            - Frozen solve settings for a ZPL macro solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.base.ZPLMacroParameterSolveSettings`
+            - Solve settings for a ZPL macro solve.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_SolveSettingsData`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BaseParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/base/BaseParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> BaseParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/base/BaseParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> FixedParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/base/FixedParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> FixedParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/base/FixedParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> VariableParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/base/VariableParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> VariableParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/base/VariableParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> SurfacePickupParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/base/SurfacePickupParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> SurfacePickupParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/base/SurfacePickupParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> NscObjectPickupParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/base/NscObjectPickupParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> NscObjectPickupParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/base/NscObjectPickupParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> ZPLMacroParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/base/ZPLMacroParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> ZPLMacroParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/base/ZPLMacroParameterSolveSettings>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Base parameter solver settings.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_SolveSettingsData
+
+
+

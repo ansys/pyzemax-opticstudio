@@ -1,0 +1,183 @@
+
+
+
+
+
+
+:class:`ProxySurface`
+=====================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.surface.ProxySurface(Row, owner)
+
+   Bases: :py:obj:`Surface`\ [\ :py:obj:`ProxySurfaceData`\ ]
+
+
+   
+   A proxy surface class for surfaces that are not yet implemented.
+
+   This allows for the creation of surface objects for all surface types, even if a specific surface class has not
+   yet been implemented for a given surface type. The proxy surface has limited functionality, but can be
+   used for basic operations such as changing surface types and accessing common properties.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+.. py:currentmodule:: ProxySurface
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~proxy_data`
+            - Dictionary of proxy data specific to this surface type.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__getattr__`
+            - Redirect attribute access to the underlying data.
+          * - :py:attr:`~__setattr__`
+            - Redirect attribute access to the underlying data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.surface import ProxySurface
+
+Property detail
+---------------
+
+.. py:property:: proxy_data
+   :type: dict[str, Any]
+
+
+   
+   Dictionary of proxy data specific to this surface type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: __getattr__(name: str)
+
+   
+   Redirect attribute access to the underlying data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __setattr__(key, value)
+
+   
+   Redirect attribute access to the underlying data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

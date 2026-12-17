@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``detectors.py`` module
+===========================
+
+.. py:module:: ansys.zemax.opticstudio.enums.detectors
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: detectors
+.. tab-set::
+
+
+
+
+
+    .. tab-item:: Enums
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.detectors.DetectorPolarizationMode`
+            - Polarization modes for relevant NSC detector objects.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.detectors.DetectorMirroringMode`
+            - Mirroring modes for relevant NSC detector objects.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_enum"></span> DetectorPolarizationMode</api/ansys/zemax/opticstudio/enums/detectors/DetectorPolarizationMode>
+    <span class="nf nf-cod-symbol_enum"></span> DetectorMirroringMode</api/ansys/zemax/opticstudio/enums/detectors/DetectorMirroringMode>
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Enums relating to detector NSC objects.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

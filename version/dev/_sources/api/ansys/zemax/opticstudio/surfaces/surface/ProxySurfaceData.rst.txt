@@ -1,0 +1,127 @@
+
+
+
+
+
+
+:class:`ProxySurfaceData`
+=========================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.surface.ProxySurfaceData(data_type: ansys.zemax.opticstudio.enums.SurfaceType, proxy_data: dict[str, Any], **kwargs)
+
+   Bases: :py:obj:`SurfaceData`
+
+
+   
+   Data associated with a not-yet-implemented surface class.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ProxySurfaceData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_type`
+            - The type of the surface.
+          * - :py:attr:`~proxy_data`
+            - Dictionary of data specific to this surface type.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.surface import ProxySurfaceData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_type
+   :type:  ansys.zemax.opticstudio.enums.SurfaceType
+
+   
+   The type of the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: proxy_data
+   :type:  dict[str, Any]
+
+   
+   Dictionary of data specific to this surface type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

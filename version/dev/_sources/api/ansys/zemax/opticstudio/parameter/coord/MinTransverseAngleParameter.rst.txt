@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`MinTransverseAngleParameter`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.coord.MinTransverseAngleParameter(axis: Literal['x', 'y'], *args, **kwargs)
+
+   Bases: :py:obj:`TransverseAngleParameter`
+
+
+   
+   A minimum transverse angle type parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.coord import MinTransverseAngleParameter
+
+
+
+
+

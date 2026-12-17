@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SurfaceApertureDecenterXParameter`
+==========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.apertures.SurfaceApertureDecenterXParameter(*args, **kwargs)
+
+   Bases: :py:obj:`_ApertureParameterMixin`, :py:obj:`ansys.zemax.opticstudio.parameter.base.LensQuantityParameter`
+
+
+   
+   A parameter representing a surface aperture decenter value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.apertures import SurfaceApertureDecenterXParameter
+
+
+
+
+

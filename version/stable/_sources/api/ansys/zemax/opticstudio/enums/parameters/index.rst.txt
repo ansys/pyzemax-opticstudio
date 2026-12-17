@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``parameters.py`` module
+============================
+
+.. py:module:: ansys.zemax.opticstudio.enums.parameters
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: parameters
+.. tab-set::
+
+
+
+
+
+    .. tab-item:: Enums
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.parameters.ParameterCategory`
+            - Category of parameter, used for grouping and filtering parameters.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.parameters.ParameterSolveType`
+            - Type of solve for a parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_enum"></span> ParameterCategory</api/ansys/zemax/opticstudio/enums/parameters/ParameterCategory>
+    <span class="nf nf-cod-symbol_enum"></span> ParameterSolveType</api/ansys/zemax/opticstudio/enums/parameters/ParameterSolveType>
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Enums for PyZemax parameter categories and types.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

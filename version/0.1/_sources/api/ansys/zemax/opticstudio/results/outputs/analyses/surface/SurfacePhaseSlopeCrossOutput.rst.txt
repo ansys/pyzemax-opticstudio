@@ -1,0 +1,183 @@
+
+
+
+
+
+
+:class:`SurfacePhaseSlopeCrossOutput`
+=====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfacePhaseSlopeCrossOutput(TheResults, metadata: SurfacePhaseSlopeCrossExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseCrossOutput`\ [\ :py:obj:`SurfacePhaseSlopeCrossExecMetadata`\ ]
+
+
+   
+   Surface phase slope cross analysis output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SurfacePhaseSlopeCrossOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~y`
+            - The surface phase slope cross section as a :class:`numpy.ndarray`.
+          * - :py:attr:`~description`
+            - A brief description of what this surface phase cross output represents.
+          * - :py:attr:`~ylabel`
+            - Label for the y-axis.
+          * - :py:attr:`~units_y`
+            - Units of the computed phase slope data.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.surface import SurfacePhaseSlopeCrossOutput
+
+Property detail
+---------------
+
+.. py:property:: y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The surface phase slope cross section as a :class:`numpy.ndarray`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of what this surface phase cross output represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ylabel
+   :type: str
+
+
+   
+   Label for the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_y
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units of the computed phase slope data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`FloatingApertureData`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.apertures.FloatingApertureData
+
+   Bases: :py:obj:`SurfaceApertureData`
+
+
+   
+   Data class representing the frozen aperture data for a floating aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.apertures import FloatingApertureData
+
+
+
+
+

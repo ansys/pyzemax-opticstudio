@@ -1,0 +1,108 @@
+
+
+
+
+
+
+:class:`SkipRenderableFilter`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.env.SkipRenderableFilter(name='')
+
+   Bases: :py:obj:`logging.Filter`
+
+
+   
+   Logging filter to skip log records with a 'renderable' attribute set to True.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SkipRenderableFilter
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~filter`
+            - Decide whether to log the specified record.
+
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.env import SkipRenderableFilter
+
+
+
+Method detail
+-------------
+
+.. py:method:: filter(record: logging.LogRecord) -> bool
+
+   
+   Decide whether to log the specified record.
+
+
+   :Parameters:
+
+       **record** : :class:`logging.LogRecord`
+           The log record to evaluate.
+
+
+
+   :Returns:
+
+       **flag** : :ref:`bool <python:bltin-boolean-values>`
+           True if the record should be logged, False otherwise.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

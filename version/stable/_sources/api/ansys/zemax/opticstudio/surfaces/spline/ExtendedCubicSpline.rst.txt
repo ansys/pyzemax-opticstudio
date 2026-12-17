@@ -1,0 +1,240 @@
+
+
+
+
+
+
+:class:`ExtendedCubicSpline`
+============================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.spline.ExtendedCubicSpline(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.Surface`\ [\ :py:obj:`ExtendedCubicSplineData`\ ]
+
+
+   
+   A sequential extended cubic spline surface type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ExtendedCubicSpline
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~nth_sag`
+            - Get the sag parameter for the specified 1-based step index.
+          * - :py:attr:`~sag_mask`
+            - Boolean mask indicating valid sag points across the clear semi-diameter.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~number_of_steps`
+            - Number of sag sample points along the surface extent.
+          * - :py:attr:`~step_size`
+            - Distance between adjacent sag sample points.
+          * - :py:attr:`~sags`
+            - Current sag sample parameters, ordered by step index.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.spline import ExtendedCubicSpline
+
+Property detail
+---------------
+
+.. py:property:: number_of_steps
+   :type: ansys.zemax.opticstudio.parameter.spline.NumSplineStepsParameter
+
+
+   
+   Number of sag sample points along the surface extent.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: step_size
+   :type: ansys.zemax.opticstudio.parameter.spline.SplineStepSizeParameter
+
+
+   
+   Distance between adjacent sag sample points.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sags
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy
+
+
+   
+   Current sag sample parameters, ordered by step index.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: nth_sag(step_number: int) -> ansys.zemax.opticstudio.parameter.spline.ExtendedCubicSplineSagParameter
+
+   
+   Get the sag parameter for the specified 1-based step index.
+
+
+   :Parameters:
+
+       **step_number** : :class:`python:int`
+           1-based index of the sag sample point.
+
+
+
+   :Returns:
+
+       :class:`.ExtendedCubicSplineSagParameter`
+           Sag parameter corresponding to the specified step index.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: sag_mask(nx: int, ny: int)
+
+   
+   Boolean mask indicating valid sag points across the clear semi-diameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

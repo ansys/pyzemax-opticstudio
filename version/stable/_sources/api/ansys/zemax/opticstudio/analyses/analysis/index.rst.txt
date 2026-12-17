@@ -1,0 +1,103 @@
+
+
+
+
+
+
+The ``analysis.py`` module
+==========================
+
+.. py:module:: ansys.zemax.opticstudio.analyses.analysis
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: analysis
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.analysis.Analysis`
+            - A representation of an analysis from the ZOS-API.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_Out`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> Analysis</api/ansys/zemax/opticstudio/analyses/analysis/Analysis>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Base analysis object and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_Out
+
+
+

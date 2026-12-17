@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`DetectorObjectData`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.detectors.base.DetectorObjectData(*, x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, z: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tx: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, ty: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tz: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, material: str = '')
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.nscobj.NscObjectData`, :py:obj:`abc.ABC`
+
+
+   
+   Data common to non-sequential detector objects.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.detectors.base import DetectorObjectData
+
+
+
+
+

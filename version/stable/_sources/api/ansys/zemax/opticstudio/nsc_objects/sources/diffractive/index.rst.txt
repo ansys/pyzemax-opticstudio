@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``diffractive.py`` module
+=============================
+
+.. py:module:: ansys.zemax.opticstudio.nsc_objects.sources.diffractive
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: diffractive
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.diffractive.SourceDiffractiveObjectData`
+            - Data associated with a non-sequential diffractive source object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.diffractive.SourceDiffractiveObject`
+            - A diffractive source non-sequential object type.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SourceDiffractiveObjectData</api/ansys/zemax/opticstudio/nsc_objects/sources/diffractive/SourceDiffractiveObjectData>
+    <span class="nf nf-cod-symbol_class"></span> SourceDiffractiveObject</api/ansys/zemax/opticstudio/nsc_objects/sources/diffractive/SourceDiffractiveObject>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Diffractive source type and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

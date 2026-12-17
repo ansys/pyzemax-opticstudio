@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`ComponentData`
+======================
+
+
+.. py:class:: ansys.zemax.opticstudio.component.ComponentData
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.editor_row_base.EditorRowData`, :py:obj:`abc.ABC`
+
+
+   
+   Abstract dataclass for Surface and NSC Object data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.component import ComponentData
+
+
+
+
+

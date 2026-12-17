@@ -1,0 +1,401 @@
+
+
+
+
+
+
+The ``launcher.py`` module
+==========================
+
+.. py:module:: ansys.zemax.opticstudio.launcher
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: launcher
+.. tab-set::
+
+
+
+
+
+
+
+    .. tab-item:: Functions
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~get_zos`
+            - Retrieve the :class:`.ZOS` instance of the current session.
+
+
+          * - :py:obj:`~launch_zos`
+            - Launch a new Ansys Zemax OpticStudio instance from the local machine.
+
+
+          * - :py:obj:`~link_zos`
+            - Connect to a running Ansys Zemax OpticStudio instance on the local machine.
+
+
+          * - :py:obj:`~close_zos`
+            - Shuts down the current connection to the Ansys Zemax OpticStudio application.
+
+
+          * - :py:obj:`~where_zos_versions`
+            - Retrieve a dict mapping AZOS versions to their installation paths.
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Functions for launching the app and creating necessary wrapper objects.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:function:: get_zos() -> ansys.zemax.opticstudio.zos.ZOS
+
+   
+   Retrieve the :class:`.ZOS` instance of the current session.
+
+   .. hint::
+
+       This could be used in more complex user-programs to obtain a handle to the
+       ZOS session instance, rather than needing to carry this object around.
+
+       Remember that one can access any open optical system, including the
+       :attr:`.ZOS.primary_system`, via the :class:`.ZOS` object.
+
+
+
+
+   :Returns:
+
+       **zos** : :class:`.ZOS`
+           The currently active ZOS object.
+
+
+
+
+   :Raises:
+
+       **ex** : :obj:`RuntimeError`
+           If a session is not currently active.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: launch_zos(version: Literal['stable', 'latest'] | str | pathlib.Path | ansys.zemax.opticstudio.versioning.AZOSVersion = 'stable', *, timeout: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, load: str | pathlib.Path | None = None, **kwargs) -> ansys.zemax.opticstudio.zos.ZOS
+
+   
+   Launch a new Ansys Zemax OpticStudio instance from the local machine.
+
+   This function first establishes a connection to the ZOS-API, loading the relevant
+   DLLs as modules, then it launches a new OpticStudio application instance. If you
+   want to connect to an existing, running OpticStudio instance then you should use the
+   :func:`.link_zos` function instead.
+
+   If you have multiple OpticStudio versions installed, then you can use the argument
+   ``version`` to specify which one to use. See parameters section below for details.
+
+   Use :func:`.close_zos`, after calling this, to close the application, the connection
+   to the ZOS-API, and clean up the session cache. Alternatively, call this function in a
+   context-managed scope to handle this resource management automatically:
+
+   .. code:: python
+
+       import ansys.zemax.opticstudio as zmx
+
+       with zmx.launch_zos() as zos:
+           # Perform tasks with zos...
+
+       # The application is automatically closed here (on exit from the with block)
+
+   :Parameters:
+
+       **version** : {"stable", "latest"} | :class:`python:str` | :obj:`pathlib.Path` | :class:`.AZOSVersion`
+           The Ansys Zemax OpticStudio version to use.
+           
+           Specify a version string such as ``"26R1"`` or ``"26R1.01"``. The year may
+           contain two or four digits, so ``"2026R1.01"`` is also accepted. If the
+           two-digit patch (service pack) number is omitted, the first installed version
+           matching the year and major release is selected. For a pre-release, append
+           ``ALPHA`` or ``BETA`` followed by the build date in ``YYYY-MM-DD`` format,
+           for example ``"27R1.00 ALPHA 2026-10-26"``.
+           
+           Use ``"stable"`` to select the most recent full release, or ``"latest"`` to
+           select the most recent version including pre-releases.
+           
+           Alternatively, provide an :class:`.AZOSVersion` instance, or a path to the
+           OpticStudio installation directory as a string or :class:`pathlib.Path`.
+           An explicit path is typically only needed for installations outside the
+           Program Files directory. The required API DLLs are loaded from that directory.
+           
+           If the connected OpticStudio version lies outside the support window declared by
+           this PyZemax release, a warning is issued after connecting. The connection is
+           not blocked.
+           
+           Default: "stable", such that the most recent release version of OpticStudio is used.
+
+       **timeout** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str` | :data:`python:None`
+           An optional timeout for establishing the connection to the application instance.
+           
+           If a value is specified without units, it is assumed to be in seconds.
+           
+           Default: None, such that the default timeout specified in the ZOS-API connection settings is used.
+
+       **load** : :class:`python:str` | :obj:`pathlib.Path` | :data:`python:None`
+           An optional path to a lens file (``.zmx``) to load immediately after opening the
+           application. If the root directory of this path is "Samples", then the corresponding
+           file is automatically loaded from your Zemax/Samples directory.
+           
+           Default: None
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Additional keyword arguments to pass to the :meth:`.ZOS.load` or
+           :meth:`.ZOS.load_sample` methods when loading the specified file.
+
+
+
+   :Returns:
+
+       **zos** : :class:`.ZOS`
+           The currently active ZOS object.
+
+
+
+
+   :Raises:
+
+       **ex_r** : :obj:`RuntimeError`
+           If a session is already active, or if the OpticStudio executable folder could not be found.
+
+       **ex_f** : :obj:`FileNotFoundError`
+           If one or more of the API DLL(s) could not be located.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: link_zos(version: Literal['stable', 'latest'] | str | pathlib.Path | ansys.zemax.opticstudio.versioning.AZOSVersion = 'stable', *, load: str | pathlib.Path | None = None, instance_id: int | None = None, **kwargs) -> ansys.zemax.opticstudio.zos.ZOS
+
+   
+   Connect to a running Ansys Zemax OpticStudio instance on the local machine.
+
+   This function first establishes a connection to the ZOS-API, loading the relevant
+   DLLs as modules, then it connects to an existing, running OpticStudio application
+   instance. If you want to launch a new OpticStudio instance then you should use the
+   :func:`.launch_zos` function instead.
+
+   If you have multiple OpticStudio versions installed, then you can use the argument
+   ``version`` to specify which one to use. See parameters section below for details.
+
+   Use :func:`.close_zos`, after calling this to close the connection to the ZOS-API, and
+   clean up the session cache. Alternatively, call this function in a context-managed scope
+   to handle this resource management automatically:
+
+   .. code:: python
+
+       import ansys.zemax.opticstudio as zmx
+
+       with zmx.link_zos() as zos:
+           # Perform tasks with zos...
+
+       # The API connection is automatically closed here (on exit from the with block), but
+       # the OpticStudio application remains open
+
+   :Parameters:
+
+       **version** : {"stable", "latest"} | :class:`python:str` | :obj:`pathlib.Path` | :class:`.AZOSVersion`
+           The Ansys Zemax OpticStudio version to use. The Program Files directory is
+           searched for an installation matching the specified version.
+           
+           Specify a version string such as ``"26R1"`` or ``"26R1.01"``. The year may
+           contain two or four digits, so ``"2026R1.01"`` is also accepted. If the
+           two-digit patch (service pack) number is omitted, the first installed version
+           matching the year and major release is selected. For a pre-release, append
+           ``ALPHA`` or ``BETA`` followed by the build date in ``YYYY-MM-DD`` format,
+           for example ``"27R1.00 ALPHA 2026-10-26"``.
+           
+           Use ``"stable"`` to select the most recent full release, or ``"latest"`` to
+           select the most recent version including pre-releases.
+           
+           Alternatively, provide an :class:`.AZOSVersion` instance, or a path to the
+           OpticStudio installation directory as a string or :class:`pathlib.Path`.
+           An explicit path is typically only needed for installations outside the
+           Program Files directory. The required API DLLs are loaded from that directory.
+           
+           If the connected OpticStudio version lies outside the support window declared by
+           this PyZemax release, a warning is issued after connecting. The connection is
+           not blocked.
+           
+           Default: "stable", such that the most recent release version of OpticStudio is used.
+
+       **load** : :class:`python:str` | :obj:`pathlib.Path` | :data:`python:None`
+           An optional path to a lens file (``.zmx``) to load immediately after connecting to the
+           application. If the root directory of this path is "Samples", then the corresponding
+           file is automatically loaded from your Zemax/Samples directory.
+           
+           Default: None
+
+       **instance_id** : :class:`python:int` | :data:`python:None`
+           Optional OpticStudio instance number to connect to.
+           
+           Default: None, such that a connection attempts to be established with any available instance.
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Additional keyword arguments to pass to the :meth:`.ZOS.load` or
+           :meth:`.ZOS.load_sample` methods when loading the specified file.
+
+
+
+   :Returns:
+
+       **zos** : :class:`.ZOS`
+           The currently active ZOS object.
+
+
+
+
+   :Raises:
+
+       **ex_r** : :obj:`RuntimeError`
+           If a session is already active, or if the OpticStudio executable folder could not be found.
+
+       **ex_f** : :obj:`FileNotFoundError`
+           If one or more of the API DLL(s) could not be located.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: close_zos()
+
+   
+   Shuts down the current connection to the Ansys Zemax OpticStudio application.
+
+   If the connection was established via :func:`.launch_zos` (i.e., a new standalone application
+   instance), then this closes the application before shutting down the API connection. Otherwise,
+   if the connection was made via :func:`.link_zos` (i.e., linking to an already running OpticStudio
+   instance), the application remains open and this just closes the API connection.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: where_zos_versions(only: Literal['stable', 'pre-release'] | None = None) -> dict[ansys.zemax.opticstudio.versioning.AZOSVersion, pathlib.Path]
+
+   
+   Retrieve a dict mapping AZOS versions to their installation paths.
+
+
+   :Parameters:
+
+       **only** : {"stable", "pre-release"} | :data:`python:None`
+           Optionally match to only "stable" or only "pre-release" versions.
+           
+           Default: None
+
+
+
+   :Returns:
+
+       **versions** : :class:`python:dict`\[:class:`.AZOSVersion`, :obj:`pathlib.Path`]
+           The versions of AZOS which are currently installed, with their
+           corresponding installation paths.
+
+
+
+
+   :Raises:
+
+       **ex_r** : :obj:`RuntimeError`
+           If the Program Files directory could not be located.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:data:: logger
+
+
+

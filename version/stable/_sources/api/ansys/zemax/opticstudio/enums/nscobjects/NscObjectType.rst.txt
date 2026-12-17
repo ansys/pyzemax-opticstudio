@@ -1,0 +1,608 @@
+
+
+
+
+
+
+:class:`NscObjectType`
+======================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.nscobjects.NscObjectType
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.enums.base.VersionedEnum`
+
+
+   
+   Available non-sequential object types.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: NscObjectType
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~AnnularAsphericLens`
+            - 
+          * - :py:attr:`~AnnularAxialLens`
+            - 
+          * - :py:attr:`~AnnularVolume`
+            - 
+          * - :py:attr:`~Annulus`
+            - 
+          * - :py:attr:`~Array`
+            - 
+          * - :py:attr:`~ArrayRing`
+            - 
+          * - :py:attr:`~AsphericSurface`
+            - 
+          * - :py:attr:`~AsphericSurface2`
+            - 
+          * - :py:attr:`~AxiconSurface`
+            - 
+          * - :py:attr:`~BiconicLens`
+            - 
+          * - :py:attr:`~BiconicSurface`
+            - 
+          * - :py:attr:`~BiconicZernike`
+            - 
+          * - :py:attr:`~BiconicZernikeSurface`
+            - 
+          * - :py:attr:`~Binary1`
+            - 
+          * - :py:attr:`~Binary2`
+            - 
+          * - :py:attr:`~Binary2A`
+            - 
+          * - :py:attr:`~Boolean`
+            - 
+          * - :py:attr:`~BooleanCAD`
+            - 
+          * - :py:attr:`~CADAssemblyAutodeskInventor`
+            - 
+          * - :py:attr:`~CADAssemblyCreoParametric`
+            - 
+          * - :py:attr:`~CADAssemblySolidWorks`
+            - 
+          * - :py:attr:`~CADPartAutodeskInventor`
+            - 
+          * - :py:attr:`~CADPartCreoParametric`
+            - 
+          * - :py:attr:`~CADPartSolidWorks`
+            - 
+          * - :py:attr:`~CADPartSTEPIGESSAT`
+            - 
+          * - :py:attr:`~CADPartSTL`
+            - 
+          * - :py:attr:`~CADPartZPD`
+            - 
+          * - :py:attr:`~Cone`
+            - 
+          * - :py:attr:`~CPC`
+            - 
+          * - :py:attr:`~CPCRectangular`
+            - 
+          * - :py:attr:`~CylinderPipe`
+            - 
+          * - :py:attr:`~CylinderVolume`
+            - 
+          * - :py:attr:`~Cylinder2Pipe`
+            - 
+          * - :py:attr:`~Cylinder2Volume`
+            - 
+          * - :py:attr:`~DetectorColor`
+            - 
+          * - :py:attr:`~DetectorPolar`
+            - 
+          * - :py:attr:`~DetectorRectangle`
+            - 
+          * - :py:attr:`~DetectorSurface`
+            - 
+          * - :py:attr:`~DetectorVolume`
+            - 
+          * - :py:attr:`~DiffractionGrating`
+            - 
+          * - :py:attr:`~DualBEFSurface`
+            - 
+          * - :py:attr:`~Ellipse`
+            - 
+          * - :py:attr:`~EllipticalVolume`
+            - 
+          * - :py:attr:`~EvenAsphereLens`
+            - 
+          * - :py:attr:`~ExtendedOddAsphereLens`
+            - 
+          * - :py:attr:`~ExtendedPolynomialLens`
+            - 
+          * - :py:attr:`~ExtendedPolynomialSurface`
+            - 
+          * - :py:attr:`~Extruded`
+            - 
+          * - :py:attr:`~FacetedSurface`
+            - 
+          * - :py:attr:`~FreeformZ`
+            - 
+          * - :py:attr:`~Fresnel1`
+            - 
+          * - :py:attr:`~Fresnel2`
+            - 
+          * - :py:attr:`~GridSagLens`
+            - 
+          * - :py:attr:`~GridSagSurface`
+            - 
+          * - :py:attr:`~GridSagFrontBack`
+            - 
+          * - :py:attr:`~HexagonalLensletArray`
+            - 
+          * - :py:attr:`~HologramLens`
+            - 
+          * - :py:attr:`~HologramSurface`
+            - 
+          * - :py:attr:`~JonesMatrix`
+            - 
+          * - :py:attr:`~LensletArray1`
+            - 
+          * - :py:attr:`~LensletArray2`
+            - 
+          * - :py:attr:`~MEMS`
+            - 
+          * - :py:attr:`~NullObject`
+            - 
+          * - :py:attr:`~OddAsphereLens`
+            - 
+          * - :py:attr:`~ParaxialLens`
+            - 
+          * - :py:attr:`~PolygonObject`
+            - 
+          * - :py:attr:`~RayRotator`
+            - 
+          * - :py:attr:`~RectangularCorner`
+            - 
+          * - :py:attr:`~Rectangle`
+            - 
+          * - :py:attr:`~RectangularPipe`
+            - 
+          * - :py:attr:`~RectangularPipeGrating`
+            - 
+          * - :py:attr:`~RectangularRoof`
+            - 
+          * - :py:attr:`~RectangularTorusSurface`
+            - 
+          * - :py:attr:`~RectangularTorusVolume`
+            - 
+          * - :py:attr:`~RectangularVolume`
+            - 
+          * - :py:attr:`~RectangularVolumeGrating`
+            - 
+          * - :py:attr:`~ReverseRadianceDetector`
+            - 
+          * - :py:attr:`~ReverseRadianceTarget`
+            - 
+          * - :py:attr:`~Slide`
+            - 
+          * - :py:attr:`~SourceDiffractive`
+            - 
+          * - :py:attr:`~SourceDiode`
+            - 
+          * - :py:attr:`~SourceDLL`
+            - 
+          * - :py:attr:`~SourceEllipse`
+            - 
+          * - :py:attr:`~SourceEULUMDATFile`
+            - 
+          * - :py:attr:`~SourceFilament`
+            - 
+          * - :py:attr:`~SourceFile`
+            - 
+          * - :py:attr:`~SourceGaussian`
+            - 
+          * - :py:attr:`~SourceIESNAFile`
+            - 
+          * - :py:attr:`~SourceImported`
+            - 
+          * - :py:attr:`~SourceObject`
+            - 
+          * - :py:attr:`~SourcePoint`
+            - 
+          * - :py:attr:`~SourceRadial`
+            - 
+          * - :py:attr:`~SourceRay`
+            - 
+          * - :py:attr:`~SourceRectangle`
+            - 
+          * - :py:attr:`~SourceTube`
+            - 
+          * - :py:attr:`~SourceTwoAngle`
+            - 
+          * - :py:attr:`~SourceVolumeCylindrical`
+            - 
+          * - :py:attr:`~SourceVolumeElliptical`
+            - 
+          * - :py:attr:`~SourceVolumeRectangular`
+            - 
+          * - :py:attr:`~Sphere`
+            - 
+          * - :py:attr:`~StandardLens`
+            - 
+          * - :py:attr:`~StandardSurface`
+            - 
+          * - :py:attr:`~Swept`
+            - 
+          * - :py:attr:`~TabulatedFactedRadial`
+            - 
+          * - :py:attr:`~TabulatedFactedToroid`
+            - 
+          * - :py:attr:`~TabulatedFrenselRadial`
+            - 
+          * - :py:attr:`~ToroidalHologram`
+            - 
+          * - :py:attr:`~ToroidalLens`
+            - 
+          * - :py:attr:`~ToroidalSurface`
+            - 
+          * - :py:attr:`~ToroidalSurfaceOddASphere`
+            - 
+          * - :py:attr:`~TorusSurface`
+            - 
+          * - :py:attr:`~TorusVolume`
+            - 
+          * - :py:attr:`~TriangularCorner`
+            - 
+          * - :py:attr:`~Triangle`
+            - 
+          * - :py:attr:`~UserDefinedObject`
+            - 
+          * - :py:attr:`~WolterSurface`
+            - 
+          * - :py:attr:`~ZernikeSurface`
+            - 
+          * - :py:attr:`~BooleanNative`
+            - 
+          * - :py:attr:`~CompoundLens`
+            - 
+          * - :py:attr:`~QTypeAsphereSurface`
+            - 
+          * - :py:attr:`~OffAxisMirror`
+            - 
+          * - :py:attr:`~StopElliptical`
+            - 
+          * - :py:attr:`~StopRectangular`
+            - 
+
+
+   .. tab-item:: Static methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_version_constraints`
+            - Retrieve a map of enum member names to their minimum required AZOS versions.
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.nscobjects import NscObjectType
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: AnnularAsphericLens
+   :value: 0
+
+
+.. py:attribute:: AnnularAxialLens
+
+.. py:attribute:: AnnularVolume
+
+.. py:attribute:: Annulus
+
+.. py:attribute:: Array
+
+.. py:attribute:: ArrayRing
+
+.. py:attribute:: AsphericSurface
+
+.. py:attribute:: AsphericSurface2
+
+.. py:attribute:: AxiconSurface
+
+.. py:attribute:: BiconicLens
+
+.. py:attribute:: BiconicSurface
+
+.. py:attribute:: BiconicZernike
+
+.. py:attribute:: BiconicZernikeSurface
+
+.. py:attribute:: Binary1
+
+.. py:attribute:: Binary2
+
+.. py:attribute:: Binary2A
+
+.. py:attribute:: Boolean
+
+.. py:attribute:: BooleanCAD
+
+.. py:attribute:: CADAssemblyAutodeskInventor
+
+.. py:attribute:: CADAssemblyCreoParametric
+
+.. py:attribute:: CADAssemblySolidWorks
+
+.. py:attribute:: CADPartAutodeskInventor
+
+.. py:attribute:: CADPartCreoParametric
+
+.. py:attribute:: CADPartSolidWorks
+
+.. py:attribute:: CADPartSTEPIGESSAT
+
+.. py:attribute:: CADPartSTL
+
+.. py:attribute:: CADPartZPD
+
+.. py:attribute:: Cone
+
+.. py:attribute:: CPC
+
+.. py:attribute:: CPCRectangular
+
+.. py:attribute:: CylinderPipe
+
+.. py:attribute:: CylinderVolume
+
+.. py:attribute:: Cylinder2Pipe
+
+.. py:attribute:: Cylinder2Volume
+
+.. py:attribute:: DetectorColor
+
+.. py:attribute:: DetectorPolar
+
+.. py:attribute:: DetectorRectangle
+
+.. py:attribute:: DetectorSurface
+
+.. py:attribute:: DetectorVolume
+
+.. py:attribute:: DiffractionGrating
+
+.. py:attribute:: DualBEFSurface
+
+.. py:attribute:: Ellipse
+
+.. py:attribute:: EllipticalVolume
+
+.. py:attribute:: EvenAsphereLens
+
+.. py:attribute:: ExtendedOddAsphereLens
+
+.. py:attribute:: ExtendedPolynomialLens
+
+.. py:attribute:: ExtendedPolynomialSurface
+
+.. py:attribute:: Extruded
+
+.. py:attribute:: FacetedSurface
+
+.. py:attribute:: FreeformZ
+
+.. py:attribute:: Fresnel1
+
+.. py:attribute:: Fresnel2
+
+.. py:attribute:: GridSagLens
+
+.. py:attribute:: GridSagSurface
+
+.. py:attribute:: GridSagFrontBack
+
+.. py:attribute:: HexagonalLensletArray
+
+.. py:attribute:: HologramLens
+
+.. py:attribute:: HologramSurface
+
+.. py:attribute:: JonesMatrix
+
+.. py:attribute:: LensletArray1
+
+.. py:attribute:: LensletArray2
+
+.. py:attribute:: MEMS
+
+.. py:attribute:: NullObject
+
+.. py:attribute:: OddAsphereLens
+
+.. py:attribute:: ParaxialLens
+
+.. py:attribute:: PolygonObject
+
+.. py:attribute:: RayRotator
+
+.. py:attribute:: RectangularCorner
+
+.. py:attribute:: Rectangle
+
+.. py:attribute:: RectangularPipe
+
+.. py:attribute:: RectangularPipeGrating
+
+.. py:attribute:: RectangularRoof
+
+.. py:attribute:: RectangularTorusSurface
+
+.. py:attribute:: RectangularTorusVolume
+
+.. py:attribute:: RectangularVolume
+
+.. py:attribute:: RectangularVolumeGrating
+
+.. py:attribute:: ReverseRadianceDetector
+
+.. py:attribute:: ReverseRadianceTarget
+
+.. py:attribute:: Slide
+
+.. py:attribute:: SourceDiffractive
+
+.. py:attribute:: SourceDiode
+
+.. py:attribute:: SourceDLL
+
+.. py:attribute:: SourceEllipse
+
+.. py:attribute:: SourceEULUMDATFile
+
+.. py:attribute:: SourceFilament
+
+.. py:attribute:: SourceFile
+
+.. py:attribute:: SourceGaussian
+
+.. py:attribute:: SourceIESNAFile
+
+.. py:attribute:: SourceImported
+
+.. py:attribute:: SourceObject
+
+.. py:attribute:: SourcePoint
+
+.. py:attribute:: SourceRadial
+
+.. py:attribute:: SourceRay
+
+.. py:attribute:: SourceRectangle
+
+.. py:attribute:: SourceTube
+
+.. py:attribute:: SourceTwoAngle
+
+.. py:attribute:: SourceVolumeCylindrical
+
+.. py:attribute:: SourceVolumeElliptical
+
+.. py:attribute:: SourceVolumeRectangular
+
+.. py:attribute:: Sphere
+
+.. py:attribute:: StandardLens
+
+.. py:attribute:: StandardSurface
+
+.. py:attribute:: Swept
+
+.. py:attribute:: TabulatedFactedRadial
+
+.. py:attribute:: TabulatedFactedToroid
+
+.. py:attribute:: TabulatedFrenselRadial
+
+.. py:attribute:: ToroidalHologram
+
+.. py:attribute:: ToroidalLens
+
+.. py:attribute:: ToroidalSurface
+
+.. py:attribute:: ToroidalSurfaceOddASphere
+
+.. py:attribute:: TorusSurface
+
+.. py:attribute:: TorusVolume
+
+.. py:attribute:: TriangularCorner
+
+.. py:attribute:: Triangle
+
+.. py:attribute:: UserDefinedObject
+
+.. py:attribute:: WolterSurface
+
+.. py:attribute:: ZernikeSurface
+
+.. py:attribute:: BooleanNative
+
+.. py:attribute:: CompoundLens
+
+.. py:attribute:: QTypeAsphereSurface
+
+.. py:attribute:: OffAxisMirror
+
+.. py:attribute:: StopElliptical
+
+.. py:attribute:: StopRectangular
+
+
+
+Method detail
+-------------
+
+.. py:method:: get_version_constraints()
+   :staticmethod:
+
+
+   
+   Retrieve a map of enum member names to their minimum required AZOS versions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

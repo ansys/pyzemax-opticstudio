@@ -1,0 +1,174 @@
+
+
+
+
+
+
+:class:`BatchRayTracePupilUnpolarized`
+======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTracePupilUnpolarized(opsys=None)
+
+   Bases: :py:obj:`BatchRayTracePupilBase`
+
+
+   
+   Batch ray trace tool for non-polarized light using normalized pupil targets.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BatchRayTracePupilUnpolarized
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Run the batch ray trace with the specified settings, overriding any corresponding instance settings.
+
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.seq_ray_trace import BatchRayTracePupilUnpolarized
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, ray_trace_type: Literal['real', 'paraxial'] | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, end_surf: ansys.zemax.opticstudio.surfaces.surface.Surface | str | int | None = None, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, hx: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy | None = None, hy: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy | None = None, px: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy | None = None, py: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.BatchRayTraceResults[ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.BatchRayInterceptDataBasic]
+
+   
+   Run the batch ray trace with the specified settings, overriding any corresponding instance settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the ray trace progress.
+           
+           Default: False
+
+       **ray_trace_type** : {"real", "paraxial"} | :data:`python:None`
+           The type of rays to trace for the batch ray trace.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength(s) to use for the batch ray trace.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, such that the current value of this setting is used.
+
+       **end_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The last surface of the lens group to be included in the batch ray trace.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+               - a string representing the surface name (for example, "back")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` |
+           The field(s) to use for the export.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **hx** : :class:`python:float` | :class:`python:int` | :obj:`numpy.ndarray`
+           The normalized object height in X for the batch ray trace. Must be in the range [-1, 1].
+           
+           Default: None, such that the current value of this setting is used.
+
+       **hy** : :class:`python:float` | :class:`python:int` | :obj:`numpy.ndarray`
+           The normalized object height in Y for the batch ray trace. Must be in the range [-1, 1].
+           
+           Default: None, such that the current value of this setting is used.
+
+       **px** : :class:`python:float` | :class:`python:int` | :obj:`numpy.ndarray`
+           The normalized pupil coordinate in X for the batch ray trace. Must be in the range [-1, 1].
+           
+           Default: None, such that the current value of this setting is used.
+
+       **py** : :class:`python:float` | :class:`python:int` | :obj:`numpy.ndarray`
+           The normalized pupil coordinate in Y for the batch ray trace. Must be in the range [-1, 1].
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **results** : :class:`.BatchRayTraceResults`
+           The results of the batch ray trace run, including the traced ray data and metadata about the execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

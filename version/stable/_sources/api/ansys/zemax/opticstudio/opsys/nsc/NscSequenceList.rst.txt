@@ -1,0 +1,1576 @@
+
+
+
+
+
+
+:class:`NscSequenceList`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.opsys.nsc.NscSequenceList(opsys: NscSystem)
+
+   
+   Pythonic mutable wrapper around the NSC Sequence Selector list.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: NscSequenceList
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~open_session`
+            - Keep the underlying sequence selector tool open within a context block.
+          * - :py:attr:`~contains_name`
+            - Whether a sequence with the given name exists.
+          * - :py:attr:`~index_of_name`
+            - Index of sequence with matching name, or None if not present.
+          * - :py:attr:`~get`
+            - Retrieve a sequence by index or name, returning default on miss.
+          * - :py:attr:`~find`
+            - Find a sequence by name, raising KeyError if not found.
+          * - :py:attr:`~clear_sequences`
+            - Remove all sequences while preserving groups.
+          * - :py:attr:`~clear_all`
+            - Remove all sequences and groups.
+          * - :py:attr:`~clear`
+            - Alias for :meth:`.NscSequenceList.clear_sequences`.
+          * - :py:attr:`~delete`
+            - Delete one sequence at the given index.
+          * - :py:attr:`~delete_many`
+            - Delete multiple sequences by index.
+          * - :py:attr:`~delete_range`
+            - Delete sequences in zero-based range [start, end).
+          * - :py:attr:`~delete_invalid_sequences`
+            - Delete all currently invalid sequences.
+          * - :py:attr:`~delete_incomplete_sequences`
+            - Delete all currently incomplete sequences.
+          * - :py:attr:`~delete_sequences_below_flux`
+            - Delete sequences with flux values lower than ``min_flux``.
+          * - :py:attr:`~rename`
+            - Rename a sequence at the specified index.
+          * - :py:attr:`~enable`
+            - Enable a sequence at the specified index.
+          * - :py:attr:`~disable`
+            - Disable a sequence at the specified index.
+          * - :py:attr:`~set_enabled`
+            - Set sequence enabled state at index.
+          * - :py:attr:`~replace`
+            - Replace sequence content at index.
+          * - :py:attr:`~add_sequence`
+            - Append a new sequence and return a view to the appended entry.
+          * - :py:attr:`~append`
+            - Alias for :meth:`.NscSequenceList.add_sequence`.
+          * - :py:attr:`~extend`
+            - Append multiple sequences in order.
+          * - :py:attr:`~load_sequences`
+            - Load sequence data from a file, replacing current sequences.
+          * - :py:attr:`~insert_sequences_from_file`
+            - Insert sequence data from a file, appending to current list.
+          * - :py:attr:`~save_sequences`
+            - Save all current sequences to disk.
+          * - :py:attr:`~offset_object_numbers`
+            - Offset object numbers in a sequence at index.
+          * - :py:attr:`~sort`
+            - Sort sequences according to one of the built-in sequence-selector sort modes.
+          * - :py:attr:`~reset_default_sequence_names`
+            - Reset names of non-custom sequences to default format.
+          * - :py:attr:`~reset_all_sequence_names`
+            - Reset all sequence names to default format.
+          * - :py:attr:`~get_group_name_at`
+            - Get group name at zero-based group index.
+          * - :py:attr:`~get_group`
+            - Retrieve a sequence group wrapper by name, or default if not present.
+          * - :py:attr:`~get_sequence_group`
+            - Get a wrapped sequence group object for the named group.
+          * - :py:attr:`~make_new_group`
+            - Create a new empty sequence group.
+          * - :py:attr:`~add_sequence_to_group`
+            - Add one sequence to a named group.
+          * - :py:attr:`~add_sequences_to_group`
+            - Add multiple sequences to a named group.
+          * - :py:attr:`~remove_sequence_from_group`
+            - Remove one sequence from a named group.
+          * - :py:attr:`~remove_sequences_from_group`
+            - Remove multiple sequences from a named group.
+          * - :py:attr:`~merge_sequence_groups`
+            - Merge group B into group A.
+          * - :py:attr:`~merge_sequence_groups_many`
+            - Merge many groups into the first group name in the sequence.
+          * - :py:attr:`~rename_group`
+            - Rename a sequence group.
+          * - :py:attr:`~remove_group`
+            - Remove a named sequence group.
+          * - :py:attr:`~remove_all_groups`
+            - Remove all groups, returning the number removed.
+          * - :py:attr:`~apply_automatic_grouping`
+            - Apply built-in automatic grouping to all sequences.
+          * - :py:attr:`~tabulate`
+            - Create a rich table of sequences in the current sequence list.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~opsys`
+            - The :class:`.NscSystem` which owns this sequence list.
+          * - :py:attr:`~number_of_groups`
+            - Get the number of currently defined groups.
+          * - :py:attr:`~group_names`
+            - Names of all currently defined groups.
+          * - :py:attr:`~groups`
+            - All currently defined sequence groups as wrapped objects.
+          * - :py:attr:`~names`
+            - Names of all sequences in current order.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__len__`
+            - Get the number of sequences.
+          * - :py:attr:`~__iter__`
+            - Iterate sequence views for the current sequence list snapshot.
+          * - :py:attr:`~__getitem__`
+            - Retrieve one sequence view or a list of sequence views.
+          * - :py:attr:`~__setitem__`
+            - Replace an existing sequence at index with new sequence content.
+          * - :py:attr:`~__delitem__`
+            - Delete one or more sequences by index.
+          * - :py:attr:`~__contains__`
+            - Whether a sequence name or sequence view exists in this list.
+          * - :py:attr:`~__repr__`
+            - Make a representation of the sequence list.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.opsys.nsc import NscSequenceList
+
+Property detail
+---------------
+
+.. py:property:: opsys
+   :type: NscSystem
+
+
+   
+   The :class:`.NscSystem` which owns this sequence list.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: number_of_groups
+   :type: int
+
+
+   
+   Get the number of currently defined groups.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: group_names
+   :type: tuple[str, ...]
+
+
+   
+   Names of all currently defined groups.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: groups
+   :type: tuple[NscSequenceGroup, ...]
+
+
+   
+   All currently defined sequence groups as wrapped objects.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: names
+   :type: tuple[str, ...]
+
+
+   
+   Names of all sequences in current order.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: open_session()
+
+   
+   Keep the underlying sequence selector tool open within a context block.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __len__() -> int
+
+   
+   Get the number of sequences.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __iter__() -> Iterator[NscSequence]
+
+   
+   Iterate sequence views for the current sequence list snapshot.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getitem__(key: int | str) -> NscSequence
+               __getitem__(key: slice) -> list[NscSequence]
+
+   
+   Retrieve one sequence view or a list of sequence views.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __setitem__(key: int | str, sequence: _Ty_SequenceSpec)
+
+   
+   Replace an existing sequence at index with new sequence content.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __delitem__(key: int | str | slice)
+
+   
+   Delete one or more sequences by index.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __contains__(item: object) -> bool
+
+   
+   Whether a sequence name or sequence view exists in this list.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __repr__() -> str
+
+   
+   Make a representation of the sequence list.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: contains_name(name: str) -> bool
+
+   
+   Whether a sequence with the given name exists.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: index_of_name(name: str) -> int | None
+
+   
+   Index of sequence with matching name, or None if not present.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get(key: int | str, default: NscSequence | None = None) -> NscSequence | None
+
+   
+   Retrieve a sequence by index or name, returning default on miss.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: find(name: str) -> NscSequence
+
+   
+   Find a sequence by name, raising KeyError if not found.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: clear_sequences()
+
+   
+   Remove all sequences while preserving groups.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: clear_all()
+
+   
+   Remove all sequences and groups.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: clear()
+
+   
+   Alias for :meth:`.NscSequenceList.clear_sequences`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: delete(index: int | str | NscSequence)
+
+   
+   Delete one sequence at the given index.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: delete_many(indices: Sequence[int]) -> int
+
+   
+   Delete multiple sequences by index.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: delete_range(start: int, end: int) -> int
+
+   
+   Delete sequences in zero-based range [start, end).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: delete_invalid_sequences() -> int
+
+   
+   Delete all currently invalid sequences.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: delete_incomplete_sequences() -> int
+
+   
+   Delete all currently incomplete sequences.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: delete_sequences_below_flux(min_flux: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy) -> int
+
+   
+   Delete sequences with flux values lower than ``min_flux``.
+
+
+   :Parameters:
+
+       **min_flux** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Minimum flux threshold below which sequences are deleted.
+           
+           If a value is specified without units, it is assumed to be in the source units of the system.
+
+
+
+   :Returns:
+
+       :class:`python:int`
+           Number of sequences deleted.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: rename(index: int | str | NscSequence, new_name: str)
+
+   
+   Rename a sequence at the specified index.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: enable(index: int | str | NscSequence) -> bool
+
+   
+   Enable a sequence at the specified index.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: disable(index: int | str | NscSequence) -> bool
+
+   
+   Disable a sequence at the specified index.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_enabled(index: int | str | NscSequence, value: bool) -> bool
+
+   
+   Set sequence enabled state at index.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: replace(index: int | str | NscSequence, sequence: _Ty_SequenceSpec)
+
+   
+   Replace sequence content at index.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: add_sequence(sequence: _Ty_SequenceSpec) -> NscSequence
+
+   
+   Append a new sequence and return a view to the appended entry.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: append(sequence: _Ty_SequenceSpec) -> NscSequence
+
+   
+   Alias for :meth:`.NscSequenceList.add_sequence`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: extend(sequences: Sequence[_Ty_SequenceSpec])
+
+   
+   Append multiple sequences in order.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: load_sequences(file_path: pathlib.Path | str)
+
+   
+   Load sequence data from a file, replacing current sequences.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: insert_sequences_from_file(file_path: pathlib.Path | str)
+
+   
+   Insert sequence data from a file, appending to current list.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: save_sequences(file_path: pathlib.Path | str, formatted: bool = False)
+
+   
+   Save all current sequences to disk.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: offset_object_numbers(index: int | str | NscSequence, start_at_object: int, off: int, end_at_object: int | None = None) -> int
+
+   
+   Offset object numbers in a sequence at index.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: sort(sort_type: _Ty_SequenceSortType, reverse: bool = False)
+
+   
+   Sort sequences according to one of the built-in sequence-selector sort modes.
+
+
+   :Parameters:
+
+       **sort_type** : :obj:`Literal`\[
+           "flux",
+           "size",
+           "num_diffractions",
+           "ghost_order",
+           "tir_order",
+           "mean_path_length",
+           "num_rays",
+           "unique_count",
+           "image_object_number",
+
+       **]**
+           The sort mode to apply.
+
+       **reverse** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to sort in descending order.
+           
+           Default: False
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: reset_default_sequence_names()
+
+   
+   Reset names of non-custom sequences to default format.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: reset_all_sequence_names()
+
+   
+   Reset all sequence names to default format.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_group_name_at(index: int) -> str
+
+   
+   Get group name at zero-based group index.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_group(name: str, default: NscSequenceGroup | None = None) -> NscSequenceGroup | None
+
+   
+   Retrieve a sequence group wrapper by name, or default if not present.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_sequence_group(group_name: str) -> NscSequenceGroup
+
+   
+   Get a wrapped sequence group object for the named group.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make_new_group(group_name: str)
+
+   
+   Create a new empty sequence group.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: add_sequence_to_group(group_name: str, index: int | str | NscSequence)
+
+   
+   Add one sequence to a named group.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: add_sequences_to_group(group_name: str, indices: Sequence[int])
+
+   
+   Add multiple sequences to a named group.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: remove_sequence_from_group(group_name: str, index: int | str | NscSequence)
+
+   
+   Remove one sequence from a named group.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: remove_sequences_from_group(group_name: str, indices: Sequence[int])
+
+   
+   Remove multiple sequences from a named group.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: merge_sequence_groups(group_name_a: str, group_name_b: str)
+
+   
+   Merge group B into group A.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: merge_sequence_groups_many(group_names: Sequence[str])
+
+   
+   Merge many groups into the first group name in the sequence.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: rename_group(group_name: str, new_name: str)
+
+   
+   Rename a sequence group.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: remove_group(group_name: str)
+
+   
+   Remove a named sequence group.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: remove_all_groups() -> int
+
+   
+   Remove all groups, returning the number removed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: apply_automatic_grouping()
+
+   
+   Apply built-in automatic grouping to all sequences.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: tabulate(max_rows: int | None = None, filter_fn: Callable[[NscSequence], bool] | None = None, overflow: rich.console.OverflowMethod = 'fold', show: bool = True, double_fmt: str = '.5g', title: str | None = None, **kwargs) -> rich.table.Table
+
+   
+   Create a rich table of sequences in the current sequence list.
+
+
+   :Parameters:
+
+       **max_rows** : :class:`python:int` | :data:`python:None`
+           Optional limit for the number of displayed sequences after filtering.
+           
+           Default: None
+
+       **filter_fn** : :obj:`Callable`\[[:class:`.NscSequence`], :ref:`bool <python:bltin-boolean-values>`] | :data:`python:None`
+           Optional predicate used to include only matching sequences.
+           
+           Default: None
+
+       **overflow** : {"fold", "crop", "ellipsis", "ignore"}
+           The overflow handling method for each table column.
+           
+           Default: "fold"
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the generated table via a :func:`rich.print` call.
+           
+           Default: True
+
+       **double_fmt** : :class:`python:str`
+           The format specifier for floating point values in the table.
+           
+           Default: ``".5g"``
+
+       **title** : :class:`python:str` | :data:`python:None`
+           Optional title for the generated table.
+           
+           Default: None, such that a default title is used.
+
+       **kwargs: Keyword Arguments**
+           Additional arguments forwarded to :class:`rich.table.Table`.
+
+
+
+   :Returns:
+
+       **table** : :class:`rich.table.Table`
+           The generated rich table.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

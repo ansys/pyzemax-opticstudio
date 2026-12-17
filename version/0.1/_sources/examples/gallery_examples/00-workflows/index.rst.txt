@@ -1,0 +1,68 @@
+
+
+.. _sphx_glr_examples_gallery_examples_00-workflows:
+
+Full examples using PyZemax
+---------------------------
+
+These examples demonstrate full workflows using the PyZemax library.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates an end-to-end sequential workflow for building and optimizing a four-element, F/4 imaging system. The complete optical system is built programmatically using PyZemax, without loading a starting ZMX file.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/00-workflows/images/thumb/sphx_glr_01-seq_lens_design_and_optimization_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/00-workflows/01-seq_lens_design_and_optimization`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Sequential lens design and optimization</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates a non-sequential workflow for designing and optimizing a total internal reflection (TIR) lens for an illumination system. The complete system is built programmatically using PyZemax, without loading a starting ZMX file.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/00-workflows/images/thumb/sphx_glr_02-nsc_tir_design_and_optimization_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/00-workflows/02-nsc_tir_design_and_optimization`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Non-sequential TIR lens design and optimization</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /examples/gallery_examples/00-workflows/01-seq_lens_design_and_optimization
+   /examples/gallery_examples/00-workflows/02-nsc_tir_design_and_optimization
+

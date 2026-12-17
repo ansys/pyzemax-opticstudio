@@ -1,0 +1,657 @@
+
+
+
+
+
+
+:class:`StandardLensObject`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.standard.StandardLensObject(Row, owner: ansys.zemax.opticstudio.model_dep_base.T_Owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.nscobj.NscObject`\ [\ :py:obj:`StandardLensObjectData`\ ]
+
+
+   
+   A standard lens non-sequential object type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: StandardLensObject
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~flatten_front`
+            - Flatten the front surface.
+          * - :py:attr:`~flatten_back`
+            - Flatten the back surface.
+          * - :py:attr:`~flatten`
+            - Flatten both sides of the surface.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~front_face`
+            - The front face of the standard lens.
+          * - :py:attr:`~back_face`
+            - The back face of the standard lens.
+          * - :py:attr:`~side_face`
+            - The side face of the standard lens.
+          * - :py:attr:`~front_clear_sdia`
+            - Clear semi-diameter of the front surface.
+          * - :py:attr:`~back_clear_sdia`
+            - Clear semi-diameter of the back surface.
+          * - :py:attr:`~front_mech_sdia`
+            - Mechanical semi-diameter of the front surface.
+          * - :py:attr:`~back_mech_sdia`
+            - Mechanical semi-diameter of the back surface.
+          * - :py:attr:`~front_conic`
+            - Conic constant value for the front surface.
+          * - :py:attr:`~back_conic`
+            - Conic constant value for the back surface.
+          * - :py:attr:`~front_curv`
+            - Curvature (reciprocal of radius of curvature) of the front surface.
+          * - :py:attr:`~back_curv`
+            - Curvature (reciprocal of radius of curvature) of the back surface.
+          * - :py:attr:`~is_front_flat`
+            - Whether the front surface is flat.
+          * - :py:attr:`~is_back_flat`
+            - Whether the back surface is flat.
+          * - :py:attr:`~is_flat`
+            - Whether the surface is flat (i.e., both sides have infinite-valued radius).
+          * - :py:attr:`~front_radius`
+            - Radius of curvature of the front surface.
+          * - :py:attr:`~back_radius`
+            - Radius of curvature of the back surface.
+          * - :py:attr:`~thickness`
+            - Thickness of the surface.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.standard import StandardLensObject
+
+Property detail
+---------------
+
+.. py:property:: front_face
+   :type: ansys.zemax.opticstudio.nsc_objects.faces.NscObjectFace
+
+
+   
+   The front face of the standard lens.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: back_face
+   :type: ansys.zemax.opticstudio.nsc_objects.faces.NscObjectFace
+
+
+   
+   The back face of the standard lens.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: side_face
+   :type: ansys.zemax.opticstudio.nsc_objects.faces.NscObjectFace
+
+
+   
+   The side face of the standard lens.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: front_clear_sdia
+   :type: ansys.zemax.opticstudio.parameter.sdia.ClearSDIAParameter
+
+
+   
+   Clear semi-diameter of the front surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: back_clear_sdia
+   :type: ansys.zemax.opticstudio.parameter.sdia.ClearSDIAParameter
+
+
+   
+   Clear semi-diameter of the back surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: front_mech_sdia
+   :type: ansys.zemax.opticstudio.parameter.sdia.MechSDIAParameter
+
+
+   
+   Mechanical semi-diameter of the front surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: back_mech_sdia
+   :type: ansys.zemax.opticstudio.parameter.sdia.MechSDIAParameter
+
+
+   
+   Mechanical semi-diameter of the back surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: front_conic
+   :type: ansys.zemax.opticstudio.parameter.radius.ConicParameter
+
+
+   
+   Conic constant value for the front surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: back_conic
+   :type: ansys.zemax.opticstudio.parameter.radius.ConicParameter
+
+
+   
+   Conic constant value for the back surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: front_curv
+   :type: ansys.zemax.opticstudio.parameter.radius.NscCurvatureAuxParameter
+
+
+   
+   Curvature (reciprocal of radius of curvature) of the front surface.
+
+   .. note::
+
+       This is an "auxiliary" parameter, as there is no underlying cell in the
+       NCE corresponding to curvature. Instead, :attr:`.Parameter.TheCell` property
+       of this parameter is the same as for the :attr:`.StandardSurfaceObject.front_radius`
+       (i.e., the radius cell). The :attr:`.NscCurvatureAuxParameter.value` property applies
+       the reciprocal to the value of the underlying cell to get / set the radius
+       from the curvature.
+
+       In short, this parameter exists as a convenient way for you to work with
+       curvatures instead of radius of curvatures if you so desire.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: back_curv
+   :type: ansys.zemax.opticstudio.parameter.radius.NscCurvatureAuxParameter
+
+
+   
+   Curvature (reciprocal of radius of curvature) of the back surface.
+
+   .. note::
+
+       This is an "auxiliary" parameter, as there is no underlying cell in the
+       NCE corresponding to curvature. Instead, :attr:`.Parameter.TheCell` property
+       of this parameter is the same as for the :attr:`.StandardSurfaceObject.back_radius`
+       (i.e., the radius cell). The :attr:`.NscCurvatureAuxParameter.value` property applies
+       the reciprocal to the value of the underlying cell to get / set the radius
+       from the curvature.
+
+       In short, this parameter exists as a convenient way for you to work with
+       curvatures instead of radius of curvatures if you so desire.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_front_flat
+   :type: bool
+
+
+   
+   Whether the front surface is flat.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_back_flat
+   :type: bool
+
+
+   
+   Whether the back surface is flat.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_flat
+   :type: bool
+
+
+   
+   Whether the surface is flat (i.e., both sides have infinite-valued radius).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: front_radius
+   :type: ansys.zemax.opticstudio.parameter.radius.NscRadiusOfCurvParameter
+
+
+   
+   Radius of curvature of the front surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: back_radius
+   :type: ansys.zemax.opticstudio.parameter.radius.NscRadiusOfCurvParameter
+
+
+   
+   Radius of curvature of the back surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: thickness
+   :type: ansys.zemax.opticstudio.parameter.thickness.ThicknessParameter
+
+
+   
+   Thickness of the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: flatten_front()
+
+   
+   Flatten the front surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: flatten_back()
+
+   
+   Flatten the back surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: flatten()
+
+   
+   Flatten both sides of the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,97 @@
+
+
+
+
+
+
+:class:`FieldType`
+==================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.fields.FieldType
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   
+   Available sequential mode field types.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FieldType
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~Angle`
+            - 
+          * - :py:attr:`~ObjectHeight`
+            - 
+          * - :py:attr:`~ParaxialImageHeight`
+            - 
+          * - :py:attr:`~RealImageHeight`
+            - 
+          * - :py:attr:`~TheodoliteAngle`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.fields import FieldType
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: Angle
+   :value: 0
+
+
+.. py:attribute:: ObjectHeight
+
+.. py:attribute:: ParaxialImageHeight
+
+.. py:attribute:: RealImageHeight
+
+.. py:attribute:: TheodoliteAngle
+
+
+
+
+

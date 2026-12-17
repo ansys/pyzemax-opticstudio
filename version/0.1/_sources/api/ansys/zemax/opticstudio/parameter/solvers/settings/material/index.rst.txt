@@ -1,0 +1,167 @@
+
+
+
+
+
+
+The ``material.py`` module
+==========================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.solvers.settings.material
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: material
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.material.MaterialModelParameterSolveSettingsData`
+            - Data class for material model parameter solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.material.MaterialModelIndexNdSolveParameter`
+            - A parameter representing the refractive index to solve for when solving for a material model.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.material.MaterialModelIndexVdSolveParameter`
+            - A parameter representing the Abbe number to solve for when solving for a material model.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.material.MaterialModelIndexDpgfSolveParameter`
+            - A parameter representing the partial dispersion to solve for when solving for a material model.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.material.MaterialModelParameterSolveSettings`
+            - Settings for solving for a material parameter by modeling it based on provided nd, vd, and dpgf values.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.material.MaterialSubstituteParameterSolveSettingsData`
+            - Data class for material substitute parameter solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.material.MaterialSubstituteParameterSolveSettings`
+            - Settings for solving for a material parameter by substituting materials from a catalog until a match is found.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.material.MaterialOffsetParameterSolveSettingsData`
+            - Data class for material offset parameter solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.material.MaterialOffsetIndexNdSolveParameter`
+            - A parameter representing the refractive index offset to solve for when solving for a material offset.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.material.MaterialOffsetIndexVdSolveParameter`
+            - A parameter representing the Abbe number offset to solve for when solving for a material offset.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.material.MaterialOffsetParameterSolveSettings`
+            - Settings for solving for a material parameter by applying offsets to the current material's nd and vd values.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> MaterialModelParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/material/MaterialModelParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> MaterialModelIndexNdSolveParameter</api/ansys/zemax/opticstudio/parameter/solvers/settings/material/MaterialModelIndexNdSolveParameter>
+    <span class="nf nf-cod-symbol_class"></span> MaterialModelIndexVdSolveParameter</api/ansys/zemax/opticstudio/parameter/solvers/settings/material/MaterialModelIndexVdSolveParameter>
+    <span class="nf nf-cod-symbol_class"></span> MaterialModelIndexDpgfSolveParameter</api/ansys/zemax/opticstudio/parameter/solvers/settings/material/MaterialModelIndexDpgfSolveParameter>
+    <span class="nf nf-cod-symbol_class"></span> MaterialModelParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/material/MaterialModelParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> MaterialSubstituteParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/material/MaterialSubstituteParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> MaterialSubstituteParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/material/MaterialSubstituteParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> MaterialOffsetParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/material/MaterialOffsetParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> MaterialOffsetIndexNdSolveParameter</api/ansys/zemax/opticstudio/parameter/solvers/settings/material/MaterialOffsetIndexNdSolveParameter>
+    <span class="nf nf-cod-symbol_class"></span> MaterialOffsetIndexVdSolveParameter</api/ansys/zemax/opticstudio/parameter/solvers/settings/material/MaterialOffsetIndexVdSolveParameter>
+    <span class="nf nf-cod-symbol_class"></span> MaterialOffsetParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/material/MaterialOffsetParameterSolveSettings>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Material parameter solver settings.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`HuygensPsfOutput`
+=========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.psf.HuygensPsfOutput(TheResults, metadata: HuygensPsfExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BasePsfOutput`\ [\ :py:obj:`HuygensPsfExecMetadata`\ ]
+
+
+   
+   Analysis results class for Huygens PSF analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: HuygensPsfOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of what this FFT PSF output represents.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.psf import HuygensPsfOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of what this FFT PSF output represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

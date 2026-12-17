@@ -1,0 +1,435 @@
+
+
+
+
+
+
+:class:`SystemNSCSettings`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.sysdata.nscsettings.SystemNSCSettings(TheNSCSettings, owner: ansys.zemax.opticstudio.sysdata.nscsd.NscSystemData)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   Wrapper for system explorer non-sequential mode settings data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: SystemNSCSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~max_intersections_per_ray`
+            - The maximum number of intersections per ray.
+          * - :py:attr:`~max_segments_per_ray`
+            - The maximum number of segments per ray.
+          * - :py:attr:`~max_nested_touching_objects`
+            - The maximum number of nested touching objects.
+          * - :py:attr:`~max_source_file_rays_in_memory`
+            - The maximum number of source file rays in memory.
+          * - :py:attr:`~min_relative_ray_intensity`
+            - The minimum relative ray intensity.
+          * - :py:attr:`~min_absolute_ray_intensity`
+            - The minimum absolute ray intensity.
+          * - :py:attr:`~glue_distance`
+            - The glue distance.
+          * - :py:attr:`~missed_ray_draw_distance`
+            - The missed ray draw distance.
+          * - :py:attr:`~use_simple_ray_splitting`
+            - Whether to use simple ray splitting.
+          * - :py:attr:`~retrace_source_file_rays_on_open`
+            - Whether to retrace source file rays on opening the lens file.
+          * - :py:attr:`~owner`
+            - The owner of this non-sequential settings object.
+          * - :py:attr:`~TheNSCSettings`
+            - The underlying non-sequential settings data object.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the non-sequential settings.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.sysdata.nscsettings import SystemNSCSettings
+
+Property detail
+---------------
+
+.. py:property:: max_intersections_per_ray
+   :type: int
+
+
+   
+   The maximum number of intersections per ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: max_segments_per_ray
+   :type: int
+
+
+   
+   The maximum number of segments per ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: max_nested_touching_objects
+   :type: int
+
+
+   
+   The maximum number of nested touching objects.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: max_source_file_rays_in_memory
+   :type: int
+
+
+   
+   The maximum number of source file rays in memory.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: min_relative_ray_intensity
+   :type: float
+
+
+   
+   The minimum relative ray intensity.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: min_absolute_ray_intensity
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The minimum absolute ray intensity.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: glue_distance
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The glue distance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: missed_ray_draw_distance
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The missed ray draw distance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_simple_ray_splitting
+   :type: bool
+
+
+   
+   Whether to use simple ray splitting.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: retrace_source_file_rays_on_open
+   :type: bool
+
+
+   
+   Whether to retrace source file rays on opening the lens file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: owner
+   :type: ansys.zemax.opticstudio.sysdata.nscsd.NscSystemData
+
+
+   
+   The owner of this non-sequential settings object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheNSCSettings
+
+   
+   The underlying non-sequential settings data object.
+
+   Type: ``ISDNonSeqData``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the non-sequential settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

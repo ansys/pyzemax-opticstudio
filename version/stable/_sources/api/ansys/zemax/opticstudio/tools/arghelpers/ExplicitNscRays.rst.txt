@@ -1,0 +1,572 @@
+
+
+
+
+
+
+:class:`ExplicitNscRays`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.arghelpers.ExplicitNscRays(*, x0: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy, y0: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy, z0: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy, l0: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy, m0: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy, n0: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy, wavenumber: int | ansys.zemax.opticstudio.utilities._type_aliases.IntArrayTy = 0, power: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy = 1.0)
+
+   
+   Ray starting global coordinates and direction cosines for NSC tracing.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+
+.. py:currentmodule:: ExplicitNscRays
+
+Overview
+--------
+
+.. tab-set::
+
+
+   .. tab-item:: Constructors
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~make`
+            - Construct a rays object with all zeros and default values.
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~with_primary_wavelength`
+            - Return the rays object with all wavenumbers set to the primary wavelength.
+          * - :py:attr:`~with_randomized_positions`
+            - Return a copy of the rays with all positions randomized in the given limits.
+          * - :py:attr:`~with_randomized_directions`
+            - Return a copy of the rays with all direction cosines randomized in the interval [-1, 1].
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~x0`
+            - Starting x global coordinates of rays.
+          * - :py:attr:`~y0`
+            - Starting y global coordinates of rays.
+          * - :py:attr:`~z0`
+            - Starting z global coordinates of rays.
+          * - :py:attr:`~l0`
+            - Starting l direction cosines of rays.
+          * - :py:attr:`~m0`
+            - Starting m direction cosines of rays.
+          * - :py:attr:`~n0`
+            - Starting n direction cosines of rays.
+          * - :py:attr:`~wavenumber`
+            - Wavelength number (corresponding to the :class:`.SystemWavelengths`) of each ray.
+          * - :py:attr:`~power`
+            - Power of each ray.
+
+
+   .. tab-item:: Static methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~from_array`
+            - Construct from a NxM :class:`numpy.ndarray`.
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__iter__`
+            - Iterate over the rays, yielding a tuple of (x, y, z, l, m, n, wavenumber, power) for each ray.
+          * - :py:attr:`~__len__`
+            - Return the number of rays in the object.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.arghelpers import ExplicitNscRays
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: x0
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealArrayQuantityTy
+
+   
+   Starting x global coordinates of rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: y0
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealArrayQuantityTy
+
+   
+   Starting y global coordinates of rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: z0
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealArrayQuantityTy
+
+   
+   Starting z global coordinates of rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: l0
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealArrayTy
+
+   
+   Starting l direction cosines of rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: m0
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealArrayTy
+
+   
+   Starting m direction cosines of rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: n0
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealArrayTy
+
+   
+   Starting n direction cosines of rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: wavenumber
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.IntArrayTy
+
+   
+   Wavelength number (corresponding to the :class:`.SystemWavelengths`) of each ray.
+
+   Values of zero result in randomized wavelength selection from the system wavelengths. Any negative
+   values translate to the :attr:`.SystemWavelengths.primary` wavelength of the system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: power
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealArrayQuantityTy
+
+   
+   Power of each ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Method detail
+-------------
+
+.. py:method:: __iter__() -> Generator[tuple[ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy, ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy, ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy, float, float, float, int, ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy], None, None]
+
+   
+   Iterate over the rays, yielding a tuple of (x, y, z, l, m, n, wavenumber, power) for each ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __len__() -> int
+
+   
+   Return the number of rays in the object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: from_array(arr: ansys.zemax.opticstudio.utilities._type_aliases.RealArrayTy) -> ExplicitNscRays
+   :staticmethod:
+
+
+   
+   Construct from a NxM :class:`numpy.ndarray`.
+
+
+   :Parameters:
+
+       **arr** : :class:`numpy.ndarray`
+           A NxM array with columns as: x, y, z, l, m, n, and
+           optionally wavenumber and power columns.
+
+
+
+   :Returns:
+
+       **rays** : :class:`.ExplicitNscRays`
+           The rays object constructed from the array.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make(nrays: int) -> ExplicitNscRays
+   :classmethod:
+
+
+   
+   Construct a rays object with all zeros and default values.
+
+
+   :Parameters:
+
+       **nrays** : :class:`python:int`
+           The number of rays to create.
+
+
+
+   :Returns:
+
+       **rays** : :class:`.ExplicitNscRays`
+           A rays object with all zeros for positions and direction cosines, zeros for
+           wavenumber (resulting in randomized wavelength selection), and ones for power.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: with_primary_wavelength(copy: bool = False) -> ExplicitNscRays
+
+   
+   Return the rays object with all wavenumbers set to the primary wavelength.
+
+
+   :Parameters:
+
+       **copy** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to return a copy of the rays object.
+           
+           Default: False
+
+
+
+   :Returns:
+
+       **rays** : :class:`.ExplicitNscRays`
+           The rays object with all wavenumbers set to the primary wavelength.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: with_randomized_positions(x_lim: tuple[ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy, ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy] | None = None, y_lim: tuple[ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy, ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy] | None = None, z_lim: tuple[ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy, ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy] | None = None, copy: bool = False) -> ExplicitNscRays
+
+   
+   Return a copy of the rays with all positions randomized in the given limits.
+
+
+   :Parameters:
+
+       **x_lim** : :class:`python:tuple` | :data:`python:None`
+           The lower and upper limits for the x positions. If None, no randomization is done for x.
+           
+           Default: None
+
+       **y_lim** : :class:`python:tuple` | :data:`python:None`
+           The lower and upper limits for the y positions. If None, no randomization is done for y.
+           
+           Default: None
+
+       **z_lim** : :class:`python:tuple` | :data:`python:None`
+           The lower and upper limits for the z positions. If None, no randomization is done for z.
+           
+           Default: None
+
+       **copy** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to return a copy of the rays object.
+           
+           Default: False
+
+
+
+   :Returns:
+
+       **rays** : :class:`.ExplicitNscRays`
+           The rays object with all positions randomized.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: with_randomized_directions(which: Literal['lmn', 'lm', 'ln', 'mn', 'l', 'm', 'n'] = 'lmn', copy: bool = False) -> ExplicitNscRays
+
+   
+   Return a copy of the rays with all direction cosines randomized in the interval [-1, 1].
+
+
+   :Parameters:
+
+       **which** : :class:`python:str`
+           Which direction cosines to randomize. Options are:
+           - "lmn": randomize all direction cosines (default)
+           - "lm": randomize l and m direction cosines
+           - "ln": randomize l and n direction cosines
+           - "mn": randomize m and n direction cosines
+           - "l": randomize l direction cosines only
+           - "m": randomize m direction cosines only
+           - "n": randomize n direction cosines only
+           
+           Default: "lmn"
+
+       **copy** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to return a copy of the rays object.
+           
+           Default: False
+
+
+
+   :Returns:
+
+       **rays** : :class:`.ExplicitNscRays`
+           The rays object with all direction cosines randomized.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

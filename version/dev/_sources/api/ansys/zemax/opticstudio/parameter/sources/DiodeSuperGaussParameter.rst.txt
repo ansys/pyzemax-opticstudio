@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`DiodeSuperGaussParameter`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.sources.DiodeSuperGaussParameter(axis: Literal['x', 'y'], *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.DimensionlessFloatParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]\ ]
+
+
+   
+   A parameter representing the angular super-Gaussian factor of a source diode.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: DiodeSuperGaussParameter
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~axis`
+            - The axis, either 'x' or 'y'.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.sources import DiodeSuperGaussParameter
+
+Property detail
+---------------
+
+.. py:property:: axis
+   :type: Literal['x', 'y']
+
+
+   
+   The axis, either 'x' or 'y'.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

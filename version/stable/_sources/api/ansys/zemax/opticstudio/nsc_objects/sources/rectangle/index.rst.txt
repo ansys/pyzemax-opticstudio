@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``rectangle.py`` module
+===========================
+
+.. py:module:: ansys.zemax.opticstudio.nsc_objects.sources.rectangle
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: rectangle
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.rectangle.SourceRectangleObjectData`
+            - Data associated with a non-sequential source rectangle object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.rectangle.SourceRectangleObject`
+            - A source rectangle non-sequential object type.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SourceRectangleObjectData</api/ansys/zemax/opticstudio/nsc_objects/sources/rectangle/SourceRectangleObjectData>
+    <span class="nf nf-cod-symbol_class"></span> SourceRectangleObject</api/ansys/zemax/opticstudio/nsc_objects/sources/rectangle/SourceRectangleObject>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Rectangle source type and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

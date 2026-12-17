@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``geometries.py`` module
+============================
+
+.. py:module:: ansys.zemax.opticstudio.surfaces.geometries
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: geometries
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.geometries.TiltedSurfaceData`
+            - Data associated with a tilted surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.geometries.TiltedSurface`
+            - A tilted planar surface.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> TiltedSurfaceData</api/ansys/zemax/opticstudio/surfaces/geometries/TiltedSurfaceData>
+    <span class="nf nf-cod-symbol_class"></span> TiltedSurface</api/ansys/zemax/opticstudio/surfaces/geometries/TiltedSurface>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Basic geometric surface types and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

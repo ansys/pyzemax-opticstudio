@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``atmospheric.py`` module
+=============================
+
+.. py:module:: ansys.zemax.opticstudio.surfaces.atmospheric
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: atmospheric
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.atmospheric.AtmosphericData`
+            - Data associated with an atmospheric surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.atmospheric.AtmosphericSurface`
+            - A sequential atmospheric surface type.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> AtmosphericData</api/ansys/zemax/opticstudio/surfaces/atmospheric/AtmosphericData>
+    <span class="nf nf-cod-symbol_class"></span> AtmosphericSurface</api/ansys/zemax/opticstudio/surfaces/atmospheric/AtmosphericSurface>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Atmospheric surface type and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

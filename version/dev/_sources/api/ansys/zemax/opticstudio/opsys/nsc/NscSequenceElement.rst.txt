@@ -1,0 +1,373 @@
+
+
+
+
+
+
+:class:`NscSequenceElement`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.opsys.nsc.NscSequenceElement
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.data.BaseFrozenData`
+
+
+   
+   Immutable wrapper around one sequence element.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: NscSequenceElement
+
+Overview
+--------
+
+.. tab-set::
+
+
+   .. tab-item:: Constructors
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~from_api`
+            - Create an immutable wrapper from a raw ZOS-API SequenceElement.
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~to_api`
+            - Convert this immutable wrapper to a ZOS-API SequenceElement instance.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~has_diffraction`
+            - Whether any diffraction order is defined for this element.
+          * - :py:attr:`~has_diffraction_x`
+            - Whether an x diffraction order is defined.
+          * - :py:attr:`~has_diffraction_y`
+            - Whether a y diffraction order is defined.
+          * - :py:attr:`~filter_str`
+            - The filter string representation of this sequence element.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~object_number`
+            - The object number of the sequence element.
+          * - :py:attr:`~face_number`
+            - The face number of the sequence element.
+          * - :py:attr:`~diffraction_order_x`
+            - The x diffraction order of the sequence element.
+          * - :py:attr:`~diffraction_order_y`
+            - The y diffraction order of the sequence element.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.opsys.nsc import NscSequenceElement
+
+Property detail
+---------------
+
+.. py:property:: has_diffraction
+   :type: bool
+
+
+   
+   Whether any diffraction order is defined for this element.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_diffraction_x
+   :type: bool
+
+
+   
+   Whether an x diffraction order is defined.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_diffraction_y
+   :type: bool
+
+
+   
+   Whether a y diffraction order is defined.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: filter_str
+   :type: str
+
+
+   
+   The filter string representation of this sequence element.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: object_number
+   :type:  int
+
+   
+   The object number of the sequence element.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: face_number
+   :type:  int
+
+   
+   The face number of the sequence element.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: diffraction_order_x
+   :type:  int | None
+   :value: None
+
+
+   
+   The x diffraction order of the sequence element.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: diffraction_order_y
+   :type:  int | None
+   :value: None
+
+
+   
+   The y diffraction order of the sequence element.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Method detail
+-------------
+
+.. py:method:: from_api(sequence_element) -> NscSequenceElement
+   :classmethod:
+
+
+   
+   Create an immutable wrapper from a raw ZOS-API SequenceElement.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: to_api()
+
+   
+   Convert this immutable wrapper to a ZOS-API SequenceElement instance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

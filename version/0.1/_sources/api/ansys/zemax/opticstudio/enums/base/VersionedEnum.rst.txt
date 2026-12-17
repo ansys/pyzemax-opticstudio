@@ -1,0 +1,143 @@
+
+
+
+
+
+
+:class:`VersionedEnum`
+======================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.base.VersionedEnum
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   
+   Version-aware enum.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: VersionedEnum
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~verify_version`
+            - Verify that this enum member satisfies its AZOS version constraints (if any).
+
+
+
+
+   .. tab-item:: Static methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_version_constraints`
+            - Retrieve a map of enum member names to their minimum required AZOS versions.
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.base import VersionedEnum
+
+
+
+Method detail
+-------------
+
+.. py:method:: get_version_constraints() -> Mapping[str, tuple[ansys.zemax.opticstudio.versioning.AZOSVersion | str | None, Any | str | None]]
+   :staticmethod:
+
+
+   
+   Retrieve a map of enum member names to their minimum required AZOS versions.
+
+
+
+
+
+   :Returns:
+
+       **out** : :obj:`Mapping`\[:class:`python:str`, :class:`python:tuple`\[:class:`.AZOSVersion` | :class:`python:str` | :data:`python:None`, :obj:`Any` | :class:`python:str` | :data:`python:None`]]
+           A dictionary mapping enum member names to their version and license requirements.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: verify_version()
+
+   
+   Verify that this enum member satisfies its AZOS version constraints (if any).
+
+
+
+
+
+
+
+
+
+   :Raises:
+
+       :obj:`RuntimeError`
+           If the enum member does not satisfy its AZOS version or license constraints.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

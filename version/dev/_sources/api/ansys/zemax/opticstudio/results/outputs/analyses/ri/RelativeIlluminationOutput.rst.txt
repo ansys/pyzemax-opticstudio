@@ -1,0 +1,565 @@
+
+
+
+
+
+
+:class:`RelativeIlluminationOutput`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.ri.RelativeIlluminationOutput(TheResult, metadata: RelativeIlluminationExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.generic.AnalysisOutput`\ [\ :py:obj:`RelativeIlluminationExecMetadata`\ ]
+
+
+   
+   Relative Illumination output results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: RelativeIlluminationOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get`
+            - Retrieve a data series by name, returning None if not found.
+          * - :py:attr:`~keys`
+            - Retrieve the entry names of the structured array :attr:`.RelativeIlluminationOutput.y`.
+          * - :py:attr:`~make_spline`
+            - Construct an interpolating B-spline for the results corresponding to ``key``.
+          * - :py:attr:`~plot`
+            - Plot the relative illumination output results on a single figure.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~ri`
+            - An array mapping field names to relative illumination data.
+          * - :py:attr:`~effective_fnum`
+            - An array mapping field names to effective f-number data.
+          * - :py:attr:`~labels`
+            - A list of labels for each result series.
+          * - :py:attr:`~description`
+            - A brief description of what this relative illumination output represents.
+          * - :py:attr:`~x`
+            - The field values.
+          * - :py:attr:`~xlabel`
+            - Label for the x-axis.
+          * - :py:attr:`~y`
+            - The relative illumination values as a structured :class:`numpy.ndarray`.
+          * - :py:attr:`~ylabel`
+            - Label for the y-axis.
+          * - :py:attr:`~units_x`
+            - Units of the x (field) data.
+          * - :py:attr:`~units_y`
+            - Units of the y (Relative Illumination) data.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__getitem__`
+            - Get a specific data series by name.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.ri import RelativeIlluminationOutput
+
+Property detail
+---------------
+
+.. py:property:: ri
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleOrStructArrayQuantityTy
+
+
+   
+   An array mapping field names to relative illumination data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: effective_fnum
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleOrStructArrayQuantityTy
+
+
+   
+   An array mapping field names to effective f-number data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: labels
+   :type: list[str]
+
+
+   
+   A list of labels for each result series.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of what this relative illumination output represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The field values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xlabel
+   :type: str
+
+
+   
+   Label for the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.StructArrayQuantityTy
+
+
+   
+   The relative illumination values as a structured :class:`numpy.ndarray`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ylabel
+   :type: str
+
+
+   
+   Label for the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_x
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units of the x (field) data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_y
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units of the y (Relative Illumination) data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __getitem__(key: Literal['ri', 'effective_fnum']) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleOrStructArrayQuantityTy
+
+   
+   Get a specific data series by name.
+
+
+   :Parameters:
+
+       **key** : {"ri", "effective_fnum"}
+           The name of the data series to retrieve. ``"ri"`` returns the relative
+           illumination data; ``"effective_fnum"`` returns the effective f-number data.
+
+
+
+   :Returns:
+
+       **out** : :obj:`pint.Quantity`
+           The requested data series.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get(key: Literal['ri', 'effective_fnum']) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleOrStructArrayQuantityTy | None
+
+   
+   Retrieve a data series by name, returning None if not found.
+
+
+   :Parameters:
+
+       **key** : {"ri", "effective_fnum"}
+           The name of the data series to retrieve. ``"ri"`` returns the relative
+           illumination data; ``"effective_fnum"`` returns the effective f-number data.
+
+
+
+   :Returns:
+
+       **out** : :obj:`pint.Quantity` | :data:`python:None`
+           The requested data series, or None if the key is not found.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: keys() -> tuple[str, ...]
+
+   
+   Retrieve the entry names of the structured array :attr:`.RelativeIlluminationOutput.y`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make_spline(key: Literal['ri', 'effective_fnum'], **kwargs)
+
+   
+   Construct an interpolating B-spline for the results corresponding to ``key``.
+
+
+   :Parameters:
+
+       **key** : {"ri", "effective_fnum"}
+           The name of the data series to interpolate. ``"ri"`` constructs a spline over
+           the relative illumination data; ``"effective_fnum"`` over the effective f-number data.
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Optional arguments to forward to :func:`scipy.interpolate.make_interp_spline`.
+
+
+
+   :Returns:
+
+       **bspline** : :class:`scipy.interpolate.BSpline`
+           A BSpline object constructed from the specified data.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: plot(fig: Optional[matplotlib.figure.Figure] = None, header: str | bool = True, title: str | bool = True, show: bool = True, cmap: Optional[Union[str, matplotlib.colors.Colormap]] = None, tight_autoscale: bool = True, logy: bool = False, **_) -> tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]
+
+   
+   Plot the relative illumination output results on a single figure.
+
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure` | :data:`python:None`
+           A pre-existing figure to plot the results onto. The current axis of this figure is used.
+           
+           Default: None, such that a new figure is created.
+
+       **header** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Figure super-title, or flag indicating whether to use default header.
+           
+           Default: True, such that the default header is used.
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Axes title string, or flag indicating whether to use default title.
+           
+           Default: True, such that the default title is used.
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the resulting figure. This argument is effectively ignored when
+           in an IPython environment such as a Jupyter Notebook, as plots are automatically
+           shown anyway after the execution of a cell.
+           
+           Default: True
+
+       **logy** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use a log-scale on the y-axis.
+           
+           Default: False
+
+       **cmap** : :class:`python:str` | :class:`matplotlib.colors.Colormap` | :data:`python:None`
+           Name of a colormap, or a colormap object itself. This is sampled to choose
+           the line color for the plotted relative illumination curve.
+           
+           Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+       **tight_autoscale** : :ref:`bool <python:bltin-boolean-values>`
+           See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
+           
+           Default: True
+
+
+
+   :Returns:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           The figure object.
+
+       **ax** : :class:`matplotlib.axes.Axes`
+           The corresponding axes object(s).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

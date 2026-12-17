@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`PupilPositionParameterSolveSettingsData`
+================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.thickness.PupilPositionParameterSolveSettingsData
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettingsData`
+
+
+   
+   Frozen data class for pupil position solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.thickness import PupilPositionParameterSolveSettingsData
+
+
+
+
+

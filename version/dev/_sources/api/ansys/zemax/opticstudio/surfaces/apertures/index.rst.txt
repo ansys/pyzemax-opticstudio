@@ -1,0 +1,290 @@
+
+
+
+
+
+
+The ``apertures.py`` module
+===========================
+
+.. py:module:: ansys.zemax.opticstudio.surfaces.apertures
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: apertures
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.SurfaceApertureData`
+            - Data class representing the frozen aperture data for a surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.BaseApertureSettings`
+            - Base class for aperture settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.FloatingApertureData`
+            - Data class representing the frozen aperture data for a floating aperture.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.FloatingApertureSettings`
+            - Aperture settings for a floating aperture, which does not support decentering.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.DecenterableApertureData`
+            - Data class representing the frozen aperture data for an aperture that supports decentering.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.DecenterableApertureSettings`
+            - Aperture settings for aperture types that support decentering.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.CircularApertureData`
+            - Data class representing the frozen aperture data for a circular aperture.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.CircularApertureSettings`
+            - Aperture settings for a circular aperture.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.CircularObscurationData`
+            - Data class representing the frozen aperture data for a circular obscuration.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.CircularObscurationSettings`
+            - Aperture settings for a circular obscuration.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.EllipticalApertureData`
+            - Data class representing the frozen aperture data for an elliptical aperture.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.EllipticalApertureSettings`
+            - Aperture settings for an elliptical aperture.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.EllipticalObscurationData`
+            - Data class representing the frozen aperture data for an elliptical obscuration.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.EllipticalObscurationSettings`
+            - Aperture settings for an elliptical obscuration.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.RectangularApertureData`
+            - Data class representing the frozen aperture data for a rectangular aperture.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.RectangularApertureSettings`
+            - Aperture settings for a rectangular aperture.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.RectangularObscurationData`
+            - Data class representing the frozen aperture data for a rectangular obscuration.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.RectangularObscurationSettings`
+            - Aperture settings for a rectangular obscuration.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.SpiderApertureData`
+            - Data class representing the frozen aperture data for a spider aperture.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.SpiderApertureSettings`
+            - Aperture settings for a spider aperture.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.BaseUserDefinedApertureData`
+            - Data class representing the frozen data for a user-defined aperture or obscuration.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.BaseUserDefinedApertureSettings`
+            - Aperture settings for a user-defined aperture.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.UserDefinedApertureData`
+            - Data class representing the frozen data for a user-defined aperture.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.UserDefinedApertureSettings`
+            - Aperture settings for a user-defined aperture.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.UserDefinedObscurationData`
+            - Data class representing the frozen data for a user-defined obscuration.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.apertures.UserDefinedObscurationSettings`
+            - Aperture settings for a user-defined obscuration.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_AperData`
+            - 
+
+
+          * - :py:obj:`~T_DecAperData`
+            - 
+
+
+          * - :py:obj:`~T_UDAData`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SurfaceApertureData</api/ansys/zemax/opticstudio/surfaces/apertures/SurfaceApertureData>
+    <span class="nf nf-cod-symbol_class"></span> BaseApertureSettings</api/ansys/zemax/opticstudio/surfaces/apertures/BaseApertureSettings>
+    <span class="nf nf-cod-symbol_class"></span> FloatingApertureData</api/ansys/zemax/opticstudio/surfaces/apertures/FloatingApertureData>
+    <span class="nf nf-cod-symbol_class"></span> FloatingApertureSettings</api/ansys/zemax/opticstudio/surfaces/apertures/FloatingApertureSettings>
+    <span class="nf nf-cod-symbol_class"></span> DecenterableApertureData</api/ansys/zemax/opticstudio/surfaces/apertures/DecenterableApertureData>
+    <span class="nf nf-cod-symbol_class"></span> DecenterableApertureSettings</api/ansys/zemax/opticstudio/surfaces/apertures/DecenterableApertureSettings>
+    <span class="nf nf-cod-symbol_class"></span> CircularApertureData</api/ansys/zemax/opticstudio/surfaces/apertures/CircularApertureData>
+    <span class="nf nf-cod-symbol_class"></span> CircularApertureSettings</api/ansys/zemax/opticstudio/surfaces/apertures/CircularApertureSettings>
+    <span class="nf nf-cod-symbol_class"></span> CircularObscurationData</api/ansys/zemax/opticstudio/surfaces/apertures/CircularObscurationData>
+    <span class="nf nf-cod-symbol_class"></span> CircularObscurationSettings</api/ansys/zemax/opticstudio/surfaces/apertures/CircularObscurationSettings>
+    <span class="nf nf-cod-symbol_class"></span> EllipticalApertureData</api/ansys/zemax/opticstudio/surfaces/apertures/EllipticalApertureData>
+    <span class="nf nf-cod-symbol_class"></span> EllipticalApertureSettings</api/ansys/zemax/opticstudio/surfaces/apertures/EllipticalApertureSettings>
+    <span class="nf nf-cod-symbol_class"></span> EllipticalObscurationData</api/ansys/zemax/opticstudio/surfaces/apertures/EllipticalObscurationData>
+    <span class="nf nf-cod-symbol_class"></span> EllipticalObscurationSettings</api/ansys/zemax/opticstudio/surfaces/apertures/EllipticalObscurationSettings>
+    <span class="nf nf-cod-symbol_class"></span> RectangularApertureData</api/ansys/zemax/opticstudio/surfaces/apertures/RectangularApertureData>
+    <span class="nf nf-cod-symbol_class"></span> RectangularApertureSettings</api/ansys/zemax/opticstudio/surfaces/apertures/RectangularApertureSettings>
+    <span class="nf nf-cod-symbol_class"></span> RectangularObscurationData</api/ansys/zemax/opticstudio/surfaces/apertures/RectangularObscurationData>
+    <span class="nf nf-cod-symbol_class"></span> RectangularObscurationSettings</api/ansys/zemax/opticstudio/surfaces/apertures/RectangularObscurationSettings>
+    <span class="nf nf-cod-symbol_class"></span> SpiderApertureData</api/ansys/zemax/opticstudio/surfaces/apertures/SpiderApertureData>
+    <span class="nf nf-cod-symbol_class"></span> SpiderApertureSettings</api/ansys/zemax/opticstudio/surfaces/apertures/SpiderApertureSettings>
+    <span class="nf nf-cod-symbol_class"></span> BaseUserDefinedApertureData</api/ansys/zemax/opticstudio/surfaces/apertures/BaseUserDefinedApertureData>
+    <span class="nf nf-cod-symbol_class"></span> BaseUserDefinedApertureSettings</api/ansys/zemax/opticstudio/surfaces/apertures/BaseUserDefinedApertureSettings>
+    <span class="nf nf-cod-symbol_class"></span> UserDefinedApertureData</api/ansys/zemax/opticstudio/surfaces/apertures/UserDefinedApertureData>
+    <span class="nf nf-cod-symbol_class"></span> UserDefinedApertureSettings</api/ansys/zemax/opticstudio/surfaces/apertures/UserDefinedApertureSettings>
+    <span class="nf nf-cod-symbol_class"></span> UserDefinedObscurationData</api/ansys/zemax/opticstudio/surfaces/apertures/UserDefinedObscurationData>
+    <span class="nf nf-cod-symbol_class"></span> UserDefinedObscurationSettings</api/ansys/zemax/opticstudio/surfaces/apertures/UserDefinedObscurationSettings>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Sequential surface apertures.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_AperData
+
+.. py:data:: T_DecAperData
+
+.. py:data:: T_UDAData
+
+
+

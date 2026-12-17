@@ -1,0 +1,231 @@
+
+
+
+
+
+
+:class:`ExportToSpeosLensSystemExecMetadata`
+============================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.export_to_speos_lens_system.ExportToSpeosLensSystemExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Execution metadata for Export to Speos Lens System tool executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ExportToSpeosLensSystemExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~output_file`
+            - Path to the exported Speos Lens System file.
+          * - :py:attr:`~output_file_size`
+            - Size of the exported Speos Lens System file.
+          * - :py:attr:`~sensor_width`
+            - Width of the sensor in the exported Speos Lens System file.
+          * - :py:attr:`~sensor_height`
+            - Height of the sensor in the exported Speos Lens System file.
+          * - :py:attr:`~configuration`
+            - Configuration used for the export.
+          * - :py:attr:`~file_format_version`
+            - Version of the file format used for the export.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.export_to_speos_lens_system import ExportToSpeosLensSystemExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: output_file
+   :type:  pathlib.Path
+
+   
+   Path to the exported Speos Lens System file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: output_file_size
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Size of the exported Speos Lens System file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: sensor_width
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Width of the sensor in the exported Speos Lens System file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: sensor_height
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Height of the sensor in the exported Speos Lens System file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: configuration
+   :type:  int
+
+   
+   Configuration used for the export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: file_format_version
+   :type:  int
+
+   
+   Version of the file format used for the export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

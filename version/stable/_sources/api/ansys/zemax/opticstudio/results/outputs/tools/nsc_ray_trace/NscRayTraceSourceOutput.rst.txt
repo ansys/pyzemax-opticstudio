@@ -1,0 +1,142 @@
+
+
+
+
+
+
+:class:`NscRayTraceSourceOutput`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace.NscRayTraceSourceOutput(metadata: NscRayTraceGenSourceExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`NscRayTraceOutput`\ [\ :py:obj:`NscRayTraceGenSourceExecMetadata`\ ]
+
+
+   
+   Specialization of :class:`.NscRayTraceOutput` when the ray trace produced a "source" file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscRayTraceSourceOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~delete_source_file`
+            - Delete the source file from disk.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~source_file`
+            - Path to the source file on disk.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace import NscRayTraceSourceOutput
+
+Property detail
+---------------
+
+.. py:property:: source_file
+   :type: pathlib.Path
+
+
+   
+   Path to the source file on disk.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: delete_source_file() -> bool
+
+   
+   Delete the source file from disk.
+
+
+
+
+
+   :Returns:
+
+       **success** : :ref:`bool <python:bltin-boolean-values>`
+           Whether the file existed and was successfully deleted.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,127 @@
+
+
+
+
+
+
+:class:`RmsFieldExecMetadata`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.rms.RmsFieldExecMetadata
+
+   Bases: :py:obj:`BaseRmsExecMetadata`
+
+
+   
+   RMS vs Field analysis execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RmsFieldExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~waves`
+            - The wavelengths used in the analysis.
+          * - :py:attr:`~orientation`
+            - The orientation of the field in the analysis.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.rms import RmsFieldExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: waves
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData]
+
+   
+   The wavelengths used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: orientation
+   :type:  Literal['-x', '+x', '-y', '+y']
+
+   
+   The orientation of the field in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

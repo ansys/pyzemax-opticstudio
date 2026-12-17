@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``coating.py`` module
+=========================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.coating
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: coating
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.coating.CoatingParameter`
+            - A coating type parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> CoatingParameter</api/ansys/zemax/opticstudio/parameter/coating/CoatingParameter>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Coating parameter classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

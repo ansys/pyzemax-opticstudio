@@ -1,0 +1,465 @@
+
+
+.. _sphx_glr_examples_gallery_examples_02-zos-api-conversions:
+
+ZOS-API example conversions
+---------------------------
+
+These examples represent the sample ZOS-API scripts converted to use the PyZemax library. Where appropriate, the examples have
+been enhanced with additional functionality and improvements to highlight the capabilities of PyZemax.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to create a new optical system file, set up fields and wavelengths, build a simple lens system, run quick focus, and save the system state.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_01-new_file_quick_focus_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/01-new_file_quick_focus`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">New file and quick focus</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to perform a non-sequential ray trace using a sample digital projector system.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_02-nsc_ray_trace_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/02-nsc_ray_trace`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Non-sequential ray trace</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to open the file created in example 01, make the lens parameters variable, build a merit function, and run a local optimization followed by a hammer optimization.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_03-open_file_and_optimise_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/03-open_file_and_optimise`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Open file and optimize</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This tutorial demonstrates how to load a sample file and perform a FFT-MTF analysis.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_04-pull_data_from_mtf_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/04-pull_data_from_mtf`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Retrieve data from FFT MTF</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to run a non-sequential ray trace that saves a ray database (ZRD) file, read that file back with the Ray Database Reader, and print every ray with all of its segment data.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_05-read_ZRD_File_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/05-read_ZRD_File`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Read a ZRD file</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to build a simple non-sequential system with a point source and a rectangular detector, trace it, and extract and plot both the incoherent irradiance and the coherent phase on the detector.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_06-nsc_phase_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/06-nsc_phase`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Non-sequential phase</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to lock down a design, tilt and decenter a lens element with coordinate breaks and solves, and read back the global rotation matrix of a surface, both natively and through a merit function operand.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_07-tilt_decenter_and_MF_Operand_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/07-tilt_decenter_and_MF_Operand`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Tilt/decenter and merit function operand</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to replace an object with a polar detector, align it using the global transform of another object, run a ray trace, save and reload detector data files, and read single-value, full-grid and coherent data from polar and rectangular detectors.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_08-NSCE_Detector_Data_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/08-NSCE_Detector_Data`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">NSC detector data</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to use a STEP file as a CAD Part object, map its surfaces to faces, write a polygon object (``.POB``) file describing a cube, insert it as a Polygon Object, and draw the resulting non-sequential system.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_09-NSC_CAD_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/09-NSC_CAD`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">NSC CAD objects</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to save a ray database (ZRD) file, display it in a filtered Detector Viewer, apply the same filter string when reading the file back, retrieve detector data, and save a Ray Path Analysis.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_10-NSC_ZRD_filter_string_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/10-NSC_ZRD_filter_string`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">ZRD filter string</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to set up a sequential system with Gaussian apodization, build a cemented doublet, scale the lens to inches, add a rectangular aperture, run quick focus, open a universal plot, and run a spot diagram.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_11-BASIC_SEQ_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/11-BASIC_SEQ`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Basic sequential system</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to change the most common System Explorer settings of a new sequential system: wavelengths, fields, aperture, polarization, material catalogs, title and notes, default data files and lens units.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_12-SEQ_SystemExplorer_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/12-SEQ_SystemExplorer`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Sequential system explorer</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to populate the Tolerance Data Editor with the Sequential Tolerance Wizard, run a sensitivity analysis with Monte Carlo runs, and convert the system to non-sequential mode.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_14-Seq_Tolerance_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/14-Seq_Tolerance`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Sequential tolerancing</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to set up a Double Gauss design, draw a shaded model, set solves and variables, build an RMS spot radius merit function with the Sequential Optimization Wizard, and run a local optimization, a global search and a hammer optimization.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_15-Seq_Optimization_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/15-Seq_Optimization`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Sequential optimization</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to build a non-sequential system with a point source, a rectangular volume with an angle-scattering bulk model and a detector, open a shaded model and a detector viewer, and run a ray trace with scattering enabled.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_17-NSC_BulkScatter_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/17-NSC_BulkScatter`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">NSC bulk scatter</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to build a 3-configuration system with THIC operands and refocus each configuration, and how to reproduce the &quot;Make Thermal&quot; tool manually with temperature, pressure and thermal pickup operands.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_18_SetMultiConfiguration_pyzemax_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/18_SetMultiConfiguration_pyzemax`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Multi-configuration</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example builds a chain of prisms based on the knowledge base article &quot;How to work in global coordinates in a sequential system&quot;. It demonstrates surface tilts, apertures, coordinate breaks with chief-ray solves, copying surfaces, and converting between local and global coordinates.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_19-Surface_Properties_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/19-Surface_Properties`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Surface properties</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to export objects of a non-sequential system to a STEP file with the Export to CAD tool.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_20-export_CAD_File_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/20-export_CAD_File`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Export a CAD file</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to model a white LED: a measured blue LED ray file arranged as an array, the LED geometry from a CAD file, a photoluminescent phosphor volume, an encapsulating lens and a color detector, followed by a ray trace and true-color detector viewers.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_21-White_LED_Phosphor_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/21-White_LED_Phosphor`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">White LED phosphor</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to build a spot diagram manually from batch ray traces with a random pupil sampling, and how to compare it with the RMS and GEO spot radii of the native Standard Spot analysis.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_22_seq_spot_diagram_pyzemax_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/22_seq_spot_diagram_pyzemax`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Sequential spot diagram</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to build ray aberration fans manually from batch ray traces, build the same fans with the native Ray Aberration Fan analysis, and compare the results and execution times.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_23-ray_fan_native_manual_comparison_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/23-ray_fan_native_manual_comparison`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Native and manual ray fans</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to build a non-sequential system with an elliptical source, an aspheric surface, a standard lens with coatings and scattering, a color detector and a rectangular detector, run a ray trace, and extract and plot the detector data.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_24-nsc_detectors_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/24-nsc_detectors`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">NSC detectors</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to give two source diodes blackbody spectra, disperse them with a diffraction grating onto a color detector, switch between the sources with the Multi-Configuration Editor, and display the resulting spectra.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_25-source_spectrum_diffraction_grating_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/25-source_spectrum_diffraction_grating`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Source spectrum and diffraction grating</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to read, reset and change the General OpticStudio preferences.">
+
+.. only:: html
+
+  .. image:: /examples/gallery_examples/02-zos-api-conversions/images/thumb/sphx_glr_26-modify_opticstudio_preferences_thumb.png
+    :alt:
+
+  :doc:`/examples/gallery_examples/02-zos-api-conversions/26-modify_opticstudio_preferences`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Modify OpticStudio preferences</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /examples/gallery_examples/02-zos-api-conversions/01-new_file_quick_focus
+   /examples/gallery_examples/02-zos-api-conversions/02-nsc_ray_trace
+   /examples/gallery_examples/02-zos-api-conversions/03-open_file_and_optimise
+   /examples/gallery_examples/02-zos-api-conversions/04-pull_data_from_mtf
+   /examples/gallery_examples/02-zos-api-conversions/05-read_ZRD_File
+   /examples/gallery_examples/02-zos-api-conversions/06-nsc_phase
+   /examples/gallery_examples/02-zos-api-conversions/07-tilt_decenter_and_MF_Operand
+   /examples/gallery_examples/02-zos-api-conversions/08-NSCE_Detector_Data
+   /examples/gallery_examples/02-zos-api-conversions/09-NSC_CAD
+   /examples/gallery_examples/02-zos-api-conversions/10-NSC_ZRD_filter_string
+   /examples/gallery_examples/02-zos-api-conversions/11-BASIC_SEQ
+   /examples/gallery_examples/02-zos-api-conversions/12-SEQ_SystemExplorer
+   /examples/gallery_examples/02-zos-api-conversions/14-Seq_Tolerance
+   /examples/gallery_examples/02-zos-api-conversions/15-Seq_Optimization
+   /examples/gallery_examples/02-zos-api-conversions/17-NSC_BulkScatter
+   /examples/gallery_examples/02-zos-api-conversions/18_SetMultiConfiguration_pyzemax
+   /examples/gallery_examples/02-zos-api-conversions/19-Surface_Properties
+   /examples/gallery_examples/02-zos-api-conversions/20-export_CAD_File
+   /examples/gallery_examples/02-zos-api-conversions/21-White_LED_Phosphor
+   /examples/gallery_examples/02-zos-api-conversions/22_seq_spot_diagram_pyzemax
+   /examples/gallery_examples/02-zos-api-conversions/23-ray_fan_native_manual_comparison
+   /examples/gallery_examples/02-zos-api-conversions/24-nsc_detectors
+   /examples/gallery_examples/02-zos-api-conversions/25-source_spectrum_diffraction_grating
+   /examples/gallery_examples/02-zos-api-conversions/26-modify_opticstudio_preferences
+

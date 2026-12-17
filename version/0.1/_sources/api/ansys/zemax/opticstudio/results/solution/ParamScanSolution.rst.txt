@@ -1,0 +1,318 @@
+
+
+
+
+
+
+:class:`ParamScanSolution`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.solution.ParamScanSolution(name: str, param: ansys.zemax.opticstudio.parameter.base.NumericParameter[ansys.zemax.opticstudio.parameter.base.T_NumericValueType], scan_array: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy, scan_results: list[T_ResultsInnerType], delta_mode: bool)
+
+   Bases: :py:obj:`Solution`, :py:obj:`Generic`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.base.T_NumericValueType`\ , :py:obj:`T_ResultsInnerType`\ ]
+
+
+   
+   Solution from a parameter scan action.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ParamScanSolution
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~initial_param_value`
+            - The initial value of the parameter (immediately before and after scan).
+          * - :py:attr:`~min_x`
+            - Smallest value of the parameter scan range.
+          * - :py:attr:`~max_x`
+            - Largest value of the parameter scan range.
+          * - :py:attr:`~num_points`
+            - Number of scan points.
+          * - :py:attr:`~param`
+            - The derivative object of :class:`.NumericParameter` which was scanned.
+          * - :py:attr:`~param_name`
+            - Name of the scanned parameter.
+          * - :py:attr:`~was_delta_scan`
+            - Whether the scan was a delta (deviation from initial value) scan type.
+          * - :py:attr:`~x`
+            - The scan array values.
+          * - :py:attr:`~y`
+            - The results from the scan.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.solution import ParamScanSolution
+
+Property detail
+---------------
+
+.. py:property:: initial_param_value
+   :type: ansys.zemax.opticstudio.parameter.base.T_NumericValueType
+
+
+   
+   The initial value of the parameter (immediately before and after scan).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: min_x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Smallest value of the parameter scan range.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: max_x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Largest value of the parameter scan range.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_points
+   :type: int
+
+
+   
+   Number of scan points.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: param
+   :type: ansys.zemax.opticstudio.parameter.base.NumericParameter[ansys.zemax.opticstudio.parameter.base.T_NumericValueType]
+
+
+   
+   The derivative object of :class:`.NumericParameter` which was scanned.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: param_name
+   :type: str
+
+
+   
+   Name of the scanned parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: was_delta_scan
+   :type: bool
+
+
+   
+   Whether the scan was a delta (deviation from initial value) scan type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The scan array values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y
+   :type: list[T_ResultsInnerType]
+
+
+   
+   The results from the scan.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

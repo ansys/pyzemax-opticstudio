@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`NscRayTraceExplicitRaysExecMetadata`
+============================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace.NscRayTraceExplicitRaysExecMetadata
+
+   Bases: :py:obj:`NscRayTraceExecMetadata`
+
+
+   
+   Non-sequential ray trace, with explicit rays, execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscRayTraceExplicitRaysExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~num_rays`
+            - Number of explicit rays used in the non-sequential ray trace execution.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace import NscRayTraceExplicitRaysExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: num_rays
+   :type:  int
+
+   
+   Number of explicit rays used in the non-sequential ray trace execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

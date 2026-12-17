@@ -1,0 +1,129 @@
+
+
+
+
+
+
+:class:`BaseFftAnalysis`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.mtf.BaseFftAnalysis(analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, opsys: Optional[Union[ansys.zemax.opticstudio.opsys.SeqSystem, ansys.zemax.opticstudio.opsys.NscSystem, str]] = None, defer_sview_init=False, existing_analysis_handle=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.analyses.analysis.T_Out`\ ]
+
+
+   
+   Base interface of the FFT settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseFftAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~mtf_type`
+            - Type of response, any of: "modulation", "real", "imag", "phase", "square".
+          * - :py:attr:`~sampling`
+            - Resolution of ray grid used to sample the pupil.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.mtf import BaseFftAnalysis
+
+Property detail
+---------------
+
+.. py:property:: mtf_type
+   :type: Literal['modulation', 'real', 'imag', 'phase', 'square']
+
+
+   
+   Type of response, any of: "modulation", "real", "imag", "phase", "square".
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sampling
+   :type: _TY_SAMPLING
+
+
+   
+   Resolution of ray grid used to sample the pupil.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

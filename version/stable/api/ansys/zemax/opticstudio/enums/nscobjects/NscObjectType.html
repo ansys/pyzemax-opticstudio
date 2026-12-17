@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>NscObjectType &#8212; pyzemax-opticstudio</title>
+  
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../../../../_static/styles/theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+<link href="../../../../../../_static/styles/pydata-sphinx-theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/styles/ansys-sphinx-theme.css?v=e717c1d8" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/jupyter-sphinx.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/thebelab.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/styles\ansys-sphinx-theme.css?v=e717c1d8" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://www.nerdfonts.com/assets/css/webfont.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/pyzos.css?v=fd943ce0" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../../../../_static/scripts/fontawesome.js?digest=18bd87630a240e9c25be"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
+<link rel="preload" as="script" href="../../../../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
+
+
+  <!-- Include desired assets -->
+  <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+  
+
+  
+    <link href="../../../../../../_static/css/breadcrumbs.css" rel="stylesheet" />
+  
+    <script src="../../../../../../_static/documentation_options.js?v=38b66d78"></script>
+    <script src="../../../../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../../../../_static/thebelab-helper.js"></script>
+    <script src="../../../../../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="https://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@jupyter-widgets/html-manager@^1.0.1/dist/embed-amd.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api/ansys/zemax/opticstudio/enums/nscobjects/NscObjectType';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://opticstudio.zemax.docs.pyansys.com/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../../../../../../_static/ansys-favicon.png"/>
+    <link rel="index" title="Index" href="../../../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../../../search.html" />
+    <link rel="next" title="FaceIsType" href="FaceIsType.html" />
+    <link rel="prev" title="The nscobjects.py module" href="index.html" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../../../../../../_static/searchtools.js"></script>
+    <script src="../../../../../../_static/language_data.js"></script>
+    <script src="../../../../../../searchindex.js"></script>
+  
+  <link rel="canonical" href="https://opticstudio.zemax.docs.pyansys.com/version/stable/api/ansys/zemax/opticstudio/enums/nscobjects/NscObjectType.html" />
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+
+<a class="navbar-brand logo" href="https://docs.pyansys.com/">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../../../../_static/pyansys_logo_transparent_black.png" class="logo__image only-light" alt="pyzemax-opticstudio - Home"/>
+    <img src="../../../../../../_static/pyansys_logo_transparent_white.png" class="logo__image only-dark pst-js-only" alt="pyzemax-opticstudio - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../index.html" title="pyzemax-opticstudio home">Home</a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../quickref.html">
+    Quick reference
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="../../../../../index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../../../../contributing/index.html">
+    Contribute
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../../../../changelog.html">
+    Release notes
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav>
+</div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+      
+        <div class="navbar-item">
+<div class="search-bar pst-js-only" id="search-bar">
+  <form class="bd-search d-flex align-items-center" action="../../../../../../search.html" method="get">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" class="form-control" name="q" placeholder="Search the docs ..."
+      aria-label="Search the docs ..." autocomplete="off" autocorrect="off"
+      autocapitalize="off" spellcheck="false" />
+    <span class="search-button__kbd-shortcut">
+      <kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd>
+    </span>
+  </form>
+  
+  <div id="static-search-results" class="static-search-results" style="display:none;" tabindex="0"></div>
+  
+</div></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ansys/pyzemax-opticstudio" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+  
+
+  
+
+
+
+
+
+
+
+
+
+<div class="ast-announcement-wrap" role="region" aria-label="Announcement" hidden>
+    <div class="ast-announcement info">
+        <span class="ast-announcement-icon" aria-hidden="true"></span>
+        <span class="ast-announcement-text" id="ast-announcement-text"></span>
+        <!-- djlint:off H021-->
+        <!-- for inline styles -->
+        <a class="ast-announcement-details-btn" id="ast-announcement-details-btn"
+           href=""
+           data-ast-url=""
+           aria-label="View notifications"
+           style="display:none">View</a>
+        <!-- djlint:on -->
+        <!-- djlint:off H023-->
+        <!-- use entity reference for &times; -->
+        <button type="button" class="ast-announcement-close" id="ast-announcement-close" aria-label="Close announcement">&times;</button>
+        <!-- djlint:on -->
+    </div>
+</div>
+
+<!-- Modal overlay -->
+<!-- djlint:off H023-->
+<!-- use entity reference for &times; -->
+<div class="ast-announcement-overlay" id="ast-announcement-overlay" role="dialog" aria-modal="true" aria-label="Announcement details">
+    <div class="ast-announcement-modal info">
+        <div class="ast-announcement-modal-body"
+             data-ast-items='[]'>
+        </div>
+        <button type="button" class="ast-announcement-modal-close" id="ast-announcement-modal-close" aria-label="Close">&times;</button>
+    </div>
+</div>
+<!-- djlint:on -->
+
+<script src="../../../../../../_static/js/announcement_banner.js"
+        data-base-url="../../../../../../"></script>
+
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../index.html" title="pyzemax-opticstudio home">Home</a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../quickref.html">
+    Quick reference
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../../../../../index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../contributing/index.html">
+    Contribute
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../changelog.html">
+    Release notes
+  </a>
+</li>
+
+  </ul>
+</nav>
+</div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="search-bar pst-js-only" id="search-bar">
+  <form class="bd-search d-flex align-items-center" action="../../../../../../search.html" method="get">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" class="form-control" name="q" placeholder="Search the docs ..."
+      aria-label="Search the docs ..." autocomplete="off" autocorrect="off"
+      autocapitalize="off" spellcheck="false" />
+    <span class="search-button__kbd-shortcut">
+      <kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd>
+    </span>
+  </form>
+  
+  <div id="static-search-results" class="static-search-results" style="display:none;" tabindex="0"></div>
+  
+</div></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ansys/pyzemax-opticstudio" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="API reference">
+  <p class="bd-links__title" role="heading" aria-level="1">API reference</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="../../index.html"><span class="nf nf-md-package"></span> ansys.zemax.opticstudio</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../analyses/index.html"> <span class="nf nf-md-package"></span> analyses</a></li>
+<li class="toctree-l2 current active has-children"><a class="reference internal" href="../index.html"> <span class="nf nf-md-package"></span> enums</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../analyses/index.html"> <span class="nf nf-fa-file"></span> analyses</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apertures/index.html"> <span class="nf nf-fa-file"></span> apertures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../base/index.html"> <span class="nf nf-fa-file"></span> base</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../conn/index.html"> <span class="nf nf-fa-file"></span> conn</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../detectors/index.html"> <span class="nf nf-fa-file"></span> detectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../fields/index.html"> <span class="nf nf-fa-file"></span> fields</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../file_manager/index.html"> <span class="nf nf-fa-file"></span> file_manager</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../files/index.html"> <span class="nf nf-fa-file"></span> files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../logs/index.html"> <span class="nf nf-fa-file"></span> logs</a></li>
+<li class="toctree-l3 current active has-children"><a class="reference internal" href="index.html"> <span class="nf nf-fa-file"></span> nscobjects</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l4 current active"><a aria-current="page" class="current reference internal" href="#"> <span class="nf nf-cod-symbol_class"></span> NscObjectType</a></li>
+<li class="toctree-l4"><a class="reference internal" href="FaceIsType.html"> <span class="nf nf-cod-symbol_class"></span> FaceIsType</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ObjectScatteringTypes.html"> <span class="nf nf-cod-symbol_class"></span> ObjectScatteringTypes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="SourceArrayType.html"> <span class="nf nf-cod-symbol_class"></span> SourceArrayType</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../parameters/index.html"> <span class="nf nf-fa-file"></span> parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../surfaces/index.html"> <span class="nf nf-fa-file"></span> surfaces</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tools/index.html"> <span class="nf nf-fa-file"></span> tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tracing/index.html"> <span class="nf nf-fa-file"></span> tracing</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../../nsc_objects/index.html"> <span class="nf nf-md-package"></span> nsc_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../opsys/index.html"> <span class="nf nf-md-package"></span> opsys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../parameter/index.html"> <span class="nf nf-md-package"></span> parameter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../results/index.html"> <span class="nf nf-md-package"></span> results</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../surfaces/index.html"> <span class="nf nf-md-package"></span> surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../sysdata/index.html"> <span class="nf nf-md-package"></span> sysdata</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tools/index.html"> <span class="nf nf-md-package"></span> tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../utilities/index.html"> <span class="nf nf-md-package"></span> utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../__version__/index.html"> <span class="nf nf-fa-file"></span> __version__</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../component/index.html"> <span class="nf nf-fa-file"></span> component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../editor_row_base/index.html"> <span class="nf nf-fa-file"></span> editor_row_base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../env/index.html"> <span class="nf nf-fa-file"></span> env</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../exceptions/index.html"> <span class="nf nf-fa-file"></span> exceptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../launcher/index.html"> <span class="nf nf-fa-file"></span> launcher</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../model_dep_base/index.html"> <span class="nf nf-fa-file"></span> model_dep_base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../seqspecs/index.html"> <span class="nf nf-fa-file"></span> seqspecs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../session/index.html"> <span class="nf nf-fa-file"></span> session</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../task/index.html"> <span class="nf nf-fa-file"></span> task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../typing/index.html"> <span class="nf nf-fa-file"></span> typing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../versioning/index.html"> <span class="nf nf-fa-file"></span> versioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../visualize/index.html"> <span class="nf nf-fa-file"></span> visualize</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../zos/index.html"> <span class="nf nf-fa-file"></span> zos</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+<nav aria-label="Breadcrumb">
+  <ul class="bd-breadcrumbs">
+         
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="https://docs.pyansys.com/" class="nav-link">PyAnsys</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a
+        href="../../../../../../index.html"
+        class="nav-link"
+        aria-label="Home"
+      >
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="../../../../../index.html" class="nav-link">API reference</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="../../index.html" class="nav-link">The <code class="docutils literal notranslate"><span class="pre">ansys.zemax.opticstudio</span></code> library</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="../index.html" class="nav-link">The <code class="docutils literal notranslate"><span class="pre">enums</span></code> package</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="index.html" class="nav-link">The <code class="docutils literal notranslate"><span class="pre">nscobjects.py</span></code> module</a>
+    </li>
+      
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis"><code class="xref py py-class docutils literal notranslate"><span class="pre">NscObjectType</span></code></span></li>
+    
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+  
+
+  
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="nscobjecttype">
+<h1><code class="xref py py-class docutils literal notranslate"><span class="pre">NscObjectType</span></code><a class="headerlink" href="#nscobjecttype" title="Link to this heading">#</a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="ansys.zemax.opticstudio.enums.nscobjects.NscObjectType">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ansys.zemax.opticstudio.enums.nscobjects.</span></span><span class="sig-name descname"><span class="pre">NscObjectType</span></span><a class="headerlink" href="#ansys.zemax.opticstudio.enums.nscobjects.NscObjectType" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="../base/VersionedEnum.html#ansys.zemax.opticstudio.enums.base.VersionedEnum" title="ansys.zemax.opticstudio.enums.base.VersionedEnum"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ansys.zemax.opticstudio.enums.base.VersionedEnum</span></code></a></p>
+<p>Available non-sequential object types.</p>
+</dd></dl>
+
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">#</a></h2>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-0-content" class="sd-tab-label" for="sd-tab-item-0">
+Attributes</label><div class="sd-tab-content docutils" id="sd-tab-item-0-content">
+<div class="pst-scrollable-table-container"><table class="table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.AnnularAsphericLens" title="NscObjectType.AnnularAsphericLens"><code class="xref py py-attr docutils literal notranslate"><span class="pre">AnnularAsphericLens</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.AnnularAxialLens" title="NscObjectType.AnnularAxialLens"><code class="xref py py-attr docutils literal notranslate"><span class="pre">AnnularAxialLens</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.AnnularVolume" title="NscObjectType.AnnularVolume"><code class="xref py py-attr docutils literal notranslate"><span class="pre">AnnularVolume</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.Annulus" title="NscObjectType.Annulus"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Annulus</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.Array" title="NscObjectType.Array"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Array</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.ArrayRing" title="NscObjectType.ArrayRing"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ArrayRing</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.AsphericSurface" title="NscObjectType.AsphericSurface"><code class="xref py py-attr docutils literal notranslate"><span class="pre">AsphericSurface</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.AsphericSurface2" title="NscObjectType.AsphericSurface2"><code class="xref py py-attr docutils literal notranslate"><span class="pre">AsphericSurface2</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.AxiconSurface" title="NscObjectType.AxiconSurface"><code class="xref py py-attr docutils literal notranslate"><span class="pre">AxiconSurface</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.BiconicLens" title="NscObjectType.BiconicLens"><code class="xref py py-attr docutils literal notranslate"><span class="pre">BiconicLens</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.BiconicSurface" title="NscObjectType.BiconicSurface"><code class="xref py py-attr docutils literal notranslate"><span class="pre">BiconicSurface</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.BiconicZernike" title="NscObjectType.BiconicZernike"><code class="xref py py-attr docutils literal notranslate"><span class="pre">BiconicZernike</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.BiconicZernikeSurface" title="NscObjectType.BiconicZernikeSurface"><code class="xref py py-attr docutils literal notranslate"><span class="pre">BiconicZernikeSurface</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.Binary1" title="NscObjectType.Binary1"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Binary1</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.Binary2" title="NscObjectType.Binary2"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Binary2</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.Binary2A" title="NscObjectType.Binary2A"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Binary2A</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.Boolean" title="NscObjectType.Boolean"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Boolean</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.BooleanCAD" title="NscObjectType.BooleanCAD"><code class="xref py py-attr docutils literal notranslate"><span class="pre">BooleanCAD</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.CADAssemblyAutodeskInventor" title="NscObjectType.CADAssemblyAutodeskInventor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CADAssemblyAutodeskInventor</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.CADAssemblyCreoParametric" title="NscObjectType.CADAssemblyCreoParametric"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CADAssemblyCreoParametric</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.CADAssemblySolidWorks" title="NscObjectType.CADAssemblySolidWorks"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CADAssemblySolidWorks</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.CADPartAutodeskInventor" title="NscObjectType.CADPartAutodeskInventor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CADPartAutodeskInventor</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.CADPartCreoParametric" title="NscObjectType.CADPartCreoParametric"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CADPartCreoParametric</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.CADPartSolidWorks" title="NscObjectType.CADPartSolidWorks"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CADPartSolidWorks</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.CADPartSTEPIGESSAT" title="NscObjectType.CADPartSTEPIGESSAT"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CADPartSTEPIGESSAT</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.CADPartSTL" title="NscObjectType.CADPartSTL"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CADPartSTL</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.CADPartZPD" title="NscObjectType.CADPartZPD"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CADPartZPD</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.Cone" title="NscObjectType.Cone"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Cone</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.CPC" title="NscObjectType.CPC"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CPC</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.CPCRectangular" title="NscObjectType.CPCRectangular"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CPCRectangular</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.CylinderPipe" title="NscObjectType.CylinderPipe"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CylinderPipe</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.CylinderVolume" title="NscObjectType.CylinderVolume"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CylinderVolume</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.Cylinder2Pipe" title="NscObjectType.Cylinder2Pipe"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Cylinder2Pipe</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.Cylinder2Volume" title="NscObjectType.Cylinder2Volume"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Cylinder2Volume</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.DetectorColor" title="NscObjectType.DetectorColor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">DetectorColor</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.DetectorPolar" title="NscObjectType.DetectorPolar"><code class="xref py py-attr docutils literal notranslate"><span class="pre">DetectorPolar</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.DetectorRectangle" title="NscObjectType.DetectorRectangle"><code class="xref py py-attr docutils literal notranslate"><span class="pre">DetectorRectangle</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.DetectorSurface" title="NscObjectType.DetectorSurface"><code class="xref py py-attr docutils literal notranslate"><span class="pre">DetectorSurface</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.DetectorVolume" title="NscObjectType.DetectorVolume"><code class="xref py py-attr docutils literal notranslate"><span class="pre">DetectorVolume</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.DiffractionGrating" title="NscObjectType.DiffractionGrating"><code class="xref py py-attr docutils literal notranslate"><span class="pre">DiffractionGrating</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.DualBEFSurface" title="NscObjectType.DualBEFSurface"><code class="xref py py-attr docutils literal notranslate"><span class="pre">DualBEFSurface</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.Ellipse" title="NscObjectType.Ellipse"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Ellipse</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.EllipticalVolume" title="NscObjectType.EllipticalVolume"><code class="xref py py-attr docutils literal notranslate"><span class="pre">EllipticalVolume</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.EvenAsphereLens" title="NscObjectType.EvenAsphereLens"><code class="xref py py-attr docutils literal notranslate"><span class="pre">EvenAsphereLens</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.ExtendedOddAsphereLens" title="NscObjectType.ExtendedOddAsphereLens"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ExtendedOddAsphereLens</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.ExtendedPolynomialLens" title="NscObjectType.ExtendedPolynomialLens"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ExtendedPolynomialLens</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.ExtendedPolynomialSurface" title="NscObjectType.ExtendedPolynomialSurface"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ExtendedPolynomialSurface</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.Extruded" title="NscObjectType.Extruded"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Extruded</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.FacetedSurface" title="NscObjectType.FacetedSurface"><code class="xref py py-attr docutils literal notranslate"><span class="pre">FacetedSurface</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.FreeformZ" title="NscObjectType.FreeformZ"><code class="xref py py-attr docutils literal notranslate"><span class="pre">FreeformZ</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.Fresnel1" title="NscObjectType.Fresnel1"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Fresnel1</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.Fresnel2" title="NscObjectType.Fresnel2"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Fresnel2</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.GridSagLens" title="NscObjectType.GridSagLens"><code class="xref py py-attr docutils literal notranslate"><span class="pre">GridSagLens</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.GridSagSurface" title="NscObjectType.GridSagSurface"><code class="xref py py-attr docutils literal notranslate"><span class="pre">GridSagSurface</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.GridSagFrontBack" title="NscObjectType.GridSagFrontBack"><code class="xref py py-attr docutils literal notranslate"><span class="pre">GridSagFrontBack</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.HexagonalLensletArray" title="NscObjectType.HexagonalLensletArray"><code class="xref py py-attr docutils literal notranslate"><span class="pre">HexagonalLensletArray</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.HologramLens" title="NscObjectType.HologramLens"><code class="xref py py-attr docutils literal notranslate"><span class="pre">HologramLens</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.HologramSurface" title="NscObjectType.HologramSurface"><code class="xref py py-attr docutils literal notranslate"><span class="pre">HologramSurface</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.JonesMatrix" title="NscObjectType.JonesMatrix"><code class="xref py py-attr docutils literal notranslate"><span class="pre">JonesMatrix</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.LensletArray1" title="NscObjectType.LensletArray1"><code class="xref py py-attr docutils literal notranslate"><span class="pre">LensletArray1</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.LensletArray2" title="NscObjectType.LensletArray2"><code class="xref py py-attr docutils literal notranslate"><span class="pre">LensletArray2</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.MEMS" title="NscObjectType.MEMS"><code class="xref py py-attr docutils literal notranslate"><span class="pre">MEMS</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.NullObject" title="NscObjectType.NullObject"><code class="xref py py-attr docutils literal notranslate"><span class="pre">NullObject</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.OddAsphereLens" title="NscObjectType.OddAsphereLens"><code class="xref py py-attr docutils literal notranslate"><span class="pre">OddAsphereLens</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.ParaxialLens" title="NscObjectType.ParaxialLens"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ParaxialLens</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.PolygonObject" title="NscObjectType.PolygonObject"><code class="xref py py-attr docutils literal notranslate"><span class="pre">PolygonObject</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.RayRotator" title="NscObjectType.RayRotator"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RayRotator</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.RectangularCorner" title="NscObjectType.RectangularCorner"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RectangularCorner</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.Rectangle" title="NscObjectType.Rectangle"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Rectangle</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.RectangularPipe" title="NscObjectType.RectangularPipe"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RectangularPipe</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.RectangularPipeGrating" title="NscObjectType.RectangularPipeGrating"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RectangularPipeGrating</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.RectangularRoof" title="NscObjectType.RectangularRoof"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RectangularRoof</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.RectangularTorusSurface" title="NscObjectType.RectangularTorusSurface"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RectangularTorusSurface</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.RectangularTorusVolume" title="NscObjectType.RectangularTorusVolume"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RectangularTorusVolume</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.RectangularVolume" title="NscObjectType.RectangularVolume"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RectangularVolume</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.RectangularVolumeGrating" title="NscObjectType.RectangularVolumeGrating"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RectangularVolumeGrating</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.ReverseRadianceDetector" title="NscObjectType.ReverseRadianceDetector"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ReverseRadianceDetector</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.ReverseRadianceTarget" title="NscObjectType.ReverseRadianceTarget"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ReverseRadianceTarget</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.Slide" title="NscObjectType.Slide"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Slide</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.SourceDiffractive" title="NscObjectType.SourceDiffractive"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceDiffractive</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.SourceDiode" title="NscObjectType.SourceDiode"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceDiode</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.SourceDLL" title="NscObjectType.SourceDLL"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceDLL</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.SourceEllipse" title="NscObjectType.SourceEllipse"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceEllipse</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.SourceEULUMDATFile" title="NscObjectType.SourceEULUMDATFile"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceEULUMDATFile</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.SourceFilament" title="NscObjectType.SourceFilament"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceFilament</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.SourceFile" title="NscObjectType.SourceFile"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceFile</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.SourceGaussian" title="NscObjectType.SourceGaussian"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceGaussian</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.SourceIESNAFile" title="NscObjectType.SourceIESNAFile"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceIESNAFile</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.SourceImported" title="NscObjectType.SourceImported"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceImported</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.SourceObject" title="NscObjectType.SourceObject"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceObject</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.SourcePoint" title="NscObjectType.SourcePoint"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourcePoint</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.SourceRadial" title="NscObjectType.SourceRadial"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceRadial</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.SourceRay" title="NscObjectType.SourceRay"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceRay</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.SourceRectangle" title="NscObjectType.SourceRectangle"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceRectangle</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.SourceTube" title="NscObjectType.SourceTube"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceTube</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.SourceTwoAngle" title="NscObjectType.SourceTwoAngle"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceTwoAngle</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.SourceVolumeCylindrical" title="NscObjectType.SourceVolumeCylindrical"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceVolumeCylindrical</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.SourceVolumeElliptical" title="NscObjectType.SourceVolumeElliptical"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceVolumeElliptical</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.SourceVolumeRectangular" title="NscObjectType.SourceVolumeRectangular"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceVolumeRectangular</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.Sphere" title="NscObjectType.Sphere"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Sphere</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.StandardLens" title="NscObjectType.StandardLens"><code class="xref py py-attr docutils literal notranslate"><span class="pre">StandardLens</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.StandardSurface" title="NscObjectType.StandardSurface"><code class="xref py py-attr docutils literal notranslate"><span class="pre">StandardSurface</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.Swept" title="NscObjectType.Swept"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Swept</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.TabulatedFactedRadial" title="NscObjectType.TabulatedFactedRadial"><code class="xref py py-attr docutils literal notranslate"><span class="pre">TabulatedFactedRadial</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.TabulatedFactedToroid" title="NscObjectType.TabulatedFactedToroid"><code class="xref py py-attr docutils literal notranslate"><span class="pre">TabulatedFactedToroid</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.TabulatedFrenselRadial" title="NscObjectType.TabulatedFrenselRadial"><code class="xref py py-attr docutils literal notranslate"><span class="pre">TabulatedFrenselRadial</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.ToroidalHologram" title="NscObjectType.ToroidalHologram"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ToroidalHologram</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.ToroidalLens" title="NscObjectType.ToroidalLens"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ToroidalLens</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.ToroidalSurface" title="NscObjectType.ToroidalSurface"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ToroidalSurface</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.ToroidalSurfaceOddASphere" title="NscObjectType.ToroidalSurfaceOddASphere"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ToroidalSurfaceOddASphere</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.TorusSurface" title="NscObjectType.TorusSurface"><code class="xref py py-attr docutils literal notranslate"><span class="pre">TorusSurface</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.TorusVolume" title="NscObjectType.TorusVolume"><code class="xref py py-attr docutils literal notranslate"><span class="pre">TorusVolume</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.TriangularCorner" title="NscObjectType.TriangularCorner"><code class="xref py py-attr docutils literal notranslate"><span class="pre">TriangularCorner</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.Triangle" title="NscObjectType.Triangle"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Triangle</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.UserDefinedObject" title="NscObjectType.UserDefinedObject"><code class="xref py py-attr docutils literal notranslate"><span class="pre">UserDefinedObject</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.WolterSurface" title="NscObjectType.WolterSurface"><code class="xref py py-attr docutils literal notranslate"><span class="pre">WolterSurface</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.ZernikeSurface" title="NscObjectType.ZernikeSurface"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ZernikeSurface</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.BooleanNative" title="NscObjectType.BooleanNative"><code class="xref py py-attr docutils literal notranslate"><span class="pre">BooleanNative</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.CompoundLens" title="NscObjectType.CompoundLens"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CompoundLens</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.QTypeAsphereSurface" title="NscObjectType.QTypeAsphereSurface"><code class="xref py py-attr docutils literal notranslate"><span class="pre">QTypeAsphereSurface</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.OffAxisMirror" title="NscObjectType.OffAxisMirror"><code class="xref py py-attr docutils literal notranslate"><span class="pre">OffAxisMirror</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscObjectType.StopElliptical" title="NscObjectType.StopElliptical"><code class="xref py py-attr docutils literal notranslate"><span class="pre">StopElliptical</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.StopRectangular" title="NscObjectType.StopRectangular"><code class="xref py py-attr docutils literal notranslate"><span class="pre">StopRectangular</span></code></a></p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<input id="sd-tab-item-1" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-1-content" class="sd-tab-label" for="sd-tab-item-1">
+Static methods</label><div class="sd-tab-content docutils" id="sd-tab-item-1-content">
+<div class="pst-scrollable-table-container"><table class="table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscObjectType.get_version_constraints" title="NscObjectType.get_version_constraints"><code class="xref py py-attr docutils literal notranslate"><span class="pre">get_version_constraints</span></code></a></p></td>
+<td><p>Retrieve a map of enum member names to their minimum required AZOS versions.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="import-detail">
+<h2>Import detail<a class="headerlink" href="#import-detail" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ansys.zemax.opticstudio.enums.nscobjects</span><span class="w"> </span><span class="kn">import</span> <span class="n">NscObjectType</span>
+</pre></div>
+</div>
+</section>
+<section id="attribute-detail">
+<h2>Attribute detail<a class="headerlink" href="#attribute-detail" title="Link to this heading">#</a></h2>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.AnnularAsphericLens">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">AnnularAsphericLens</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#NscObjectType.AnnularAsphericLens" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.AnnularAxialLens">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">AnnularAxialLens</span></span><a class="headerlink" href="#NscObjectType.AnnularAxialLens" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.AnnularVolume">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">AnnularVolume</span></span><a class="headerlink" href="#NscObjectType.AnnularVolume" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.Annulus">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">Annulus</span></span><a class="headerlink" href="#NscObjectType.Annulus" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.Array">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">Array</span></span><a class="headerlink" href="#NscObjectType.Array" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.ArrayRing">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">ArrayRing</span></span><a class="headerlink" href="#NscObjectType.ArrayRing" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.AsphericSurface">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">AsphericSurface</span></span><a class="headerlink" href="#NscObjectType.AsphericSurface" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.AsphericSurface2">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">AsphericSurface2</span></span><a class="headerlink" href="#NscObjectType.AsphericSurface2" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.AxiconSurface">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">AxiconSurface</span></span><a class="headerlink" href="#NscObjectType.AxiconSurface" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.BiconicLens">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">BiconicLens</span></span><a class="headerlink" href="#NscObjectType.BiconicLens" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.BiconicSurface">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">BiconicSurface</span></span><a class="headerlink" href="#NscObjectType.BiconicSurface" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.BiconicZernike">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">BiconicZernike</span></span><a class="headerlink" href="#NscObjectType.BiconicZernike" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.BiconicZernikeSurface">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">BiconicZernikeSurface</span></span><a class="headerlink" href="#NscObjectType.BiconicZernikeSurface" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.Binary1">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">Binary1</span></span><a class="headerlink" href="#NscObjectType.Binary1" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.Binary2">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">Binary2</span></span><a class="headerlink" href="#NscObjectType.Binary2" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.Binary2A">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">Binary2A</span></span><a class="headerlink" href="#NscObjectType.Binary2A" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.Boolean">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">Boolean</span></span><a class="headerlink" href="#NscObjectType.Boolean" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.BooleanCAD">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">BooleanCAD</span></span><a class="headerlink" href="#NscObjectType.BooleanCAD" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.CADAssemblyAutodeskInventor">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">CADAssemblyAutodeskInventor</span></span><a class="headerlink" href="#NscObjectType.CADAssemblyAutodeskInventor" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.CADAssemblyCreoParametric">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">CADAssemblyCreoParametric</span></span><a class="headerlink" href="#NscObjectType.CADAssemblyCreoParametric" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.CADAssemblySolidWorks">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">CADAssemblySolidWorks</span></span><a class="headerlink" href="#NscObjectType.CADAssemblySolidWorks" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.CADPartAutodeskInventor">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">CADPartAutodeskInventor</span></span><a class="headerlink" href="#NscObjectType.CADPartAutodeskInventor" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.CADPartCreoParametric">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">CADPartCreoParametric</span></span><a class="headerlink" href="#NscObjectType.CADPartCreoParametric" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.CADPartSolidWorks">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">CADPartSolidWorks</span></span><a class="headerlink" href="#NscObjectType.CADPartSolidWorks" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.CADPartSTEPIGESSAT">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">CADPartSTEPIGESSAT</span></span><a class="headerlink" href="#NscObjectType.CADPartSTEPIGESSAT" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.CADPartSTL">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">CADPartSTL</span></span><a class="headerlink" href="#NscObjectType.CADPartSTL" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.CADPartZPD">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">CADPartZPD</span></span><a class="headerlink" href="#NscObjectType.CADPartZPD" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.Cone">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">Cone</span></span><a class="headerlink" href="#NscObjectType.Cone" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.CPC">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">CPC</span></span><a class="headerlink" href="#NscObjectType.CPC" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.CPCRectangular">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">CPCRectangular</span></span><a class="headerlink" href="#NscObjectType.CPCRectangular" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.CylinderPipe">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">CylinderPipe</span></span><a class="headerlink" href="#NscObjectType.CylinderPipe" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.CylinderVolume">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">CylinderVolume</span></span><a class="headerlink" href="#NscObjectType.CylinderVolume" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.Cylinder2Pipe">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">Cylinder2Pipe</span></span><a class="headerlink" href="#NscObjectType.Cylinder2Pipe" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.Cylinder2Volume">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">Cylinder2Volume</span></span><a class="headerlink" href="#NscObjectType.Cylinder2Volume" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.DetectorColor">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">DetectorColor</span></span><a class="headerlink" href="#NscObjectType.DetectorColor" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.DetectorPolar">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">DetectorPolar</span></span><a class="headerlink" href="#NscObjectType.DetectorPolar" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.DetectorRectangle">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">DetectorRectangle</span></span><a class="headerlink" href="#NscObjectType.DetectorRectangle" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.DetectorSurface">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">DetectorSurface</span></span><a class="headerlink" href="#NscObjectType.DetectorSurface" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.DetectorVolume">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">DetectorVolume</span></span><a class="headerlink" href="#NscObjectType.DetectorVolume" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.DiffractionGrating">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">DiffractionGrating</span></span><a class="headerlink" href="#NscObjectType.DiffractionGrating" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.DualBEFSurface">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">DualBEFSurface</span></span><a class="headerlink" href="#NscObjectType.DualBEFSurface" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.Ellipse">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">Ellipse</span></span><a class="headerlink" href="#NscObjectType.Ellipse" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.EllipticalVolume">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">EllipticalVolume</span></span><a class="headerlink" href="#NscObjectType.EllipticalVolume" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.EvenAsphereLens">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">EvenAsphereLens</span></span><a class="headerlink" href="#NscObjectType.EvenAsphereLens" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.ExtendedOddAsphereLens">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">ExtendedOddAsphereLens</span></span><a class="headerlink" href="#NscObjectType.ExtendedOddAsphereLens" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.ExtendedPolynomialLens">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">ExtendedPolynomialLens</span></span><a class="headerlink" href="#NscObjectType.ExtendedPolynomialLens" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.ExtendedPolynomialSurface">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">ExtendedPolynomialSurface</span></span><a class="headerlink" href="#NscObjectType.ExtendedPolynomialSurface" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.Extruded">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">Extruded</span></span><a class="headerlink" href="#NscObjectType.Extruded" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.FacetedSurface">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">FacetedSurface</span></span><a class="headerlink" href="#NscObjectType.FacetedSurface" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.FreeformZ">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">FreeformZ</span></span><a class="headerlink" href="#NscObjectType.FreeformZ" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.Fresnel1">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">Fresnel1</span></span><a class="headerlink" href="#NscObjectType.Fresnel1" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.Fresnel2">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">Fresnel2</span></span><a class="headerlink" href="#NscObjectType.Fresnel2" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.GridSagLens">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">GridSagLens</span></span><a class="headerlink" href="#NscObjectType.GridSagLens" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.GridSagSurface">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">GridSagSurface</span></span><a class="headerlink" href="#NscObjectType.GridSagSurface" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.GridSagFrontBack">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">GridSagFrontBack</span></span><a class="headerlink" href="#NscObjectType.GridSagFrontBack" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.HexagonalLensletArray">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">HexagonalLensletArray</span></span><a class="headerlink" href="#NscObjectType.HexagonalLensletArray" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.HologramLens">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">HologramLens</span></span><a class="headerlink" href="#NscObjectType.HologramLens" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.HologramSurface">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">HologramSurface</span></span><a class="headerlink" href="#NscObjectType.HologramSurface" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.JonesMatrix">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">JonesMatrix</span></span><a class="headerlink" href="#NscObjectType.JonesMatrix" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.LensletArray1">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">LensletArray1</span></span><a class="headerlink" href="#NscObjectType.LensletArray1" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.LensletArray2">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">LensletArray2</span></span><a class="headerlink" href="#NscObjectType.LensletArray2" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.MEMS">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">MEMS</span></span><a class="headerlink" href="#NscObjectType.MEMS" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.NullObject">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">NullObject</span></span><a class="headerlink" href="#NscObjectType.NullObject" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.OddAsphereLens">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">OddAsphereLens</span></span><a class="headerlink" href="#NscObjectType.OddAsphereLens" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.ParaxialLens">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">ParaxialLens</span></span><a class="headerlink" href="#NscObjectType.ParaxialLens" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.PolygonObject">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">PolygonObject</span></span><a class="headerlink" href="#NscObjectType.PolygonObject" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.RayRotator">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">RayRotator</span></span><a class="headerlink" href="#NscObjectType.RayRotator" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.RectangularCorner">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">RectangularCorner</span></span><a class="headerlink" href="#NscObjectType.RectangularCorner" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.Rectangle">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">Rectangle</span></span><a class="headerlink" href="#NscObjectType.Rectangle" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.RectangularPipe">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">RectangularPipe</span></span><a class="headerlink" href="#NscObjectType.RectangularPipe" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.RectangularPipeGrating">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">RectangularPipeGrating</span></span><a class="headerlink" href="#NscObjectType.RectangularPipeGrating" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.RectangularRoof">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">RectangularRoof</span></span><a class="headerlink" href="#NscObjectType.RectangularRoof" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.RectangularTorusSurface">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">RectangularTorusSurface</span></span><a class="headerlink" href="#NscObjectType.RectangularTorusSurface" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.RectangularTorusVolume">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">RectangularTorusVolume</span></span><a class="headerlink" href="#NscObjectType.RectangularTorusVolume" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.RectangularVolume">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">RectangularVolume</span></span><a class="headerlink" href="#NscObjectType.RectangularVolume" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.RectangularVolumeGrating">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">RectangularVolumeGrating</span></span><a class="headerlink" href="#NscObjectType.RectangularVolumeGrating" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.ReverseRadianceDetector">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">ReverseRadianceDetector</span></span><a class="headerlink" href="#NscObjectType.ReverseRadianceDetector" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.ReverseRadianceTarget">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">ReverseRadianceTarget</span></span><a class="headerlink" href="#NscObjectType.ReverseRadianceTarget" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.Slide">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">Slide</span></span><a class="headerlink" href="#NscObjectType.Slide" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.SourceDiffractive">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">SourceDiffractive</span></span><a class="headerlink" href="#NscObjectType.SourceDiffractive" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.SourceDiode">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">SourceDiode</span></span><a class="headerlink" href="#NscObjectType.SourceDiode" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.SourceDLL">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">SourceDLL</span></span><a class="headerlink" href="#NscObjectType.SourceDLL" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.SourceEllipse">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">SourceEllipse</span></span><a class="headerlink" href="#NscObjectType.SourceEllipse" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.SourceEULUMDATFile">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">SourceEULUMDATFile</span></span><a class="headerlink" href="#NscObjectType.SourceEULUMDATFile" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.SourceFilament">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">SourceFilament</span></span><a class="headerlink" href="#NscObjectType.SourceFilament" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.SourceFile">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">SourceFile</span></span><a class="headerlink" href="#NscObjectType.SourceFile" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.SourceGaussian">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">SourceGaussian</span></span><a class="headerlink" href="#NscObjectType.SourceGaussian" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.SourceIESNAFile">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">SourceIESNAFile</span></span><a class="headerlink" href="#NscObjectType.SourceIESNAFile" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.SourceImported">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">SourceImported</span></span><a class="headerlink" href="#NscObjectType.SourceImported" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.SourceObject">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">SourceObject</span></span><a class="headerlink" href="#NscObjectType.SourceObject" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.SourcePoint">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">SourcePoint</span></span><a class="headerlink" href="#NscObjectType.SourcePoint" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.SourceRadial">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">SourceRadial</span></span><a class="headerlink" href="#NscObjectType.SourceRadial" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.SourceRay">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">SourceRay</span></span><a class="headerlink" href="#NscObjectType.SourceRay" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.SourceRectangle">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">SourceRectangle</span></span><a class="headerlink" href="#NscObjectType.SourceRectangle" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.SourceTube">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">SourceTube</span></span><a class="headerlink" href="#NscObjectType.SourceTube" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.SourceTwoAngle">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">SourceTwoAngle</span></span><a class="headerlink" href="#NscObjectType.SourceTwoAngle" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.SourceVolumeCylindrical">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">SourceVolumeCylindrical</span></span><a class="headerlink" href="#NscObjectType.SourceVolumeCylindrical" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.SourceVolumeElliptical">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">SourceVolumeElliptical</span></span><a class="headerlink" href="#NscObjectType.SourceVolumeElliptical" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.SourceVolumeRectangular">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">SourceVolumeRectangular</span></span><a class="headerlink" href="#NscObjectType.SourceVolumeRectangular" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.Sphere">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">Sphere</span></span><a class="headerlink" href="#NscObjectType.Sphere" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.StandardLens">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">StandardLens</span></span><a class="headerlink" href="#NscObjectType.StandardLens" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.StandardSurface">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">StandardSurface</span></span><a class="headerlink" href="#NscObjectType.StandardSurface" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.Swept">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">Swept</span></span><a class="headerlink" href="#NscObjectType.Swept" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.TabulatedFactedRadial">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">TabulatedFactedRadial</span></span><a class="headerlink" href="#NscObjectType.TabulatedFactedRadial" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.TabulatedFactedToroid">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">TabulatedFactedToroid</span></span><a class="headerlink" href="#NscObjectType.TabulatedFactedToroid" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.TabulatedFrenselRadial">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">TabulatedFrenselRadial</span></span><a class="headerlink" href="#NscObjectType.TabulatedFrenselRadial" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.ToroidalHologram">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">ToroidalHologram</span></span><a class="headerlink" href="#NscObjectType.ToroidalHologram" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.ToroidalLens">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">ToroidalLens</span></span><a class="headerlink" href="#NscObjectType.ToroidalLens" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.ToroidalSurface">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">ToroidalSurface</span></span><a class="headerlink" href="#NscObjectType.ToroidalSurface" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.ToroidalSurfaceOddASphere">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">ToroidalSurfaceOddASphere</span></span><a class="headerlink" href="#NscObjectType.ToroidalSurfaceOddASphere" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.TorusSurface">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">TorusSurface</span></span><a class="headerlink" href="#NscObjectType.TorusSurface" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.TorusVolume">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">TorusVolume</span></span><a class="headerlink" href="#NscObjectType.TorusVolume" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.TriangularCorner">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">TriangularCorner</span></span><a class="headerlink" href="#NscObjectType.TriangularCorner" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.Triangle">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">Triangle</span></span><a class="headerlink" href="#NscObjectType.Triangle" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.UserDefinedObject">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">UserDefinedObject</span></span><a class="headerlink" href="#NscObjectType.UserDefinedObject" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.WolterSurface">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">WolterSurface</span></span><a class="headerlink" href="#NscObjectType.WolterSurface" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.ZernikeSurface">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">ZernikeSurface</span></span><a class="headerlink" href="#NscObjectType.ZernikeSurface" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.BooleanNative">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">BooleanNative</span></span><a class="headerlink" href="#NscObjectType.BooleanNative" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.CompoundLens">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">CompoundLens</span></span><a class="headerlink" href="#NscObjectType.CompoundLens" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.QTypeAsphereSurface">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">QTypeAsphereSurface</span></span><a class="headerlink" href="#NscObjectType.QTypeAsphereSurface" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.OffAxisMirror">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">OffAxisMirror</span></span><a class="headerlink" href="#NscObjectType.OffAxisMirror" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.StopElliptical">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">StopElliptical</span></span><a class="headerlink" href="#NscObjectType.StopElliptical" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NscObjectType.StopRectangular">
+<span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">StopRectangular</span></span><a class="headerlink" href="#NscObjectType.StopRectangular" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+</section>
+<section id="method-detail">
+<h2>Method detail<a class="headerlink" href="#method-detail" title="Link to this heading">#</a></h2>
+<dl class="py method">
+<dt class="sig sig-object py" id="NscObjectType.get_version_constraints">
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">NscObjectType.</span></span><span class="sig-name descname"><span class="pre">get_version_constraints</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#NscObjectType.get_version_constraints" title="Link to this definition">#</a></dt>
+<dd><p>Retrieve a map of enum member names to their minimum required AZOS versions.</p>
+</dd></dl>
+
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ansys.zemax.opticstudio.enums.nscobjects.NscObjectType"><code class="docutils literal notranslate"><span class="pre">ansys.zemax.opticstudio.enums.nscobjects.NscObjectType</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#overview">Overview</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#import-detail">Import detail</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#attribute-detail">Attribute detail</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.AnnularAsphericLens"><code class="docutils literal notranslate"><span class="pre">AnnularAsphericLens</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.AnnularAxialLens"><code class="docutils literal notranslate"><span class="pre">AnnularAxialLens</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.AnnularVolume"><code class="docutils literal notranslate"><span class="pre">AnnularVolume</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.Annulus"><code class="docutils literal notranslate"><span class="pre">Annulus</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.Array"><code class="docutils literal notranslate"><span class="pre">Array</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.ArrayRing"><code class="docutils literal notranslate"><span class="pre">ArrayRing</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.AsphericSurface"><code class="docutils literal notranslate"><span class="pre">AsphericSurface</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.AsphericSurface2"><code class="docutils literal notranslate"><span class="pre">AsphericSurface2</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.AxiconSurface"><code class="docutils literal notranslate"><span class="pre">AxiconSurface</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.BiconicLens"><code class="docutils literal notranslate"><span class="pre">BiconicLens</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.BiconicSurface"><code class="docutils literal notranslate"><span class="pre">BiconicSurface</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.BiconicZernike"><code class="docutils literal notranslate"><span class="pre">BiconicZernike</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.BiconicZernikeSurface"><code class="docutils literal notranslate"><span class="pre">BiconicZernikeSurface</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.Binary1"><code class="docutils literal notranslate"><span class="pre">Binary1</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.Binary2"><code class="docutils literal notranslate"><span class="pre">Binary2</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.Binary2A"><code class="docutils literal notranslate"><span class="pre">Binary2A</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.Boolean"><code class="docutils literal notranslate"><span class="pre">Boolean</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.BooleanCAD"><code class="docutils literal notranslate"><span class="pre">BooleanCAD</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.CADAssemblyAutodeskInventor"><code class="docutils literal notranslate"><span class="pre">CADAssemblyAutodeskInventor</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.CADAssemblyCreoParametric"><code class="docutils literal notranslate"><span class="pre">CADAssemblyCreoParametric</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.CADAssemblySolidWorks"><code class="docutils literal notranslate"><span class="pre">CADAssemblySolidWorks</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.CADPartAutodeskInventor"><code class="docutils literal notranslate"><span class="pre">CADPartAutodeskInventor</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.CADPartCreoParametric"><code class="docutils literal notranslate"><span class="pre">CADPartCreoParametric</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.CADPartSolidWorks"><code class="docutils literal notranslate"><span class="pre">CADPartSolidWorks</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.CADPartSTEPIGESSAT"><code class="docutils literal notranslate"><span class="pre">CADPartSTEPIGESSAT</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.CADPartSTL"><code class="docutils literal notranslate"><span class="pre">CADPartSTL</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.CADPartZPD"><code class="docutils literal notranslate"><span class="pre">CADPartZPD</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.Cone"><code class="docutils literal notranslate"><span class="pre">Cone</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.CPC"><code class="docutils literal notranslate"><span class="pre">CPC</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.CPCRectangular"><code class="docutils literal notranslate"><span class="pre">CPCRectangular</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.CylinderPipe"><code class="docutils literal notranslate"><span class="pre">CylinderPipe</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.CylinderVolume"><code class="docutils literal notranslate"><span class="pre">CylinderVolume</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.Cylinder2Pipe"><code class="docutils literal notranslate"><span class="pre">Cylinder2Pipe</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.Cylinder2Volume"><code class="docutils literal notranslate"><span class="pre">Cylinder2Volume</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.DetectorColor"><code class="docutils literal notranslate"><span class="pre">DetectorColor</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.DetectorPolar"><code class="docutils literal notranslate"><span class="pre">DetectorPolar</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.DetectorRectangle"><code class="docutils literal notranslate"><span class="pre">DetectorRectangle</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.DetectorSurface"><code class="docutils literal notranslate"><span class="pre">DetectorSurface</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.DetectorVolume"><code class="docutils literal notranslate"><span class="pre">DetectorVolume</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.DiffractionGrating"><code class="docutils literal notranslate"><span class="pre">DiffractionGrating</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.DualBEFSurface"><code class="docutils literal notranslate"><span class="pre">DualBEFSurface</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.Ellipse"><code class="docutils literal notranslate"><span class="pre">Ellipse</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.EllipticalVolume"><code class="docutils literal notranslate"><span class="pre">EllipticalVolume</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.EvenAsphereLens"><code class="docutils literal notranslate"><span class="pre">EvenAsphereLens</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.ExtendedOddAsphereLens"><code class="docutils literal notranslate"><span class="pre">ExtendedOddAsphereLens</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.ExtendedPolynomialLens"><code class="docutils literal notranslate"><span class="pre">ExtendedPolynomialLens</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.ExtendedPolynomialSurface"><code class="docutils literal notranslate"><span class="pre">ExtendedPolynomialSurface</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.Extruded"><code class="docutils literal notranslate"><span class="pre">Extruded</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.FacetedSurface"><code class="docutils literal notranslate"><span class="pre">FacetedSurface</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.FreeformZ"><code class="docutils literal notranslate"><span class="pre">FreeformZ</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.Fresnel1"><code class="docutils literal notranslate"><span class="pre">Fresnel1</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.Fresnel2"><code class="docutils literal notranslate"><span class="pre">Fresnel2</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.GridSagLens"><code class="docutils literal notranslate"><span class="pre">GridSagLens</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.GridSagSurface"><code class="docutils literal notranslate"><span class="pre">GridSagSurface</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.GridSagFrontBack"><code class="docutils literal notranslate"><span class="pre">GridSagFrontBack</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.HexagonalLensletArray"><code class="docutils literal notranslate"><span class="pre">HexagonalLensletArray</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.HologramLens"><code class="docutils literal notranslate"><span class="pre">HologramLens</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.HologramSurface"><code class="docutils literal notranslate"><span class="pre">HologramSurface</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.JonesMatrix"><code class="docutils literal notranslate"><span class="pre">JonesMatrix</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.LensletArray1"><code class="docutils literal notranslate"><span class="pre">LensletArray1</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.LensletArray2"><code class="docutils literal notranslate"><span class="pre">LensletArray2</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.MEMS"><code class="docutils literal notranslate"><span class="pre">MEMS</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.NullObject"><code class="docutils literal notranslate"><span class="pre">NullObject</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.OddAsphereLens"><code class="docutils literal notranslate"><span class="pre">OddAsphereLens</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.ParaxialLens"><code class="docutils literal notranslate"><span class="pre">ParaxialLens</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.PolygonObject"><code class="docutils literal notranslate"><span class="pre">PolygonObject</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.RayRotator"><code class="docutils literal notranslate"><span class="pre">RayRotator</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.RectangularCorner"><code class="docutils literal notranslate"><span class="pre">RectangularCorner</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.Rectangle"><code class="docutils literal notranslate"><span class="pre">Rectangle</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.RectangularPipe"><code class="docutils literal notranslate"><span class="pre">RectangularPipe</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.RectangularPipeGrating"><code class="docutils literal notranslate"><span class="pre">RectangularPipeGrating</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.RectangularRoof"><code class="docutils literal notranslate"><span class="pre">RectangularRoof</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.RectangularTorusSurface"><code class="docutils literal notranslate"><span class="pre">RectangularTorusSurface</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.RectangularTorusVolume"><code class="docutils literal notranslate"><span class="pre">RectangularTorusVolume</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.RectangularVolume"><code class="docutils literal notranslate"><span class="pre">RectangularVolume</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.RectangularVolumeGrating"><code class="docutils literal notranslate"><span class="pre">RectangularVolumeGrating</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.ReverseRadianceDetector"><code class="docutils literal notranslate"><span class="pre">ReverseRadianceDetector</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.ReverseRadianceTarget"><code class="docutils literal notranslate"><span class="pre">ReverseRadianceTarget</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.Slide"><code class="docutils literal notranslate"><span class="pre">Slide</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.SourceDiffractive"><code class="docutils literal notranslate"><span class="pre">SourceDiffractive</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.SourceDiode"><code class="docutils literal notranslate"><span class="pre">SourceDiode</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.SourceDLL"><code class="docutils literal notranslate"><span class="pre">SourceDLL</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.SourceEllipse"><code class="docutils literal notranslate"><span class="pre">SourceEllipse</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.SourceEULUMDATFile"><code class="docutils literal notranslate"><span class="pre">SourceEULUMDATFile</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.SourceFilament"><code class="docutils literal notranslate"><span class="pre">SourceFilament</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.SourceFile"><code class="docutils literal notranslate"><span class="pre">SourceFile</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.SourceGaussian"><code class="docutils literal notranslate"><span class="pre">SourceGaussian</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.SourceIESNAFile"><code class="docutils literal notranslate"><span class="pre">SourceIESNAFile</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.SourceImported"><code class="docutils literal notranslate"><span class="pre">SourceImported</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.SourceObject"><code class="docutils literal notranslate"><span class="pre">SourceObject</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.SourcePoint"><code class="docutils literal notranslate"><span class="pre">SourcePoint</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.SourceRadial"><code class="docutils literal notranslate"><span class="pre">SourceRadial</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.SourceRay"><code class="docutils literal notranslate"><span class="pre">SourceRay</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.SourceRectangle"><code class="docutils literal notranslate"><span class="pre">SourceRectangle</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.SourceTube"><code class="docutils literal notranslate"><span class="pre">SourceTube</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.SourceTwoAngle"><code class="docutils literal notranslate"><span class="pre">SourceTwoAngle</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.SourceVolumeCylindrical"><code class="docutils literal notranslate"><span class="pre">SourceVolumeCylindrical</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.SourceVolumeElliptical"><code class="docutils literal notranslate"><span class="pre">SourceVolumeElliptical</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.SourceVolumeRectangular"><code class="docutils literal notranslate"><span class="pre">SourceVolumeRectangular</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.Sphere"><code class="docutils literal notranslate"><span class="pre">Sphere</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.StandardLens"><code class="docutils literal notranslate"><span class="pre">StandardLens</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.StandardSurface"><code class="docutils literal notranslate"><span class="pre">StandardSurface</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.Swept"><code class="docutils literal notranslate"><span class="pre">Swept</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.TabulatedFactedRadial"><code class="docutils literal notranslate"><span class="pre">TabulatedFactedRadial</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.TabulatedFactedToroid"><code class="docutils literal notranslate"><span class="pre">TabulatedFactedToroid</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.TabulatedFrenselRadial"><code class="docutils literal notranslate"><span class="pre">TabulatedFrenselRadial</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.ToroidalHologram"><code class="docutils literal notranslate"><span class="pre">ToroidalHologram</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.ToroidalLens"><code class="docutils literal notranslate"><span class="pre">ToroidalLens</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.ToroidalSurface"><code class="docutils literal notranslate"><span class="pre">ToroidalSurface</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.ToroidalSurfaceOddASphere"><code class="docutils literal notranslate"><span class="pre">ToroidalSurfaceOddASphere</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.TorusSurface"><code class="docutils literal notranslate"><span class="pre">TorusSurface</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.TorusVolume"><code class="docutils literal notranslate"><span class="pre">TorusVolume</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.TriangularCorner"><code class="docutils literal notranslate"><span class="pre">TriangularCorner</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.Triangle"><code class="docutils literal notranslate"><span class="pre">Triangle</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.UserDefinedObject"><code class="docutils literal notranslate"><span class="pre">UserDefinedObject</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.WolterSurface"><code class="docutils literal notranslate"><span class="pre">WolterSurface</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.ZernikeSurface"><code class="docutils literal notranslate"><span class="pre">ZernikeSurface</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.BooleanNative"><code class="docutils literal notranslate"><span class="pre">BooleanNative</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.CompoundLens"><code class="docutils literal notranslate"><span class="pre">CompoundLens</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.QTypeAsphereSurface"><code class="docutils literal notranslate"><span class="pre">QTypeAsphereSurface</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.OffAxisMirror"><code class="docutils literal notranslate"><span class="pre">OffAxisMirror</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.StopElliptical"><code class="docutils literal notranslate"><span class="pre">StopElliptical</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.StopRectangular"><code class="docutils literal notranslate"><span class="pre">StopRectangular</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#method-detail">Method detail</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscObjectType.get_version_constraints"><code class="docutils literal notranslate"><span class="pre">get_version_constraints()</span></code></a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <ul class="this-page-menu">
+      <li><a href="../../../../../../_sources/api/ansys/zemax/opticstudio/enums/nscobjects/NscObjectType.rst.txt"
+            rel="nofollow">Show Source</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be"></script>
+<script defer src="../../../../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be"></script>
+
+
+  <!-- Include desired assets -->
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.7/require.min.js"></script>
+
+<script>
+// Passing the search options to the search.js file
+const SEARCH_OPTIONS = JSON.parse('{"includeMatches": true, "includeScore": true, "keys": [{"name": "section", "weight": 3}, {"name": "title", "weight": 3}, {"name": "text", "weight": 1}, {"name": "objectID", "weight": 0.5}], "limit": 10, "threshold": 0.2}');
+const SEARCH_FILE = "../../../../../../_static/search.json";
+const ADVANCE_SEARCH_PATH = "../../../../../../search.html";
+const EXTRA_SOURCES = JSON.parse('""');
+</script>
+
+
+<script src="../../../../../../_static/js/search.js"></script>
+
+  
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<!--
+  Theme Version Footer
+  Displays the Sphinx theme version and the last updated date.
+  Accessibility and semantic improvements included.
+-->
+<footer class="theme-version" aria-label="Theme version and last update">
+  <span>
+    
+      Built with the
+      <a href="https://sphinxdocs.ansys.com/version/stable/index.html" target="_blank" rel="noopener noreferrer">
+        Ansys Sphinx Theme
+      </a>
+      1.12.1.
+    
+  </span>
+  <br />
+  <span>Last updated on <time id="ast_build_date"></time></span>
+</footer>
+<script>
+  // Set the last updated date in a readable format
+  (function() {
+    var options = { day: "numeric", month: "long", year: "numeric" };
+    var ast_lastModifiedDate = new Date(document.lastModified);
+    var ast_build_date = ast_lastModifiedDate.toLocaleDateString("en-US", options);
+    var dateElem = document.getElementById("ast_build_date");
+    if (dateElem) {
+      dateElem.textContent = ast_build_date;
+    }
+  })();
+</script></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

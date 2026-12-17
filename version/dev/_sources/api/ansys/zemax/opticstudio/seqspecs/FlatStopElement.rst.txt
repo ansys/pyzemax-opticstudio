@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`FlatStopElement`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.seqspecs.FlatStopElement(clear_sdia: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy, mech_sdia: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.data.BaseFrozenData`
+
+
+   
+   Flat stop element specification for sequential construction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FlatStopElement
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data`
+            - Flat stop element data as a Standard surface.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.seqspecs import FlatStopElement
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data
+   :type:  ansys.zemax.opticstudio.surfaces.StandardData
+
+   
+   Flat stop element data as a Standard surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

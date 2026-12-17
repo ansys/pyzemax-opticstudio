@@ -1,0 +1,144 @@
+
+
+
+
+
+
+:class:`OPDParameterSolveSettings`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.thickness.OPDParameterSolveSettings(owner, NewSolveData=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettings`\ [\ :py:obj:`OPDParameterSolveSettingsData`\ ]
+
+
+   
+   Optical path difference parameter solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: OPDParameterSolveSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~opd`
+            - The optical path difference target parameter.
+          * - :py:attr:`~pupil_zone`
+            - The OPD solve pupil zone target parameter.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.thickness import OPDParameterSolveSettings
+
+Property detail
+---------------
+
+.. py:property:: opd
+   :type: OPDSolveParameter
+
+
+   
+   The optical path difference target parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pupil_zone
+   :type: PupilZoneSolveParameter
+
+
+   
+   The OPD solve pupil zone target parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

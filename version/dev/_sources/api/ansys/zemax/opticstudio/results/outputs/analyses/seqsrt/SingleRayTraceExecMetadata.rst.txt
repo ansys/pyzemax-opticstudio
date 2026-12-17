@@ -1,0 +1,310 @@
+
+
+
+
+
+
+:class:`SingleRayTraceExecMetadata`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.seqsrt.SingleRayTraceExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Execution metadata for a single ray trace analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SingleRayTraceExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~field`
+            - The field used for the analysis.
+          * - :py:attr:`~wavelength`
+            - The wavelength used for the analysis.
+          * - :py:attr:`~in_global_coords`
+            - Whether ray data are expressed in global coordinates.
+          * - :py:attr:`~ray_trace_type`
+            - The type of ray trace performed.
+          * - :py:attr:`~hx`
+            - The horizontal field coordinate used for the analysis, if applicable.
+          * - :py:attr:`~hy`
+            - The vertical field coordinate used for the analysis, if applicable.
+          * - :py:attr:`~px`
+            - The horizontal pupil coordinate used for the analysis, if applicable.
+          * - :py:attr:`~py`
+            - The vertical pupil coordinate used for the analysis, if applicable.
+          * - :py:attr:`~lens_units`
+            - The lens units of the underlying system that the analysis was executed on.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.seqsrt import SingleRayTraceExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: field
+   :type:  ansys.zemax.opticstudio.sysdata.field.FieldData | None
+
+   
+   The field used for the analysis.
+
+   This is ``None`` if an arbitrary field point was selected via hx, hy when running the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: wavelength
+   :type:  ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData
+
+   
+   The wavelength used for the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: in_global_coords
+   :type:  bool
+
+   
+   Whether ray data are expressed in global coordinates.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: ray_trace_type
+   :type:  Literal['DirectionCosines', 'TangentAngle', 'YmUmYcUc']
+
+   
+   The type of ray trace performed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: hx
+   :type:  float | None
+
+   
+   The horizontal field coordinate used for the analysis, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: hy
+   :type:  float | None
+
+   
+   The vertical field coordinate used for the analysis, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: px
+   :type:  float | None
+
+   
+   The horizontal pupil coordinate used for the analysis, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: py
+   :type:  float | None
+
+   
+   The vertical pupil coordinate used for the analysis, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: lens_units
+   :type:  pint.facets.plain.PlainUnit
+
+   
+   The lens units of the underlying system that the analysis was executed on.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

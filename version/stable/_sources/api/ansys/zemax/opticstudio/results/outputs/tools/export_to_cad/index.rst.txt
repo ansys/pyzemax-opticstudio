@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``export_to_cad.py`` module
+===============================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.tools.export_to_cad
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: export_to_cad
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.export_to_cad.ExportToCADExecMetadata`
+            - Execution metadata for Export CAD tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.export_to_cad.ExportToCADOutput`
+            - Output for Export CAD tool executions.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> ExportToCADExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/export_to_cad/ExportToCADExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> ExportToCADOutput</api/ansys/zemax/opticstudio/results/outputs/tools/export_to_cad/ExportToCADOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Result classes for Export CAD tool executions.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

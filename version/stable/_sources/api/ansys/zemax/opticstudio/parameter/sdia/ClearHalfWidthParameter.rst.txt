@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`ClearHalfWidthParameter`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.sdia.ClearHalfWidthParameter(axis: Literal['x', 'y'] | None = None, *args, **kwargs)
+
+   Bases: :py:obj:`HalfWidthParameter`
+
+
+   
+   A clear half-width type parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.sdia import ClearHalfWidthParameter
+
+
+
+
+

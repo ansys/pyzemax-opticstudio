@@ -1,0 +1,179 @@
+
+
+
+
+
+
+:class:`SingleRayTraceYmUmYcUcRaySegment`
+=========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.seqsrt.SingleRayTraceYmUmYcUcRaySegment
+
+   Bases: :py:obj:`BaseSingleRayTraceRaySegment`
+
+
+   
+   Data for a single ray segment in a YmUmYcUc ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SingleRayTraceYmUmYcUcRaySegment
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~Ym`
+            - The Y-marginal coordinate of the ray segment.
+          * - :py:attr:`~Um`
+            - The U-marginal coordinate of the ray segment.
+          * - :py:attr:`~Yc`
+            - The Y-chief coordinate of the ray segment.
+          * - :py:attr:`~Uc`
+            - The U-chief coordinate of the ray segment.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.seqsrt import SingleRayTraceYmUmYcUcRaySegment
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: Ym
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The Y-marginal coordinate of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: Um
+   :type:  numpy.float64
+
+   
+   The U-marginal coordinate of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: Yc
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The Y-chief coordinate of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: Uc
+   :type:  numpy.float64
+
+   
+   The U-chief coordinate of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

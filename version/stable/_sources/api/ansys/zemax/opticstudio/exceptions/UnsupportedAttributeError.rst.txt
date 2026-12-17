@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`UnsupportedAttributeError`
+==================================
+
+
+.. py:exception:: ansys.zemax.opticstudio.exceptions.UnsupportedAttributeError(msg: str, *args, **kwargs)
+
+   Bases: :py:obj:`AttributeError`
+
+
+   
+   An error raised when an attribute is not supported by the current object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.exceptions import UnsupportedAttributeError
+
+
+
+
+

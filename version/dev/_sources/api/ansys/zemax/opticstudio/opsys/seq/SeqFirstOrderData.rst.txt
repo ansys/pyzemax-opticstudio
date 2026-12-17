@@ -1,0 +1,205 @@
+
+
+
+
+
+
+:class:`SeqFirstOrderData`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.opsys.seq.SeqFirstOrderData
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.data.BaseFrozenData`
+
+
+   
+   First order data describing a sequential lens system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SeqFirstOrderData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~efl`
+            - Effective focal length of the system.
+          * - :py:attr:`~parax_wfnum`
+            - Paraxial working f/# of the system.
+          * - :py:attr:`~real_wfnum`
+            - Real working f/# of the system.
+          * - :py:attr:`~parax_im_height`
+            - Paraxial image height of the system.
+          * - :py:attr:`~parax_magnif`
+            - Paraxial magnification of the system.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.opsys.seq import SeqFirstOrderData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: efl
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Effective focal length of the system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: parax_wfnum
+   :type:  float
+
+   
+   Paraxial working f/# of the system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: real_wfnum
+   :type:  float
+
+   
+   Real working f/# of the system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: parax_im_height
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Paraxial image height of the system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: parax_magnif
+   :type:  float
+
+   
+   Paraxial magnification of the system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

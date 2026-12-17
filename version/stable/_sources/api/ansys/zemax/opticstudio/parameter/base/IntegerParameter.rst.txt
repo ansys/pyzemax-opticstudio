@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`IntegerParameter`
+=========================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.base.IntegerParameter(vmin: int | collections.abc.Callable[[], int] | None = None, vmax: int | collections.abc.Callable[[], int] | None = None, *args, **kwargs)
+
+   Bases: :py:obj:`Parameter`\ [\ :py:obj:`int`\ , :py:obj:`T_SolverType`\ ]
+
+
+   
+   Specialization of :class:`.Parameter` for an integer parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: IntegerParameter
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__int__`
+            - Convert the parameter value magnitude to an int.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.base import IntegerParameter
+
+
+
+Method detail
+-------------
+
+.. py:method:: __int__() -> int
+
+   
+   Convert the parameter value magnitude to an int.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

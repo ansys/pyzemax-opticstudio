@@ -1,0 +1,187 @@
+
+
+
+
+
+
+:class:`SourceObjectData`
+=========================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.base.SourceObjectData(*, num_analysis_rays: int = 1000, num_layout_rays: int = 11, power: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0, wave_number: int = 0, x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, z: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tx: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, ty: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tz: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.nscobj.NscObjectData`, :py:obj:`abc.ABC`
+
+
+   
+   Data common to non-sequential source objects.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SourceObjectData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~num_analysis_rays`
+            - Number of analysis rays for the source.
+          * - :py:attr:`~num_layout_rays`
+            - Number of layout rays for the source.
+          * - :py:attr:`~power`
+            - Power of the source.
+          * - :py:attr:`~wave_number`
+            - Wavelength number of the source.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.base import SourceObjectData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: num_analysis_rays
+   :type:  int
+   :value: 0
+
+
+   
+   Number of analysis rays for the source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: num_layout_rays
+   :type:  int
+   :value: 0
+
+
+   
+   Number of layout rays for the source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: power
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Power of the source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: wave_number
+   :type:  int
+   :value: 0
+
+
+   
+   Wavelength number of the source.
+
+   This corresponds to the number (1-based indexing) of the system wavelength. A value of 0
+   indicates randomized wavelength selection for each ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

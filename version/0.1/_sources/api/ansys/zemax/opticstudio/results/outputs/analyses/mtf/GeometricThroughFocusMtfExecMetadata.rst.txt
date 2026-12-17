@@ -1,0 +1,127 @@
+
+
+
+
+
+
+:class:`GeometricThroughFocusMtfExecMetadata`
+=============================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.mtf.GeometricThroughFocusMtfExecMetadata
+
+   Bases: :py:obj:`BaseThroughFocusMtfExecMetadata`
+
+
+   
+   Geometric Through Focus MTF analysis execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: GeometricThroughFocusMtfExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~mult_by_diff_lim`
+            - Whether the geometric through focus MTF is multiplied by the diffraction limit.
+          * - :py:attr:`~scattered_rays`
+            - Whether scattered rays are considered in the geometric through focus MTF analysis.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.mtf import GeometricThroughFocusMtfExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: mult_by_diff_lim
+   :type:  bool
+
+   
+   Whether the geometric through focus MTF is multiplied by the diffraction limit.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: scattered_rays
+   :type:  bool
+
+   
+   Whether scattered rays are considered in the geometric through focus MTF analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

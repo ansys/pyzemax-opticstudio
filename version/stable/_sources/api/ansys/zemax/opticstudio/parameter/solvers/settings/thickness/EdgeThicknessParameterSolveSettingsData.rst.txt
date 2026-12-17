@@ -1,0 +1,127 @@
+
+
+
+
+
+
+:class:`EdgeThicknessParameterSolveSettingsData`
+================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.thickness.EdgeThicknessParameterSolveSettingsData(thickness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, radial_height: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettingsData`
+
+
+   
+   Frozen data class for edge thickness solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: EdgeThicknessParameterSolveSettingsData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~thickness`
+            - The desired edge thickness.
+          * - :py:attr:`~radial_height`
+            - The desired radial height for the edge thickness solve.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.thickness import EdgeThicknessParameterSolveSettingsData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: thickness
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The desired edge thickness.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: radial_height
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The desired radial height for the edge thickness solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

@@ -1,0 +1,119 @@
+
+
+
+
+
+
+:class:`SourceDiffractiveObject`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.diffractive.SourceDiffractiveObject(Row, owner: ansys.zemax.opticstudio.opsys.nsc.NscSystem)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.sources.base.SourceObject`\ [\ :py:obj:`SourceDiffractiveObjectData`\ ]
+
+
+   
+   A diffractive source non-sequential object type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SourceDiffractiveObject
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~sampling`
+            - The sampling density used by the diffractive source.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.diffractive import SourceDiffractiveObject
+
+Property detail
+---------------
+
+.. py:property:: sampling
+   :type: _TY_SOURCE_DIFFRACTIVE_SAMPLING
+
+
+   
+   The sampling density used by the diffractive source.
+
+   Valid values are: "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048",
+   "4096x4096", "8192x8192", "16384x16384".
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

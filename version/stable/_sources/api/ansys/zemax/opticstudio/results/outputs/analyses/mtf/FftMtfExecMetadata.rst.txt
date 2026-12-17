@@ -1,0 +1,153 @@
+
+
+
+
+
+
+:class:`FftMtfExecMetadata`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.mtf.FftMtfExecMetadata
+
+   Bases: :py:obj:`BaseMtfExecMetadata`
+
+
+   
+   FFT-MTF analysis execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FftMtfExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~surf_info`
+            - Information about the surface at which the FFT-MTF was evaluated.
+          * - :py:attr:`~mtf_type`
+            - The type of MTF response being analyzed.
+          * - :py:attr:`~includes_diff_lim`
+            - Whether the FFT-MTF analysis results include diffraction limited data.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.mtf import FftMtfExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: surf_info
+   :type:  ansys.zemax.opticstudio.editor_row_base.BasicEditorRowInfo
+
+   
+   Information about the surface at which the FFT-MTF was evaluated.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: mtf_type
+   :type:  Literal['modulation', 'real', 'imag', 'phase', 'square']
+
+   
+   The type of MTF response being analyzed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: includes_diff_lim
+   :type:  bool
+
+   
+   Whether the FFT-MTF analysis results include diffraction limited data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

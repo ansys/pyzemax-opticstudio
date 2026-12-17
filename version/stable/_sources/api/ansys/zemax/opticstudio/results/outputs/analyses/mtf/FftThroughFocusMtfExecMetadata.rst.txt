@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`FftThroughFocusMtfExecMetadata`
+=======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.mtf.FftThroughFocusMtfExecMetadata
+
+   Bases: :py:obj:`BaseThroughFocusMtfExecMetadata`
+
+
+   
+   FFT Through Focus MTF analysis execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FftThroughFocusMtfExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~mtf_type`
+            - The type of MTF response being analyzed.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.mtf import FftThroughFocusMtfExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: mtf_type
+   :type:  Literal['modulation', 'real', 'imag', 'phase', 'square']
+
+   
+   The type of MTF response being analyzed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

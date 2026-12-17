@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`LensQuantityParameter`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.base.LensQuantityParameter(*args, **kwargs)
+
+   Bases: :py:obj:`QuantityParameter`\ [\ :py:obj:`T_SolverType`\ ]
+
+
+   
+   Specialization of :class:`.QuantityParameter` for a parameter with lens units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.base import LensQuantityParameter
+
+
+
+
+

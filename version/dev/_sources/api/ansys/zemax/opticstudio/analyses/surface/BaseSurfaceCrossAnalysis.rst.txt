@@ -1,0 +1,156 @@
+
+
+
+
+
+
+:class:`BaseSurfaceCrossAnalysis`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.surface.BaseSurfaceCrossAnalysis(analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, opsys: Optional[Union[ansys.zemax.opticstudio.opsys.SeqSystem, ansys.zemax.opticstudio.opsys.NscSystem, str]] = None, defer_sview_init=False, existing_analysis_handle=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.analyses.analysis.T_Out`\ ]
+
+
+   
+   Base class of surface-cross-related analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseSurfaceCrossAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~surf`
+            - Which surface is evaluated.
+          * - :py:attr:`~sampling`
+            - Resolution of ray grid used to sample the pupil.
+          * - :py:attr:`~angle`
+            - Orientation angle in degrees relative to the local x axis for the cross section.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.surface import BaseSurfaceCrossAnalysis
+
+Property detail
+---------------
+
+.. py:property:: surf
+   :type: ansys.zemax.opticstudio.surfaces.Surface
+
+
+   
+   Which surface is evaluated.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sampling
+   :type: _TY_CROSS_SAMPLING
+
+
+   
+   Resolution of ray grid used to sample the pupil.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: angle
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Orientation angle in degrees relative to the local x axis for the cross section.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

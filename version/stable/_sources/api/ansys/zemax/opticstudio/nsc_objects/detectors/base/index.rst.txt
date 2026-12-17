@@ -1,0 +1,110 @@
+
+
+
+
+
+
+The ``base.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.nsc_objects.detectors.base
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: base
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.detectors.base.DetectorObjectData`
+            - Data common to non-sequential detector objects.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.detectors.base.DetectorObject`
+            - Base class for non-sequential detector objects.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_DetectorObjData`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> DetectorObjectData</api/ansys/zemax/opticstudio/nsc_objects/detectors/base/DetectorObjectData>
+    <span class="nf nf-cod-symbol_class"></span> DetectorObject</api/ansys/zemax/opticstudio/nsc_objects/detectors/base/DetectorObject>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Base NSC detector object type and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_DetectorObjData
+
+
+

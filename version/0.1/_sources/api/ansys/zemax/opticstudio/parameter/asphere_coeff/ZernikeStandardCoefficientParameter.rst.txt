@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`ZernikeStandardCoefficientParameter`
+============================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.asphere_coeff.ZernikeStandardCoefficientParameter(term: int, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.LensQuantityParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]\ ]
+
+
+   
+   A Zernike Standard coefficient parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ZernikeStandardCoefficientParameter
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~term`
+            - The Zernike term index associated with this coefficient.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.asphere_coeff import ZernikeStandardCoefficientParameter
+
+Property detail
+---------------
+
+.. py:property:: term
+   :type: int
+
+
+   
+   The Zernike term index associated with this coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

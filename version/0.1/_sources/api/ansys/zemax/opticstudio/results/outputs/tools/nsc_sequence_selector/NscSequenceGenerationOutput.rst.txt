@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`NscSequenceGenerationOutput`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.nsc_sequence_selector.NscSequenceGenerationOutput(metadata: NscSequenceGenerationExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.generic.ToolOutput`\ [\ :py:obj:`NscSequenceGenerationExecMetadata`\ ]
+
+
+   
+   Results from the execution of sequence generation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscSequenceGenerationOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Brief description of the output.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.nsc_sequence_selector import NscSequenceGenerationOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Brief description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

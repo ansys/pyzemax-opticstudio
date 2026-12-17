@@ -1,0 +1,422 @@
+
+
+
+
+
+
+:class:`GlobalSearchOptimizationTool`
+=====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.optimize.global_search.GlobalSearchOptimizationTool(opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.tool.Tool`
+
+
+   
+   A representation of the Global Search optimization tool from the ZOS-API.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: GlobalSearchOptimizationTool
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the global search optimization with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the global search settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~algorithm`
+            - The algorithm used for local optimizations within the global search.
+          * - :py:attr:`~num_cores`
+            - The number of CPU cores to use for optimization.
+          * - :py:attr:`~num_designs`
+            - The number of designs to save during the global search optimization.
+          * - :py:attr:`~filtering`
+            - The filtering level used to filter out similar designs during the global search optimization.
+          * - :py:attr:`~output_path`
+            - The folder where the generated candidate designs are saved.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.optimize.global_search import GlobalSearchOptimizationTool
+
+Property detail
+---------------
+
+.. py:property:: algorithm
+   :type: ansys.zemax.opticstudio.tools.optimize.local._TY_OPT_ALG_TYPE
+
+
+   
+   The algorithm used for local optimizations within the global search.
+
+   Options are:
+
+   - "damped least squares" or "dls": Damped least squares (default)
+   - "orthogonal descent" or "od": Orthogonal descent
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_cores
+   :type: int
+
+
+   
+   The number of CPU cores to use for optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_designs
+   :type: int
+
+
+   
+   The number of designs to save during the global search optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: filtering
+   :type: _TY_FILTERING_LEVEL
+
+
+   
+   The filtering level used to filter out similar designs during the global search optimization.
+
+   Options are:
+
+   - "off": No filtering
+   - "low": Low filtering
+   - "medium": Medium filtering
+   - "high": High filtering
+   - "very high": Very high filtering
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: output_path
+   :type: pathlib.Path
+
+
+   
+   The folder where the generated candidate designs are saved.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = True, algorithm: ansys.zemax.opticstudio.tools.optimize.local._TY_OPT_ALG_TYPE | None = None, num_cores: int | Literal['auto'] | None = None, num_designs: int | None = None, filtering: _TY_FILTERING_LEVEL | None = None, output_path: pathlib.Path | str | None = None, duration: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = '1 min', **_) -> ansys.zemax.opticstudio.results.outputs.tools.optimize.global_search.GlobalSearchOptimizationOutput
+
+   
+   Execute the global search optimization with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the progress.
+           
+           Default: True
+
+       **algorithm** : {"damped :obj:`least` squares", "dls", "orthogonal descent", "od"}
+           The optimization algorithm to use.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **num_cores** : :class:`python:int` | "auto"
+           The number of CPU cores to use for optimization.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **num_designs** : :class:`python:int`
+           The number of designs to save during the global search optimization. Must be a multiple of
+           10 between 10 and 100.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **filtering** : {"off", "low", "medium", "high", "very high"}
+           The filtering level used to filter out similar designs during the global search optimization.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **output_path** : :obj:`pathlib.Path` | :class:`python:str`
+           The folder where the generated candidate designs are saved.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **duration** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The duration of the optimization. Can be specified as a string (e.g., "10 s", "1 min") or a numeric
+           value representing seconds.
+           
+           Default: "1 min"
+
+
+
+   :Returns:
+
+       **out** : :class:`.GlobalSearchOptimizationOutput`
+           The results of the global search optimization execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, algorithm: ansys.zemax.opticstudio.tools.optimize.local._TY_OPT_ALG_TYPE | None = None, num_cores: int | Literal['auto'] | None = None, num_designs: int | None = None, filtering: _TY_FILTERING_LEVEL | None = None, output_path: pathlib.Path | str | None = None, **_) -> ansys.zemax.opticstudio.task.SettingsView
+
+   
+   Specify / retrieve values for the global search settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **algorithm** : {"damped :obj:`least` squares", "dls", "orthogonal descent", "od"}
+           The optimization algorithm to use.
+           
+           Default: None, meaning this setting is not updated.
+
+       **num_cores** : :class:`python:int` | "auto"
+           The number of CPU cores to use for optimization.
+           
+           Default: None, meaning this setting is not updated.
+
+       **num_designs** : :class:`python:int`
+           The number of designs to save during the global search optimization. Must be a multiple of
+           10 between 10 and 100.
+           
+           Default: None, meaning this setting is not updated.
+
+       **filtering** : {"off", "low", "medium", "high", "very high"}
+           The filtering level used to filter out similar designs during the global search optimization.
+           
+           Default: None, meaning this setting is not updated.
+
+       **output_path** : :obj:`pathlib.Path` | :class:`python:str`
+           The folder where the generated candidate designs are saved.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.SettingsView`
+           A view of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, algorithm: ansys.zemax.opticstudio.tools.optimize.local._TY_OPT_ALG_TYPE | None = None, num_cores: int | Literal['auto'] | None = None, num_designs: int | None = None, filtering: _TY_FILTERING_LEVEL | None = None, output_path: pathlib.Path | str | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.SettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **algorithm** : {"damped :obj:`least` squares", "dls", "orthogonal descent", "od"}
+           The optimization algorithm to use.
+           
+           Default: None, meaning this setting is not updated.
+
+       **num_cores** : :class:`python:int` | "auto"
+           The number of CPU cores to use for optimization.
+           
+           Default: None, meaning this setting is not updated.
+
+       **num_designs** : :class:`python:int`
+           The number of designs to save during the global search optimization. Must be a multiple of
+           10 between 10 and 100.
+           
+           Default: None, meaning this setting is not updated.
+
+       **filtering** : {"off", "low", "medium", "high", "very high"}
+           The filtering level used to filter out similar designs during the global search optimization.
+           
+           Default: None, meaning this setting is not updated.
+
+       **output_path** : :obj:`pathlib.Path` | :class:`python:str`
+           The folder where the generated candidate designs are saved.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

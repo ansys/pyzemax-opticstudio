@@ -1,0 +1,117 @@
+
+
+
+
+
+
+The ``base.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.solvers.base
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: base
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults`
+            - Base parameter solve results.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.base.BaseParameterSolver`
+            - Base parameter solver.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`
+            - A base class for common parameter solver types.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_ParValueType`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> ParameterSolveResults</api/ansys/zemax/opticstudio/parameter/solvers/base/ParameterSolveResults>
+    <span class="nf nf-cod-symbol_class"></span> BaseParameterSolver</api/ansys/zemax/opticstudio/parameter/solvers/base/BaseParameterSolver>
+    <span class="nf nf-cod-symbol_class"></span> CommonParameterSolver</api/ansys/zemax/opticstudio/parameter/solvers/base/CommonParameterSolver>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Base parameter solver types.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_ParValueType
+
+
+

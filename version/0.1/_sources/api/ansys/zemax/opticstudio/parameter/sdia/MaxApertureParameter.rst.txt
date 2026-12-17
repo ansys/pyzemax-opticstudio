@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`MaxApertureParameter`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.sdia.MaxApertureParameter(axis: Literal['x', 'y'] | None = None, *args, **kwargs)
+
+   Bases: :py:obj:`TransverseLengthParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]\ ]
+
+
+   
+   A maximum aperture type parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.sdia import MaxApertureParameter
+
+
+
+
+

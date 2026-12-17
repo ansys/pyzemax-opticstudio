@@ -1,0 +1,179 @@
+
+
+
+
+
+
+:class:`SeqQuickFocusExecMetadata`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.seq_quick_focus.SeqQuickFocusExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Sequential quick focus execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SeqQuickFocusExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~criterion`
+            - Criterion used for the quick focus.
+          * - :py:attr:`~use_centroid`
+            - Whether the centroid was used for the quick focus.
+          * - :py:attr:`~initial_back_thickness`
+            - Initial back surface thickness before quick focus.
+          * - :py:attr:`~final_back_thickness`
+            - Final back surface thickness after quick focus.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.seq_quick_focus import SeqQuickFocusExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: criterion
+   :type:  str
+
+   
+   Criterion used for the quick focus.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: use_centroid
+   :type:  bool
+
+   
+   Whether the centroid was used for the quick focus.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: initial_back_thickness
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Initial back surface thickness before quick focus.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: final_back_thickness
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Final back surface thickness after quick focus.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

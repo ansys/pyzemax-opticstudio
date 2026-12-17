@@ -1,0 +1,496 @@
+
+
+
+
+
+
+:class:`RmsFieldOutput`
+=======================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.rms.RmsFieldOutput(TheResults, metadata: RmsFieldExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseRmsOutput`\ [\ :py:obj:`RmsFieldExecMetadata`\ ]
+
+
+   
+   Analysis results class for RMS vs Field analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: RmsFieldOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get`
+            - Retrieve the RMS data for a given wavelength, or other identifying name.
+          * - :py:attr:`~has_wave_data`
+            - Check whether the output holds RMS data for the specified wavelength / wave-name.
+          * - :py:attr:`~keys`
+            - Retrieve the entry names of the structured array :attr:`.RmsFieldOutput.y`.
+          * - :py:attr:`~make_spline`
+            - Construct an interpolating B-spline for the results corresponding to ``key``.
+          * - :py:attr:`~plot`
+            - Plot the RMS vs Field output results on a single figure.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~labels`
+            - A list of labels for each wavelength.
+          * - :py:attr:`~description`
+            - A brief description of what this RMS vs Field output represents.
+          * - :py:attr:`~has_poly_data`
+            - Whether the output holds RMS response data for the polychromatic case.
+          * - :py:attr:`~xlabel`
+            - Label for the x-axis.
+          * - :py:attr:`~y`
+            - The RMS data values as a structured :class:`numpy.ndarray`.
+          * - :py:attr:`~units_x`
+            - Units of the x (field) data.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__getitem__`
+            - Get RMS data array by wavelength object or identifying name.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.rms import RmsFieldOutput
+
+Property detail
+---------------
+
+.. py:property:: labels
+   :type: list[str]
+
+
+   
+   A list of labels for each wavelength.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of what this RMS vs Field output represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_poly_data
+   :type: bool
+
+
+   
+   Whether the output holds RMS response data for the polychromatic case.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xlabel
+   :type: str
+
+
+   
+   Label for the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.StructArrayQuantityTy
+
+
+   
+   The RMS data values as a structured :class:`numpy.ndarray`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_x
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units of the x (field) data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __getitem__(key: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   Get RMS data array by wavelength object or identifying name.
+
+
+   :Parameters:
+
+       **key** : :class:`.Wavelength` | :class:`python:str`
+           This can be: a wavelength object, the name of a wavelength, "diff_lim"
+           for diffraction limited data (if held), or "poly" for poly-chromatic
+           data (if applicable).
+
+
+
+   :Returns:
+
+       **out** : :obj:`pint.Quantity`
+           The array containing the relevant data, as outlined above.
+
+
+
+
+   :Raises:
+
+       :obj:`KeyError`
+           If ``key`` is a string that does not correspond to any valid entry in the output.
+
+       :obj:`TypeError`
+           If ``key`` is not a :class:`.Wavelength` object or a string.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get(key: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy | None
+
+   
+   Retrieve the RMS data for a given wavelength, or other identifying name.
+
+
+   :Parameters:
+
+       **key** : :class:`.Wavelength` | :class:`python:str`
+           This can be: a wavelength object, the name of a wavelength, "diff_lim"
+           for diffraction limited data (if held), or "poly" for poly-chromatic
+           data (if applicable).
+
+
+
+   :Returns:
+
+       **out** : :obj:`pint.Quantity`
+           The array containing the relevant data, as outlined above. If the output does
+           not hold data corresponding to ``key``, then ``None`` is returned instead.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: has_wave_data(wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str) -> bool
+
+   
+   Check whether the output holds RMS data for the specified wavelength / wave-name.
+
+
+   :Parameters:
+
+       **wave** : :class:`.Wavelength` | :class:`python:str`
+           The wave object, or name of the wave, to query this object for.
+
+
+
+   :Returns:
+
+       **flag** : :ref:`bool <python:bltin-boolean-values>`
+           True if the output holds data for the given wave, False otherwise.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: keys() -> tuple[str, ...]
+
+   
+   Retrieve the entry names of the structured array :attr:`.RmsFieldOutput.y`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make_spline(key: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str, **kwargs)
+
+   
+   Construct an interpolating B-spline for the results corresponding to ``key``.
+
+
+   :Parameters:
+
+       **key** : :class:`.Wavelength` | :class:`python:str`
+           This can be: a wavelength object, the name of a wavelength, "diff_lim"
+           for diffraction limited data (if held), or "poly" for poly-chromatic
+           data (if applicable).
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Optional arguments to forward to :func:`scipy.interpolate.make_interp_spline`.
+
+
+
+   :Returns:
+
+       **bspline** : :class:`scipy.interpolate.BSpline`
+           A BSpline object constructed from the specified data.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: plot(fig: Optional[matplotlib.figure.Figure] = None, header: str | bool = True, title: str | bool = True, show: bool = True, cmap: Optional[Union[str, matplotlib.colors.Colormap]] = None, tight_autoscale: bool = True, **_) -> tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]
+
+   
+   Plot the RMS vs Field output results on a single figure.
+
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure` | :data:`python:None`
+           A pre-existing figure to plot the results onto. The current axis of this figure is used.
+           
+           Default: None, such that a new figure is created.
+
+       **header** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Figure super-title, or flag indicating whether to use default header.
+           
+           Default: True, such that the default header is used.
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Axes title string, or flag indicating whether to use default title.
+           
+           Default: True, such that the default title is used.
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the resulting figure. This argument is effectively ignored when
+           in an IPython environment such as a Jupyter Notebook, as plots are automatically
+           shown anyway after the execution of a cell.
+           
+           Default: True
+
+       **cmap** : :class:`python:str` | :class:`matplotlib.colors.Colormap` | :data:`python:None`
+           Name of a colormap, or a colormap object itself. This is sampled from
+           to plot the individual wavelength data traces.
+           
+           Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+       **tight_autoscale** : :ref:`bool <python:bltin-boolean-values>`
+           See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
+           
+           Default: True
+
+
+
+   :Returns:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           The figure object.
+
+       **ax** : :class:`matplotlib.axes.Axes`
+           The corresponding axes object(s).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

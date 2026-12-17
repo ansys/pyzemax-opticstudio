@@ -1,0 +1,717 @@
+
+
+
+
+
+
+:class:`WavefrontMapAnalysis`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.wavefront.WavefrontMapAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.wavefront.WavefrontMapOutput`\ ]
+
+
+   
+   A sequential mode wavefront error map analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: WavefrontMapAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the Wavefront Map analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Wavefront Map analysis settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~surf`
+            - Surface at which the wavefront is evaluated.
+          * - :py:attr:`~field`
+            - Field used in the calculation.
+          * - :py:attr:`~wave`
+            - Wavelength used in the calculation.
+          * - :py:attr:`~sampling`
+            - Resolution of ray grid used to sample the pupil.
+          * - :py:attr:`~polarization`
+            - Type of polarization to consider in the calculations.
+          * - :py:attr:`~ref_to_primary`
+            - Whether to use the primary wavelength reference sphere.
+          * - :py:attr:`~use_exit_pupil`
+            - Whether to distort the shape of the pupil to show approximate shape of exit pupil.
+          * - :py:attr:`~remove_tilt`
+            - Whether to remove linear x and y tilt from the data.
+          * - :py:attr:`~subaper_x`
+            - The x value of a possible sub-aperture origin.
+          * - :py:attr:`~subaper_y`
+            - The y value of a possible sub-aperture origin.
+          * - :py:attr:`~subaper_r`
+            - The normalized radius of a possible sub-aperture origin.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.wavefront import WavefrontMapAnalysis
+
+Property detail
+---------------
+
+.. py:property:: surf
+   :type: ansys.zemax.opticstudio.surfaces.Surface
+
+
+   
+   Surface at which the wavefront is evaluated.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: field
+   :type: ansys.zemax.opticstudio.sysdata.field.Field
+
+
+   
+   Field used in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wave
+   :type: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength
+
+
+   
+   Wavelength used in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sampling
+   :type: _TY_SAMPLING
+
+
+   
+   Resolution of ray grid used to sample the pupil.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: polarization
+   :type: _TY_POLARIZATION | None
+
+
+   
+   Type of polarization to consider in the calculations.
+
+   If ``None``, then polarization is ignored.
+
+   If any of "ex", "ey" or "ez" are selected, then the phase due to polarization
+   effects for the specific electric field component is added to the optical path
+   difference.
+
+   .. note::
+
+       If the polarization phase exceeds one wave, the wavefront map may display
+       abrupt changes of :math:`2\pi` because no phase "unwrapping" is performed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ref_to_primary
+   :type: bool
+
+
+   
+   Whether to use the primary wavelength reference sphere.
+
+   If false, the wavefront aberration is referenced to the sphere for the wavelength
+   being used (i.e., :attr:`.WavefrontMapAnalysis.wave`).
+
+   Otherwise, the primary wavelength reference sphere is used instead.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_exit_pupil
+   :type: bool
+
+
+   
+   Whether to distort the shape of the pupil to show approximate shape of exit pupil.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: remove_tilt
+   :type: bool
+
+
+   
+   Whether to remove linear x and y tilt from the data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: subaper_x
+   :type: float
+
+
+   
+   The x value of a possible sub-aperture origin.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: subaper_y
+   :type: float
+
+
+   
+   The y value of a possible sub-aperture origin.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: subaper_r
+   :type: float
+
+
+   
+   The normalized radius of a possible sub-aperture origin.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, sampling: _TY_SAMPLING | None = None, polarization: _TY_POLARIZATION | None = None, ref_to_primary: bool | None = None, use_exit_pupil: bool | None = None, remove_tilt: bool | None = None, subaper_x: float | None = None, subaper_y: float | None = None, subaper_r: float | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.wavefront.WavefrontMapOutput
+
+   
+   Execute the Wavefront Map analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface at which the wavefront is to be evaluated.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int`
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int`
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+           Size of the ray grid used to sample the pupil.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **polarization** : {"ex", "ey", "ez"}
+           Type of polarization to consider in the calculations.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ref_to_primary** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use the primary wavelength reference sphere.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_exit_pupil** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to distort the shape of the pupil to show approximate shape of exit pupil.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **remove_tilt** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to remove linear x and y tilt from the data.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **subaper_x** : :class:`python:float`
+           The x value of a sub-aperture origin.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **subaper_y** : :class:`python:float`
+           The y value of a sub-aperture origin.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **subaper_r** : :class:`python:float`
+           The normalized radius value of a sub-aperture origin.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.WavefrontMapOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, sampling: _TY_SAMPLING | None = None, polarization: _TY_POLARIZATION | None = None, ref_to_primary: bool | None = None, use_exit_pupil: bool | None = None, remove_tilt: bool | None = None, subaper_x: float | None = None, subaper_y: float | None = None, subaper_r: float | None = None, **_) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Specify / retrieve values for the Wavefront Map analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface at which the wavefront is to be evaluated.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int`
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int`
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+           Size of the ray grid used to sample the pupil.
+           
+           Default: None, meaning this setting is not updated.
+
+       **polarization** : {"ex", "ey", "ez"}
+           Type of polarization to consider in the calculations.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ref_to_primary** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use the primary wavelength reference sphere.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_exit_pupil** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to distort the shape of the pupil to show approximate shape of exit pupil.
+           
+           Default: None, meaning this setting is not updated.
+
+       **remove_tilt** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to remove linear x and y tilt from the data.
+           
+           Default: None, meaning this setting is not updated.
+
+       **subaper_x** : :class:`python:float`
+           The x value of a sub-aperture origin.
+           
+           Default: None, meaning this setting is not updated.
+
+       **subaper_y** : :class:`python:float`
+           The y value of a sub-aperture origin.
+           
+           Default: None, meaning this setting is not updated.
+
+       **subaper_r** : :class:`python:float`
+           The normalized radius value of a sub-aperture origin.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, sampling: _TY_SAMPLING | None = None, polarization: _TY_POLARIZATION | None = None, ref_to_primary: bool | None = None, use_exit_pupil: bool | None = None, remove_tilt: bool | None = None, subaper_x: float | None = None, subaper_y: float | None = None, subaper_r: float | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface at which the wavefront is to be evaluated.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int`
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int`
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+           Size of the ray grid used to sample the pupil.
+           
+           Default: None, meaning this setting is not updated.
+
+       **polarization** : {"ex", "ey", "ez"}
+           Type of polarization to consider in the calculations.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ref_to_primary** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use the primary wavelength reference sphere.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_exit_pupil** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to distort the shape of the pupil to show approximate shape of exit pupil.
+           
+           Default: None, meaning this setting is not updated.
+
+       **remove_tilt** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to remove linear x and y tilt from the data.
+           
+           Default: None, meaning this setting is not updated.
+
+       **subaper_x** : :class:`python:float`
+           The x value of a sub-aperture origin.
+           
+           Default: None, meaning this setting is not updated.
+
+       **subaper_y** : :class:`python:float`
+           The y value of a sub-aperture origin.
+           
+           Default: None, meaning this setting is not updated.
+
+       **subaper_r** : :class:`python:float`
+           The normalized radius value of a sub-aperture origin.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

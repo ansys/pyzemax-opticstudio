@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``data.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.utilities.data
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: data
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.utilities.data.BaseFrozenData`
+            - A base frozen dataclass providing common utility.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BaseFrozenData</api/ansys/zemax/opticstudio/utilities/data/BaseFrozenData>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Data-class utilities.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

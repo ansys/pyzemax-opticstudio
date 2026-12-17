@@ -1,0 +1,192 @@
+
+
+
+
+
+
+:class:`HexapolarSourceArrayData`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.base.HexapolarSourceArrayData(*, n_rings: int = 0, spacing: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0)
+
+   Bases: :py:obj:`SourceArrayData`
+
+
+   
+   Data class for hexapolar source array settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: HexapolarSourceArrayData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A description of the hexapolar source array data.
+          * - :py:attr:`~num_sources`
+            - Calculate the total number of sources in the hexapolar array.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~n_rings`
+            - The number of rings in the hexapolar source array.
+          * - :py:attr:`~spacing`
+            - The spacing between rings in the hexapolar source array.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.base import HexapolarSourceArrayData
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A description of the hexapolar source array data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_sources
+   :type: int
+
+
+   
+   Calculate the total number of sources in the hexapolar array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: n_rings
+   :type:  int
+
+   
+   The number of rings in the hexapolar source array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: spacing
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The spacing between rings in the hexapolar source array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

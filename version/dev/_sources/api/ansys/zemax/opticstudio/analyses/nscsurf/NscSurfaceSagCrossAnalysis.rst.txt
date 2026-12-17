@@ -1,0 +1,537 @@
+
+
+
+
+
+
+:class:`NscSurfaceSagCrossAnalysis`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.nscsurf.NscSurfaceSagCrossAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`BaseNscSurfaceSagAnalysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.surface.NscSurfaceSagCrossOutput`\ ]
+
+
+   
+   A non-sequential mode surface sag cross-section analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscSurfaceSagCrossAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the NSC Surface Sag analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the NSC Surface Sag analysis settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~mode`
+            - Direction of the cross-section, either 'x' or 'y'.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.nscsurf import NscSurfaceSagCrossAnalysis
+
+Property detail
+---------------
+
+.. py:property:: mode
+   :type: Literal['x', 'y']
+
+
+   
+   Direction of the cross-section, either 'x' or 'y'.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, surf: _TY_OBJECT_FACE | None = None, obj: ansys.zemax.opticstudio.nsc_objects.NscObject | str | int | None = None, face: ansys.zemax.opticstudio.nsc_objects.NscObjectFace | int | str | None = None, sampling: _TY_SAMPLING | None = None, mode: Literal['x', 'y'] | None = None, offset: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, rotation: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, xdec: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, ydec: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, keep_tilt: bool | None = None, remove: Literal['base', 'bfs', 'average', 'min'] | None = None, bfs_option: Literal['vol', 'rms', 'rms + offset'] | None = None, bfs_reverse: bool | None = None, probe_offset: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, keep_zrd: bool | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.surface.NscSurfaceSagCrossOutput
+
+   
+   Execute the NSC Surface Sag analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **surf** : :class:`.NscObjectFace` | :class:`python:str` | :class:`python:tuple`\[:class:`.NscObject` | :class:`python:str` | :class:`python:int`, :class:`python:int` | :class:`python:str`]
+           Object face to analyze.
+           
+           This can be given as:
+           
+               - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
+               - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
+               - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **obj** : :class:`.NscObject` | :class:`python:str` | :class:`python:int`
+           The object to analyze.
+           
+           This can be given as:
+           
+               - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+               - a string representing the object name (for example, "Front Lens")
+               - an integer object number (1-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **face** : :class:`.NscObjectFace` | :class:`python:str` | :class:`python:int`
+           Face number, or name, of the object to analyze.
+           
+           This can be given as:
+           
+               - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
+               - a string representing the face name (for example, "1, Front Face")
+               - an integer face number (0-based indexing)
+           
+           .. hint::
+           
+               When a string is given, the face is looked-up on the object using a regular expression search
+               with caseless matching - for example, if the object has a face named "1, Front Face" then
+               ``face="front"`` matches this face.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **sampling** : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193"}
+           Size of the ray grid used to sample the surface sag.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **mode** : {"x", "y"}
+           Mode of computation, can be: "x" for X cross-section, "y" for Y cross-section.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **offset** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Offset to apply to all sag data values. The given value is converted to lens units.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **width** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Width of the sampling grid. This is typically determined automatically from the selected object face.
+           The given value is converted to lens units.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **rotation** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Rotation angle about local z-axis to apply to probe ray grid. The given value is converted to degrees.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **xdec** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
+           selected object face. The given value is converted to lens units.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ydec** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
+           selected object face. The given value is converted to lens units.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **keep_tilt** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to preserve the object's original x and y tilts. When unchecked (default behavior), the probe
+           ray is in the same orientation as the object.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **remove** : :obj:`Literal`\["base", "bfs", "average", "min"] | :ref:`bool <python:bltin-boolean-values>`
+           Option for removing some type of value from the sag data. This can be any of:
+           
+           - ``False`` / "None": switches off removal option.
+           - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
+           - "bfs": removes the sag values of a sphere fitted to the selected object face, using the criterion
+           identified via ``bfs_option``.
+           - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
+           - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **bfs_option** : :class:`python:str`
+           Criterion for BFS fitting, only used when `remove == "bfs"`. This can be any of:
+           
+           - "vol": minimum volume best-fit-sphere removal.
+           - "rms": minimum rms best-fit-sphere removal.
+           - "rms + offset": minimum rms with variable offset best-fit-sphere removal.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **bfs_reverse** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to flip the sign on the radius of the best fit sphere when doing minimum volume removal.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **keep_zrd** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to keep the ZRD file generated when tracing the probe rays. The default behavior is for this to
+           be switched off, such that this file gets auto-deleted on completion of the analysis execution.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.NscSurfaceSagCrossOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, obj: ansys.zemax.opticstudio.nsc_objects.NscObject | str | int | None = None, face: int | str | None = None, sampling: _TY_SAMPLING | None = None, mode: Literal['x', 'y'] | None = None, offset: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, rotation: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, xdec: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, ydec: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, keep_tilt: bool | None = None, remove: Literal['base', 'bfs', 'average', 'min'] | None = None, bfs_option: Literal['vol', 'rms', 'rms + offset'] | None = None, bfs_reverse: bool | None = None, probe_offset: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, keep_zrd: bool | None = None, **_) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Specify / retrieve values for the NSC Surface Sag analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **obj** : :class:`.NscObject` | :class:`python:str` | :class:`python:int`
+           The object to analyze.
+           
+           This can be given as:
+           
+               - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+               - a string representing the object name (for example, "Front Lens")
+               - an integer object number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **face** : :class:`.NscObjectFace` | :class:`python:str` | :class:`python:int`
+           Face number, or name, of the object to analyze.
+           
+           This can be given as:
+           
+               - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
+               - a string representing the face name (for example, "1, Front Face")
+               - an integer face number (0-based indexing)
+           
+           .. hint::
+           
+               When a string is given, the face is looked-up on the object using a regular expression search
+               with caseless matching - for example, if the object has a face named "1, Front Face" then
+               ``face="front"`` matches this face.
+           
+           Default: None, meaning this setting is not updated.
+
+       **sampling** : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193"}
+           Size of the ray grid used to sample the surface sag.
+           
+           Default: None, meaning this setting is not updated.
+
+       **mode** : {"x", "y"}
+           Mode of computation, can be: "x" for X cross-section, "y" for Y cross-section.
+           
+           Default: None, meaning this setting is not updated.
+
+       **offset** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Offset to apply to all sag data values. The given value is converted to lens units.
+           
+           Default: None, meaning this setting is not updated.
+
+       **width** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Width of the sampling grid. This is typically determined automatically from the selected object face.
+           The given value is converted to lens units.
+           
+           Default: None, meaning this setting is not updated.
+
+       **rotation** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Rotation angle about local z-axis to apply to probe ray grid. The given value is converted to degrees.
+           
+           Default: None, meaning this setting is not updated.
+
+       **xdec** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
+           selected object face. The given value is converted to lens units.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ydec** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
+           selected object face. The given value is converted to lens units.
+           
+           Default: None, meaning this setting is not updated.
+
+       **keep_tilt** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to preserve the object's original x and y tilts. When unchecked (default behavior), the probe
+           ray is in the same orientation as the object.
+           
+           Default: None, meaning this setting is not updated.
+
+       **remove** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           Option for removing some type of value from the sag data. This can be any of:
+           
+           - ``False`` / "None": switches off removal option.
+           - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
+           - "bfs": removes the sag values of a sphere fitted to the selected object face, using the criterion
+           identified via ``bfs_option``.
+           - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
+           - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
+           
+           Default: None, meaning this setting is not updated.
+
+       **bfs_option** : :class:`python:str`
+           Criterion for BFS fitting, only used when `remove == "bfs"`. This can be any of:
+           
+           - "vol": minimum volume best-fit-sphere removal.
+           - "rms": minimum rms best-fit-sphere removal.
+           - "rms + offset": minimum rms with variable offset best-fit-sphere removal.
+           
+           Default: None, meaning this setting is not updated.
+
+       **bfs_reverse** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to flip the sign on the radius of the best fit sphere when doing minimum volume removal.
+           
+           Default: None, meaning this setting is not updated.
+
+       **keep_zrd** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to keep the ZRD file generated when tracing the probe rays. The default behavior is for this to
+           be switched off, such that this file gets auto-deleted on completion of the analysis execution.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, obj: ansys.zemax.opticstudio.nsc_objects.NscObject | str | int | None = None, face: int | str | None = None, sampling: _TY_SAMPLING | None = None, mode: Literal['x', 'y'] | None = None, offset: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, rotation: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, xdec: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, ydec: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, keep_tilt: bool | None = None, remove: Literal['base', 'bfs', 'average', 'min'] | None = None, bfs_option: Literal['vol', 'rms', 'rms + offset'] | None = None, bfs_reverse: bool | None = None, probe_offset: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, keep_zrd: bool | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **obj** : :class:`.NscObject` | :class:`python:str` | :class:`python:int`
+           The object to analyze.
+           
+           This can be given as:
+           
+               - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+               - a string representing the object name (for example, "Front Lens")
+               - an integer object number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **face** : :class:`.NscObjectFace` | :class:`python:str` | :class:`python:int`
+           Face number, or name, of the object to analyze.
+           
+           This can be given as:
+           
+               - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
+               - a string representing the face name (for example, "1, Front Face")
+               - an integer face number (0-based indexing)
+           
+           .. hint::
+           
+               When a string is given, the face is looked-up on the object using a regular expression search
+               with caseless matching - for example, if the object has a face named "1, Front Face" then
+               ``face="front"`` matches this face.
+           
+           Default: None, meaning this setting is not updated.
+
+       **sampling** : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193"}
+           Size of the ray grid used to sample the surface sag.
+           
+           Default: None, meaning this setting is not updated.
+
+       **mode** : {"x", "y"}
+           Mode of computation, can be: "x" for X cross-section, "y" for Y cross-section.
+           
+           Default: None, meaning this setting is not updated.
+
+       **offset** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Offset to apply to all sag data values. The given value is converted to lens units.
+           
+           Default: None, meaning this setting is not updated.
+
+       **width** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Width of the sampling grid. This is typically determined automatically from the selected object face.
+           The given value is converted to lens units.
+           
+           Default: None, meaning this setting is not updated.
+
+       **rotation** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Rotation angle about local z-axis to apply to probe ray grid. The given value is converted to lens units.
+           
+           Default: None, meaning this setting is not updated.
+
+       **xdec** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
+           selected object face. The given value is converted to lens units.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ydec** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
+           selected object face. The given value is converted to lens units.
+           
+           Default: None, meaning this setting is not updated.
+
+       **keep_tilt** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to preserve the object's original x and y tilts. When unchecked (default behavior), the probe
+           ray is in the same orientation as the object.
+           
+           Default: None, meaning this setting is not updated.
+
+       **remove** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           Option for removing some type of value from the sag data. This can be any of:
+           
+           - ``False`` / "None": switches off removal option.
+           - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
+           - "bfs": removes the sag values of a sphere fitted to the selected object face, using the criterion
+           identified via ``bfs_option``.
+           - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
+           - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
+           
+           Default: None, meaning this setting is not updated.
+
+       **bfs_option** : :class:`python:str`
+           Criterion for BFS fitting, only used when `remove == "bfs"`. This can be any of:
+           
+           - "vol": minimum volume best-fit-sphere removal.
+           - "rms": minimum rms best-fit-sphere removal.
+           - "rms + offset": minimum rms with variable offset best-fit-sphere removal.
+           
+           Default: None, meaning this setting is not updated.
+
+       **bfs_reverse** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to flip the sign on the radius of the best fit sphere when doing minimum volume removal.
+           
+           Default: None, meaning this setting is not updated.
+
+       **keep_zrd** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to keep the ZRD file generated when tracing the probe rays. The default behavior is for this to
+           be switched off, such that this file gets auto-deleted on completion of the analysis execution.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

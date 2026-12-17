@@ -1,0 +1,114 @@
+
+
+
+
+
+
+:class:`PrintableBase`
+======================
+
+
+.. py:class:: ansys.zemax.opticstudio.utilities.misc.PrintableBase
+
+   
+   A simple base class for allowing an object to be printed in different styles.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: PrintableBase
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~print`
+            - Print the string representation of this object to ``file`` (stdout by default).
+
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.utilities.misc import PrintableBase
+
+
+
+Method detail
+-------------
+
+.. py:method:: print(style: Literal['rich'] | None = 'rich', end: str = '\n', file: Optional[IO[str]] = None)
+
+   
+   Print the string representation of this object to ``file`` (stdout by default).
+
+
+   :Parameters:
+
+       **style: {"rich"} | None**
+           Style to use for printing. Set to ``None`` to use the built-in Python print
+           function.
+           
+           Default: "rich", such that the function :func:`rich.print` is used.
+
+       **end** : :class:`python:str`
+           Character(s) to write at end of output.
+           
+           Default: "\n"
+
+       **file** : :obj:`IO`\[:class:`python:str`] | :data:`python:None`
+           File to write to, or None for stdout.
+           
+           Default: None, such that the current stdout is used.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

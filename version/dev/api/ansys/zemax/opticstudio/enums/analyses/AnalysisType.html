@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>AnalysisType &#8212; pyzemax-opticstudio</title>
+  
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../../../../_static/styles/theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+<link href="../../../../../../_static/styles/pydata-sphinx-theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/styles/ansys-sphinx-theme.css?v=e717c1d8" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/jupyter-sphinx.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/thebelab.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/styles\ansys-sphinx-theme.css?v=e717c1d8" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://www.nerdfonts.com/assets/css/webfont.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/pyzos.css?v=fd943ce0" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../../../../_static/scripts/fontawesome.js?digest=18bd87630a240e9c25be"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
+<link rel="preload" as="script" href="../../../../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
+
+
+  <!-- Include desired assets -->
+  <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+  
+
+  
+    <link href="../../../../../../_static/css/breadcrumbs.css" rel="stylesheet" />
+  
+    <script src="../../../../../../_static/documentation_options.js?v=e7fb764e"></script>
+    <script src="../../../../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../../../../_static/thebelab-helper.js"></script>
+    <script src="../../../../../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="https://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@jupyter-widgets/html-manager@^1.0.1/dist/embed-amd.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api/ansys/zemax/opticstudio/enums/analyses/AnalysisType';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://opticstudio.zemax.docs.pyansys.com/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../../../../../../_static/ansys-favicon.png"/>
+    <link rel="index" title="Index" href="../../../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../../../search.html" />
+    <link rel="next" title="The apertures.py module" href="../apertures/index.html" />
+    <link rel="prev" title="The analyses.py module" href="index.html" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.dev0" />
+  
+    
+    <script src="../../../../../../_static/searchtools.js"></script>
+    <script src="../../../../../../_static/language_data.js"></script>
+    <script src="../../../../../../searchindex.js"></script>
+  
+  <link rel="canonical" href="https://opticstudio.zemax.docs.pyansys.com/version/stable/api/ansys/zemax/opticstudio/enums/analyses/AnalysisType.html" />
+  <meta name="robots" content="noindex, follow" />
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+
+<a class="navbar-brand logo" href="https://docs.pyansys.com/">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../../../../_static/pyansys_logo_transparent_black.png" class="logo__image only-light" alt="pyzemax-opticstudio - Home"/>
+    <img src="../../../../../../_static/pyansys_logo_transparent_white.png" class="logo__image only-dark pst-js-only" alt="pyzemax-opticstudio - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../index.html" title="pyzemax-opticstudio home">Home</a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../quickref.html">
+    Quick reference
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="../../../../../index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../../../../contributing/index.html">
+    Contribute
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../../../../changelog.html">
+    Release notes
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav>
+</div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+      
+        <div class="navbar-item">
+<div class="search-bar pst-js-only" id="search-bar">
+  <form class="bd-search d-flex align-items-center" action="../../../../../../search.html" method="get">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" class="form-control" name="q" placeholder="Search the docs ..."
+      aria-label="Search the docs ..." autocomplete="off" autocorrect="off"
+      autocapitalize="off" spellcheck="false" />
+    <span class="search-button__kbd-shortcut">
+      <kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd>
+    </span>
+  </form>
+  
+  <div id="static-search-results" class="static-search-results" style="display:none;" tabindex="0"></div>
+  
+</div></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ansys/pyzemax-opticstudio" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+  
+
+  
+
+
+
+
+
+
+
+
+
+<div class="ast-announcement-wrap" role="region" aria-label="Announcement" hidden>
+    <div class="ast-announcement info">
+        <span class="ast-announcement-icon" aria-hidden="true"></span>
+        <span class="ast-announcement-text" id="ast-announcement-text"></span>
+        <!-- djlint:off H021-->
+        <!-- for inline styles -->
+        <a class="ast-announcement-details-btn" id="ast-announcement-details-btn"
+           href=""
+           data-ast-url=""
+           aria-label="View notifications"
+           style="display:none">View</a>
+        <!-- djlint:on -->
+        <!-- djlint:off H023-->
+        <!-- use entity reference for &times; -->
+        <button type="button" class="ast-announcement-close" id="ast-announcement-close" aria-label="Close announcement">&times;</button>
+        <!-- djlint:on -->
+    </div>
+</div>
+
+<!-- Modal overlay -->
+<!-- djlint:off H023-->
+<!-- use entity reference for &times; -->
+<div class="ast-announcement-overlay" id="ast-announcement-overlay" role="dialog" aria-modal="true" aria-label="Announcement details">
+    <div class="ast-announcement-modal info">
+        <div class="ast-announcement-modal-body"
+             data-ast-items='[]'>
+        </div>
+        <button type="button" class="ast-announcement-modal-close" id="ast-announcement-modal-close" aria-label="Close">&times;</button>
+    </div>
+</div>
+<!-- djlint:on -->
+
+<script src="../../../../../../_static/js/announcement_banner.js"
+        data-base-url="../../../../../../"></script>
+
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../index.html" title="pyzemax-opticstudio home">Home</a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../quickref.html">
+    Quick reference
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../../../../../index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../contributing/index.html">
+    Contribute
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../changelog.html">
+    Release notes
+  </a>
+</li>
+
+  </ul>
+</nav>
+</div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="search-bar pst-js-only" id="search-bar">
+  <form class="bd-search d-flex align-items-center" action="../../../../../../search.html" method="get">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" class="form-control" name="q" placeholder="Search the docs ..."
+      aria-label="Search the docs ..." autocomplete="off" autocorrect="off"
+      autocapitalize="off" spellcheck="false" />
+    <span class="search-button__kbd-shortcut">
+      <kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd>
+    </span>
+  </form>
+  
+  <div id="static-search-results" class="static-search-results" style="display:none;" tabindex="0"></div>
+  
+</div></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ansys/pyzemax-opticstudio" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="API reference">
+  <p class="bd-links__title" role="heading" aria-level="1">API reference</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="../../index.html"><span class="nf nf-md-package"></span> ansys.zemax.opticstudio</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../analyses/index.html"> <span class="nf nf-md-package"></span> analyses</a></li>
+<li class="toctree-l2 current active has-children"><a class="reference internal" href="../index.html"> <span class="nf nf-md-package"></span> enums</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l3 current active has-children"><a class="reference internal" href="index.html"> <span class="nf nf-fa-file"></span> analyses</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l4 current active"><a aria-current="page" class="current reference internal" href="#"> <span class="nf nf-cod-symbol_class"></span> AnalysisType</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../apertures/index.html"> <span class="nf nf-fa-file"></span> apertures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../base/index.html"> <span class="nf nf-fa-file"></span> base</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../conn/index.html"> <span class="nf nf-fa-file"></span> conn</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../detectors/index.html"> <span class="nf nf-fa-file"></span> detectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../fields/index.html"> <span class="nf nf-fa-file"></span> fields</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../file_manager/index.html"> <span class="nf nf-fa-file"></span> file_manager</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../files/index.html"> <span class="nf nf-fa-file"></span> files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../logs/index.html"> <span class="nf nf-fa-file"></span> logs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../nscobjects/index.html"> <span class="nf nf-fa-file"></span> nscobjects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parameters/index.html"> <span class="nf nf-fa-file"></span> parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../surfaces/index.html"> <span class="nf nf-fa-file"></span> surfaces</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tools/index.html"> <span class="nf nf-fa-file"></span> tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tracing/index.html"> <span class="nf nf-fa-file"></span> tracing</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../../nsc_objects/index.html"> <span class="nf nf-md-package"></span> nsc_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../opsys/index.html"> <span class="nf nf-md-package"></span> opsys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../parameter/index.html"> <span class="nf nf-md-package"></span> parameter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../results/index.html"> <span class="nf nf-md-package"></span> results</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../surfaces/index.html"> <span class="nf nf-md-package"></span> surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../sysdata/index.html"> <span class="nf nf-md-package"></span> sysdata</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tools/index.html"> <span class="nf nf-md-package"></span> tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../utilities/index.html"> <span class="nf nf-md-package"></span> utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../__version__/index.html"> <span class="nf nf-fa-file"></span> __version__</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../component/index.html"> <span class="nf nf-fa-file"></span> component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../editor_row_base/index.html"> <span class="nf nf-fa-file"></span> editor_row_base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../env/index.html"> <span class="nf nf-fa-file"></span> env</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../exceptions/index.html"> <span class="nf nf-fa-file"></span> exceptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../launcher/index.html"> <span class="nf nf-fa-file"></span> launcher</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../model_dep_base/index.html"> <span class="nf nf-fa-file"></span> model_dep_base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../seqspecs/index.html"> <span class="nf nf-fa-file"></span> seqspecs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../session/index.html"> <span class="nf nf-fa-file"></span> session</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../task/index.html"> <span class="nf nf-fa-file"></span> task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../typing/index.html"> <span class="nf nf-fa-file"></span> typing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../versioning/index.html"> <span class="nf nf-fa-file"></span> versioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../visualize/index.html"> <span class="nf nf-fa-file"></span> visualize</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../zos/index.html"> <span class="nf nf-fa-file"></span> zos</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+<nav aria-label="Breadcrumb">
+  <ul class="bd-breadcrumbs">
+         
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="https://docs.pyansys.com/" class="nav-link">PyAnsys</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a
+        href="../../../../../../index.html"
+        class="nav-link"
+        aria-label="Home"
+      >
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="../../../../../index.html" class="nav-link">API reference</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="../../index.html" class="nav-link">The <code class="docutils literal notranslate"><span class="pre">ansys.zemax.opticstudio</span></code> library</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="../index.html" class="nav-link">The <code class="docutils literal notranslate"><span class="pre">enums</span></code> package</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="index.html" class="nav-link">The <code class="docutils literal notranslate"><span class="pre">analyses.py</span></code> module</a>
+    </li>
+      
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis"><code class="xref py py-class docutils literal notranslate"><span class="pre">AnalysisType</span></code></span></li>
+    
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+  
+
+  
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="analysistype">
+<h1><code class="xref py py-class docutils literal notranslate"><span class="pre">AnalysisType</span></code><a class="headerlink" href="#analysistype" title="Link to this heading">#</a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="ansys.zemax.opticstudio.enums.analyses.AnalysisType">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ansys.zemax.opticstudio.enums.analyses.</span></span><span class="sig-name descname"><span class="pre">AnalysisType</span></span><a class="headerlink" href="#ansys.zemax.opticstudio.enums.analyses.AnalysisType" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="../base/VersionedEnum.html#ansys.zemax.opticstudio.enums.base.VersionedEnum" title="ansys.zemax.opticstudio.enums.base.VersionedEnum"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ansys.zemax.opticstudio.enums.base.VersionedEnum</span></code></a></p>
+<p>The type of an analysis.</p>
+<p>The names and values of all instances of this enum match those of the corresponding
+<code class="docutils literal notranslate"><span class="pre">AnalysisIDM</span></code> enum symbol in the ZOS-API itself.</p>
+</dd></dl>
+
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">#</a></h2>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-0-content" class="sd-tab-label" for="sd-tab-item-0">
+Attributes</label><div class="sd-tab-content docutils" id="sd-tab-item-0-content">
+<div class="pst-scrollable-table-container"><table class="table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.RayFan" title="AnalysisType.RayFan"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RayFan</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.OpticalPathFan" title="AnalysisType.OpticalPathFan"><code class="xref py py-attr docutils literal notranslate"><span class="pre">OpticalPathFan</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.PupilAberrationFan" title="AnalysisType.PupilAberrationFan"><code class="xref py py-attr docutils literal notranslate"><span class="pre">PupilAberrationFan</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.FieldCurvatureAndDistortion" title="AnalysisType.FieldCurvatureAndDistortion"><code class="xref py py-attr docutils literal notranslate"><span class="pre">FieldCurvatureAndDistortion</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.FocalShiftDiagram" title="AnalysisType.FocalShiftDiagram"><code class="xref py py-attr docutils literal notranslate"><span class="pre">FocalShiftDiagram</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.GridDistortion" title="AnalysisType.GridDistortion"><code class="xref py py-attr docutils literal notranslate"><span class="pre">GridDistortion</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.LateralColor" title="AnalysisType.LateralColor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">LateralColor</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.LongitudinalAberration" title="AnalysisType.LongitudinalAberration"><code class="xref py py-attr docutils literal notranslate"><span class="pre">LongitudinalAberration</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.RayTrace" title="AnalysisType.RayTrace"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RayTrace</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.SeidelCoefficients" title="AnalysisType.SeidelCoefficients"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SeidelCoefficients</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.SeidelDiagram" title="AnalysisType.SeidelDiagram"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SeidelDiagram</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.ZernikeAnnularCoefficients" title="AnalysisType.ZernikeAnnularCoefficients"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ZernikeAnnularCoefficients</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.ZernikeCoefficientsVsField" title="AnalysisType.ZernikeCoefficientsVsField"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ZernikeCoefficientsVsField</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.ZernikeFringeCoefficients" title="AnalysisType.ZernikeFringeCoefficients"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ZernikeFringeCoefficients</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.ZernikeStandardCoefficients" title="AnalysisType.ZernikeStandardCoefficients"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ZernikeStandardCoefficients</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.FftMtf" title="AnalysisType.FftMtf"><code class="xref py py-attr docutils literal notranslate"><span class="pre">FftMtf</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.FftThroughFocusMtf" title="AnalysisType.FftThroughFocusMtf"><code class="xref py py-attr docutils literal notranslate"><span class="pre">FftThroughFocusMtf</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.GeometricThroughFocusMtf" title="AnalysisType.GeometricThroughFocusMtf"><code class="xref py py-attr docutils literal notranslate"><span class="pre">GeometricThroughFocusMtf</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.GeometricMtf" title="AnalysisType.GeometricMtf"><code class="xref py py-attr docutils literal notranslate"><span class="pre">GeometricMtf</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.FftMtfMap" title="AnalysisType.FftMtfMap"><code class="xref py py-attr docutils literal notranslate"><span class="pre">FftMtfMap</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.GeometricMtfMap" title="AnalysisType.GeometricMtfMap"><code class="xref py py-attr docutils literal notranslate"><span class="pre">GeometricMtfMap</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.FftSurfaceMtf" title="AnalysisType.FftSurfaceMtf"><code class="xref py py-attr docutils literal notranslate"><span class="pre">FftSurfaceMtf</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.FftMtfvsField" title="AnalysisType.FftMtfvsField"><code class="xref py py-attr docutils literal notranslate"><span class="pre">FftMtfvsField</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.GeometricMtfvsField" title="AnalysisType.GeometricMtfvsField"><code class="xref py py-attr docutils literal notranslate"><span class="pre">GeometricMtfvsField</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.HuygensMtfvsField" title="AnalysisType.HuygensMtfvsField"><code class="xref py py-attr docutils literal notranslate"><span class="pre">HuygensMtfvsField</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.HuygensMtf" title="AnalysisType.HuygensMtf"><code class="xref py py-attr docutils literal notranslate"><span class="pre">HuygensMtf</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.HuygensSurfaceMtf" title="AnalysisType.HuygensSurfaceMtf"><code class="xref py py-attr docutils literal notranslate"><span class="pre">HuygensSurfaceMtf</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.HuygensThroughFocusMtf" title="AnalysisType.HuygensThroughFocusMtf"><code class="xref py py-attr docutils literal notranslate"><span class="pre">HuygensThroughFocusMtf</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.FftPsf" title="AnalysisType.FftPsf"><code class="xref py py-attr docutils literal notranslate"><span class="pre">FftPsf</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.FftPsfCrossSection" title="AnalysisType.FftPsfCrossSection"><code class="xref py py-attr docutils literal notranslate"><span class="pre">FftPsfCrossSection</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.FftPsfLineEdgeSpread" title="AnalysisType.FftPsfLineEdgeSpread"><code class="xref py py-attr docutils literal notranslate"><span class="pre">FftPsfLineEdgeSpread</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.HuygensPsfCrossSection" title="AnalysisType.HuygensPsfCrossSection"><code class="xref py py-attr docutils literal notranslate"><span class="pre">HuygensPsfCrossSection</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.HuygensPsf" title="AnalysisType.HuygensPsf"><code class="xref py py-attr docutils literal notranslate"><span class="pre">HuygensPsf</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.DiffractionEncircledEnergy" title="AnalysisType.DiffractionEncircledEnergy"><code class="xref py py-attr docutils literal notranslate"><span class="pre">DiffractionEncircledEnergy</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.GeometricEncircledEnergy" title="AnalysisType.GeometricEncircledEnergy"><code class="xref py py-attr docutils literal notranslate"><span class="pre">GeometricEncircledEnergy</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.GeometricLineEdgeSpread" title="AnalysisType.GeometricLineEdgeSpread"><code class="xref py py-attr docutils literal notranslate"><span class="pre">GeometricLineEdgeSpread</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.ExtendedSourceEncircledEnergy" title="AnalysisType.ExtendedSourceEncircledEnergy"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ExtendedSourceEncircledEnergy</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.SurfaceCurvatureCross" title="AnalysisType.SurfaceCurvatureCross"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SurfaceCurvatureCross</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.SurfacePhaseCross" title="AnalysisType.SurfacePhaseCross"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SurfacePhaseCross</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.SurfaceSagCross" title="AnalysisType.SurfaceSagCross"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SurfaceSagCross</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.SurfaceCurvature" title="AnalysisType.SurfaceCurvature"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SurfaceCurvature</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.SurfacePhase" title="AnalysisType.SurfacePhase"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SurfacePhase</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.SurfaceSag" title="AnalysisType.SurfaceSag"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SurfaceSag</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.StandardSpot" title="AnalysisType.StandardSpot"><code class="xref py py-attr docutils literal notranslate"><span class="pre">StandardSpot</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.ThroughFocusSpot" title="AnalysisType.ThroughFocusSpot"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ThroughFocusSpot</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.FullFieldSpot" title="AnalysisType.FullFieldSpot"><code class="xref py py-attr docutils literal notranslate"><span class="pre">FullFieldSpot</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.MatrixSpot" title="AnalysisType.MatrixSpot"><code class="xref py py-attr docutils literal notranslate"><span class="pre">MatrixSpot</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.ConfigurationMatrixSpot" title="AnalysisType.ConfigurationMatrixSpot"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ConfigurationMatrixSpot</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.RMSField" title="AnalysisType.RMSField"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RMSField</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.RMSFieldMap" title="AnalysisType.RMSFieldMap"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RMSFieldMap</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.RMSLambdaDiagram" title="AnalysisType.RMSLambdaDiagram"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RMSLambdaDiagram</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.RMSFocus" title="AnalysisType.RMSFocus"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RMSFocus</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.Foucault" title="AnalysisType.Foucault"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Foucault</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.Interferogram" title="AnalysisType.Interferogram"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Interferogram</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.WavefrontMap" title="AnalysisType.WavefrontMap"><code class="xref py py-attr docutils literal notranslate"><span class="pre">WavefrontMap</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.DetectorViewer" title="AnalysisType.DetectorViewer"><code class="xref py py-attr docutils literal notranslate"><span class="pre">DetectorViewer</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.Draw2D" title="AnalysisType.Draw2D"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Draw2D</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.Draw3D" title="AnalysisType.Draw3D"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Draw3D</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.ImageSimulation" title="AnalysisType.ImageSimulation"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ImageSimulation</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.GeometricImageAnalysis" title="AnalysisType.GeometricImageAnalysis"><code class="xref py py-attr docutils literal notranslate"><span class="pre">GeometricImageAnalysis</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.IMABIMFileViewer" title="AnalysisType.IMABIMFileViewer"><code class="xref py py-attr docutils literal notranslate"><span class="pre">IMABIMFileViewer</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.GeometricBitmapImageAnalysis" title="AnalysisType.GeometricBitmapImageAnalysis"><code class="xref py py-attr docutils literal notranslate"><span class="pre">GeometricBitmapImageAnalysis</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.BitmapFileViewer" title="AnalysisType.BitmapFileViewer"><code class="xref py py-attr docutils literal notranslate"><span class="pre">BitmapFileViewer</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.LightSourceAnalysis" title="AnalysisType.LightSourceAnalysis"><code class="xref py py-attr docutils literal notranslate"><span class="pre">LightSourceAnalysis</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.PartiallyCoherentImageAnalysis" title="AnalysisType.PartiallyCoherentImageAnalysis"><code class="xref py py-attr docutils literal notranslate"><span class="pre">PartiallyCoherentImageAnalysis</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.ExtendedDiffractionImageAnalysis" title="AnalysisType.ExtendedDiffractionImageAnalysis"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ExtendedDiffractionImageAnalysis</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.BiocularFieldOfViewAnalysis" title="AnalysisType.BiocularFieldOfViewAnalysis"><code class="xref py py-attr docutils literal notranslate"><span class="pre">BiocularFieldOfViewAnalysis</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.BiocularDipvergenceConvergence" title="AnalysisType.BiocularDipvergenceConvergence"><code class="xref py py-attr docutils literal notranslate"><span class="pre">BiocularDipvergenceConvergence</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.RelativeIllumination" title="AnalysisType.RelativeIllumination"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RelativeIllumination</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.VignettingDiagramSettings" title="AnalysisType.VignettingDiagramSettings"><code class="xref py py-attr docutils literal notranslate"><span class="pre">VignettingDiagramSettings</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.FootprintSettings" title="AnalysisType.FootprintSettings"><code class="xref py py-attr docutils literal notranslate"><span class="pre">FootprintSettings</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.YYbarDiagram" title="AnalysisType.YYbarDiagram"><code class="xref py py-attr docutils literal notranslate"><span class="pre">YYbarDiagram</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.PowerFieldMapSettings" title="AnalysisType.PowerFieldMapSettings"><code class="xref py py-attr docutils literal notranslate"><span class="pre">PowerFieldMapSettings</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.PowerPupilMapSettings" title="AnalysisType.PowerPupilMapSettings"><code class="xref py py-attr docutils literal notranslate"><span class="pre">PowerPupilMapSettings</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.IncidentAnglevsImageHeight" title="AnalysisType.IncidentAnglevsImageHeight"><code class="xref py py-attr docutils literal notranslate"><span class="pre">IncidentAnglevsImageHeight</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.FiberCouplingSettings" title="AnalysisType.FiberCouplingSettings"><code class="xref py py-attr docutils literal notranslate"><span class="pre">FiberCouplingSettings</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.YNIContributions" title="AnalysisType.YNIContributions"><code class="xref py py-attr docutils literal notranslate"><span class="pre">YNIContributions</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.SagTable" title="AnalysisType.SagTable"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SagTable</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.CardinalPoints" title="AnalysisType.CardinalPoints"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CardinalPoints</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.DispersionDiagram" title="AnalysisType.DispersionDiagram"><code class="xref py py-attr docutils literal notranslate"><span class="pre">DispersionDiagram</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.GlassMap" title="AnalysisType.GlassMap"><code class="xref py py-attr docutils literal notranslate"><span class="pre">GlassMap</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.AthermalGlassMap" title="AnalysisType.AthermalGlassMap"><code class="xref py py-attr docutils literal notranslate"><span class="pre">AthermalGlassMap</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.InternalTransmissionvsWavelength" title="AnalysisType.InternalTransmissionvsWavelength"><code class="xref py py-attr docutils literal notranslate"><span class="pre">InternalTransmissionvsWavelength</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.DispersionvsWavelength" title="AnalysisType.DispersionvsWavelength"><code class="xref py py-attr docutils literal notranslate"><span class="pre">DispersionvsWavelength</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.GrinProfile" title="AnalysisType.GrinProfile"><code class="xref py py-attr docutils literal notranslate"><span class="pre">GrinProfile</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.GradiumProfile" title="AnalysisType.GradiumProfile"><code class="xref py py-attr docutils literal notranslate"><span class="pre">GradiumProfile</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.UniversalPlot1D" title="AnalysisType.UniversalPlot1D"><code class="xref py py-attr docutils literal notranslate"><span class="pre">UniversalPlot1D</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.UniversalPlot2D" title="AnalysisType.UniversalPlot2D"><code class="xref py py-attr docutils literal notranslate"><span class="pre">UniversalPlot2D</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.PolarizationRayTrace" title="AnalysisType.PolarizationRayTrace"><code class="xref py py-attr docutils literal notranslate"><span class="pre">PolarizationRayTrace</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.PolarizationPupilMap" title="AnalysisType.PolarizationPupilMap"><code class="xref py py-attr docutils literal notranslate"><span class="pre">PolarizationPupilMap</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.Transmission" title="AnalysisType.Transmission"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Transmission</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.PhaseAberration" title="AnalysisType.PhaseAberration"><code class="xref py py-attr docutils literal notranslate"><span class="pre">PhaseAberration</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.TransmissionFan" title="AnalysisType.TransmissionFan"><code class="xref py py-attr docutils literal notranslate"><span class="pre">TransmissionFan</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.ParaxialGaussianBeam" title="AnalysisType.ParaxialGaussianBeam"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ParaxialGaussianBeam</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.SkewGaussianBeam" title="AnalysisType.SkewGaussianBeam"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SkewGaussianBeam</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.PhysicalOpticsPropagation" title="AnalysisType.PhysicalOpticsPropagation"><code class="xref py py-attr docutils literal notranslate"><span class="pre">PhysicalOpticsPropagation</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.BeamFileViewer" title="AnalysisType.BeamFileViewer"><code class="xref py py-attr docutils literal notranslate"><span class="pre">BeamFileViewer</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.ReflectionvsAngle" title="AnalysisType.ReflectionvsAngle"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ReflectionvsAngle</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.TransmissionvsAngle" title="AnalysisType.TransmissionvsAngle"><code class="xref py py-attr docutils literal notranslate"><span class="pre">TransmissionvsAngle</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.AbsorptionvsAngle" title="AnalysisType.AbsorptionvsAngle"><code class="xref py py-attr docutils literal notranslate"><span class="pre">AbsorptionvsAngle</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.DiattenuationvsAngle" title="AnalysisType.DiattenuationvsAngle"><code class="xref py py-attr docutils literal notranslate"><span class="pre">DiattenuationvsAngle</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.PhasevsAngle" title="AnalysisType.PhasevsAngle"><code class="xref py py-attr docutils literal notranslate"><span class="pre">PhasevsAngle</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.RetardancevsAngle" title="AnalysisType.RetardancevsAngle"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RetardancevsAngle</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.ReflectionvsWavelength" title="AnalysisType.ReflectionvsWavelength"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ReflectionvsWavelength</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.TransmissionvsWavelength" title="AnalysisType.TransmissionvsWavelength"><code class="xref py py-attr docutils literal notranslate"><span class="pre">TransmissionvsWavelength</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.AbsorptionvsWavelength" title="AnalysisType.AbsorptionvsWavelength"><code class="xref py py-attr docutils literal notranslate"><span class="pre">AbsorptionvsWavelength</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.DiattenuationvsWavelength" title="AnalysisType.DiattenuationvsWavelength"><code class="xref py py-attr docutils literal notranslate"><span class="pre">DiattenuationvsWavelength</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.PhasevsWavelength" title="AnalysisType.PhasevsWavelength"><code class="xref py py-attr docutils literal notranslate"><span class="pre">PhasevsWavelength</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.RetardancevsWavelength" title="AnalysisType.RetardancevsWavelength"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RetardancevsWavelength</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.DirectivityPlot" title="AnalysisType.DirectivityPlot"><code class="xref py py-attr docutils literal notranslate"><span class="pre">DirectivityPlot</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.SourcePolarViewer" title="AnalysisType.SourcePolarViewer"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourcePolarViewer</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.PhotoluminscenceViewer" title="AnalysisType.PhotoluminscenceViewer"><code class="xref py py-attr docutils literal notranslate"><span class="pre">PhotoluminscenceViewer</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.SourceSpectrumViewer" title="AnalysisType.SourceSpectrumViewer"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceSpectrumViewer</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.RadiantSourceModelViewerSettings" title="AnalysisType.RadiantSourceModelViewerSettings"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RadiantSourceModelViewerSettings</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.SurfaceDataSettings" title="AnalysisType.SurfaceDataSettings"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SurfaceDataSettings</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.PrescriptionDataSettings" title="AnalysisType.PrescriptionDataSettings"><code class="xref py py-attr docutils literal notranslate"><span class="pre">PrescriptionDataSettings</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.FileComparatorSettings" title="AnalysisType.FileComparatorSettings"><code class="xref py py-attr docutils literal notranslate"><span class="pre">FileComparatorSettings</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.PartViewer" title="AnalysisType.PartViewer"><code class="xref py py-attr docutils literal notranslate"><span class="pre">PartViewer</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.ReverseRadianceAnalysis" title="AnalysisType.ReverseRadianceAnalysis"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ReverseRadianceAnalysis</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.PathAnalysis" title="AnalysisType.PathAnalysis"><code class="xref py py-attr docutils literal notranslate"><span class="pre">PathAnalysis</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.FluxvsWavelength" title="AnalysisType.FluxvsWavelength"><code class="xref py py-attr docutils literal notranslate"><span class="pre">FluxvsWavelength</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.RoadwayLighting" title="AnalysisType.RoadwayLighting"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RoadwayLighting</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.SourceIlluminationMap" title="AnalysisType.SourceIlluminationMap"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceIlluminationMap</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.ScatterFunctionViewer" title="AnalysisType.ScatterFunctionViewer"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ScatterFunctionViewer</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.ScatterPolarPlotSettings" title="AnalysisType.ScatterPolarPlotSettings"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ScatterPolarPlotSettings</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.ZemaxElementDrawing" title="AnalysisType.ZemaxElementDrawing"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ZemaxElementDrawing</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.ShadedModel" title="AnalysisType.ShadedModel"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ShadedModel</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.NSCShadedModel" title="AnalysisType.NSCShadedModel"><code class="xref py py-attr docutils literal notranslate"><span class="pre">NSCShadedModel</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.NSC3DLayout" title="AnalysisType.NSC3DLayout"><code class="xref py py-attr docutils literal notranslate"><span class="pre">NSC3DLayout</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.NSCObjectViewer" title="AnalysisType.NSCObjectViewer"><code class="xref py py-attr docutils literal notranslate"><span class="pre">NSCObjectViewer</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.RayDatabaseViewer" title="AnalysisType.RayDatabaseViewer"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RayDatabaseViewer</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.ISOElementDrawing" title="AnalysisType.ISOElementDrawing"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ISOElementDrawing</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.SystemData" title="AnalysisType.SystemData"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SystemData</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.TestPlateList" title="AnalysisType.TestPlateList"><code class="xref py py-attr docutils literal notranslate"><span class="pre">TestPlateList</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.SourceColorChart1931" title="AnalysisType.SourceColorChart1931"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceColorChart1931</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.SourceColorChart1976" title="AnalysisType.SourceColorChart1976"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SourceColorChart1976</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.PrescriptionGraphic" title="AnalysisType.PrescriptionGraphic"><code class="xref py py-attr docutils literal notranslate"><span class="pre">PrescriptionGraphic</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.CriticalRayTracer" title="AnalysisType.CriticalRayTracer"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CriticalRayTracer</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.ContrastLoss" title="AnalysisType.ContrastLoss"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ContrastLoss</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.CoatingListing" title="AnalysisType.CoatingListing"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CoatingListing</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.FullFieldAberration" title="AnalysisType.FullFieldAberration"><code class="xref py py-attr docutils literal notranslate"><span class="pre">FullFieldAberration</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.SurfaceSlope" title="AnalysisType.SurfaceSlope"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SurfaceSlope</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.SurfaceSlopeCross" title="AnalysisType.SurfaceSlopeCross"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SurfaceSlopeCross</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.QuickYield" title="AnalysisType.QuickYield"><code class="xref py py-attr docutils literal notranslate"><span class="pre">QuickYield</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.SystemCheck" title="AnalysisType.SystemCheck"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SystemCheck</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.ToleranceYield" title="AnalysisType.ToleranceYield"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ToleranceYield</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.ToleranceHistogram" title="AnalysisType.ToleranceHistogram"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ToleranceHistogram</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.DiffEfficiency2D" title="AnalysisType.DiffEfficiency2D"><code class="xref py py-attr docutils literal notranslate"><span class="pre">DiffEfficiency2D</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.DiffEfficiencyAngular" title="AnalysisType.DiffEfficiencyAngular"><code class="xref py py-attr docutils literal notranslate"><span class="pre">DiffEfficiencyAngular</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.DiffEfficiencyChromatic" title="AnalysisType.DiffEfficiencyChromatic"><code class="xref py py-attr docutils literal notranslate"><span class="pre">DiffEfficiencyChromatic</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.NSCSurfaceSag" title="AnalysisType.NSCSurfaceSag"><code class="xref py py-attr docutils literal notranslate"><span class="pre">NSCSurfaceSag</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.NSCSingleRayTrace" title="AnalysisType.NSCSingleRayTrace"><code class="xref py py-attr docutils literal notranslate"><span class="pre">NSCSingleRayTrace</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.NSCGeometricMtf" title="AnalysisType.NSCGeometricMtf"><code class="xref py py-attr docutils literal notranslate"><span class="pre">NSCGeometricMtf</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.SurfacePhaseSlope" title="AnalysisType.SurfacePhaseSlope"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SurfacePhaseSlope</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.SurfacePhaseSlopeCross" title="AnalysisType.SurfacePhaseSlopeCross"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SurfacePhaseSlopeCross</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.STARAlignCheck" title="AnalysisType.STARAlignCheck"><code class="xref py py-attr docutils literal notranslate"><span class="pre">STARAlignCheck</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.STARSysViewer" title="AnalysisType.STARSysViewer"><code class="xref py py-attr docutils literal notranslate"><span class="pre">STARSysViewer</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.STAR2DDefPlot" title="AnalysisType.STAR2DDefPlot"><code class="xref py py-attr docutils literal notranslate"><span class="pre">STAR2DDefPlot</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.STARPerfChange" title="AnalysisType.STARPerfChange"><code class="xref py py-attr docutils literal notranslate"><span class="pre">STARPerfChange</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.STARIndexVsTemp" title="AnalysisType.STARIndexVsTemp"><code class="xref py py-attr docutils literal notranslate"><span class="pre">STARIndexVsTemp</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.STARInspectFEA" title="AnalysisType.STARInspectFEA"><code class="xref py py-attr docutils literal notranslate"><span class="pre">STARInspectFEA</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.UserDefinedCOM" title="AnalysisType.UserDefinedCOM"><code class="xref py py-attr docutils literal notranslate"><span class="pre">UserDefinedCOM</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#AnalysisType.NEST" title="AnalysisType.NEST"><code class="xref py py-attr docutils literal notranslate"><span class="pre">NEST</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#AnalysisType.NSCSpotStandardNative" title="AnalysisType.NSCSpotStandardNative"><code class="xref py py-attr docutils literal notranslate"><span class="pre">NSCSpotStandardNative</span></code></a></p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="import-detail">
+<h2>Import detail<a class="headerlink" href="#import-detail" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ansys.zemax.opticstudio.enums.analyses</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnalysisType</span>
+</pre></div>
+</div>
+</section>
+<section id="attribute-detail">
+<h2>Attribute detail<a class="headerlink" href="#attribute-detail" title="Link to this heading">#</a></h2>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.RayFan">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">RayFan</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#AnalysisType.RayFan" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.OpticalPathFan">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">OpticalPathFan</span></span><a class="headerlink" href="#AnalysisType.OpticalPathFan" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.PupilAberrationFan">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">PupilAberrationFan</span></span><a class="headerlink" href="#AnalysisType.PupilAberrationFan" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.FieldCurvatureAndDistortion">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">FieldCurvatureAndDistortion</span></span><a class="headerlink" href="#AnalysisType.FieldCurvatureAndDistortion" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.FocalShiftDiagram">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">FocalShiftDiagram</span></span><a class="headerlink" href="#AnalysisType.FocalShiftDiagram" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.GridDistortion">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">GridDistortion</span></span><a class="headerlink" href="#AnalysisType.GridDistortion" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.LateralColor">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">LateralColor</span></span><a class="headerlink" href="#AnalysisType.LateralColor" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.LongitudinalAberration">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">LongitudinalAberration</span></span><a class="headerlink" href="#AnalysisType.LongitudinalAberration" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.RayTrace">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">RayTrace</span></span><a class="headerlink" href="#AnalysisType.RayTrace" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SeidelCoefficients">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SeidelCoefficients</span></span><a class="headerlink" href="#AnalysisType.SeidelCoefficients" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SeidelDiagram">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SeidelDiagram</span></span><a class="headerlink" href="#AnalysisType.SeidelDiagram" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.ZernikeAnnularCoefficients">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">ZernikeAnnularCoefficients</span></span><a class="headerlink" href="#AnalysisType.ZernikeAnnularCoefficients" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.ZernikeCoefficientsVsField">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">ZernikeCoefficientsVsField</span></span><a class="headerlink" href="#AnalysisType.ZernikeCoefficientsVsField" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.ZernikeFringeCoefficients">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">ZernikeFringeCoefficients</span></span><a class="headerlink" href="#AnalysisType.ZernikeFringeCoefficients" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.ZernikeStandardCoefficients">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">ZernikeStandardCoefficients</span></span><a class="headerlink" href="#AnalysisType.ZernikeStandardCoefficients" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.FftMtf">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">FftMtf</span></span><a class="headerlink" href="#AnalysisType.FftMtf" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.FftThroughFocusMtf">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">FftThroughFocusMtf</span></span><a class="headerlink" href="#AnalysisType.FftThroughFocusMtf" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.GeometricThroughFocusMtf">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">GeometricThroughFocusMtf</span></span><a class="headerlink" href="#AnalysisType.GeometricThroughFocusMtf" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.GeometricMtf">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">GeometricMtf</span></span><a class="headerlink" href="#AnalysisType.GeometricMtf" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.FftMtfMap">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">FftMtfMap</span></span><a class="headerlink" href="#AnalysisType.FftMtfMap" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.GeometricMtfMap">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">GeometricMtfMap</span></span><a class="headerlink" href="#AnalysisType.GeometricMtfMap" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.FftSurfaceMtf">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">FftSurfaceMtf</span></span><a class="headerlink" href="#AnalysisType.FftSurfaceMtf" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.FftMtfvsField">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">FftMtfvsField</span></span><a class="headerlink" href="#AnalysisType.FftMtfvsField" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.GeometricMtfvsField">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">GeometricMtfvsField</span></span><a class="headerlink" href="#AnalysisType.GeometricMtfvsField" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.HuygensMtfvsField">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">HuygensMtfvsField</span></span><a class="headerlink" href="#AnalysisType.HuygensMtfvsField" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.HuygensMtf">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">HuygensMtf</span></span><a class="headerlink" href="#AnalysisType.HuygensMtf" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.HuygensSurfaceMtf">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">HuygensSurfaceMtf</span></span><a class="headerlink" href="#AnalysisType.HuygensSurfaceMtf" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.HuygensThroughFocusMtf">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">HuygensThroughFocusMtf</span></span><a class="headerlink" href="#AnalysisType.HuygensThroughFocusMtf" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.FftPsf">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">FftPsf</span></span><a class="headerlink" href="#AnalysisType.FftPsf" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.FftPsfCrossSection">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">FftPsfCrossSection</span></span><a class="headerlink" href="#AnalysisType.FftPsfCrossSection" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.FftPsfLineEdgeSpread">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">FftPsfLineEdgeSpread</span></span><a class="headerlink" href="#AnalysisType.FftPsfLineEdgeSpread" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.HuygensPsfCrossSection">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">HuygensPsfCrossSection</span></span><a class="headerlink" href="#AnalysisType.HuygensPsfCrossSection" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.HuygensPsf">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">HuygensPsf</span></span><a class="headerlink" href="#AnalysisType.HuygensPsf" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.DiffractionEncircledEnergy">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">DiffractionEncircledEnergy</span></span><a class="headerlink" href="#AnalysisType.DiffractionEncircledEnergy" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.GeometricEncircledEnergy">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">GeometricEncircledEnergy</span></span><a class="headerlink" href="#AnalysisType.GeometricEncircledEnergy" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.GeometricLineEdgeSpread">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">GeometricLineEdgeSpread</span></span><a class="headerlink" href="#AnalysisType.GeometricLineEdgeSpread" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.ExtendedSourceEncircledEnergy">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">ExtendedSourceEncircledEnergy</span></span><a class="headerlink" href="#AnalysisType.ExtendedSourceEncircledEnergy" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SurfaceCurvatureCross">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SurfaceCurvatureCross</span></span><a class="headerlink" href="#AnalysisType.SurfaceCurvatureCross" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SurfacePhaseCross">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SurfacePhaseCross</span></span><a class="headerlink" href="#AnalysisType.SurfacePhaseCross" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SurfaceSagCross">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SurfaceSagCross</span></span><a class="headerlink" href="#AnalysisType.SurfaceSagCross" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SurfaceCurvature">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SurfaceCurvature</span></span><a class="headerlink" href="#AnalysisType.SurfaceCurvature" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SurfacePhase">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SurfacePhase</span></span><a class="headerlink" href="#AnalysisType.SurfacePhase" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SurfaceSag">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SurfaceSag</span></span><a class="headerlink" href="#AnalysisType.SurfaceSag" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.StandardSpot">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">StandardSpot</span></span><a class="headerlink" href="#AnalysisType.StandardSpot" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.ThroughFocusSpot">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">ThroughFocusSpot</span></span><a class="headerlink" href="#AnalysisType.ThroughFocusSpot" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.FullFieldSpot">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">FullFieldSpot</span></span><a class="headerlink" href="#AnalysisType.FullFieldSpot" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.MatrixSpot">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">MatrixSpot</span></span><a class="headerlink" href="#AnalysisType.MatrixSpot" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.ConfigurationMatrixSpot">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">ConfigurationMatrixSpot</span></span><a class="headerlink" href="#AnalysisType.ConfigurationMatrixSpot" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.RMSField">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">RMSField</span></span><a class="headerlink" href="#AnalysisType.RMSField" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.RMSFieldMap">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">RMSFieldMap</span></span><a class="headerlink" href="#AnalysisType.RMSFieldMap" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.RMSLambdaDiagram">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">RMSLambdaDiagram</span></span><a class="headerlink" href="#AnalysisType.RMSLambdaDiagram" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.RMSFocus">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">RMSFocus</span></span><a class="headerlink" href="#AnalysisType.RMSFocus" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.Foucault">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">Foucault</span></span><a class="headerlink" href="#AnalysisType.Foucault" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.Interferogram">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">Interferogram</span></span><a class="headerlink" href="#AnalysisType.Interferogram" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.WavefrontMap">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">WavefrontMap</span></span><a class="headerlink" href="#AnalysisType.WavefrontMap" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.DetectorViewer">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">DetectorViewer</span></span><a class="headerlink" href="#AnalysisType.DetectorViewer" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.Draw2D">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">Draw2D</span></span><a class="headerlink" href="#AnalysisType.Draw2D" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.Draw3D">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">Draw3D</span></span><a class="headerlink" href="#AnalysisType.Draw3D" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.ImageSimulation">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">ImageSimulation</span></span><a class="headerlink" href="#AnalysisType.ImageSimulation" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.GeometricImageAnalysis">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">GeometricImageAnalysis</span></span><a class="headerlink" href="#AnalysisType.GeometricImageAnalysis" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.IMABIMFileViewer">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">IMABIMFileViewer</span></span><a class="headerlink" href="#AnalysisType.IMABIMFileViewer" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.GeometricBitmapImageAnalysis">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">GeometricBitmapImageAnalysis</span></span><a class="headerlink" href="#AnalysisType.GeometricBitmapImageAnalysis" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.BitmapFileViewer">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">BitmapFileViewer</span></span><a class="headerlink" href="#AnalysisType.BitmapFileViewer" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.LightSourceAnalysis">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">LightSourceAnalysis</span></span><a class="headerlink" href="#AnalysisType.LightSourceAnalysis" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.PartiallyCoherentImageAnalysis">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">PartiallyCoherentImageAnalysis</span></span><a class="headerlink" href="#AnalysisType.PartiallyCoherentImageAnalysis" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.ExtendedDiffractionImageAnalysis">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">ExtendedDiffractionImageAnalysis</span></span><a class="headerlink" href="#AnalysisType.ExtendedDiffractionImageAnalysis" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.BiocularFieldOfViewAnalysis">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">BiocularFieldOfViewAnalysis</span></span><a class="headerlink" href="#AnalysisType.BiocularFieldOfViewAnalysis" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.BiocularDipvergenceConvergence">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">BiocularDipvergenceConvergence</span></span><a class="headerlink" href="#AnalysisType.BiocularDipvergenceConvergence" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.RelativeIllumination">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">RelativeIllumination</span></span><a class="headerlink" href="#AnalysisType.RelativeIllumination" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.VignettingDiagramSettings">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">VignettingDiagramSettings</span></span><a class="headerlink" href="#AnalysisType.VignettingDiagramSettings" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.FootprintSettings">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">FootprintSettings</span></span><a class="headerlink" href="#AnalysisType.FootprintSettings" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.YYbarDiagram">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">YYbarDiagram</span></span><a class="headerlink" href="#AnalysisType.YYbarDiagram" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.PowerFieldMapSettings">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">PowerFieldMapSettings</span></span><a class="headerlink" href="#AnalysisType.PowerFieldMapSettings" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.PowerPupilMapSettings">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">PowerPupilMapSettings</span></span><a class="headerlink" href="#AnalysisType.PowerPupilMapSettings" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.IncidentAnglevsImageHeight">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">IncidentAnglevsImageHeight</span></span><a class="headerlink" href="#AnalysisType.IncidentAnglevsImageHeight" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.FiberCouplingSettings">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">FiberCouplingSettings</span></span><a class="headerlink" href="#AnalysisType.FiberCouplingSettings" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.YNIContributions">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">YNIContributions</span></span><a class="headerlink" href="#AnalysisType.YNIContributions" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SagTable">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SagTable</span></span><a class="headerlink" href="#AnalysisType.SagTable" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.CardinalPoints">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">CardinalPoints</span></span><a class="headerlink" href="#AnalysisType.CardinalPoints" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.DispersionDiagram">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">DispersionDiagram</span></span><a class="headerlink" href="#AnalysisType.DispersionDiagram" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.GlassMap">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">GlassMap</span></span><a class="headerlink" href="#AnalysisType.GlassMap" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.AthermalGlassMap">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">AthermalGlassMap</span></span><a class="headerlink" href="#AnalysisType.AthermalGlassMap" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.InternalTransmissionvsWavelength">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">InternalTransmissionvsWavelength</span></span><a class="headerlink" href="#AnalysisType.InternalTransmissionvsWavelength" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.DispersionvsWavelength">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">DispersionvsWavelength</span></span><a class="headerlink" href="#AnalysisType.DispersionvsWavelength" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.GrinProfile">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">GrinProfile</span></span><a class="headerlink" href="#AnalysisType.GrinProfile" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.GradiumProfile">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">GradiumProfile</span></span><a class="headerlink" href="#AnalysisType.GradiumProfile" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.UniversalPlot1D">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">UniversalPlot1D</span></span><a class="headerlink" href="#AnalysisType.UniversalPlot1D" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.UniversalPlot2D">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">UniversalPlot2D</span></span><a class="headerlink" href="#AnalysisType.UniversalPlot2D" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.PolarizationRayTrace">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">PolarizationRayTrace</span></span><a class="headerlink" href="#AnalysisType.PolarizationRayTrace" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.PolarizationPupilMap">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">PolarizationPupilMap</span></span><a class="headerlink" href="#AnalysisType.PolarizationPupilMap" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.Transmission">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">Transmission</span></span><a class="headerlink" href="#AnalysisType.Transmission" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.PhaseAberration">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">PhaseAberration</span></span><a class="headerlink" href="#AnalysisType.PhaseAberration" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.TransmissionFan">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">TransmissionFan</span></span><a class="headerlink" href="#AnalysisType.TransmissionFan" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.ParaxialGaussianBeam">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">ParaxialGaussianBeam</span></span><a class="headerlink" href="#AnalysisType.ParaxialGaussianBeam" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SkewGaussianBeam">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SkewGaussianBeam</span></span><a class="headerlink" href="#AnalysisType.SkewGaussianBeam" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.PhysicalOpticsPropagation">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">PhysicalOpticsPropagation</span></span><a class="headerlink" href="#AnalysisType.PhysicalOpticsPropagation" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.BeamFileViewer">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">BeamFileViewer</span></span><a class="headerlink" href="#AnalysisType.BeamFileViewer" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.ReflectionvsAngle">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">ReflectionvsAngle</span></span><a class="headerlink" href="#AnalysisType.ReflectionvsAngle" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.TransmissionvsAngle">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">TransmissionvsAngle</span></span><a class="headerlink" href="#AnalysisType.TransmissionvsAngle" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.AbsorptionvsAngle">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">AbsorptionvsAngle</span></span><a class="headerlink" href="#AnalysisType.AbsorptionvsAngle" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.DiattenuationvsAngle">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">DiattenuationvsAngle</span></span><a class="headerlink" href="#AnalysisType.DiattenuationvsAngle" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.PhasevsAngle">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">PhasevsAngle</span></span><a class="headerlink" href="#AnalysisType.PhasevsAngle" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.RetardancevsAngle">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">RetardancevsAngle</span></span><a class="headerlink" href="#AnalysisType.RetardancevsAngle" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.ReflectionvsWavelength">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">ReflectionvsWavelength</span></span><a class="headerlink" href="#AnalysisType.ReflectionvsWavelength" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.TransmissionvsWavelength">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">TransmissionvsWavelength</span></span><a class="headerlink" href="#AnalysisType.TransmissionvsWavelength" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.AbsorptionvsWavelength">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">AbsorptionvsWavelength</span></span><a class="headerlink" href="#AnalysisType.AbsorptionvsWavelength" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.DiattenuationvsWavelength">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">DiattenuationvsWavelength</span></span><a class="headerlink" href="#AnalysisType.DiattenuationvsWavelength" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.PhasevsWavelength">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">PhasevsWavelength</span></span><a class="headerlink" href="#AnalysisType.PhasevsWavelength" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.RetardancevsWavelength">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">RetardancevsWavelength</span></span><a class="headerlink" href="#AnalysisType.RetardancevsWavelength" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.DirectivityPlot">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">DirectivityPlot</span></span><a class="headerlink" href="#AnalysisType.DirectivityPlot" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SourcePolarViewer">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SourcePolarViewer</span></span><a class="headerlink" href="#AnalysisType.SourcePolarViewer" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.PhotoluminscenceViewer">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">PhotoluminscenceViewer</span></span><a class="headerlink" href="#AnalysisType.PhotoluminscenceViewer" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SourceSpectrumViewer">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SourceSpectrumViewer</span></span><a class="headerlink" href="#AnalysisType.SourceSpectrumViewer" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.RadiantSourceModelViewerSettings">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">RadiantSourceModelViewerSettings</span></span><a class="headerlink" href="#AnalysisType.RadiantSourceModelViewerSettings" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SurfaceDataSettings">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SurfaceDataSettings</span></span><a class="headerlink" href="#AnalysisType.SurfaceDataSettings" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.PrescriptionDataSettings">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">PrescriptionDataSettings</span></span><a class="headerlink" href="#AnalysisType.PrescriptionDataSettings" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.FileComparatorSettings">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">FileComparatorSettings</span></span><a class="headerlink" href="#AnalysisType.FileComparatorSettings" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.PartViewer">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">PartViewer</span></span><a class="headerlink" href="#AnalysisType.PartViewer" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.ReverseRadianceAnalysis">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">ReverseRadianceAnalysis</span></span><a class="headerlink" href="#AnalysisType.ReverseRadianceAnalysis" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.PathAnalysis">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">PathAnalysis</span></span><a class="headerlink" href="#AnalysisType.PathAnalysis" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.FluxvsWavelength">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">FluxvsWavelength</span></span><a class="headerlink" href="#AnalysisType.FluxvsWavelength" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.RoadwayLighting">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">RoadwayLighting</span></span><a class="headerlink" href="#AnalysisType.RoadwayLighting" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SourceIlluminationMap">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SourceIlluminationMap</span></span><a class="headerlink" href="#AnalysisType.SourceIlluminationMap" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.ScatterFunctionViewer">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">ScatterFunctionViewer</span></span><a class="headerlink" href="#AnalysisType.ScatterFunctionViewer" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.ScatterPolarPlotSettings">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">ScatterPolarPlotSettings</span></span><a class="headerlink" href="#AnalysisType.ScatterPolarPlotSettings" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.ZemaxElementDrawing">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">ZemaxElementDrawing</span></span><a class="headerlink" href="#AnalysisType.ZemaxElementDrawing" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.ShadedModel">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">ShadedModel</span></span><a class="headerlink" href="#AnalysisType.ShadedModel" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.NSCShadedModel">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">NSCShadedModel</span></span><a class="headerlink" href="#AnalysisType.NSCShadedModel" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.NSC3DLayout">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">NSC3DLayout</span></span><a class="headerlink" href="#AnalysisType.NSC3DLayout" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.NSCObjectViewer">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">NSCObjectViewer</span></span><a class="headerlink" href="#AnalysisType.NSCObjectViewer" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.RayDatabaseViewer">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">RayDatabaseViewer</span></span><a class="headerlink" href="#AnalysisType.RayDatabaseViewer" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.ISOElementDrawing">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">ISOElementDrawing</span></span><a class="headerlink" href="#AnalysisType.ISOElementDrawing" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SystemData">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SystemData</span></span><a class="headerlink" href="#AnalysisType.SystemData" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.TestPlateList">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">TestPlateList</span></span><a class="headerlink" href="#AnalysisType.TestPlateList" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SourceColorChart1931">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SourceColorChart1931</span></span><a class="headerlink" href="#AnalysisType.SourceColorChart1931" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SourceColorChart1976">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SourceColorChart1976</span></span><a class="headerlink" href="#AnalysisType.SourceColorChart1976" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.PrescriptionGraphic">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">PrescriptionGraphic</span></span><a class="headerlink" href="#AnalysisType.PrescriptionGraphic" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.CriticalRayTracer">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">CriticalRayTracer</span></span><a class="headerlink" href="#AnalysisType.CriticalRayTracer" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.ContrastLoss">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">ContrastLoss</span></span><a class="headerlink" href="#AnalysisType.ContrastLoss" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.CoatingListing">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">CoatingListing</span></span><a class="headerlink" href="#AnalysisType.CoatingListing" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.FullFieldAberration">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">FullFieldAberration</span></span><a class="headerlink" href="#AnalysisType.FullFieldAberration" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SurfaceSlope">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SurfaceSlope</span></span><a class="headerlink" href="#AnalysisType.SurfaceSlope" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SurfaceSlopeCross">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SurfaceSlopeCross</span></span><a class="headerlink" href="#AnalysisType.SurfaceSlopeCross" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.QuickYield">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">QuickYield</span></span><a class="headerlink" href="#AnalysisType.QuickYield" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SystemCheck">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SystemCheck</span></span><a class="headerlink" href="#AnalysisType.SystemCheck" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.ToleranceYield">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">ToleranceYield</span></span><a class="headerlink" href="#AnalysisType.ToleranceYield" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.ToleranceHistogram">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">ToleranceHistogram</span></span><a class="headerlink" href="#AnalysisType.ToleranceHistogram" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.DiffEfficiency2D">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">DiffEfficiency2D</span></span><a class="headerlink" href="#AnalysisType.DiffEfficiency2D" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.DiffEfficiencyAngular">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">DiffEfficiencyAngular</span></span><a class="headerlink" href="#AnalysisType.DiffEfficiencyAngular" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.DiffEfficiencyChromatic">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">DiffEfficiencyChromatic</span></span><a class="headerlink" href="#AnalysisType.DiffEfficiencyChromatic" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.NSCSurfaceSag">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">NSCSurfaceSag</span></span><a class="headerlink" href="#AnalysisType.NSCSurfaceSag" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.NSCSingleRayTrace">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">NSCSingleRayTrace</span></span><a class="headerlink" href="#AnalysisType.NSCSingleRayTrace" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.NSCGeometricMtf">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">NSCGeometricMtf</span></span><a class="headerlink" href="#AnalysisType.NSCGeometricMtf" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SurfacePhaseSlope">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SurfacePhaseSlope</span></span><a class="headerlink" href="#AnalysisType.SurfacePhaseSlope" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.SurfacePhaseSlopeCross">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">SurfacePhaseSlopeCross</span></span><a class="headerlink" href="#AnalysisType.SurfacePhaseSlopeCross" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.STARAlignCheck">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">STARAlignCheck</span></span><a class="headerlink" href="#AnalysisType.STARAlignCheck" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.STARSysViewer">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">STARSysViewer</span></span><a class="headerlink" href="#AnalysisType.STARSysViewer" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.STAR2DDefPlot">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">STAR2DDefPlot</span></span><a class="headerlink" href="#AnalysisType.STAR2DDefPlot" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.STARPerfChange">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">STARPerfChange</span></span><a class="headerlink" href="#AnalysisType.STARPerfChange" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.STARIndexVsTemp">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">STARIndexVsTemp</span></span><a class="headerlink" href="#AnalysisType.STARIndexVsTemp" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.STARInspectFEA">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">STARInspectFEA</span></span><a class="headerlink" href="#AnalysisType.STARInspectFEA" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.UserDefinedCOM">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">UserDefinedCOM</span></span><a class="headerlink" href="#AnalysisType.UserDefinedCOM" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.NEST">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">NEST</span></span><a class="headerlink" href="#AnalysisType.NEST" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AnalysisType.NSCSpotStandardNative">
+<span class="sig-prename descclassname"><span class="pre">AnalysisType.</span></span><span class="sig-name descname"><span class="pre">NSCSpotStandardNative</span></span><a class="headerlink" href="#AnalysisType.NSCSpotStandardNative" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ansys.zemax.opticstudio.enums.analyses.AnalysisType"><code class="docutils literal notranslate"><span class="pre">ansys.zemax.opticstudio.enums.analyses.AnalysisType</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#overview">Overview</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#import-detail">Import detail</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#attribute-detail">Attribute detail</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.RayFan"><code class="docutils literal notranslate"><span class="pre">RayFan</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.OpticalPathFan"><code class="docutils literal notranslate"><span class="pre">OpticalPathFan</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.PupilAberrationFan"><code class="docutils literal notranslate"><span class="pre">PupilAberrationFan</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.FieldCurvatureAndDistortion"><code class="docutils literal notranslate"><span class="pre">FieldCurvatureAndDistortion</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.FocalShiftDiagram"><code class="docutils literal notranslate"><span class="pre">FocalShiftDiagram</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.GridDistortion"><code class="docutils literal notranslate"><span class="pre">GridDistortion</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.LateralColor"><code class="docutils literal notranslate"><span class="pre">LateralColor</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.LongitudinalAberration"><code class="docutils literal notranslate"><span class="pre">LongitudinalAberration</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.RayTrace"><code class="docutils literal notranslate"><span class="pre">RayTrace</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SeidelCoefficients"><code class="docutils literal notranslate"><span class="pre">SeidelCoefficients</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SeidelDiagram"><code class="docutils literal notranslate"><span class="pre">SeidelDiagram</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.ZernikeAnnularCoefficients"><code class="docutils literal notranslate"><span class="pre">ZernikeAnnularCoefficients</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.ZernikeCoefficientsVsField"><code class="docutils literal notranslate"><span class="pre">ZernikeCoefficientsVsField</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.ZernikeFringeCoefficients"><code class="docutils literal notranslate"><span class="pre">ZernikeFringeCoefficients</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.ZernikeStandardCoefficients"><code class="docutils literal notranslate"><span class="pre">ZernikeStandardCoefficients</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.FftMtf"><code class="docutils literal notranslate"><span class="pre">FftMtf</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.FftThroughFocusMtf"><code class="docutils literal notranslate"><span class="pre">FftThroughFocusMtf</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.GeometricThroughFocusMtf"><code class="docutils literal notranslate"><span class="pre">GeometricThroughFocusMtf</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.GeometricMtf"><code class="docutils literal notranslate"><span class="pre">GeometricMtf</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.FftMtfMap"><code class="docutils literal notranslate"><span class="pre">FftMtfMap</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.GeometricMtfMap"><code class="docutils literal notranslate"><span class="pre">GeometricMtfMap</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.FftSurfaceMtf"><code class="docutils literal notranslate"><span class="pre">FftSurfaceMtf</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.FftMtfvsField"><code class="docutils literal notranslate"><span class="pre">FftMtfvsField</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.GeometricMtfvsField"><code class="docutils literal notranslate"><span class="pre">GeometricMtfvsField</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.HuygensMtfvsField"><code class="docutils literal notranslate"><span class="pre">HuygensMtfvsField</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.HuygensMtf"><code class="docutils literal notranslate"><span class="pre">HuygensMtf</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.HuygensSurfaceMtf"><code class="docutils literal notranslate"><span class="pre">HuygensSurfaceMtf</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.HuygensThroughFocusMtf"><code class="docutils literal notranslate"><span class="pre">HuygensThroughFocusMtf</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.FftPsf"><code class="docutils literal notranslate"><span class="pre">FftPsf</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.FftPsfCrossSection"><code class="docutils literal notranslate"><span class="pre">FftPsfCrossSection</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.FftPsfLineEdgeSpread"><code class="docutils literal notranslate"><span class="pre">FftPsfLineEdgeSpread</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.HuygensPsfCrossSection"><code class="docutils literal notranslate"><span class="pre">HuygensPsfCrossSection</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.HuygensPsf"><code class="docutils literal notranslate"><span class="pre">HuygensPsf</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.DiffractionEncircledEnergy"><code class="docutils literal notranslate"><span class="pre">DiffractionEncircledEnergy</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.GeometricEncircledEnergy"><code class="docutils literal notranslate"><span class="pre">GeometricEncircledEnergy</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.GeometricLineEdgeSpread"><code class="docutils literal notranslate"><span class="pre">GeometricLineEdgeSpread</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.ExtendedSourceEncircledEnergy"><code class="docutils literal notranslate"><span class="pre">ExtendedSourceEncircledEnergy</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SurfaceCurvatureCross"><code class="docutils literal notranslate"><span class="pre">SurfaceCurvatureCross</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SurfacePhaseCross"><code class="docutils literal notranslate"><span class="pre">SurfacePhaseCross</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SurfaceSagCross"><code class="docutils literal notranslate"><span class="pre">SurfaceSagCross</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SurfaceCurvature"><code class="docutils literal notranslate"><span class="pre">SurfaceCurvature</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SurfacePhase"><code class="docutils literal notranslate"><span class="pre">SurfacePhase</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SurfaceSag"><code class="docutils literal notranslate"><span class="pre">SurfaceSag</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.StandardSpot"><code class="docutils literal notranslate"><span class="pre">StandardSpot</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.ThroughFocusSpot"><code class="docutils literal notranslate"><span class="pre">ThroughFocusSpot</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.FullFieldSpot"><code class="docutils literal notranslate"><span class="pre">FullFieldSpot</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.MatrixSpot"><code class="docutils literal notranslate"><span class="pre">MatrixSpot</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.ConfigurationMatrixSpot"><code class="docutils literal notranslate"><span class="pre">ConfigurationMatrixSpot</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.RMSField"><code class="docutils literal notranslate"><span class="pre">RMSField</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.RMSFieldMap"><code class="docutils literal notranslate"><span class="pre">RMSFieldMap</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.RMSLambdaDiagram"><code class="docutils literal notranslate"><span class="pre">RMSLambdaDiagram</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.RMSFocus"><code class="docutils literal notranslate"><span class="pre">RMSFocus</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.Foucault"><code class="docutils literal notranslate"><span class="pre">Foucault</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.Interferogram"><code class="docutils literal notranslate"><span class="pre">Interferogram</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.WavefrontMap"><code class="docutils literal notranslate"><span class="pre">WavefrontMap</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.DetectorViewer"><code class="docutils literal notranslate"><span class="pre">DetectorViewer</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.Draw2D"><code class="docutils literal notranslate"><span class="pre">Draw2D</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.Draw3D"><code class="docutils literal notranslate"><span class="pre">Draw3D</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.ImageSimulation"><code class="docutils literal notranslate"><span class="pre">ImageSimulation</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.GeometricImageAnalysis"><code class="docutils literal notranslate"><span class="pre">GeometricImageAnalysis</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.IMABIMFileViewer"><code class="docutils literal notranslate"><span class="pre">IMABIMFileViewer</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.GeometricBitmapImageAnalysis"><code class="docutils literal notranslate"><span class="pre">GeometricBitmapImageAnalysis</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.BitmapFileViewer"><code class="docutils literal notranslate"><span class="pre">BitmapFileViewer</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.LightSourceAnalysis"><code class="docutils literal notranslate"><span class="pre">LightSourceAnalysis</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.PartiallyCoherentImageAnalysis"><code class="docutils literal notranslate"><span class="pre">PartiallyCoherentImageAnalysis</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.ExtendedDiffractionImageAnalysis"><code class="docutils literal notranslate"><span class="pre">ExtendedDiffractionImageAnalysis</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.BiocularFieldOfViewAnalysis"><code class="docutils literal notranslate"><span class="pre">BiocularFieldOfViewAnalysis</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.BiocularDipvergenceConvergence"><code class="docutils literal notranslate"><span class="pre">BiocularDipvergenceConvergence</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.RelativeIllumination"><code class="docutils literal notranslate"><span class="pre">RelativeIllumination</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.VignettingDiagramSettings"><code class="docutils literal notranslate"><span class="pre">VignettingDiagramSettings</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.FootprintSettings"><code class="docutils literal notranslate"><span class="pre">FootprintSettings</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.YYbarDiagram"><code class="docutils literal notranslate"><span class="pre">YYbarDiagram</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.PowerFieldMapSettings"><code class="docutils literal notranslate"><span class="pre">PowerFieldMapSettings</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.PowerPupilMapSettings"><code class="docutils literal notranslate"><span class="pre">PowerPupilMapSettings</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.IncidentAnglevsImageHeight"><code class="docutils literal notranslate"><span class="pre">IncidentAnglevsImageHeight</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.FiberCouplingSettings"><code class="docutils literal notranslate"><span class="pre">FiberCouplingSettings</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.YNIContributions"><code class="docutils literal notranslate"><span class="pre">YNIContributions</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SagTable"><code class="docutils literal notranslate"><span class="pre">SagTable</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.CardinalPoints"><code class="docutils literal notranslate"><span class="pre">CardinalPoints</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.DispersionDiagram"><code class="docutils literal notranslate"><span class="pre">DispersionDiagram</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.GlassMap"><code class="docutils literal notranslate"><span class="pre">GlassMap</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.AthermalGlassMap"><code class="docutils literal notranslate"><span class="pre">AthermalGlassMap</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.InternalTransmissionvsWavelength"><code class="docutils literal notranslate"><span class="pre">InternalTransmissionvsWavelength</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.DispersionvsWavelength"><code class="docutils literal notranslate"><span class="pre">DispersionvsWavelength</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.GrinProfile"><code class="docutils literal notranslate"><span class="pre">GrinProfile</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.GradiumProfile"><code class="docutils literal notranslate"><span class="pre">GradiumProfile</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.UniversalPlot1D"><code class="docutils literal notranslate"><span class="pre">UniversalPlot1D</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.UniversalPlot2D"><code class="docutils literal notranslate"><span class="pre">UniversalPlot2D</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.PolarizationRayTrace"><code class="docutils literal notranslate"><span class="pre">PolarizationRayTrace</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.PolarizationPupilMap"><code class="docutils literal notranslate"><span class="pre">PolarizationPupilMap</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.Transmission"><code class="docutils literal notranslate"><span class="pre">Transmission</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.PhaseAberration"><code class="docutils literal notranslate"><span class="pre">PhaseAberration</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.TransmissionFan"><code class="docutils literal notranslate"><span class="pre">TransmissionFan</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.ParaxialGaussianBeam"><code class="docutils literal notranslate"><span class="pre">ParaxialGaussianBeam</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SkewGaussianBeam"><code class="docutils literal notranslate"><span class="pre">SkewGaussianBeam</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.PhysicalOpticsPropagation"><code class="docutils literal notranslate"><span class="pre">PhysicalOpticsPropagation</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.BeamFileViewer"><code class="docutils literal notranslate"><span class="pre">BeamFileViewer</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.ReflectionvsAngle"><code class="docutils literal notranslate"><span class="pre">ReflectionvsAngle</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.TransmissionvsAngle"><code class="docutils literal notranslate"><span class="pre">TransmissionvsAngle</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.AbsorptionvsAngle"><code class="docutils literal notranslate"><span class="pre">AbsorptionvsAngle</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.DiattenuationvsAngle"><code class="docutils literal notranslate"><span class="pre">DiattenuationvsAngle</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.PhasevsAngle"><code class="docutils literal notranslate"><span class="pre">PhasevsAngle</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.RetardancevsAngle"><code class="docutils literal notranslate"><span class="pre">RetardancevsAngle</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.ReflectionvsWavelength"><code class="docutils literal notranslate"><span class="pre">ReflectionvsWavelength</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.TransmissionvsWavelength"><code class="docutils literal notranslate"><span class="pre">TransmissionvsWavelength</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.AbsorptionvsWavelength"><code class="docutils literal notranslate"><span class="pre">AbsorptionvsWavelength</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.DiattenuationvsWavelength"><code class="docutils literal notranslate"><span class="pre">DiattenuationvsWavelength</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.PhasevsWavelength"><code class="docutils literal notranslate"><span class="pre">PhasevsWavelength</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.RetardancevsWavelength"><code class="docutils literal notranslate"><span class="pre">RetardancevsWavelength</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.DirectivityPlot"><code class="docutils literal notranslate"><span class="pre">DirectivityPlot</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SourcePolarViewer"><code class="docutils literal notranslate"><span class="pre">SourcePolarViewer</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.PhotoluminscenceViewer"><code class="docutils literal notranslate"><span class="pre">PhotoluminscenceViewer</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SourceSpectrumViewer"><code class="docutils literal notranslate"><span class="pre">SourceSpectrumViewer</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.RadiantSourceModelViewerSettings"><code class="docutils literal notranslate"><span class="pre">RadiantSourceModelViewerSettings</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SurfaceDataSettings"><code class="docutils literal notranslate"><span class="pre">SurfaceDataSettings</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.PrescriptionDataSettings"><code class="docutils literal notranslate"><span class="pre">PrescriptionDataSettings</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.FileComparatorSettings"><code class="docutils literal notranslate"><span class="pre">FileComparatorSettings</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.PartViewer"><code class="docutils literal notranslate"><span class="pre">PartViewer</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.ReverseRadianceAnalysis"><code class="docutils literal notranslate"><span class="pre">ReverseRadianceAnalysis</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.PathAnalysis"><code class="docutils literal notranslate"><span class="pre">PathAnalysis</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.FluxvsWavelength"><code class="docutils literal notranslate"><span class="pre">FluxvsWavelength</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.RoadwayLighting"><code class="docutils literal notranslate"><span class="pre">RoadwayLighting</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SourceIlluminationMap"><code class="docutils literal notranslate"><span class="pre">SourceIlluminationMap</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.ScatterFunctionViewer"><code class="docutils literal notranslate"><span class="pre">ScatterFunctionViewer</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.ScatterPolarPlotSettings"><code class="docutils literal notranslate"><span class="pre">ScatterPolarPlotSettings</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.ZemaxElementDrawing"><code class="docutils literal notranslate"><span class="pre">ZemaxElementDrawing</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.ShadedModel"><code class="docutils literal notranslate"><span class="pre">ShadedModel</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.NSCShadedModel"><code class="docutils literal notranslate"><span class="pre">NSCShadedModel</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.NSC3DLayout"><code class="docutils literal notranslate"><span class="pre">NSC3DLayout</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.NSCObjectViewer"><code class="docutils literal notranslate"><span class="pre">NSCObjectViewer</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.RayDatabaseViewer"><code class="docutils literal notranslate"><span class="pre">RayDatabaseViewer</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.ISOElementDrawing"><code class="docutils literal notranslate"><span class="pre">ISOElementDrawing</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SystemData"><code class="docutils literal notranslate"><span class="pre">SystemData</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.TestPlateList"><code class="docutils literal notranslate"><span class="pre">TestPlateList</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SourceColorChart1931"><code class="docutils literal notranslate"><span class="pre">SourceColorChart1931</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SourceColorChart1976"><code class="docutils literal notranslate"><span class="pre">SourceColorChart1976</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.PrescriptionGraphic"><code class="docutils literal notranslate"><span class="pre">PrescriptionGraphic</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.CriticalRayTracer"><code class="docutils literal notranslate"><span class="pre">CriticalRayTracer</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.ContrastLoss"><code class="docutils literal notranslate"><span class="pre">ContrastLoss</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.CoatingListing"><code class="docutils literal notranslate"><span class="pre">CoatingListing</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.FullFieldAberration"><code class="docutils literal notranslate"><span class="pre">FullFieldAberration</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SurfaceSlope"><code class="docutils literal notranslate"><span class="pre">SurfaceSlope</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SurfaceSlopeCross"><code class="docutils literal notranslate"><span class="pre">SurfaceSlopeCross</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.QuickYield"><code class="docutils literal notranslate"><span class="pre">QuickYield</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SystemCheck"><code class="docutils literal notranslate"><span class="pre">SystemCheck</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.ToleranceYield"><code class="docutils literal notranslate"><span class="pre">ToleranceYield</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.ToleranceHistogram"><code class="docutils literal notranslate"><span class="pre">ToleranceHistogram</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.DiffEfficiency2D"><code class="docutils literal notranslate"><span class="pre">DiffEfficiency2D</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.DiffEfficiencyAngular"><code class="docutils literal notranslate"><span class="pre">DiffEfficiencyAngular</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.DiffEfficiencyChromatic"><code class="docutils literal notranslate"><span class="pre">DiffEfficiencyChromatic</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.NSCSurfaceSag"><code class="docutils literal notranslate"><span class="pre">NSCSurfaceSag</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.NSCSingleRayTrace"><code class="docutils literal notranslate"><span class="pre">NSCSingleRayTrace</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.NSCGeometricMtf"><code class="docutils literal notranslate"><span class="pre">NSCGeometricMtf</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SurfacePhaseSlope"><code class="docutils literal notranslate"><span class="pre">SurfacePhaseSlope</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.SurfacePhaseSlopeCross"><code class="docutils literal notranslate"><span class="pre">SurfacePhaseSlopeCross</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.STARAlignCheck"><code class="docutils literal notranslate"><span class="pre">STARAlignCheck</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.STARSysViewer"><code class="docutils literal notranslate"><span class="pre">STARSysViewer</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.STAR2DDefPlot"><code class="docutils literal notranslate"><span class="pre">STAR2DDefPlot</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.STARPerfChange"><code class="docutils literal notranslate"><span class="pre">STARPerfChange</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.STARIndexVsTemp"><code class="docutils literal notranslate"><span class="pre">STARIndexVsTemp</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.STARInspectFEA"><code class="docutils literal notranslate"><span class="pre">STARInspectFEA</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.UserDefinedCOM"><code class="docutils literal notranslate"><span class="pre">UserDefinedCOM</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.NEST"><code class="docutils literal notranslate"><span class="pre">NEST</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#AnalysisType.NSCSpotStandardNative"><code class="docutils literal notranslate"><span class="pre">NSCSpotStandardNative</span></code></a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <ul class="this-page-menu">
+      <li><a href="../../../../../../_sources/api/ansys/zemax/opticstudio/enums/analyses/AnalysisType.rst.txt"
+            rel="nofollow">Show Source</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be"></script>
+<script defer src="../../../../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be"></script>
+
+
+  <!-- Include desired assets -->
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.7/require.min.js"></script>
+
+<script>
+// Passing the search options to the search.js file
+const SEARCH_OPTIONS = JSON.parse('{"includeMatches": true, "includeScore": true, "keys": [{"name": "section", "weight": 3}, {"name": "title", "weight": 3}, {"name": "text", "weight": 1}, {"name": "objectID", "weight": 0.5}], "limit": 10, "threshold": 0.2}');
+const SEARCH_FILE = "../../../../../../_static/search.json";
+const ADVANCE_SEARCH_PATH = "../../../../../../search.html";
+const EXTRA_SOURCES = JSON.parse('""');
+</script>
+
+
+<script src="../../../../../../_static/js/search.js"></script>
+
+  
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<!--
+  Theme Version Footer
+  Displays the Sphinx theme version and the last updated date.
+  Accessibility and semantic improvements included.
+-->
+<footer class="theme-version" aria-label="Theme version and last update">
+  <span>
+    
+      Built with the
+      <a href="https://sphinxdocs.ansys.com/version/stable/index.html" target="_blank" rel="noopener noreferrer">
+        Ansys Sphinx Theme
+      </a>
+      1.12.1.
+    
+  </span>
+  <br />
+  <span>Last updated on <time id="ast_build_date"></time></span>
+</footer>
+<script>
+  // Set the last updated date in a readable format
+  (function() {
+    var options = { day: "numeric", month: "long", year: "numeric" };
+    var ast_lastModifiedDate = new Date(document.lastModified);
+    var ast_build_date = ast_lastModifiedDate.toLocaleDateString("en-US", options);
+    var dateElem = document.getElementById("ast_build_date");
+    if (dateElem) {
+      dateElem.textContent = ast_build_date;
+    }
+  })();
+</script></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

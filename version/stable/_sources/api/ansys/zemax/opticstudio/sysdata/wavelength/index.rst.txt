@@ -1,0 +1,111 @@
+
+
+
+
+
+
+The ``wavelength.py`` module
+============================
+
+.. py:module:: ansys.zemax.opticstudio.sysdata.wavelength
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: wavelength
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData`
+            - Frozen data associated with a system :class:`.Wavelength` object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.wavelength.Wavelength`
+            - A wrapped system explorer wavelength instance.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.wavelength.SystemWavelengths`
+            - A wrapper around the system explorer wavelengths data.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> WavelengthData</api/ansys/zemax/opticstudio/sysdata/wavelength/WavelengthData>
+    <span class="nf nf-cod-symbol_class"></span> Wavelength</api/ansys/zemax/opticstudio/sysdata/wavelength/Wavelength>
+    <span class="nf nf-cod-symbol_class"></span> SystemWavelengths</api/ansys/zemax/opticstudio/sysdata/wavelength/SystemWavelengths>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+System wavelength data classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

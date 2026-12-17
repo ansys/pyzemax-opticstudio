@@ -1,0 +1,104 @@
+
+
+
+
+
+
+The ``image_simulation.py`` module
+==================================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.analyses.image_simulation
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: image_simulation
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.image_simulation.ImageSimulationExecMetadata`
+            - Image Simulation analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.image_simulation.ImageSimulationOutput`
+            - Image Simulation output results.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> ImageSimulationExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/image_simulation/ImageSimulationExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> ImageSimulationOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/image_simulation/ImageSimulationOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Image Simulation output classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

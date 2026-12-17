@@ -1,0 +1,144 @@
+
+
+
+
+
+
+:class:`DecenterableApertureSettings`
+=====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.apertures.DecenterableApertureSettings(owner: T_Owner)
+
+   Bases: :py:obj:`BaseApertureSettings`\ [\ :py:obj:`T_DecAperData`\ ]
+
+
+   
+   Aperture settings for aperture types that support decentering.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: DecenterableApertureSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~decenter_x`
+            - The x decenter value for the aperture.
+          * - :py:attr:`~decenter_y`
+            - The y decenter value for the aperture.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.apertures import DecenterableApertureSettings
+
+Property detail
+---------------
+
+.. py:property:: decenter_x
+   :type: ansys.zemax.opticstudio.parameter.apertures.SurfaceApertureDecenterXParameter
+
+
+   
+   The x decenter value for the aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: decenter_y
+   :type: ansys.zemax.opticstudio.parameter.apertures.SurfaceApertureDecenterYParameter
+
+
+   
+   The y decenter value for the aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

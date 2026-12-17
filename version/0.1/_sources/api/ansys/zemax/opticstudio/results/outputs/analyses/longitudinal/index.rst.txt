@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``longitudinal.py`` module
+==============================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.analyses.longitudinal
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: longitudinal
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.longitudinal.LongitudinalAberrationExecMetadata`
+            - Metadata for Longitudinal Aberration analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.longitudinal.LongitudinalAberrationOutput`
+            - Analysis results class for Longitudinal Aberration analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> LongitudinalAberrationExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/longitudinal/LongitudinalAberrationExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> LongitudinalAberrationOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/longitudinal/LongitudinalAberrationOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Longitudinal aberration output classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`AutomaticSDIASolveSettingsData`
+=======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.sdia.AutomaticSDIASolveSettingsData
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettingsData`
+
+
+   
+   Data class for automatic SDIA solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.sdia import AutomaticSDIASolveSettingsData
+
+
+
+
+

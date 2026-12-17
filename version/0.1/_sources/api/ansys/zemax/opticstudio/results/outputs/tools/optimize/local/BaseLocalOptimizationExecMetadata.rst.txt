@@ -1,0 +1,205 @@
+
+
+
+
+
+
+:class:`BaseLocalOptimizationExecMetadata`
+==========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.optimize.local.BaseLocalOptimizationExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Local type optimization execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseLocalOptimizationExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~initial_merit_function`
+            - Value of the merit function before the local optimization.
+          * - :py:attr:`~final_merit_function`
+            - Value of the merit function after the local optimization.
+          * - :py:attr:`~algorithm`
+            - Name of the local optimization algorithm used.
+          * - :py:attr:`~num_targets`
+            - Number of targets considered during the local optimization.
+          * - :py:attr:`~num_variables`
+            - Number of variables considered during the local optimization.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.optimize.local import BaseLocalOptimizationExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: initial_merit_function
+   :type:  float
+
+   
+   Value of the merit function before the local optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: final_merit_function
+   :type:  float
+
+   
+   Value of the merit function after the local optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: algorithm
+   :type:  str
+
+   
+   Name of the local optimization algorithm used.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: num_targets
+   :type:  int
+
+   
+   Number of targets considered during the local optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: num_variables
+   :type:  int
+
+   
+   Number of variables considered during the local optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

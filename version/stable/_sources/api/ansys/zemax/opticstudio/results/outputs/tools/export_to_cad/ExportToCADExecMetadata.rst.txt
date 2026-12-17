@@ -1,0 +1,361 @@
+
+
+
+
+
+
+:class:`ExportToCADExecMetadata`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.export_to_cad.ExportToCADExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Execution metadata for Export CAD tool executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ExportToCADExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~output_file`
+            - Path to the exported CAD file.
+          * - :py:attr:`~file_type`
+            - Type of the exported CAD file.
+          * - :py:attr:`~file_size`
+            - Size of the exported CAD file.
+          * - :py:attr:`~configuration_mode`
+            - Mode used for the export configuration.
+          * - :py:attr:`~configuration`
+            - Specific configuration used for the export, if applicable.
+          * - :py:attr:`~wavelength`
+            - Wavelength used for the export, or 'all' if all wavelengths are included.
+          * - :py:attr:`~field`
+            - Field used for the export, or 'all' if all fields are included.
+          * - :py:attr:`~first_surface`
+            - Index of the first surface included in the export, if applicable.
+          * - :py:attr:`~last_surface`
+            - Index of the last surface included in the export, if applicable.
+          * - :py:attr:`~first_object`
+            - Index of the first object included in the export, if applicable.
+          * - :py:attr:`~last_object`
+            - Index of the last object included in the export, if applicable.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.export_to_cad import ExportToCADExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: output_file
+   :type:  pathlib.Path
+
+   
+   Path to the exported CAD file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: file_type
+   :type:  str
+
+   
+   Type of the exported CAD file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: file_size
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Size of the exported CAD file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: configuration_mode
+   :type:  Literal['current', 'single', 'all-by-file', 'all-by-layer', 'all-at-once']
+
+   
+   Mode used for the export configuration.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: configuration
+   :type:  int | None
+
+   
+   Specific configuration used for the export, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: wavelength
+   :type:  int | Literal['all']
+
+   
+   Wavelength used for the export, or 'all' if all wavelengths are included.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: field
+   :type:  int | Literal['all']
+
+   
+   Field used for the export, or 'all' if all fields are included.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: first_surface
+   :type:  int | None
+
+   
+   Index of the first surface included in the export, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: last_surface
+   :type:  int | None
+
+   
+   Index of the last surface included in the export, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: first_object
+   :type:  int | None
+
+   
+   Index of the first object included in the export, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: last_object
+   :type:  int | None
+
+   
+   Index of the last object included in the export, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

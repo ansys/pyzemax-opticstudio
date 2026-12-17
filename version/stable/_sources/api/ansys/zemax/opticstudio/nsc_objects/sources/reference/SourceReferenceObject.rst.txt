@@ -1,0 +1,175 @@
+
+
+
+
+
+
+:class:`SourceReferenceObject`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.reference.SourceReferenceObject(Row, owner: ansys.zemax.opticstudio.opsys.nsc.NscSystem)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.sources.base.SourceObject`\ [\ :py:obj:`SourceReferenceObjectData`\ ]
+
+
+   
+   A source object reference non-sequential object type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SourceReferenceObject
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~parent_obj`
+            - The parent object used as the geometric reference from which rays are emitted, if any.
+          * - :py:attr:`~chord_tol`
+            - Chord tolerance for representing the parent object as triangles.
+          * - :py:attr:`~cos_factor`
+            - Cosine factor for the source distribution.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.reference import SourceReferenceObject
+
+Property detail
+---------------
+
+.. py:property:: parent_obj
+   :type: ansys.zemax.opticstudio.nsc_objects.nscobj.NscObject | None
+
+
+   
+   The parent object used as the geometric reference from which rays are emitted, if any.
+
+   When setting this property, the value can be given as:
+       - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+       - a string representing the object name (for example, "Source Geom Ref")
+       - an integer object number (1-based indexing)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: chord_tol
+   :type: ansys.zemax.opticstudio.parameter.sources.ChordToleranceParameter
+
+
+   
+   Chord tolerance for representing the parent object as triangles.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: cos_factor
+   :type: ansys.zemax.opticstudio.parameter.sources.CosineExponentParameter
+
+
+   
+   Cosine factor for the source distribution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

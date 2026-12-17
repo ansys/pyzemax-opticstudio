@@ -1,0 +1,210 @@
+
+
+
+
+
+
+:class:`BaseFanAnalysis`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.fans.BaseFanAnalysis(analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, opsys: Optional[Union[ansys.zemax.opticstudio.opsys.SeqSystem, ansys.zemax.opticstudio.opsys.NscSystem, str]] = None, defer_sview_init=False, existing_analysis_handle=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.analyses.analysis.T_Out`\ ]
+
+
+   
+   Base class for aberration fan analysis types.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseFanAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~field`
+            - Field used in the calculation.
+          * - :py:attr:`~wave`
+            - Wavelength used in the calculation.
+          * - :py:attr:`~num_rays`
+            - Number of rays traced per quadrant.
+          * - :py:attr:`~vignette_pupil`
+            - Whether the pupil data is scaled to the unvignetted pupil.
+          * - :py:attr:`~check_aper`
+            - Whether to check if rays pass all surface apertures.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.fans import BaseFanAnalysis
+
+Property detail
+---------------
+
+.. py:property:: field
+   :type: ansys.zemax.opticstudio.sysdata.field.Field | Literal['all']
+
+
+   
+   Field used in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wave
+   :type: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | Literal['all']
+
+
+   
+   Wavelength used in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_rays
+   :type: int
+
+
+   
+   Number of rays traced per quadrant.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: vignette_pupil
+   :type: bool
+
+
+   
+   Whether the pupil data is scaled to the unvignetted pupil.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: check_aper
+   :type: bool
+
+
+   
+   Whether to check if rays pass all surface apertures.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

@@ -1,0 +1,103 @@
+
+
+
+
+
+
+:class:`BlackBoxSurfaceData`
+============================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.blackbox.BlackBoxSurfaceData(*, filepath: pathlib.Path | str | None = None, thickness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = math.inf, clear_sdia: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.SurfaceData`
+
+
+   
+   Data associated with a black box lens surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BlackBoxSurfaceData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~filepath`
+            - Path to the black box lens file.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.blackbox import BlackBoxSurfaceData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: filepath
+   :type:  pathlib.Path | None
+   :value: None
+
+
+   
+   Path to the black box lens file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

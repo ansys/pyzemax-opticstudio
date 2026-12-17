@@ -1,0 +1,97 @@
+
+
+
+
+
+
+The ``tool.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.tools.tool
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: tool
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.tool.Tool`
+            - A representation of a tool from the ZOS-API.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> Tool</api/ansys/zemax/opticstudio/tools/tool/Tool>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Base tool object and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

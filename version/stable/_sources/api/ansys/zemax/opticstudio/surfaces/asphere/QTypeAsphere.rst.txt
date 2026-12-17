@@ -1,0 +1,171 @@
+
+
+
+
+
+
+:class:`QTypeAsphere`
+=====================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.asphere.QTypeAsphere(Row, owner)
+
+   Bases: :py:obj:`BaseAsphere`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.asphere_coeff.NormalizedSurfaceRadialPowerCoeffParameter`\ , :py:obj:`QTypeAsphereData`\ ]
+
+
+   
+   A sequential Q-Type aspheric surface type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: QTypeAsphere
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~qtype`
+            - Q-Type aspheric surface type.
+          * - :py:attr:`~norm_radius`
+            - Normalization radius parameter.
+          * - :py:attr:`~num_terms`
+            - Number of polynomial terms parameter.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.asphere import QTypeAsphere
+
+Property detail
+---------------
+
+.. py:property:: qtype
+   :type: Literal['Qbfs', 'Qcon']
+
+
+   
+   Q-Type aspheric surface type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: norm_radius
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.NormalizationRadiusParameter
+
+
+   
+   Normalization radius parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_terms
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.NumPolynomialTermsParameter
+
+
+   
+   Number of polynomial terms parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

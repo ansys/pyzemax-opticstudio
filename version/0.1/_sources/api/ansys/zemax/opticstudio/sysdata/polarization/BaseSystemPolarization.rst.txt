@@ -1,0 +1,219 @@
+
+
+
+
+
+
+:class:`BaseSystemPolarization`
+===============================
+
+
+.. py:class:: ansys.zemax.opticstudio.sysdata.polarization.BaseSystemPolarization(ThePolarization, owner: ansys.zemax.opticstudio.sysdata.base.SystemData)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   Base class for system explorer polarization data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: BaseSystemPolarization
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~axis_reference`
+            - Get or set the axis reference method for Jones vector to electric field conversions.
+          * - :py:attr:`~convert_thin_film_phase`
+            - Get or set whether to convert thin-film phase to its ray equivalent.
+          * - :py:attr:`~owner`
+            - The owner of this polarization data object.
+          * - :py:attr:`~ThePolarization`
+            - The underlying system polarization data object.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the system polarization data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.sysdata.polarization import BaseSystemPolarization
+
+Property detail
+---------------
+
+.. py:property:: axis_reference
+   :type: Literal['x', 'y', 'z']
+
+
+   
+   Get or set the axis reference method for Jones vector to electric field conversions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: convert_thin_film_phase
+   :type: bool
+
+
+   
+   Get or set whether to convert thin-film phase to its ray equivalent.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: owner
+   :type: ansys.zemax.opticstudio.sysdata.base.SystemData
+
+
+   
+   The owner of this polarization data object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ThePolarization
+
+   
+   The underlying system polarization data object.
+
+   Type: ``ZOSAPI.SystemData.ISDPolarizationData``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the system polarization data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

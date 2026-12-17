@@ -1,0 +1,231 @@
+
+
+
+
+
+
+:class:`RmsFieldMapExecMetadata`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.rms.RmsFieldMapExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Metadata for RMS vs Field Map analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RmsFieldMapExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~waves`
+            - The wavelengths used in the analysis.
+          * - :py:attr:`~ref_field`
+            - The reference field used in the analysis.
+          * - :py:attr:`~data_type`
+            - The type of RMS data (e.g., wavefront, spot, xspot, yspot, strehl).
+          * - :py:attr:`~refer_to`
+            - The reference used for the RMS calculation (e.g., chief ray or centroid).
+          * - :py:attr:`~used_pol`
+            - Whether polarization was used in the RMS analysis.
+          * - :py:attr:`~field_units`
+            - The units of the field values used in the analysis.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.rms import RmsFieldMapExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: waves
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData]
+
+   
+   The wavelengths used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: ref_field
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.field.FieldData]
+
+   
+   The reference field used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: data_type
+   :type:  Literal['wavefront', 'spot', 'xspot', 'yspot', 'strehl']
+
+   
+   The type of RMS data (e.g., wavefront, spot, xspot, yspot, strehl).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: refer_to
+   :type:  Literal['chief', 'centroid']
+
+   
+   The reference used for the RMS calculation (e.g., chief ray or centroid).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: used_pol
+   :type:  bool
+
+   
+   Whether polarization was used in the RMS analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: field_units
+   :type:  pint.facets.plain.PlainUnit
+
+   
+   The units of the field values used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

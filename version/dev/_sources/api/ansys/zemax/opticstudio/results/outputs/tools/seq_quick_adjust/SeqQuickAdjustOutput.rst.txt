@@ -1,0 +1,142 @@
+
+
+
+
+
+
+:class:`SeqQuickAdjustOutput`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.seq_quick_adjust.SeqQuickAdjustOutput(metadata: SeqQuickAdjustExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.generic.ToolOutput`\ [\ :py:obj:`SeqQuickAdjustExecMetadata`\ ]
+
+
+   
+   Results from the execution of :meth:`.SeqQuickAdjustTool.run`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SeqQuickAdjustOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~delta_parameter`
+            - Get the change in the adjusted parameter due to quick adjust.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Brief description of the output.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.seq_quick_adjust import SeqQuickAdjustOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Brief description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: delta_parameter() -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Get the change in the adjusted parameter due to quick adjust.
+
+
+
+
+
+   :Returns:
+
+       **delta** : :obj:`pint.Quantity`
+           The change in the adjusted parameter.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

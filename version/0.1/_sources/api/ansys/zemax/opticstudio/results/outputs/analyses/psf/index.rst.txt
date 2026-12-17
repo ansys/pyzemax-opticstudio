@@ -1,0 +1,146 @@
+
+
+
+
+
+
+The ``psf.py`` module
+=====================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.analyses.psf
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: psf
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.psf.BasePsfExecMetadata`
+            - Base metadata for PSF analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.psf.BasePsfOutput`
+            - Base class for PSF output analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.psf.FftPsfExecMetadata`
+            - FFT-PSF analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.psf.FftPsfOutput`
+            - Analysis results class for FFT-PSF analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.psf.HuygensPsfExecMetadata`
+            - Huygens PSF analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.psf.HuygensPsfOutput`
+            - Analysis results class for Huygens PSF analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.psf.FftPsfLineEdgeSpreadExecMetadata`
+            - FFT-PSF line/edge spread analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.psf.FftPsfLineEdgeSpreadOutput`
+            - Analysis results class for FFT-PSF line/edge spread executions.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~T_PsfExecMetaData`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BasePsfExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/psf/BasePsfExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> BasePsfOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/psf/BasePsfOutput>
+    <span class="nf nf-cod-symbol_class"></span> FftPsfExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/psf/FftPsfExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> FftPsfOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/psf/FftPsfOutput>
+    <span class="nf nf-cod-symbol_class"></span> HuygensPsfExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/psf/HuygensPsfExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> HuygensPsfOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/psf/HuygensPsfOutput>
+    <span class="nf nf-cod-symbol_class"></span> FftPsfLineEdgeSpreadExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/psf/FftPsfLineEdgeSpreadExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> FftPsfLineEdgeSpreadOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/psf/FftPsfLineEdgeSpreadOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+PSF output classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: T_PsfExecMetaData
+
+
+

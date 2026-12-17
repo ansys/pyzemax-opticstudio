@@ -1,0 +1,354 @@
+
+
+
+
+
+
+:class:`SystemUnits`
+====================
+
+
+.. py:class:: ansys.zemax.opticstudio.sysdata.units.SystemUnits(TheUnits, owner: ansys.zemax.opticstudio.sysdata.base.SystemData)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   A wrapper around the system explorer units data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: SystemUnits
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~afocal_units`
+            - Get and set the afocal imaging mode units.
+          * - :py:attr:`~analysis_units`
+            - Get and set the system detector-analysis units.
+          * - :py:attr:`~cad_units`
+            - Get and set the system CAD units.
+          * - :py:attr:`~use_lens_units_for_cad`
+            - Get and set whether to use lens units for CAD units.
+          * - :py:attr:`~lens_units`
+            - Get and set the system lens units.
+          * - :py:attr:`~mtf_units`
+            - Get and set the system MTF units.
+          * - :py:attr:`~source_units`
+            - Get and set the system source units.
+          * - :py:attr:`~owner`
+            - The :class:`.SystemData` which owns this units data object.
+          * - :py:attr:`~TheUnits`
+            - A reference to the underlying units data object.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the system units data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.sysdata.units import SystemUnits
+
+Property detail
+---------------
+
+.. py:property:: afocal_units
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Get and set the afocal imaging mode units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: analysis_units
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Get and set the system detector-analysis units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: cad_units
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Get and set the system CAD units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_lens_units_for_cad
+   :type: bool
+
+
+   
+   Get and set whether to use lens units for CAD units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: lens_units
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Get and set the system lens units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: mtf_units
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Get and set the system MTF units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: source_units
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Get and set the system source units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: owner
+   :type: ansys.zemax.opticstudio.sysdata.base.SystemData
+
+
+   
+   The :class:`.SystemData` which owns this units data object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheUnits
+
+   
+   A reference to the underlying units data object.
+
+   Type: ``ZOSAPI.SystemData.ISDUnitsData``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the system units data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

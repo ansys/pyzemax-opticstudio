@@ -1,0 +1,395 @@
+
+
+
+
+
+
+:class:`BaseDetectorRectangleObjectData`
+========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.BaseDetectorRectangleObjectData(*, x_half_width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0, y_half_width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0, num_x_pixels: int = 129, num_y_pixels: int = 129, min_x_angle: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = -90.0, max_x_angle: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 90.0, min_y_angle: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = -90.0, max_y_angle: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 90.0, polarization: ansys.zemax.opticstudio.enums.detectors.DetectorPolarizationMode | ansys.zemax.opticstudio.enums.detectors._TY_POLARIZATION_MODE = PolMode.IGNORE, mirroring: ansys.zemax.opticstudio.enums.detectors.DetectorMirroringMode | ansys.zemax.opticstudio.enums.detectors._TY_MIRRORING_MODE = MirrMode.OFF, mirroring_conserve_energy: bool = True, front_only: bool = False, x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, z: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tx: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, ty: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tz: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, material: str = '')
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.detectors.base.DetectorObjectData`
+
+
+   
+   Data associated with a non-sequential flat detector rectangle.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseDetectorRectangleObjectData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~x_half_width`
+            - Half-width of the detector rectangle along the X-axis.
+          * - :py:attr:`~y_half_width`
+            - Half-width of the detector rectangle along the Y-axis.
+          * - :py:attr:`~num_x_pixels`
+            - Number of pixels along the X-axis of the detector rectangle.
+          * - :py:attr:`~num_y_pixels`
+            - Number of pixels along the Y-axis of the detector rectangle.
+          * - :py:attr:`~min_x_angle`
+            - Minimum transverse angle along the X-axis of the detector rectangle.
+          * - :py:attr:`~max_x_angle`
+            - Maximum transverse angle along the X-axis of the detector rectangle.
+          * - :py:attr:`~min_y_angle`
+            - Minimum transverse angle along the Y-axis of the detector rectangle.
+          * - :py:attr:`~max_y_angle`
+            - Maximum transverse angle along the Y-axis of the detector rectangle.
+          * - :py:attr:`~polarization`
+            - Polarization mode of the detector rectangle.
+          * - :py:attr:`~mirroring`
+            - Mirroring mode of the detector rectangle.
+          * - :py:attr:`~mirroring_conserve_energy`
+            - Whether mirroring conserves energy.
+          * - :py:attr:`~front_only`
+            - Whether the detector only captures light from the front side.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.detectors.rectangle import BaseDetectorRectangleObjectData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: x_half_width
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Half-width of the detector rectangle along the X-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: y_half_width
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Half-width of the detector rectangle along the Y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: num_x_pixels
+   :type:  int
+   :value: 0
+
+
+   
+   Number of pixels along the X-axis of the detector rectangle.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: num_y_pixels
+   :type:  int
+   :value: 0
+
+
+   
+   Number of pixels along the Y-axis of the detector rectangle.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: min_x_angle
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Minimum transverse angle along the X-axis of the detector rectangle.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: max_x_angle
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Maximum transverse angle along the X-axis of the detector rectangle.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: min_y_angle
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Minimum transverse angle along the Y-axis of the detector rectangle.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: max_y_angle
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Maximum transverse angle along the Y-axis of the detector rectangle.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: polarization
+   :type:  ansys.zemax.opticstudio.enums.detectors.DetectorPolarizationMode
+
+   
+   Polarization mode of the detector rectangle.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: mirroring
+   :type:  ansys.zemax.opticstudio.enums.detectors.DetectorMirroringMode
+
+   
+   Mirroring mode of the detector rectangle.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: mirroring_conserve_energy
+   :type:  bool
+   :value: True
+
+
+   
+   Whether mirroring conserves energy.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: front_only
+   :type:  bool
+   :value: False
+
+
+   
+   Whether the detector only captures light from the front side.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

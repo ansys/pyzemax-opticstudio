@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`IrregularSphericalParameter`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.irregular.IrregularSphericalParameter(*args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.LensQuantityParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]\ ]
+
+
+   
+   Spherical aberration coefficient parameter for an Irregular surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.irregular import IrregularSphericalParameter
+
+
+
+
+

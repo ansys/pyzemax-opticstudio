@@ -1,0 +1,143 @@
+
+
+
+
+
+
+:class:`SeqDrawXYFanRayTraceOptions`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.opsys.seq.SeqDrawXYFanRayTraceOptions
+
+   Bases: :py:obj:`SeqDrawRayTraceOptionsBase`
+
+
+   
+   Options for the xy-fan ray trace visualization in :meth:`.SeqSystem.draw`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SeqDrawXYFanRayTraceOptions
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~generate_pupil_arrays`
+            - Generate the pupil coordinate arrays for the xy-fan ray trace pattern.
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~num_rays_per_axis`
+            - Number of rays per axis in the xy-fan ray trace pattern.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.opsys.seq import SeqDrawXYFanRayTraceOptions
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: num_rays_per_axis
+   :type:  int
+   :value: 11
+
+
+   
+   Number of rays per axis in the xy-fan ray trace pattern.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Method detail
+-------------
+
+.. py:method:: generate_pupil_arrays() -> tuple[ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy, ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy]
+
+   
+   Generate the pupil coordinate arrays for the xy-fan ray trace pattern.
+
+
+
+
+
+   :Returns:
+
+       :class:`python:tuple`\[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
+           The x and y coordinate arrays of the pupil for the ray trace pattern.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

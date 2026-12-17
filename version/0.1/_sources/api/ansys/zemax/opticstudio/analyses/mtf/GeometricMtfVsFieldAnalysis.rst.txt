@@ -1,0 +1,483 @@
+
+
+
+
+
+
+:class:`GeometricMtfVsFieldAnalysis`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.mtf.GeometricMtfVsFieldAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`BaseMtfVsFieldAnalysis`
+
+
+   
+   A sequential mode Geometric MTF vs Field analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: GeometricMtfVsFieldAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the Geometric MTF vs Field analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Apply settings to the Geometric MTF vs Field analysis.
+          * - :py:attr:`~temp_settings`
+            - Temporarily apply settings to the Geometric MTF vs Field analysis.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~multiply_by_diff_lim`
+            - Whether MTF data is scaled by diffraction-limited MTF.
+          * - :py:attr:`~scatter_rays`
+            - Whether rays is statistically scattered where appropriate.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.mtf import GeometricMtfVsFieldAnalysis
+
+Property detail
+---------------
+
+.. py:property:: multiply_by_diff_lim
+   :type: bool
+
+
+   
+   Whether MTF data is scaled by diffraction-limited MTF.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: scatter_rays
+   :type: bool
+
+
+   
+   Whether rays is statistically scattered where appropriate.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, sampling: _TY_SAMPLING | None = None, multiply_by_diff_lim: bool | None = None, scatter_rays: bool | None = None, scan_type: _TY_SCAN_TYPE | _TY_SCAN_TYPE_THEODOLITE | None = None, use_pol: bool | None = None, remove_vignetting: bool | None = None, field_density: int | None = None, freq_1: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, freq_2: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, freq_3: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, freq_4: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, freq_5: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, freq_6: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.mtf.GeometricMtfVsFieldOutput
+
+   
+   Execute the Geometric MTF vs Field analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, such that the current value of this setting is used.
+
+       **sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+           Size of the ray grid used to sample the pupil.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **multiply_by_diff_lim** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to multiply the MTF by the diffraction limit.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **scatter_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to scatter rays in the calculation.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **scan_type** : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
+           The scan type to use. Can be "+y", "+x", "-y", "-x" for standard systems, or
+           "+Elevation", "+Azimuth", "-Elevation", "-Azimuth" for theodolite systems.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **remove_vignetting** : :ref:`bool <python:bltin-boolean-values>`
+           Whether vignetting is removed in the calculation.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **field_density** : :class:`python:int`
+           The field density, controlling the number of field points sampled.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **freq_1** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The first frequency to analyze. Value is automatically converted to the
+           :attr:`.SystemUnits.mtf_units` of the associated optical system.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **freq_2** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The second frequency to analyze. Value is automatically converted to the
+           :attr:`.SystemUnits.mtf_units` of the associated optical system.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **freq_3** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The third frequency to analyze. Value is automatically converted to the
+           :attr:`.SystemUnits.mtf_units` of the associated optical system.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **freq_4** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The fourth frequency to analyze. Value is automatically converted to the
+           :attr:`.SystemUnits.mtf_units` of the associated optical system.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **freq_5** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The fifth frequency to analyze. Value is automatically converted to the
+           :attr:`.SystemUnits.mtf_units` of the associated optical system.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **freq_6** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The sixth frequency to analyze. Value is automatically converted to the
+           :attr:`.SystemUnits.mtf_units` of the associated optical system.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.GeometricMtfVsFieldOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, sampling: _TY_SAMPLING | None = None, multiply_by_diff_lim: bool | None = None, scatter_rays: bool | None = None, scan_type: _TY_SCAN_TYPE | _TY_SCAN_TYPE_THEODOLITE | None = None, use_pol: bool | None = None, remove_vignetting: bool | None = None, field_density: int | None = None, freq_1: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, freq_2: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, freq_3: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, freq_4: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, freq_5: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, freq_6: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, **_) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Apply settings to the Geometric MTF vs Field analysis.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+           Size of the ray grid used to sample the pupil.
+           
+           Default: None, meaning this setting is not updated.
+
+       **multiply_by_diff_lim** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to multiply the MTF by the diffraction limit.
+           
+           Default: None, meaning this setting is not updated.
+
+       **scatter_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to scatter rays in the calculation.
+           
+           Default: None, meaning this setting is not updated.
+
+       **scan_type** : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
+           The scan type to use. Can be "+y", "+x", "-y", "-x" for standard systems, or
+           "+Elevation", "+Azimuth", "-Elevation", "-Azimuth" for theodolite systems.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations.
+           
+           Default: None, meaning this setting is not updated.
+
+       **remove_vignetting** : :ref:`bool <python:bltin-boolean-values>`
+           Whether vignetting is removed in the calculation.
+           
+           Default: None, meaning this setting is not updated.
+
+       **field_density** : :class:`python:int`
+           The field density.
+           
+           Default: None, meaning this setting is not updated.
+
+       **freq_1** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The first frequency to analyze.
+           
+           Default: None, meaning this setting is not updated.
+
+       **freq_2** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The second frequency to analyze.
+           
+           Default: None, meaning this setting is not updated.
+
+       **freq_3** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The third frequency to analyze.
+           
+           Default: None, meaning this setting is not updated.
+
+       **freq_4** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The fourth frequency to analyze.
+           
+           Default: None, meaning this setting is not updated.
+
+       **freq_5** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The fifth frequency to analyze.
+           
+           Default: None, meaning this setting is not updated.
+
+       **freq_6** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The sixth frequency to analyze.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings_view** : :class:`.ConfigSettingsView`
+           The settings view object for this analysis.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, sampling: _TY_SAMPLING | None = None, multiply_by_diff_lim: bool | None = None, scatter_rays: bool | None = None, scan_type: _TY_SCAN_TYPE | _TY_SCAN_TYPE_THEODOLITE | None = None, use_pol: bool | None = None, remove_vignetting: bool | None = None, field_density: int | None = None, freq_1: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, freq_2: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, freq_3: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, freq_4: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, freq_5: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, freq_6: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Temporarily apply settings to the Geometric MTF vs Field analysis.
+
+   This is a context manager that temporarily applies the specified settings, then
+   restores the previous settings when the context exits.
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+           Size of the ray grid used to sample the pupil.
+           
+           Default: None, meaning this setting is not updated.
+
+       **multiply_by_diff_lim** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to multiply the MTF by the diffraction limit.
+           
+           Default: None, meaning this setting is not updated.
+
+       **scatter_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to scatter rays in the calculation.
+           
+           Default: None, meaning this setting is not updated.
+
+       **scan_type** : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
+           The scan type to use. Can be "+y", "+x", "-y", "-x" for standard systems, or
+           "+Elevation", "+Azimuth", "-Elevation", "-Azimuth" for theodolite systems.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations.
+           
+           Default: None, meaning this setting is not updated.
+
+       **remove_vignetting** : :ref:`bool <python:bltin-boolean-values>`
+           Whether vignetting is removed in the calculation.
+           
+           Default: None, meaning this setting is not updated.
+
+       **field_density** : :class:`python:int`
+           The field density.
+           
+           Default: None, meaning this setting is not updated.
+
+       **freq_1** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The first frequency to analyze.
+           
+           Default: None, meaning this setting is not updated.
+
+       **freq_2** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The second frequency to analyze.
+           
+           Default: None, meaning this setting is not updated.
+
+       **freq_3** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The third frequency to analyze.
+           
+           Default: None, meaning this setting is not updated.
+
+       **freq_4** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The fourth frequency to analyze.
+           
+           Default: None, meaning this setting is not updated.
+
+       **freq_5** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The fifth frequency to analyze.
+           
+           Default: None, meaning this setting is not updated.
+
+       **freq_6** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The sixth frequency to analyze.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

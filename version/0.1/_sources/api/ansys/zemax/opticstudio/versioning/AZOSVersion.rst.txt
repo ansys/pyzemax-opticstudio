@@ -1,0 +1,585 @@
+
+
+
+
+
+
+:class:`AZOSVersion`
+====================
+
+
+.. py:class:: ansys.zemax.opticstudio.versioning.AZOSVersion(version: str)
+
+   
+   Class handling Ansys Zemax OpticStudio application version numbers.
+
+   Instances of this class are comparison aware and can be compared and sorted
+   using the standard Python interfaces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: AZOSVersion
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~info`
+            - The version data as a simple dataclass instance.
+          * - :py:attr:`~epoch`
+            - The release year.
+          * - :py:attr:`~major`
+            - The major version number of the release.
+          * - :py:attr:`~patch`
+            - The patch / service pack number of the release.
+          * - :py:attr:`~service_pack`
+            - The patch / service pack number of the release.
+          * - :py:attr:`~pre_spec`
+            - The pre-release specification of the version.
+          * - :py:attr:`~pre_build_date`
+            - The pre-release build date of the version.
+          * - :py:attr:`~base_version`
+            - The base version of the version as a string.
+          * - :py:attr:`~is_prerelease`
+            - Whether the version is a pre-release.
+          * - :py:attr:`~is_stable`
+            - Whether the version is a stable (non pre-release) version.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__repr__`
+            - Make a representation of the version showing the internal state.
+          * - :py:attr:`~__str__`
+            - Make a string representation of the OpticStudio application version.
+          * - :py:attr:`~__hash__`
+            - Return the hash value for the version object.
+          * - :py:attr:`~__lt__`
+            - Whether this version evaluates to less than another version.
+          * - :py:attr:`~__le__`
+            - Whether this version evaluates to less than or equal to another version.
+          * - :py:attr:`~__eq__`
+            - Whether this version evaluates equal to another version.
+          * - :py:attr:`~__ge__`
+            - Whether this version evaluates to greater than another version.
+          * - :py:attr:`~__gt__`
+            - Whether this version evaluates to greater than or equal to another version.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.versioning import AZOSVersion
+
+Property detail
+---------------
+
+.. py:property:: info
+   :type: VersionInfo
+
+
+   
+   The version data as a simple dataclass instance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: epoch
+   :type: int
+
+
+   
+   The release year.
+
+   >>> AZOSVersion("25R1").epoch
+   2025
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: major
+   :type: int
+
+
+   
+   The major version number of the release.
+
+   >>> AZOSVersion("24R2.01").major
+   2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: patch
+   :type: int
+
+
+   
+   The patch / service pack number of the release.
+
+   >>> AZOSVersion("25R1.01").patch
+   1
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: service_pack
+   :type: int
+
+
+   
+   The patch / service pack number of the release.
+
+   >>> AZOSVersion("25R1.01").patch
+   1
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pre_spec
+   :type: Literal['ALPHA', 'BETA'] | None
+
+
+   
+   The pre-release specification of the version.
+
+   >>> AZOSVersion("25R2 ALPHA 2025-03-01").pre_spec
+   'ALPHA'
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pre_build_date
+   :type: datetime.date | None
+
+
+   
+   The pre-release build date of the version.
+
+   >>> AZOSVersion("25R2 BETA 2025-04-05").pre_build_date
+   date(2025, 4, 5)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: base_version
+   :type: str
+
+
+   
+   The base version of the version as a string.
+
+   >>> AZOSVersion("27R1 ALPHA 2026-12-12").base_version
+   '27R1.00'
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_prerelease
+   :type: bool
+
+
+   
+   Whether the version is a pre-release.
+
+   >>> AZOSVersion("25R1.01").is_prerelease
+   False
+   >>> AZOSVersion("26R2 BETA 2026-02-18").is_prerelease
+   True
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_stable
+   :type: bool
+
+
+   
+   Whether the version is a stable (non pre-release) version.
+
+   >>> AZOSVersion("25R1.01").is_stable
+   True
+   >>> AZOSVersion("26R2 BETA 2026-02-18").is_stable
+   False
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __repr__() -> str
+
+   
+   Make a representation of the version showing the internal state.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the OpticStudio application version.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __hash__() -> int
+
+   
+   Return the hash value for the version object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __lt__(other: AZOSVersion) -> bool
+
+   
+   Whether this version evaluates to less than another version.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __le__(other: AZOSVersion) -> bool
+
+   
+   Whether this version evaluates to less than or equal to another version.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __eq__(other) -> bool
+
+   
+   Whether this version evaluates equal to another version.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __ge__(other: AZOSVersion) -> bool
+
+   
+   Whether this version evaluates to greater than another version.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __gt__(other: AZOSVersion) -> bool
+
+   
+   Whether this version evaluates to greater than or equal to another version.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

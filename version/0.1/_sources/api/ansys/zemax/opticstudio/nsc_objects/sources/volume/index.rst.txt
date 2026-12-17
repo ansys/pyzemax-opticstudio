@@ -1,0 +1,132 @@
+
+
+
+
+
+
+The ``volume.py`` module
+========================
+
+.. py:module:: ansys.zemax.opticstudio.nsc_objects.sources.volume
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: volume
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.volume.SourceVolumeCylindricalObjectData`
+            - Data associated with a non-sequential volumetric source cylindrical object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.volume.SourceVolumeEllipseObjectData`
+            - Data associated with a non-sequential volumetric source ellipse object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.volume.SourceVolumeRectangularObjectData`
+            - Data associated with a non-sequential volumetric source rectangular object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.volume.SourceVolumeCylindricalObject`
+            - A volumetric source cylindrical non-sequential object type.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.volume.SourceVolumeEllipseObject`
+            - A volumetric source ellipse non-sequential object type.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.volume.SourceVolumeRectangularObject`
+            - A volumetric source rectangular non-sequential object type.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~T_SourceVolumeHalfWidthObjectData`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SourceVolumeCylindricalObjectData</api/ansys/zemax/opticstudio/nsc_objects/sources/volume/SourceVolumeCylindricalObjectData>
+    <span class="nf nf-cod-symbol_class"></span> SourceVolumeEllipseObjectData</api/ansys/zemax/opticstudio/nsc_objects/sources/volume/SourceVolumeEllipseObjectData>
+    <span class="nf nf-cod-symbol_class"></span> SourceVolumeRectangularObjectData</api/ansys/zemax/opticstudio/nsc_objects/sources/volume/SourceVolumeRectangularObjectData>
+    <span class="nf nf-cod-symbol_class"></span> SourceVolumeCylindricalObject</api/ansys/zemax/opticstudio/nsc_objects/sources/volume/SourceVolumeCylindricalObject>
+    <span class="nf nf-cod-symbol_class"></span> SourceVolumeEllipseObject</api/ansys/zemax/opticstudio/nsc_objects/sources/volume/SourceVolumeEllipseObject>
+    <span class="nf nf-cod-symbol_class"></span> SourceVolumeRectangularObject</api/ansys/zemax/opticstudio/nsc_objects/sources/volume/SourceVolumeRectangularObject>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Volumetric source object types and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: T_SourceVolumeHalfWidthObjectData
+
+
+

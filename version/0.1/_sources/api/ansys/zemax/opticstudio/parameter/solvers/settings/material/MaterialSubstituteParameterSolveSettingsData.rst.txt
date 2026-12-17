@@ -1,0 +1,103 @@
+
+
+
+
+
+
+:class:`MaterialSubstituteParameterSolveSettingsData`
+=====================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.material.MaterialSubstituteParameterSolveSettingsData(catalog: Optional[Union[ansys.zemax.opticstudio.sysdata.materials.MaterialCatalog, str]] = None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettingsData`
+
+
+   
+   Data class for material substitute parameter solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: MaterialSubstituteParameterSolveSettingsData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~catalog`
+            - The material catalog to search when substituting materials.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.material import MaterialSubstituteParameterSolveSettingsData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: catalog
+   :type:  Optional[ansys.zemax.opticstudio.sysdata.materials.MaterialCatalog]
+   :value: None
+
+
+   
+   The material catalog to search when substituting materials.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

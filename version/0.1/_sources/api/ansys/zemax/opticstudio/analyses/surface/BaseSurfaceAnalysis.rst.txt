@@ -1,0 +1,129 @@
+
+
+
+
+
+
+:class:`BaseSurfaceAnalysis`
+============================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.surface.BaseSurfaceAnalysis(analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, opsys: Optional[Union[ansys.zemax.opticstudio.opsys.SeqSystem, ansys.zemax.opticstudio.opsys.NscSystem, str]] = None, defer_sview_init=False, existing_analysis_handle=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.analyses.analysis.T_Out`\ ]
+
+
+   
+   Base class of surface-related analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseSurfaceAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~surf`
+            - Which surface is evaluated.
+          * - :py:attr:`~sampling`
+            - Resolution of ray grid used to sample the pupil.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.surface import BaseSurfaceAnalysis
+
+Property detail
+---------------
+
+.. py:property:: surf
+   :type: ansys.zemax.opticstudio.surfaces.Surface
+
+
+   
+   Which surface is evaluated.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sampling
+   :type: _TY_SAMPLING
+
+
+   
+   Resolution of ray grid used to sample the pupil.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

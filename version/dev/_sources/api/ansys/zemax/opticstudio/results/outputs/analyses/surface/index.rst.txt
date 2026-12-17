@@ -1,0 +1,292 @@
+
+
+
+
+
+
+The ``surface.py`` module
+=========================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.analyses.surface
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: surface
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.BaseSurfaceExecMetadata`
+            - The base of surface-related analyses.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.BaseSurfaceOutput`
+            - Analysis results class for surface phase analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.BaseCrossExecMetadata`
+            - Base of surface-cross-related analyses.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.BaseCrossOutput`
+            - Base class for the surface-cross-related-output.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfaceSagExecMetadata`
+            - The surface sag analysis metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfaceSagOutput`
+            - Surface sag analysis output class.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.NscSurfaceSagExecMetadata`
+            - The surface sag analysis metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.NscSurfaceSagOutput`
+            - Surface sag analysis output class.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfaceSagCrossExecMetadata`
+            - The surface sag cross analysis metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfaceSagCrossOutput`
+            - Surface sag cross analysis output class.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.NscSurfaceSagCrossExecMetadata`
+            - The surface sag analysis metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.NscSurfaceSagCrossOutput`
+            - Surface sag analysis output class.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfaceSlopeExecMetadata`
+            - The surface slope analysis metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfaceSlopeOutput`
+            - Surface slope analysis output class.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfaceSlopeCrossExecMetadata`
+            - The surface slope cross analysis metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfaceSlopeCrossOutput`
+            - Surface slope cross analysis output class.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfaceCurvatureExecMetadata`
+            - The surface curvature analysis metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfaceCurvatureOutput`
+            - Surface curvature analysis output class.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfaceCurvatureCrossExecMetadata`
+            - The surface curvature cross analysis metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfaceCurvatureCrossOutput`
+            - Surface curvature cross analysis output class.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfacePhaseExecMetadata`
+            - The Surface Phase analysis metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfacePhaseOutput`
+            - Surface phase analysis output class.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfacePhaseCrossExecMetadata`
+            - Surface Phase analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfacePhaseCrossOutput`
+            - Surface phase cross analysis output class.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfacePhaseSlopeExecMetadata`
+            - Surface phase slope analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfacePhaseSlopeOutput`
+            - Surface phase slope analysis output class.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfacePhaseSlopeCrossExecMetadata`
+            - Surface phase slope cross analysis metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfacePhaseSlopeCrossOutput`
+            - Surface phase slope cross analysis output.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~T_SurfaceExecMetaData`
+            - 
+
+
+          * - :py:obj:`~T_SurfaceCrossExecMetaData`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BaseSurfaceExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/BaseSurfaceExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> BaseSurfaceOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/BaseSurfaceOutput>
+    <span class="nf nf-cod-symbol_class"></span> BaseCrossExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/BaseCrossExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> BaseCrossOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/BaseCrossOutput>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceSagExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/SurfaceSagExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceSagOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/SurfaceSagOutput>
+    <span class="nf nf-cod-symbol_class"></span> NscSurfaceSagExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/NscSurfaceSagExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> NscSurfaceSagOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/NscSurfaceSagOutput>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceSagCrossExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/SurfaceSagCrossExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceSagCrossOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/SurfaceSagCrossOutput>
+    <span class="nf nf-cod-symbol_class"></span> NscSurfaceSagCrossExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/NscSurfaceSagCrossExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> NscSurfaceSagCrossOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/NscSurfaceSagCrossOutput>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceSlopeExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/SurfaceSlopeExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceSlopeOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/SurfaceSlopeOutput>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceSlopeCrossExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/SurfaceSlopeCrossExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceSlopeCrossOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/SurfaceSlopeCrossOutput>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceCurvatureExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/SurfaceCurvatureExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceCurvatureOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/SurfaceCurvatureOutput>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceCurvatureCrossExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/SurfaceCurvatureCrossExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceCurvatureCrossOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/SurfaceCurvatureCrossOutput>
+    <span class="nf nf-cod-symbol_class"></span> SurfacePhaseExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/SurfacePhaseExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> SurfacePhaseOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/SurfacePhaseOutput>
+    <span class="nf nf-cod-symbol_class"></span> SurfacePhaseCrossExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/SurfacePhaseCrossExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> SurfacePhaseCrossOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/SurfacePhaseCrossOutput>
+    <span class="nf nf-cod-symbol_class"></span> SurfacePhaseSlopeExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/SurfacePhaseSlopeExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> SurfacePhaseSlopeOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/SurfacePhaseSlopeOutput>
+    <span class="nf nf-cod-symbol_class"></span> SurfacePhaseSlopeCrossExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/SurfacePhaseSlopeCrossExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> SurfacePhaseSlopeCrossOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/surface/SurfacePhaseSlopeCrossOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Surface output classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: T_SurfaceExecMetaData
+
+.. py:data:: T_SurfaceCrossExecMetaData
+
+
+

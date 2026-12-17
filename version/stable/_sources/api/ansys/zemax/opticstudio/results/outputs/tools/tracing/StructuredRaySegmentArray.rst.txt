@@ -1,0 +1,532 @@
+
+
+
+
+
+
+:class:`StructuredRaySegmentArray`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.tracing.StructuredRaySegmentArray(shape, dtype=float, buffer=None, offset=0, strides=None, order=None)
+
+   Bases: :py:obj:`Generic`\ [\ :py:obj:`T_Segment`\ , :py:obj:`T_ArrayQuantity`\ , :py:obj:`T_Array`\ , :py:obj:`T_ComplexArray`\ ], :py:obj:`numpy.ndarray`
+
+
+   
+   A sub-class of a structured :class:`numpy.ndarray` representing collections of ray segment data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+.. py:currentmodule:: StructuredRaySegmentArray
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_segment`
+            - Retrieve data for a single segment by index.
+          * - :py:attr:`~get_units`
+            - Retrieve the units for the specified entry.
+          * - :py:attr:`~tabulate`
+            - Create a rich table from the structured array.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~level`
+            - The segments' level data.
+          * - :py:attr:`~parent`
+            - The segments' parent data.
+          * - :py:attr:`~hit_obj`
+            - The segments' hit object number data.
+          * - :py:attr:`~status`
+            - The segments' ray status data.
+          * - :py:attr:`~x`
+            - The segments' x coordinate data.
+          * - :py:attr:`~y`
+            - The segments' y coordinate data.
+          * - :py:attr:`~z`
+            - The segments' z coordinate data.
+          * - :py:attr:`~intensity`
+            - The segments' intensity data.
+          * - :py:attr:`~num_segments`
+            - Number of segments held, equivalent to ``size`` attribute.
+          * - :py:attr:`~segment_type`
+            - The dataclass type representing each segment.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__array_finalize__`
+            - Finalize array creation.
+          * - :py:attr:`~__getitem__`
+            - Get the specific data in a named column, or all segment data at a given row / slice.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.tracing import StructuredRaySegmentArray
+
+Property detail
+---------------
+
+.. py:property:: level
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+
+
+   
+   The segments' level data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: parent
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+
+
+   
+   The segments' parent data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: hit_obj
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+
+
+   
+   The segments' hit object number data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: status
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy
+
+
+   
+   The segments' ray status data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x
+   :type: T_ArrayQuantity
+
+
+   
+   The segments' x coordinate data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y
+   :type: T_ArrayQuantity
+
+
+   
+   The segments' y coordinate data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: z
+   :type: T_ArrayQuantity
+
+
+   
+   The segments' z coordinate data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: intensity
+   :type: T_ArrayQuantity
+
+
+   
+   The segments' intensity data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_segments
+   :type: int
+
+
+   
+   Number of segments held, equivalent to ``size`` attribute.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: segment_type
+   :type: type[T_Segment]
+
+
+   
+   The dataclass type representing each segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __array_finalize__(obj)
+
+   
+   Finalize array creation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getitem__(key: int) -> numpy.void
+               __getitem__(key: slice) -> StructuredRaySegmentArray[T_Segment, T_ArrayQuantity, T_Array, T_ComplexArray]
+               __getitem__(key: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy) -> StructuredRaySegmentArray[T_Segment, T_ArrayQuantity, T_Array, T_ComplexArray]
+               __getitem__(key: Literal['level', 'parent', 'hit_obj']) -> ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+               __getitem__(key: Literal['status']) -> ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy
+               __getitem__(key: Literal['x', 'y', 'z', 'intensity']) -> T_ArrayQuantity
+
+   
+   Get the specific data in a named column, or all segment data at a given row / slice.
+
+
+   :Parameters:
+
+       **key** : :class:`python:int` | :obj:`slice` | :term:`numpy:array_like` | {"level", "parent", "hit_obj", "status", "x", "y", "z", "intensity"}
+           The index, slice, array of indices, or column name to access.
+
+
+
+   :Returns:
+
+       :class:`.StructuredRaySegmentArray` | :obj:`pint.Quantity` | :class:`numpy.ndarray`
+           The data corresponding to the specified key.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_segment(index: int) -> T_Segment
+
+   
+   Retrieve data for a single segment by index.
+
+
+   :Parameters:
+
+       **index** : :class:`python:int`
+           The index of the segment to get.
+
+
+
+   :Returns:
+
+       **seg** : :obj:`T_Segment`
+           The segment data as a dataclass object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_units(key: str) -> Optional[pint.facets.plain.PlainUnit]
+
+   
+   Retrieve the units for the specified entry.
+
+
+   :Parameters:
+
+       **key** : :class:`python:str`
+           The entry to look-up units for.
+
+
+
+   :Returns:
+
+       **units** : :class:`pint.Unit` | :data:`python:None`
+           Units of the entry, or None if it has no units.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: tabulate(title: Optional[str] = None, **kwargs)
+
+   
+   Create a rich table from the structured array.
+
+
+   :Parameters:
+
+       **title** : :class:`python:str` | :data:`python:None`
+           Title for the table.
+           
+           Default: None
+
+       **kwargs**
+           Additional keyword arguments to pass to :func:`rich_tabulate_array`.
+
+
+
+   :Returns:
+
+       **table** : :class:`rich.table.Table`
+           The generated rich table object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

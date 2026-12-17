@@ -1,0 +1,361 @@
+
+
+
+
+
+
+:class:`DetectorViewerExecMetadata`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.detector.DetectorViewerExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Immutable settings and units used in a detector-viewer execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: DetectorViewerExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~detector_info`
+            - Snapshot of the selected detector's identity.
+          * - :py:attr:`~data_type`
+            - Python-facing physical data mode.
+          * - :py:attr:`~show_as`
+            - Python-facing display mode.
+          * - :py:attr:`~normalized`
+            - Whether Polar directivity values were normalized; False for maps/images.
+          * - :py:attr:`~smoothing`
+            - Number of native smoothing passes applied to the detector data.
+          * - :py:attr:`~coordinate_units`
+            - Units of the map coordinates or line abscissa.
+          * - :py:attr:`~value_units`
+            - Units of the scalar map or line values.
+          * - :py:attr:`~lens_units`
+            - Lens units used by the spatial beam statistics.
+          * - :py:attr:`~source_units`
+            - Source units used to distinguish radiometric, photometric, and energy data.
+          * - :py:attr:`~zrd_file`
+            - Ray database, or None for current in-memory detector data.
+          * - :py:attr:`~ray_filter`
+            - Filter applied when reading the ray database.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.detector import DetectorViewerExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: detector_info
+   :type:  ansys.zemax.opticstudio.editor_row_base.BasicEditorRowInfo
+
+   
+   Snapshot of the selected detector's identity.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: data_type
+   :type:  str
+
+   
+   Python-facing physical data mode.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: show_as
+   :type:  str
+
+   
+   Python-facing display mode.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: normalized
+   :type:  bool
+
+   
+   Whether Polar directivity values were normalized; False for maps/images.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: smoothing
+   :type:  int
+
+   
+   Number of native smoothing passes applied to the detector data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: coordinate_units
+   :type:  pint.facets.plain.PlainUnit
+
+   
+   Units of the map coordinates or line abscissa.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: value_units
+   :type:  pint.facets.plain.PlainUnit
+
+   
+   Units of the scalar map or line values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: lens_units
+   :type:  pint.facets.plain.PlainUnit
+
+   
+   Lens units used by the spatial beam statistics.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: source_units
+   :type:  pint.facets.plain.PlainUnit
+
+   
+   Source units used to distinguish radiometric, photometric, and energy data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: zrd_file
+   :type:  pathlib.Path | None
+
+   
+   Ray database, or None for current in-memory detector data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: ray_filter
+   :type:  str
+
+   
+   Filter applied when reading the ray database.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

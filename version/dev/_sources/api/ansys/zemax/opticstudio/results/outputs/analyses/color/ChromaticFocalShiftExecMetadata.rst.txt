@@ -1,0 +1,153 @@
+
+
+
+
+
+
+:class:`ChromaticFocalShiftExecMetadata`
+========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.color.ChromaticFocalShiftExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Metadata for Chromatic Focal Shift analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ChromaticFocalShiftExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~ref_wave`
+            - The reference wavelength for the chromatic focal shift analysis.
+          * - :py:attr:`~pupil_zone`
+            - The pupil zone for the chromatic focal shift analysis.
+          * - :py:attr:`~units`
+            - The units of the chromatic focal shift analysis results.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.color import ChromaticFocalShiftExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: ref_wave
+   :type:  ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData
+
+   
+   The reference wavelength for the chromatic focal shift analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: pupil_zone
+   :type:  float
+
+   
+   The pupil zone for the chromatic focal shift analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: units
+   :type:  pint.facets.plain.PlainUnit
+
+   
+   The units of the chromatic focal shift analysis results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

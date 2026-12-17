@@ -1,0 +1,552 @@
+
+
+
+
+
+
+:class:`NscQuickFocusTool`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.nsc_quick_focus.NscQuickFocusTool(opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.tool.Tool`
+
+
+   
+   A non-sequential quick focus optimizer tool.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscQuickFocusTool
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute NSC Quick Focus with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the NSC Quick Focus settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~detector`
+            - The detector to optimize.
+          * - :py:attr:`~sequence`
+            - The selected sequence or sequence group.
+          * - :py:attr:`~snap_to_sequence`
+            - The reference sequence selected for detector snapping.
+          * - :py:attr:`~enable_first_ray_snapping`
+            - Whether to use only the first traced ray of the snap-to sequence for detector snapping.
+          * - :py:attr:`~criterion`
+            - The optimization criterion.
+          * - :py:attr:`~wavelength`
+            - The wavelength number to use, or ``"all"`` to use all wavelengths.
+          * - :py:attr:`~sampling`
+            - The ray sampling grid size.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.nsc_quick_focus import NscQuickFocusTool
+
+Property detail
+---------------
+
+.. py:property:: detector
+   :type: ansys.zemax.opticstudio.nsc_objects.NscObject
+
+
+   
+   The detector to optimize.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sequence
+   :type: str
+
+
+   
+   The selected sequence or sequence group.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: snap_to_sequence
+   :type: str
+
+
+   
+   The reference sequence selected for detector snapping.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: enable_first_ray_snapping
+   :type: bool
+
+
+   
+   Whether to use only the first traced ray of the snap-to sequence for detector snapping.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: criterion
+   :type: _TY_CRITERION_TYPE
+
+
+   
+   The optimization criterion.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wavelength
+   :type: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | Literal['all']
+
+
+   
+   The wavelength number to use, or ``"all"`` to use all wavelengths.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sampling
+   :type: str
+
+
+   
+   The ray sampling grid size.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, detector: ansys.zemax.opticstudio.nsc_objects.NscObject | str | int | None = None, sequence: _TY_SEQUENCE_TYPE | None = None, snap_to_sequence: _TY_SNAP_TO_SEQUENCE_TYPE | None = None, enable_first_ray_snapping: bool | None = None, criterion: _TY_CRITERION_TYPE | None = None, wavelength: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, sampling: _TY_SAMPLING_TYPE | str | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.tools.nsc_quick_focus.NscQuickFocusOutput
+
+   
+   Execute NSC Quick Focus with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar during execution.
+           
+           Default: False
+
+       **detector** : :class:`.NscObject` | :class:`python:str` | :class:`python:int`
+           Detector to use in the calculation.
+           
+           This can be given as:
+           
+               - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+               - a string representing the object name (for example, "Sensor")
+               - an integer object number (1-based indexing)
+           
+           Default: None, which uses the currently selected detector.
+
+       **sequence** : :class:`.NscSequence` | :class:`.NscSequenceGroup` | :class:`python:str` | :class:`python:int`
+           The sequence, or sequence group, to use for the quick focus.
+           
+           Default: None, which uses the currently selected sequence / sequence group.
+
+       **snap_to_sequence** : :class:`.NscSequence` | :class:`python:str` | :class:`python:int`
+           Which sequence within the selected group (if a group is selected) to snap the detector rotation to. If a
+           single sequence is selected, then this automatically snaps to that sequence.
+           
+           Default: None, which uses the currently selected snap to sequence within the group.
+
+       **enable_first_ray_snapping** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable first ray snapping during the quick focus.
+           
+           Default: None, which uses the currently selected setting for first ray snapping.
+
+       **criterion** : {"spot", "xspot", "yspot"}
+           The optimization criterion.
+           
+           Options are:
+           
+           - "spot": Spot size radial (default)
+           - "xspot": Spot size X only
+           - "yspot": Spot size Y only
+           
+           Default: None, which uses the currently selected criterion.
+
+       **wavelength** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the quick focus. Use "all" to indicate all wavelengths.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, which uses the currently selected wavelength.
+
+       **sampling** : :class:`python:int` | :class:`python:str`
+           The sampling to use for the quick focus.
+           
+           Can be any of: 257, 513, 1025, 2049, 4097, 8193, 16385, 32769, 65537, 131073.
+           
+           Default: None, which uses the currently selected sampling.
+
+
+
+   :Returns:
+
+       **out** : :class:`NscQuickFocusOutput`
+           The result of the quick focus operation.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, detector: ansys.zemax.opticstudio.nsc_objects.NscObject | str | int | None = None, sequence: _TY_SEQUENCE_TYPE | None = None, snap_to_sequence: _TY_SNAP_TO_SEQUENCE_TYPE | None = None, enable_first_ray_snapping: bool | None = None, criterion: _TY_CRITERION_TYPE | None = None, wavelength: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, sampling: _TY_SAMPLING_TYPE | str | None = None, **_) -> ansys.zemax.opticstudio.task.SettingsView
+
+   
+   Specify / retrieve values for the NSC Quick Focus settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **detector** : :class:`.NscObject` | :class:`python:str` | :class:`python:int`
+           Detector to use in the calculation.
+           
+           This can be given as:
+           
+               - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+               - a string representing the object name (for example, "Sensor")
+               - an integer object number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **sequence** : :class:`.NscSequence` | :class:`.NscSequenceGroup` | :class:`python:str` | :class:`python:int`
+           The sequence, or sequence group, to use for the quick focus.
+           
+           Default: None, meaning this setting is not updated.
+
+       **snap_to_sequence** : :class:`.NscSequence` | :class:`python:str` | :class:`python:int`
+           Which sequence within the selected group (if a group is selected) to snap the detector rotation to. If a
+           single sequence is selected, then this automatically snaps to that sequence.
+           
+           Default: None, meaning this setting is not updated.
+
+       **enable_first_ray_snapping** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable first ray snapping during the quick focus.
+           
+           Default: None, meaning this setting is not updated.
+
+       **criterion** : {"spot", "xspot", "yspot"}
+           The optimization criterion.
+           
+           Options are:
+           
+           - "spot": Spot size radial (default)
+           - "xspot": Spot size X only
+           - "yspot": Spot size Y only
+           
+           Default: None, meaning this setting is not updated.
+
+       **wavelength** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the quick focus. Use "all" to indicate all wavelengths.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **sampling** : :class:`python:int` | :class:`python:str`
+           The sampling to use for the quick focus.
+           
+           Can be any of: 257, 513, 1025, 2049, 4097, 8193, 16385, 32769, 65537, 131073.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`SettingsView`
+           The current settings view for the NSC Quick Focus tool.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, detector: ansys.zemax.opticstudio.nsc_objects.NscObject | str | int | None = None, sequence: _TY_SEQUENCE_TYPE | None = None, snap_to_sequence: _TY_SNAP_TO_SEQUENCE_TYPE | None = None, enable_first_ray_snapping: bool | None = None, criterion: _TY_CRITERION_TYPE | None = None, wavelength: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, sampling: _TY_SAMPLING_TYPE | str | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.SettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **detector** : :class:`.NscObject` | :class:`python:str` | :class:`python:int`
+           Detector to use in the calculation.
+           
+           This can be given as:
+           
+               - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+               - a string representing the object name (for example, "Sensor")
+               - an integer object number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **sequence** : :class:`.NscSequence` | :class:`.NscSequenceGroup` | :class:`python:str` | :class:`python:int`
+           The sequence, or sequence group, to use for the quick focus.
+           
+           Default: None, meaning this setting is not updated.
+
+       **snap_to_sequence** : :class:`.NscSequence` | :class:`python:str` | :class:`python:int`
+           Which sequence within the selected group (if a group is selected) to snap the detector rotation to. If a
+           single sequence is selected, then this automatically snaps to that sequence.
+           
+           Default: None, meaning this setting is not updated.
+
+       **enable_first_ray_snapping** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable first ray snapping during the quick focus.
+           
+           Default: None, meaning this setting is not updated.
+
+       **criterion** : {"spot", "xspot", "yspot"}
+           The optimization criterion.
+           
+           Options are:
+           
+           - "spot": Spot size radial (default)
+           - "xspot": Spot size X only
+           - "yspot": Spot size Y only
+           
+           Default: None, meaning this setting is not updated.
+
+       **wavelength** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the quick focus. Use "all" to indicate all wavelengths.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **sampling** : :class:`python:int` | :class:`python:str`
+           The sampling to use for the quick focus.
+           
+           Can be any of: 257, 513, 1025, 2049, 4097, 8193, 16385, 32769, 65537, 131073.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,127 @@
+
+
+
+
+
+
+:class:`ZRDRaySegmentBasic`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.zrd.ZRDRaySegmentBasic
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.tracing.RaySegmentCommon`
+
+
+   
+   Basic segment data held by all ZRD formats.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ZRDRaySegmentBasic
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~xy_bin`
+            - The xy bin of the ray segment.
+          * - :py:attr:`~lm_bin`
+            - The lm bin of the ray segment.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.zrd import ZRDRaySegmentBasic
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: xy_bin
+   :type:  numpy.int32
+
+   
+   The xy bin of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: lm_bin
+   :type:  numpy.int32
+
+   
+   The lm bin of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

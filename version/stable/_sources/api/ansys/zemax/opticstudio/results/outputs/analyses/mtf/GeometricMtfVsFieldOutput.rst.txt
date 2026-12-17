@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`GeometricMtfVsFieldOutput`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.mtf.GeometricMtfVsFieldOutput(TheResults, metadata: GeometricMtfVsFieldExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseMtfVsFieldOutput`\ [\ :py:obj:`GeometricMtfVsFieldExecMetadata`\ ]
+
+
+   
+   Analysis results class for Geometric MTF vs Field analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: GeometricMtfVsFieldOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of what this Geometric MTF vs Field output represents.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.mtf import GeometricMtfVsFieldOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of what this Geometric MTF vs Field output represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

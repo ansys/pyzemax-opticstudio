@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Sequential lens design and optimization &#8212; pyzemax-opticstudio</title>
+  
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/ansys-sphinx-theme.css?v=e717c1d8" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/jupyter-sphinx.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/thebelab.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles\ansys-sphinx-theme.css?v=e717c1d8" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://www.nerdfonts.com/assets/css/webfont.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/pyzos.css?v=fd943ce0" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=18bd87630a240e9c25be"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
+
+
+  <!-- Include desired assets -->
+  <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+  
+
+  
+    <link href="../../../_static/css/breadcrumbs.css" rel="stylesheet" />
+  
+    <script src="../../../_static/documentation_options.js?v=38b66d78"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/thebelab-helper.js"></script>
+    <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="https://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@jupyter-widgets/html-manager@^1.0.1/dist/embed-amd.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'examples/gallery_examples/00-workflows/01-seq_lens_design_and_optimization';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://opticstudio.zemax.docs.pyansys.com/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../../../_static/ansys-favicon.png"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Non-sequential TIR lens design and optimization" href="02-nsc_tir_design_and_optimization.html" />
+    <link rel="prev" title="Full examples using PyZemax" href="index.html" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+  
+  
+  <link rel="canonical" href="https://opticstudio.zemax.docs.pyansys.com/version/stable/examples/gallery_examples/00-workflows/01-seq_lens_design_and_optimization.html" />
+  <meta name="robots" content="noindex, follow" />
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+
+<a class="navbar-brand logo" href="https://docs.pyansys.com/">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/pyansys_logo_transparent_black.png" class="logo__image only-light" alt="pyzemax-opticstudio - Home"/>
+    <img src="../../../_static/pyansys_logo_transparent_white.png" class="logo__image only-dark pst-js-only" alt="pyzemax-opticstudio - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../index.html" title="pyzemax-opticstudio home">Home</a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../../index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../quickref.html">
+    Quick reference
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../contributing/index.html">
+    Contribute
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../changelog.html">
+    Release notes
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav>
+</div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+      
+        <div class="navbar-item">
+<div class="search-bar pst-js-only" id="search-bar">
+  <form class="bd-search d-flex align-items-center" action="../../../search.html" method="get">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" class="form-control" name="q" placeholder="Search the docs ..."
+      aria-label="Search the docs ..." autocomplete="off" autocorrect="off"
+      autocapitalize="off" spellcheck="false" />
+    <span class="search-button__kbd-shortcut">
+      <kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd>
+    </span>
+  </form>
+  
+  <div id="static-search-results" class="static-search-results" style="display:none;" tabindex="0"></div>
+  
+</div></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ansys/pyzemax-opticstudio" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+  
+
+  
+
+
+
+
+
+
+
+
+
+<div class="ast-announcement-wrap" role="region" aria-label="Announcement" hidden>
+    <div class="ast-announcement info">
+        <span class="ast-announcement-icon" aria-hidden="true"></span>
+        <span class="ast-announcement-text" id="ast-announcement-text"></span>
+        <!-- djlint:off H021-->
+        <!-- for inline styles -->
+        <a class="ast-announcement-details-btn" id="ast-announcement-details-btn"
+           href=""
+           data-ast-url=""
+           aria-label="View notifications"
+           style="display:none">View</a>
+        <!-- djlint:on -->
+        <!-- djlint:off H023-->
+        <!-- use entity reference for &times; -->
+        <button type="button" class="ast-announcement-close" id="ast-announcement-close" aria-label="Close announcement">&times;</button>
+        <!-- djlint:on -->
+    </div>
+</div>
+
+<!-- Modal overlay -->
+<!-- djlint:off H023-->
+<!-- use entity reference for &times; -->
+<div class="ast-announcement-overlay" id="ast-announcement-overlay" role="dialog" aria-modal="true" aria-label="Announcement details">
+    <div class="ast-announcement-modal info">
+        <div class="ast-announcement-modal-body"
+             data-ast-items='[]'>
+        </div>
+        <button type="button" class="ast-announcement-modal-close" id="ast-announcement-modal-close" aria-label="Close">&times;</button>
+    </div>
+</div>
+<!-- djlint:on -->
+
+<script src="../../../_static/js/announcement_banner.js"
+        data-base-url="../../../"></script>
+
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../index.html" title="pyzemax-opticstudio home">Home</a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../../index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../quickref.html">
+    Quick reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contributing/index.html">
+    Contribute
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../changelog.html">
+    Release notes
+  </a>
+</li>
+
+  </ul>
+</nav>
+</div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="search-bar pst-js-only" id="search-bar">
+  <form class="bd-search d-flex align-items-center" action="../../../search.html" method="get">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" class="form-control" name="q" placeholder="Search the docs ..."
+      aria-label="Search the docs ..." autocomplete="off" autocorrect="off"
+      autocapitalize="off" spellcheck="false" />
+    <span class="search-button__kbd-shortcut">
+      <kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd>
+    </span>
+  </form>
+  
+  <div id="static-search-results" class="static-search-results" style="display:none;" tabindex="0"></div>
+  
+</div></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ansys/pyzemax-opticstudio" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Examples">
+  <p class="bd-links__title" role="heading" aria-level="1">Examples</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Full examples using PyZemax</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Sequential lens design and optimization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02-nsc_tir_design_and_optimization.html">Non-sequential TIR lens design and optimization</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../01-misc/index.html">Miscellaneous examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../02-zos-api-conversions/index.html">ZOS-API example conversions</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+<nav aria-label="Breadcrumb">
+  <ul class="bd-breadcrumbs">
+         
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="https://docs.pyansys.com/" class="nav-link">PyAnsys</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a
+        href="../../../index.html"
+        class="nav-link"
+        aria-label="Home"
+      >
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="../../index.html" class="nav-link">Examples</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="index.html" class="nav-link">Full examples using PyZemax</a>
+    </li>
+      
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Sequential lens design and optimization</span></li>
+    
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+  
+
+  
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <div class="sphx-glr-download-link-note admonition note">
+<p class="admonition-title">Note</p>
+<p><a class="reference internal" href="#sphx-glr-download-examples-gallery-examples-00-workflows-01-seq-lens-design-and-optimization-py"><span class="std std-ref">Go to the end</span></a>
+to download the full example code.</p>
+</div>
+<section class="sphx-glr-example-title" id="sequential-lens-design-and-optimization">
+<span id="ref-01-sequential-design-workflow"></span><span id="sphx-glr-examples-gallery-examples-00-workflows-01-seq-lens-design-and-optimization-py"></span><h1>Sequential lens design and optimization<a class="headerlink" href="#sequential-lens-design-and-optimization" title="Link to this heading">#</a></h1>
+<p>This example demonstrates an end-to-end sequential workflow for building and
+optimizing a four-element, F/4 imaging system. The complete optical
+system is built programmatically using PyZemax, without loading a starting ZMX
+file.</p>
+<p>The workflow consists of three main steps:</p>
+<dl class="simple">
+<dt><strong>Step 1 - Build the starting design</strong></dt><dd><p>Configure the system aperture, fields, wavelengths, and material catalogs.
+Build the lens system in the Lens Data Editor, use pickup solves to maintain
+symmetry about the aperture stop, and run Quick Focus.</p>
+</dd>
+<dt><strong>Step 2 - Assess the starting design</strong></dt><dd><p>Check and tabulate the completed starting design, then visualize the optical
+layout and analyze the spot diagram to establish the performance before
+optimization.</p>
+</dd>
+<dt><strong>Step 3 - Optimize and analyze the design</strong></dt><dd><p>Define the optimization variables and build a merit function that targets
+the effective focal length and minimizes RMS spot radius. Run a local
+optimization, then compare the optimized layout and spot diagram with the
+starting design.</p>
+</dd>
+</dl>
+<p>PyZemax is used throughout the workflow to build, analyze, and optimize the
+optical system. Native ZOS-API access is used to configure the Sequential
+Optimization Wizard.</p>
+<p>All generated files are saved in a folder named <code class="docutils literal notranslate"><span class="pre">Example</span> <span class="pre">1</span></code></p>
+<section id="imports-and-configuration">
+<h2>Imports and configuration<a class="headerlink" href="#imports-and-configuration" title="Link to this heading">#</a></h2>
+<p>Import the required packages, configure PyZemax logging, and define the output directory.</p>
+<p>Note: this step for determining the directory of the example script is necessary to correctly
+locate the design files relative to this script. It is only needed here to ensure that the gallery
+example instance can locate the design files correctly.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="pathlib.Path"><span class="n">Path</span></a><span class="w">
+</span><span class="w">
+</span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span><span class="nn">.</span><span class="nn">pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span><span class="w">
+</span><span class="w">
+</span><span class="kn">import</span><span class="w"> </span><span class="nn">ansys</span><span class="nn">.</span><span class="nn">zemax</span><span class="nn">.</span><span class="nn">opticstudio</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">zmx</span><span class="w">
+</span><span class="w">
+</span><span class="c1"># Configure PyZemax logging and show INFO-level messages during execution.</span><span class="w">
+</span><span class="n">zmx</span><span class="o">.</span><span class="n">auto_configure</span><span class="p">(</span><span class="n">log_level</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">INFO</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.WindowsPath" title="pathlib.WindowsPath"><span class="n">EXAMPLE_DIR</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="pathlib.Path"><span class="n">Path</span></a><span class="p">(</span><span class="nb">globals</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">__file__</span><span class="s2">&quot;</span><span class="p">,</span> <a class="sphx-glr-backref-module-inspect sphx-glr-backref-type-py-function reference external" href="https://docs.python.org/3/library/inspect.html#inspect.getframeinfo" title="inspect.getframeinfo"><span class="n">inspect</span><span class="o">.</span><span class="n">getframeinfo</span></a><span class="p">(</span><a class="sphx-glr-backref-module-inspect sphx-glr-backref-type-py-function reference external" href="https://docs.python.org/3/library/inspect.html#inspect.currentframe" title="inspect.currentframe"><span class="n">inspect</span><span class="o">.</span><span class="n">currentframe</span></a><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="o">.</span><span class="n">filename</span><span class="p">)</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span><span class="w">
+</span><span class="w">
+</span><span class="c1"># Specify an output directory to save the files generated by this example.</span><span class="w">
+</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.WindowsPath" title="pathlib.WindowsPath"><span class="n">OUT</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.WindowsPath" title="pathlib.WindowsPath"><span class="n">EXAMPLE_DIR</span></a> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">Example 1</span><span class="s2">&quot;</span><span class="w">
+</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-method reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path.mkdir" title="pathlib.Path.mkdir"><span class="n">OUT</span><span class="o">.</span><span class="n">mkdir</span></a><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>[3:55:36 PM] INFO     Set PyZemax visualization theme to 'dark' mode.                                                                                                                                            env.py:228
+</pre></div>
+</div>
+</section>
+<section id="launch-opticstudio">
+<h2>Launch OpticStudio<a class="headerlink" href="#launch-opticstudio" title="Link to this heading">#</a></h2>
+<p>Launch a new OpticStudio instance in standalone mode.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-zos sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/zos/ZOS.html#ansys.zemax.opticstudio.zos.ZOS" title="ansys.zemax.opticstudio.zos.ZOS"><span class="n">zos</span></a> <span class="o">=</span> <span class="n">zmx</span><span class="o">.</span><span class="n">launch_zos</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>[3:55:38 PM] INFO     Opening connection to ZOS-API.                                                                                                                                                         session.py:197
+[3:55:40 PM] INFO     Successfully connected to ZOS-API in 2.023 s                                                                                                                                           session.py:214
+             INFO     Launching a new OpticStudio application instance.                                                                                                                                     _backend.py:188
+[3:55:52 PM] INFO     Successfully launched new OpticStudio application instance in 12.558 s                                                                                                                _backend.py:199
+             INFO     Ansys Zemax OpticStudio (connected in Standalone mode)                                                                                                                                     zos.py:117
+                          Version                 : 2027 R1.00
+                          License Status          : Enterprise Edition
+                          Instance ID             : 0020
+                          Is Subscription License : True
+                          Expiration Date         : 2027-01-19
+                          Program Directory       : 'C:\Program Files\Ansys Zemax OpticStudio 2027 R1.00'
+                          Data Directory          : 'C:\Users\ansys\Documents\Zemax'
+</pre></div>
+</div>
+</section>
+<section id="step-1-build-the-starting-design">
+<h2>Step 1: Build the starting design<a class="headerlink" href="#step-1-build-the-starting-design" title="Link to this heading">#</a></h2>
+<p>Create a sequential optical system and configure the aperture, fields,
+wavelengths, and material catalogs in the System Explorer. Then build the
+lens system in the Lens Data Editor and apply pickup solves to maintain
+symmetry about the aperture stop.</p>
+<section id="access-the-sequential-optical-system">
+<h3>Access the sequential optical system<a class="headerlink" href="#access-the-sequential-optical-system" title="Link to this heading">#</a></h3>
+<p>Access the primary optical system created with the OpticStudio instance and
+assign a title to the design.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-zos sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/zos/ZOS.html#ansys.zemax.opticstudio.zos.ZOS" title="ansys.zemax.opticstudio.zos.ZOS"><span class="n">zos</span></a><span class="o">.</span><span class="n">primary_system</span><span class="o">.</span><span class="n">infer_as</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">seq</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">title</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="s2">4-Element F/4 10-degree lens system</span><span class="s2">&quot;</span><span class="w">
+</span></pre></div></div>
+</section>
+<section id="configure-the-system-explorer">
+<h3>Configure the System Explorer<a class="headerlink" href="#configure-the-system-explorer" title="Link to this heading">#</a></h3>
+<p>Configure the system aperture, fields, wavelengths, and material catalogs
+required for the lens system.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="c1"># Set the system aperture to a 25 mm entrance pupil diameter.</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">aperture_type</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="s2">EntrancePupilDiameter</span><span class="s2">&quot;</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">aperture_value</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="s2">25 mm</span><span class="s2">&quot;</span><span class="w">
+</span><span class="w">
+</span><span class="c1"># Define four field points as angles from 0 to 10 degrees.</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">fields</span><span class="o">.</span><span class="n">field_type</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="s2">Angle</span><span class="s2">&quot;</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">fields</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">y</span> <span class="o">=</span> <span class="mi">0</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">fields</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">5 deg</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">fields</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">7 deg</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">fields</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">10 deg</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="c1"># Use the visible F, d, and C wavelengths with equal weights.</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">wavelengths</span><span class="o">.</span><span class="n">select_preset</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">FdC_Visible</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="k">for</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-sysdata-wavelength sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/sysdata/wavelength/Wavelength.html#ansys.zemax.opticstudio.sysdata.wavelength.Wavelength" title="ansys.zemax.opticstudio.sysdata.wavelength.Wavelength"><span class="n">wavelength</span></a> <span class="ow">in</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">wavelengths</span><span class="p">:</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-sysdata-wavelength sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/sysdata/wavelength/Wavelength.html#ansys.zemax.opticstudio.sysdata.wavelength.Wavelength" title="ansys.zemax.opticstudio.sysdata.wavelength.Wavelength"><span class="n">wavelength</span></a><span class="o">.</span><span class="n">weight</span> <span class="o">=</span> <span class="mf">1.0</span><span class="w">
+</span><span class="w">
+</span><span class="c1"># Check whether the required materials are available in the active material</span><span class="w">
+</span><span class="c1"># catalogs. If a material is unavailable, find and activate a catalog that</span><span class="w">
+</span><span class="c1"># contains it.</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-sysdata-materials sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/sysdata/materials/MaterialCatalogs.html#ansys.zemax.opticstudio.sysdata.materials.MaterialCatalogs" title="ansys.zemax.opticstudio.sysdata.materials.MaterialCatalogs"><span class="n">catalogs</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">system_data</span><span class="o">.</span><span class="n">material_catalogs</span><span class="w">
+</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">available_materials</span></a> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-sysdata-materials sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/sysdata/materials/MaterialCatalogs.html#ansys.zemax.opticstudio.sysdata.materials.MaterialCatalogs" title="ansys.zemax.opticstudio.sysdata.materials.MaterialCatalogs"><span class="n">catalogs</span></a><span class="o">.</span><span class="n">get_available_materials</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="k">for</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">material</span></a> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;</span><span class="s2">N-LAK21</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">SF6</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <span class="k">if</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">material</span></a> <span class="ow">not</span> <span class="ow">in</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">available_materials</span></a><span class="p">:</span><span class="w">
+</span>        <span class="n">catalog</span> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-sysdata-materials sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/sysdata/materials/MaterialCatalogs.html#ansys.zemax.opticstudio.sysdata.materials.MaterialCatalogs" title="ansys.zemax.opticstudio.sysdata.materials.MaterialCatalogs"><span class="n">catalogs</span></a><span class="o">.</span><span class="n">find_catalog</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">material</span></a><span class="p">,</span> <span class="kc">False</span><span class="p">)</span><span class="w">
+</span>        <span class="n">catalog</span><span class="o">.</span><span class="n">activate</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span>        <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">available_materials</span></a> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-sysdata-materials sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/sysdata/materials/MaterialCatalogs.html#ansys.zemax.opticstudio.sysdata.materials.MaterialCatalogs" title="ansys.zemax.opticstudio.sysdata.materials.MaterialCatalogs"><span class="n">catalogs</span></a><span class="o">.</span><span class="n">get_available_materials</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span>    <span class="k">else</span><span class="p">:</span><span class="w">
+</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">material</span></a><span class="si">}</span><span class="s2"> is available in the active catalog </span><span class="si">{</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-sysdata-materials sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/sysdata/materials/MaterialCatalogs.html#ansys.zemax.opticstudio.sysdata.materials.MaterialCatalogs" title="ansys.zemax.opticstudio.sysdata.materials.MaterialCatalogs"><span class="n">catalogs</span></a><span class="o">.</span><span class="n">active_names</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>[3:55:53 PM] INFO     Added a new field to system 'Primary'; field info: Field 2, 'F2' (x, y) = (0.000 deg, 5.000 deg)                                                                                         field.py:557
+             INFO     Added a new field to system 'Primary'; field info: Field 3, 'F3' (x, y) = (0.000 deg, 7.000 deg)                                                                                         field.py:557
+             INFO     Added a new field to system 'Primary'; field info: Field 4, 'F4' (x, y) = (0.000 deg, 10.000 deg)                                                                                        field.py:557
+             INFO     Any previous Wavelength references have been invalidated for system 'Primary'                                                                                                       wavelength.py:649
+             INFO     New wavelengths in system 'Primary':                                                                                                                                                wavelength.py:653
+
+                      Wavelength 1:
+                          Wavelength : 0.4861327 μm
+                          Weight     : 1.0
+
+                      Wavelength 2 (PRIMARY):
+                          Wavelength : 0.5875618 μm
+                          Weight     : 1.0
+
+                      Wavelength 3:
+                          Wavelength : 0.6562725 μm
+                          Weight     : 1.0
+N-LAK21 is available in the active catalog ('SCHOTT',)
+SF6 is available in the active catalog ('SCHOTT',)
+</pre></div>
+</div>
+</section>
+<section id="build-the-lens-system-in-the-lens-data-editor-lde">
+<h3>Build the lens system in the Lens Data Editor (LDE)<a class="headerlink" href="#build-the-lens-system-in-the-lens-data-editor-lde" title="Link to this heading">#</a></h3>
+<p>Build the four-element lens system by defining the surface radii, thicknesses,
+and materials. Use the existing surface 1 for the front surface of the first
+lens, append the remaining Standard surfaces, and set the central aperture
+surface as the system stop.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="c1"># Define the first lens using N-LAK21.</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">setdata</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">L1 front</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">comment</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">L1 front</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">material</span></a><span class="o">=</span><span class="s2">&quot;</span><span class="s2">N-LAK21</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Standard</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">L1 back</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">comment</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">L1 back</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="c1"># Define the second lens using SF6.</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Standard</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">L2 front</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">comment</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">L2 front</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">material</span></a><span class="o">=</span><span class="s2">&quot;</span><span class="s2">SF6</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Standard</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">L2 back</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">comment</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">L2 back</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="c1"># Add the aperture surface and set it as the STOP.</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Standard</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Aperture Stop</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">set_as_stop</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="c1"># Define the third lens using SF6.</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Standard</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">L3 front</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">comment</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">L3 front</span><span class="s2">&quot;</span><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">material</span></a><span class="o">=</span><span class="s2">&quot;</span><span class="s2">SF6</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Standard</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">L3 back</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">comment</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">L3 back</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="c1"># Define the fourth lens using N-LAK21.</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Standard</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">L4 front</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">comment</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">L4 front</span><span class="s2">&quot;</span><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">material</span></a><span class="o">=</span><span class="s2">&quot;</span><span class="s2">N-LAK21</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Standard</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">L4 back</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">comment</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">L4 back</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mf">150.0</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="c1"># Apply pickup solves to maintain symmetry about the STOP. Copy the</span><span class="w">
+</span><span class="c1"># corresponding thicknesses and clear semi-diameters from the first half of</span><span class="w">
+</span><span class="c1"># the system, and copy the radii with the opposite sign.</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">Aperture Stop</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">thickness</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">pickup_from</span><span class="p">(</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L2 back</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">thickness</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L3 front</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">thickness</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">pickup_from</span><span class="p">(</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L2 front</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">thickness</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L3 back</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">thickness</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">pickup_from</span><span class="p">(</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L1 back</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">thickness</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L4 front</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">thickness</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">pickup_from</span><span class="p">(</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L1 front</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">thickness</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L3 front</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">radius</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">pickup_from</span><span class="p">(</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L2 back</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">radius</span><span class="p">,</span> <span class="n">scale_factor</span><span class="o">=</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L3 back</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">radius</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">pickup_from</span><span class="p">(</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L2 front</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">radius</span><span class="p">,</span> <span class="n">scale_factor</span><span class="o">=</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L4 front</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">radius</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">pickup_from</span><span class="p">(</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L1 back</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">radius</span><span class="p">,</span> <span class="n">scale_factor</span><span class="o">=</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L4 back</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">radius</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">pickup_from</span><span class="p">(</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L1 front</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">radius</span><span class="p">,</span> <span class="n">scale_factor</span><span class="o">=</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L3 front</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">clear_sdia</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">pickup_from</span><span class="p">(</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L2 back</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">clear_sdia</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L3 back</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">clear_sdia</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">pickup_from</span><span class="p">(</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L2 front</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">clear_sdia</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L4 front</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">clear_sdia</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">pickup_from</span><span class="p">(</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L1 back</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">clear_sdia</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L4 back</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">clear_sdia</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">pickup_from</span><span class="p">(</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">L1 front</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">clear_sdia</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>             INFO     Surface number 1 can now be aliased with 'L1 front' in system 'Primary'                                                                                                        editor_row_base.py:181
+             INFO     Surface number 2 can now be aliased with 'L1 back' in system 'Primary'                                                                                                         editor_row_base.py:181
+             INFO     Inserted a new Standard surface at index 2 of system 'Primary'                                                                                                                            seq.py:1671
+             INFO     Surface number 3 can now be aliased with 'L2 front' in system 'Primary'                                                                                                        editor_row_base.py:181
+[3:55:54 PM] INFO     Inserted a new Standard surface at index 3 of system 'Primary'                                                                                                                            seq.py:1671
+             INFO     Surface number 4 can now be aliased with 'L2 back' in system 'Primary'                                                                                                         editor_row_base.py:181
+             INFO     Inserted a new Standard surface at index 4 of system 'Primary'                                                                                                                            seq.py:1671
+             INFO     Surface number 5 can now be aliased with 'Aperture Stop' in system 'Primary'                                                                                                   editor_row_base.py:181
+             INFO     Inserted a new Standard surface at index 5 of system 'Primary'                                                                                                                            seq.py:1671
+             INFO     Surface number 6 can now be aliased with 'L3 front' in system 'Primary'                                                                                                        editor_row_base.py:181
+             INFO     Inserted a new Standard surface at index 6 of system 'Primary'                                                                                                                            seq.py:1671
+             INFO     Surface number 7 can now be aliased with 'L3 back' in system 'Primary'                                                                                                         editor_row_base.py:181
+             INFO     Inserted a new Standard surface at index 7 of system 'Primary'                                                                                                                            seq.py:1671
+             INFO     Surface number 8 can now be aliased with 'L4 front' in system 'Primary'                                                                                                        editor_row_base.py:181
+             INFO     Inserted a new Standard surface at index 8 of system 'Primary'                                                                                                                            seq.py:1671
+             INFO     Surface number 9 can now be aliased with 'L4 back' in system 'Primary'                                                                                                         editor_row_base.py:181
+             INFO     Inserted a new Standard surface at index 9 of system 'Primary'                                                                                                                            seq.py:1671
+             INFO     Successfully solved parameter 'Aperture Stop Thickness' using solve type 'SurfacePickup'.                                                                                                 base.py:195
+             INFO     Successfully solved parameter 'L3 front Thickness' using solve type 'SurfacePickup'.                                                                                                      base.py:195
+             INFO     Successfully solved parameter 'L3 back Thickness' using solve type 'SurfacePickup'.                                                                                                       base.py:195
+             INFO     Successfully solved parameter 'L4 front Thickness' using solve type 'SurfacePickup'.                                                                                                      base.py:195
+             INFO     Successfully solved parameter 'L3 front Radius' using solve type 'SurfacePickup'.                                                                                                         base.py:195
+[3:55:55 PM] INFO     Successfully solved parameter 'L3 back Radius' using solve type 'SurfacePickup'.                                                                                                          base.py:195
+             INFO     Successfully solved parameter 'L4 front Radius' using solve type 'SurfacePickup'.                                                                                                         base.py:195
+             INFO     Successfully solved parameter 'L4 back Radius' using solve type 'SurfacePickup'.                                                                                                          base.py:195
+             INFO     Successfully solved parameter 'L3 front Clear SDIA' using solve type 'SurfacePickup'.                                                                                                     base.py:195
+             INFO     Successfully solved parameter 'L3 back Clear SDIA' using solve type 'SurfacePickup'.                                                                                                      base.py:195
+             INFO     Successfully solved parameter 'L4 front Clear SDIA' using solve type 'SurfacePickup'.                                                                                                     base.py:195
+             INFO     Successfully solved parameter 'L4 back Clear SDIA' using solve type 'SurfacePickup'.                                                                                                      base.py:195
+
+ParameterSolveResults(old_value=Quantity(14.135274846054891, "millimeter"), new_value=Quantity(15.569611239970525, "millimeter"), exec_time=Quantity(0.004087209701538086, "second"))
+</pre></div>
+</div>
+</section>
+<section id="run-quick-focus">
+<h3>Run Quick Focus<a class="headerlink" href="#run-quick-focus" title="Link to this heading">#</a></h3>
+<p>Run Quick Focus to minimize the RMS spot size with respect to the centroid.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">tools</span><span class="o">.</span><span class="n">run_quick_focus</span><span class="p">(</span><span class="n">criterion</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">spot</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">use_centroid</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>             INFO     Running a QuickFocus on system 'Primary'                                                                                                                                                  tool.py:182
+             INFO     QuickFocus on system 'Primary' completed in 7.965 ms                                                                                                                                      tool.py:216
+             INFO     Quick Focus adjusted back surface thickness from 150.0 mm to 173.56329097072245 mm.                                                                                            seq_quick_focus.py:164
+
+&lt;ansys.zemax.opticstudio.results.outputs.tools.seq_quick_focus.SeqQuickFocusOutput object at 0x00000213B1684050&gt;
+</pre></div>
+</div>
+</section>
+</section>
+<section id="step-2-assess-the-starting-design">
+<h2>Step 2: Assess the starting design<a class="headerlink" href="#step-2-assess-the-starting-design" title="Link to this heading">#</a></h2>
+<p>Check and tabulate the completed starting design, then visualize the optical
+layout and analyze the spot diagram. These results provide a reference for
+comparison with the optimized design.</p>
+<section id="check-the-system-status">
+<h3>Check the system status<a class="headerlink" href="#check-the-system-status" title="Link to this heading">#</a></h3>
+<p>Check the completed starting system for errors and warnings before running
+the analyses.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">check_current_status</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>INFO     System 'Primary' has no current warning or error status messages.                                                                                                                         base.py:655
+</pre></div>
+</div>
+</section>
+<section id="tabulate-and-save-the-starting-design">
+<h3>Tabulate and save the starting design<a class="headerlink" href="#tabulate-and-save-the-starting-design" title="Link to this heading">#</a></h3>
+<p>Tabulate the LDE to review the completed starting design.
+Update the system title to identify the starting state, then save the design
+as a ZMX file for later comparison with the optimized design.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">tabulate</span><span class="p">(</span><span class="n">strip_zero_columns</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">title</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="s2">4-Element F/4 10-degree lens system</span><span class="se">\n</span><span class="s2">[Starting]</span><span class="s2">&quot;</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">save</span><span class="p">(</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.WindowsPath" title="pathlib.WindowsPath"><span class="n">OUT</span></a> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">f4_lens_system_starting.zmx</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>                                                         Base data in 'Primary'
+
+           #            Name   Type       Radius [mm]   Curvature [1/mm]   Thickness [mm]   Material   Clear SDIA [mm]   Mech SDIA [mm]
+ ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  0 (OBJECT)              S0   Standard   ∞             0                  ∞                           ∞                 ∞
+           1        L1 front   Standard   30            0.033333           5                N-LAK21    15.57             15.57
+           2         L1 back   Standard   60            0.016667           5                           14.741            15.57
+           3        L2 front   Standard   30            0.033333           5                SF6        12.465            12.465
+           4         L2 back   Standard   20            0.05               5                           10.312            12.465
+    5 (STOP)   Aperture Stop   Standard   ∞             0                  5                           9.704             9.704
+           6        L3 front   Standard   -20           -0.05              5                SF6        10.312            12.465
+           7         L3 back   Standard   -30           -0.033333          5                           12.465            12.465
+           8        L4 front   Standard   -60           -0.016667          5                N-LAK21    14.741            15.57
+           9         L4 back   Standard   -30           -0.033333          173.56                      15.57             15.57
+  10 (IMAGE)             S10   Standard   ∞             0                  ∞                           34.967            34.967
+
+             INFO     Saving the system 'Primary' to the file: 'C:\Users\Public\actions-runner\_work\pyzemax-opticstudio\pyzemax-opticstudio\examples\00-workflows\Example 1\f4_lens_system_starting.zmx'      base.py:1283
+[3:55:56 PM] INFO     Save completed in 155.864 ms                                                                                                                                                             base.py:1287
+
+WindowsPath('C:/Users/Public/actions-runner/_work/pyzemax-opticstudio/pyzemax-opticstudio/examples/00-workflows/Example 1/f4_lens_system_starting.zmx')
+</pre></div>
+</div>
+</section>
+<section id="visualize-the-starting-design">
+<h3>Visualize the starting design<a class="headerlink" href="#visualize-the-starting-design" title="Link to this heading">#</a></h3>
+<p>Visualize the starting design using a cross-section layout with nine rays per
+field, and save the resulting figure as a PNG file.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">static_draw</span><span class="p">(</span><span class="w">
+</span>    <span class="s2">&quot;</span><span class="s2">cross-section</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">num_rays</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span><span class="w">
+</span>    <span class="n">fletch_rays</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="w">
+</span>    <span class="n">surf_line_thickness</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">thick</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">save_path</span><span class="o">=</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.WindowsPath" title="pathlib.WindowsPath"><span class="n">OUT</span></a> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">layout_starting.png</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">title</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
+</span>    <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<img src="../../../_images/sphx_glr_01-seq_lens_design_and_optimization_001.png" srcset="../../../_images/sphx_glr_01-seq_lens_design_and_optimization_001.png" alt="Ansys Zemax OpticStudio Enterprise 2027 R1.00 f4_lens_system_starting.zmx  4-Element F/4 10-degree lens system [Starting]" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>[3:55:59 PM] INFO     Saved layout figure to: 'C:\Users\Public\actions-runner\_work\pyzemax-opticstudio\pyzemax-opticstudio\examples\00-workflows\Example 1\layout_starting.png'                                seq.py:3232
+
+(&lt;Figure size 1280x720 with 1 Axes&gt;, &lt;Axes: &gt;)
+</pre></div>
+</div>
+</section>
+<section id="analyze-the-starting-spot-diagram">
+<h3>Analyze the starting spot diagram<a class="headerlink" href="#analyze-the-starting-spot-diagram" title="Link to this heading">#</a></h3>
+<p>Run the Standard Spot Diagram analysis using a hexapolar ray pattern with a
+ray density of 20 and reference the spot coordinates to the centroid. Plot
+and save the resulting spot diagram for comparison with the optimized design.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="k">with</span> <span class="n">zmx</span><span class="o">.</span><span class="n">temp_log_level</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">WARNING</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-results-outputs-analyses-spot sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/results/outputs/analyses/spot/StandardSpotOutput.html#ansys.zemax.opticstudio.results.outputs.analyses.spot.StandardSpotOutput" title="ansys.zemax.opticstudio.results.outputs.analyses.spot.StandardSpotOutput"><span class="n">spot_starting</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_standard_spot</span><span class="p">(</span><span class="w">
+</span>        <span class="n">pattern</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">hexapolar</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>        <span class="n">ray_density</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span><span class="w">
+</span>        <span class="n">refer_to</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">centroid</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-results-outputs-analyses-spot sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/results/outputs/analyses/spot/StandardSpotOutput.html#ansys.zemax.opticstudio.results.outputs.analyses.spot.StandardSpotOutput" title="ansys.zemax.opticstudio.results.outputs.analyses.spot.StandardSpotOutput"><span class="n">spot_starting</span></a><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">cet_CET_R2</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-matplotlib-pyplot sphx-glr-backref-type-py-function reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.savefig.html#matplotlib.pyplot.savefig" title="matplotlib.pyplot.savefig"><span class="n">plt</span><span class="o">.</span><span class="n">savefig</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.WindowsPath" title="pathlib.WindowsPath"><span class="n">OUT</span></a> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">spot_diagram_starting.png</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">tight</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<img src="../../../_images/sphx_glr_01-seq_lens_design_and_optimization_002.png" srcset="../../../_images/sphx_glr_01-seq_lens_design_and_optimization_002.png" alt="Ansys Zemax OpticStudio Enterprise 2027 R1.00 f4_lens_system_starting.zmx  4-Element F/4 10-degree lens system [Starting], (x, y) = (0.000 deg, 0.000 deg) Weighted GEO Spot: 371.800 μm Weighted RMS Spot: 288.409 μm, (x, y) = (0.000 deg, 5.000 deg) Weighted GEO Spot: 438.709 μm Weighted RMS Spot: 204.655 μm, (x, y) = (0.000 deg, 7.000 deg) Weighted GEO Spot: 977.225 μm Weighted RMS Spot: 269.105 μm, (x, y) = (0.000 deg, 10.000 deg) Weighted GEO Spot: 2111.442 μm Weighted RMS Spot: 617.301 μm" class = "sphx-glr-single-img"/></section>
+</section>
+<section id="step-3-optimize-the-design">
+<h2>Step 3: Optimize the design<a class="headerlink" href="#step-3-optimize-the-design" title="Link to this heading">#</a></h2>
+<p>Define the independent radii and thicknesses as optimization variables. Build
+a merit function that targets an effective focal length of 100 mm and
+minimizes the RMS spot radius, then run a local optimization.</p>
+<section id="define-the-optimization-variables">
+<h3>Define the optimization variables<a class="headerlink" href="#define-the-optimization-variables" title="Link to this heading">#</a></h3>
+<p>Set the independent surface radii and thicknesses as variables for
+optimization. Only the radii in the first half of the system are varied;
+the corresponding radii after the STOP remain linked through pickup solves.
+The independent thicknesses are varied directly, while the remaining
+thicknesses stay linked through their pickup solves.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="k">for</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">surface_number</span></a> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">surface_number</span></a><span class="p">]</span><span class="o">.</span><span class="n">radius</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">make_variable</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="k">for</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">surface_number</span></a> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">[</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">surface_number</span></a><span class="p">]</span><span class="o">.</span><span class="n">thickness</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">make_variable</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="c1"># Retrieve the variable parameters and report the total number of variables.</span><span class="w">
+</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">variables</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">get_variable_params</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Number of variables:</span><span class="s2">&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">variables</span></a><span class="p">)</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>[3:56:06 PM] INFO     Successfully solved parameter 'L1 front Radius' using solve type 'Variable'.                                                                                                              base.py:195
+             INFO     Successfully solved parameter 'L1 back Radius' using solve type 'Variable'.                                                                                                               base.py:195
+             INFO     Successfully solved parameter 'L2 front Radius' using solve type 'Variable'.                                                                                                              base.py:195
+             INFO     Successfully solved parameter 'L2 back Radius' using solve type 'Variable'.                                                                                                               base.py:195
+             INFO     Successfully solved parameter 'L1 front Thickness' using solve type 'Variable'.                                                                                                           base.py:195
+             INFO     Successfully solved parameter 'L1 back Thickness' using solve type 'Variable'.                                                                                                            base.py:195
+             INFO     Successfully solved parameter 'L2 front Thickness' using solve type 'Variable'.                                                                                                           base.py:195
+             INFO     Successfully solved parameter 'L2 back Thickness' using solve type 'Variable'.                                                                                                            base.py:195
+             INFO     Successfully solved parameter 'L4 back Thickness' using solve type 'Variable'.                                                                                                            base.py:195
+Number of variables: 9
+</pre></div>
+</div>
+</section>
+<section id="build-the-merit-function">
+<h3>Build the merit function<a class="headerlink" href="#build-the-merit-function" title="Link to this heading">#</a></h3>
+<p>Build a merit function that targets an effective focal length of 100 mm
+and minimizes the RMS spot radius. The Sequential Optimization Wizard is not
+currently available through PyZemax, so the merit function is
+built using the underlying native ZOS-API.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="k">def</span><span class="w"> </span><span class="nf">build_merit_function_from_zosapi</span><span class="p">(</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-zos sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/zos/ZOS.html#ansys.zemax.opticstudio.zos.ZOS" title="ansys.zemax.opticstudio.zos.ZOS"><span class="n">zos</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">)</span><span class="p">:</span><span class="w">
+</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;Build the merit function using the native ZOS-API.&quot;&quot;&quot;</span><span class="w">
+</span><span class="w">
+</span>    <span class="n">ZOSAPI</span> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-zos sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/zos/ZOS.html#ansys.zemax.opticstudio.zos.ZOS" title="ansys.zemax.opticstudio.zos.ZOS"><span class="n">zos</span></a><span class="o">.</span><span class="n">ZOSAPI</span><span class="w">
+</span>    <span class="n">mfe</span> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">TheSystem</span><span class="o">.</span><span class="n">MFE</span><span class="w">
+</span><span class="w">
+</span>    <span class="c1"># Clear all existing operands from the Merit Function Editor.</span><span class="w">
+</span>    <span class="n">mfe</span><span class="o">.</span><span class="n">DeleteAllRows</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span>    <span class="c1"># Add an EFFL operand in row 1 to constrain the effective focal length at</span><span class="w">
+</span>    <span class="c1"># wavelength 1 to a target of 100 mm with a weight of 1.</span><span class="w">
+</span>    <span class="n">effl</span> <span class="o">=</span> <span class="n">mfe</span><span class="o">.</span><span class="n">GetOperandAt</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w">
+</span>    <span class="n">effl</span><span class="o">.</span><span class="n">ChangeType</span><span class="p">(</span><span class="n">ZOSAPI</span><span class="o">.</span><span class="n">Editors</span><span class="o">.</span><span class="n">MFE</span><span class="o">.</span><span class="n">MeritOperandType</span><span class="o">.</span><span class="n">EFFL</span><span class="p">)</span><span class="w">
+</span>    <span class="n">effl</span><span class="o">.</span><span class="n">GetCellAt</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">IntegerValue</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
+</span>    <span class="n">effl</span><span class="o">.</span><span class="n">Target</span> <span class="o">=</span> <span class="mf">100.0</span><span class="w">
+</span>    <span class="n">effl</span><span class="o">.</span><span class="n">Weight</span> <span class="o">=</span> <span class="mf">1.0</span><span class="w">
+</span><span class="w">
+</span>    <span class="c1"># Open the Sequential Optimization Wizard.</span><span class="w">
+</span>    <span class="n">wizard</span> <span class="o">=</span> <span class="n">mfe</span><span class="o">.</span><span class="n">SEQOptimizationWizard2</span><span class="w">
+</span><span class="w">
+</span>    <span class="c1"># Configure the wizard to minimize the RMS spot radius with respect to the centroid.</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">Type</span> <span class="o">=</span> <span class="n">ZOSAPI</span><span class="o">.</span><span class="n">Wizards</span><span class="o">.</span><span class="n">OptimizationTypes</span><span class="o">.</span><span class="n">RMS</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">Criterion</span> <span class="o">=</span> <span class="n">ZOSAPI</span><span class="o">.</span><span class="n">Wizards</span><span class="o">.</span><span class="n">CriterionTypes</span><span class="o">.</span><span class="n">Spot</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">Reference</span> <span class="o">=</span> <span class="n">ZOSAPI</span><span class="o">.</span><span class="n">Wizards</span><span class="o">.</span><span class="n">ReferenceTypes</span><span class="o">.</span><span class="n">Centroid</span><span class="w">
+</span><span class="w">
+</span>    <span class="c1"># Sample the pupil using Gaussian quadrature with six rings and six arms.</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">UseGaussianQuadrature</span> <span class="o">=</span> <span class="kc">True</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">Rings</span> <span class="o">=</span> <span class="mi">6</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">Arms</span> <span class="o">=</span> <span class="n">ZOSAPI</span><span class="o">.</span><span class="n">Wizards</span><span class="o">.</span><span class="n">PupilArmsCount</span><span class="o">.</span><span class="n">Arms_6</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">Obscuration</span> <span class="o">=</span> <span class="mf">0.0</span><span class="w">
+</span><span class="w">
+</span>    <span class="c1"># Include all fields and configurations and assume axial symmetry when</span><span class="w">
+</span>    <span class="c1"># constructing the merit function.</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">UseAllFields</span> <span class="o">=</span> <span class="kc">True</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">UseAllConfigurations</span> <span class="o">=</span> <span class="kc">True</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">AssumeAxialSymmetry</span> <span class="o">=</span> <span class="kc">True</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">DeleteVignetted</span> <span class="o">=</span> <span class="kc">False</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">IgnoreLateralColor</span> <span class="o">=</span> <span class="kc">False</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">AddFavoriteOperands</span> <span class="o">=</span> <span class="kc">False</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">UseMaximumDistortion</span> <span class="o">=</span> <span class="kc">False</span><span class="w">
+</span><span class="w">
+</span>    <span class="c1"># Constrain the center thickness and minimum edge thickness of the glass</span><span class="w">
+</span>    <span class="c1"># elements.</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">UseGlassBoundaryValues</span> <span class="o">=</span> <span class="kc">True</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">GlassMin</span> <span class="o">=</span> <span class="mf">3.5</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">GlassMax</span> <span class="o">=</span> <span class="mi">6</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">GlassEdgeThickness</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
+</span><span class="w">
+</span>    <span class="c1"># Constrain the center thickness and minimum edge thickness of the air</span><span class="w">
+</span>    <span class="c1"># spaces.</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">UseAirBoundaryValues</span> <span class="o">=</span> <span class="kc">True</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">AirMin</span> <span class="o">=</span> <span class="mf">0.1</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">AirMax</span> <span class="o">=</span> <span class="mi">1000</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">AirEdgeThickness</span> <span class="o">=</span> <span class="mf">0.1</span><span class="w">
+</span><span class="w">
+</span>    <span class="c1"># Group the boundary constraints instead of adding separate operands for</span><span class="w">
+</span>    <span class="c1"># each surface.</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">UseSeparateBoundaryOperForEachSurface</span> <span class="o">=</span> <span class="kc">False</span><span class="w">
+</span><span class="w">
+</span>    <span class="c1"># Build the merit function for nominal optical performance. Insert the</span><span class="w">
+</span>    <span class="c1"># wizard-generated operands from row 2 to preserve the EFFL operand in row 1.</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">OptimizeForBestNominalPerformance</span> <span class="o">=</span> <span class="kc">True</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">OptimizeForManufacturingYield</span> <span class="o">=</span> <span class="kc">False</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">OverallWeight</span> <span class="o">=</span> <span class="mf">1.0</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">StartAt</span> <span class="o">=</span> <span class="mi">2</span><span class="w">
+</span><span class="w">
+</span>    <span class="n">wizard</span><span class="o">.</span><span class="n">OK</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span>    <span class="k">return</span> <span class="n">mfe</span><span class="w">
+</span><span class="w">
+</span><span class="w">
+</span><span class="n">mfe</span> <span class="o">=</span> <span class="n">build_merit_function_from_zosapi</span><span class="p">(</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-zos sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/zos/ZOS.html#ansys.zemax.opticstudio.zos.ZOS" title="ansys.zemax.opticstudio.zos.ZOS"><span class="n">zos</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="c1"># Report the number of operands and calculate the merit function value for the</span><span class="w">
+</span><span class="c1"># starting design.</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Number of merit function operands:</span><span class="s2">&quot;</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">mfe</span><span class="o">.</span><span class="n">NumberOfOperands</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">merit_function_starting</span></a> <span class="o">=</span> <span class="n">mfe</span><span class="o">.</span><span class="n">CalculateMeritFunction</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">[Starting] merit function = </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">merit_function_starting</span></a><span class="si">:</span><span class="s2">.6g</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Number of merit function operands: 374
+[Starting] merit function = 24.1431
+</pre></div>
+</div>
+</section>
+<section id="run-local-optimization">
+<h3>Run local optimization<a class="headerlink" href="#run-local-optimization" title="Link to this heading">#</a></h3>
+<p>Run a local optimization using the damped least squares algorithm, with the
+number of optimization cycles set to Auto. Update the system title to identify
+the optimized state, then save the optimized design as a new ZMX file.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">algorithm</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">damped least squares</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">cycles</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">auto</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">title</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="s2">4-Element F/4 10-degree lens system</span><span class="se">\n</span><span class="s2">[Optimized]</span><span class="s2">&quot;</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">save</span><span class="p">(</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.WindowsPath" title="pathlib.WindowsPath"><span class="n">OUT</span></a> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">f4_lens_system_optimized.zmx</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>             INFO     Running a LocalOptimization on system 'Primary'                                                                                                                                           tool.py:182
+[3:56:08 PM] INFO     LocalOptimization on system 'Primary' completed in 1.463 s                                                                                                                                tool.py:216
+             INFO     Local optimization completed. Initial merit function: 24.1431, Final merit function: 0.0158779                                                                                           local.py:251
+                  Changes in Curvature variables
+
+  Parameter name         Initial value   Final value   Change (%)
+ ─────────────────────────────────────────────────────────────────
+  L1 front Radius [mm]              30        25.247      -15.845
+  L1 back Radius [mm]               60        53.439      -10.936
+  L2 front Radius [mm]              30        23.217      -22.609
+  L2 back Radius [mm]               20        16.963      -15.186
+
+                    Changes in Thickness variables
+
+  Parameter name            Initial value   Final value   Change (%)
+ ────────────────────────────────────────────────────────────────────
+  L1 front Thickness [mm]               5        4.1917      -16.166
+  L1 back Thickness [mm]                5      0.099988          -98
+  L2 front Thickness [mm]               5           3.5          -30
+  L2 back Thickness [mm]                5        11.499       129.99
+  L4 back Thickness [mm]           173.56        76.246       -56.07
+
+             INFO     Saving the system 'Primary' to the file: 'C:\Users\Public\actions-runner\_work\pyzemax-opticstudio\pyzemax-opticstudio\examples\00-workflows\Example 1\f4_lens_system_optimized.zmx'     base.py:1283
+             INFO     Save completed in 13.650 ms                                                                                                                                                              base.py:1287
+
+WindowsPath('C:/Users/Public/actions-runner/_work/pyzemax-opticstudio/pyzemax-opticstudio/examples/00-workflows/Example 1/f4_lens_system_optimized.zmx')
+</pre></div>
+</div>
+</section>
+<section id="visualize-the-optimized-design">
+<h3>Visualize the optimized design<a class="headerlink" href="#visualize-the-optimized-design" title="Link to this heading">#</a></h3>
+<p>Visualize the optimized design using the same cross-section layout settings
+as for the starting design, and save the resulting figure as a PNG file.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">static_draw</span><span class="p">(</span><span class="w">
+</span>    <span class="s2">&quot;</span><span class="s2">cross-section</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">num_rays</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span><span class="w">
+</span>    <span class="n">fletch_rays</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="w">
+</span>    <span class="n">surf_line_thickness</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">thick</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">save_path</span><span class="o">=</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.WindowsPath" title="pathlib.WindowsPath"><span class="n">OUT</span></a> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">layout_optimized.png</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">title</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
+</span>    <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<img src="../../../_images/sphx_glr_01-seq_lens_design_and_optimization_003.png" srcset="../../../_images/sphx_glr_01-seq_lens_design_and_optimization_003.png" alt="Ansys Zemax OpticStudio Enterprise 2027 R1.00 f4_lens_system_optimized.zmx  4-Element F/4 10-degree lens system [Optimized]" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>[3:56:11 PM] INFO     Saved layout figure to: 'C:\Users\Public\actions-runner\_work\pyzemax-opticstudio\pyzemax-opticstudio\examples\00-workflows\Example 1\layout_optimized.png'                               seq.py:3232
+
+(&lt;Figure size 1280x720 with 1 Axes&gt;, &lt;Axes: &gt;)
+</pre></div>
+</div>
+</section>
+<section id="analyze-the-optimized-spot-diagram">
+<h3>Analyze the optimized spot diagram<a class="headerlink" href="#analyze-the-optimized-spot-diagram" title="Link to this heading">#</a></h3>
+<p>Run the Standard Spot Diagram analysis using the same settings as for the
+starting design, with the spot coordinates referenced to the centroid. Plot
+and save the result for comparison with the starting spot diagram.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="k">with</span> <span class="n">zmx</span><span class="o">.</span><span class="n">temp_log_level</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">WARNING</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-results-outputs-analyses-spot sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/results/outputs/analyses/spot/StandardSpotOutput.html#ansys.zemax.opticstudio.results.outputs.analyses.spot.StandardSpotOutput" title="ansys.zemax.opticstudio.results.outputs.analyses.spot.StandardSpotOutput"><span class="n">spot_optimized</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_standard_spot</span><span class="p">(</span><span class="w">
+</span>        <span class="n">pattern</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">hexapolar</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>        <span class="n">ray_density</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span><span class="w">
+</span>        <span class="n">refer_to</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">centroid</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-results-outputs-analyses-spot sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/results/outputs/analyses/spot/StandardSpotOutput.html#ansys.zemax.opticstudio.results.outputs.analyses.spot.StandardSpotOutput" title="ansys.zemax.opticstudio.results.outputs.analyses.spot.StandardSpotOutput"><span class="n">spot_optimized</span></a><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">cet_CET_R2</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-matplotlib-pyplot sphx-glr-backref-type-py-function reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.savefig.html#matplotlib.pyplot.savefig" title="matplotlib.pyplot.savefig"><span class="n">plt</span><span class="o">.</span><span class="n">savefig</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.WindowsPath" title="pathlib.WindowsPath"><span class="n">OUT</span></a> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">spot_diagram_optimized.png</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">tight</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<img src="../../../_images/sphx_glr_01-seq_lens_design_and_optimization_004.png" srcset="../../../_images/sphx_glr_01-seq_lens_design_and_optimization_004.png" alt="Ansys Zemax OpticStudio Enterprise 2027 R1.00 f4_lens_system_optimized.zmx  4-Element F/4 10-degree lens system [Optimized], (x, y) = (0.000 deg, 0.000 deg) Weighted GEO Spot: 45.611 μm Weighted RMS Spot: 25.574 μm, (x, y) = (0.000 deg, 5.000 deg) Weighted GEO Spot: 67.828 μm Weighted RMS Spot: 23.691 μm, (x, y) = (0.000 deg, 7.000 deg) Weighted GEO Spot: 70.115 μm Weighted RMS Spot: 29.030 μm, (x, y) = (0.000 deg, 10.000 deg) Weighted GEO Spot: 133.265 μm Weighted RMS Spot: 51.009 μm" class = "sphx-glr-single-img"/></section>
+<section id="visualize-the-optimized-design-in-3d">
+<h3>Visualize the optimized design in 3D<a class="headerlink" href="#visualize-the-optimized-design-in-3d" title="Link to this heading">#</a></h3>
+<p>Visualize the optimized system as an interactive 3D model, with the rays
+colored by field to distinguish the different field points.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">plotter</span> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/seq/SeqSystem.html#ansys.zemax.opticstudio.opsys.seq.SeqSystem" title="ansys.zemax.opticstudio.opsys.SeqSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">ray_color_by</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">field</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="c1"># Display the interactive model without blocking the gallery execution.</span><span class="w">
+</span><span class="n">plotter</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">interactive_update</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">auto_close</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-matplotlib-pyplot sphx-glr-backref-type-py-function reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.show.html#matplotlib.pyplot.show" title="matplotlib.pyplot.show"><span class="n">plt</span><span class="o">.</span><span class="n">show</span></a><span class="p">(</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<img src="../../../_images/sphx_glr_01-seq_lens_design_and_optimization_005.png" srcset="../../../_images/sphx_glr_01-seq_lens_design_and_optimization_005.png" alt="01 seq lens design and optimization" class = "sphx-glr-single-img"/></section>
+</section>
+<section id="close-opticstudio">
+<h2>Close OpticStudio<a class="headerlink" href="#close-opticstudio" title="Link to this heading">#</a></h2>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-zos sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/zos/ZOS.html#ansys.zemax.opticstudio.zos.ZOS" title="ansys.zemax.opticstudio.zos.ZOS"><span class="n">zos</span></a><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>[3:56:36 PM] INFO     Closing connection to ZOS-API.                                                                                                                                                         session.py:252
+             INFO     Closing the OpticStudio application instance.                                                                                                                                              zos.py:276
+             INFO     Successfully closed the OpticStudio application instance.                                                                                                                                  zos.py:278
+             INFO     Successfully closed connection to ZOS-API.                                                                                                                                             session.py:262
+</pre></div>
+</div>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (1 minutes 0.287 seconds)</p>
+<div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-examples-gallery-examples-00-workflows-01-seq-lens-design-and-optimization-py">
+<div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
+<p><a class="reference download internal" download="" href="../../../_downloads/c22d9e8e7d6d5866720eb1080e042f5a/01-seq_lens_design_and_optimization.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">01-seq_lens_design_and_optimization.ipynb</span></code></a></p>
+</div>
+<div class="sphx-glr-download sphx-glr-download-python docutils container">
+<p><a class="reference download internal" download="" href="../../../_downloads/43f89f53ff73179466b05c4623e44cac/01-seq_lens_design_and_optimization.py"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Python</span> <span class="pre">source</span> <span class="pre">code:</span> <span class="pre">01-seq_lens_design_and_optimization.py</span></code></a></p>
+</div>
+<div class="sphx-glr-download sphx-glr-download-zip docutils container">
+<p><a class="reference download internal" download="" href="../../../_downloads/8b92e4ea9028de5980f3b006922eb5c4/01-seq_lens_design_and_optimization.zip"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">zipped:</span> <span class="pre">01-seq_lens_design_and_optimization.zip</span></code></a></p>
+</div>
+</div>
+<p class="sphx-glr-signature"><a class="reference external" href="https://sphinx-gallery.github.io">Gallery generated by Sphinx-Gallery</a></p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#imports-and-configuration">Imports and configuration</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#launch-opticstudio">Launch OpticStudio</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#step-1-build-the-starting-design">Step 1: Build the starting design</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#access-the-sequential-optical-system">Access the sequential optical system</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#configure-the-system-explorer">Configure the System Explorer</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#build-the-lens-system-in-the-lens-data-editor-lde">Build the lens system in the Lens Data Editor (LDE)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#run-quick-focus">Run Quick Focus</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#step-2-assess-the-starting-design">Step 2: Assess the starting design</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#check-the-system-status">Check the system status</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tabulate-and-save-the-starting-design">Tabulate and save the starting design</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#visualize-the-starting-design">Visualize the starting design</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#analyze-the-starting-spot-diagram">Analyze the starting spot diagram</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#step-3-optimize-the-design">Step 3: Optimize the design</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#define-the-optimization-variables">Define the optimization variables</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#build-the-merit-function">Build the merit function</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#run-local-optimization">Run local optimization</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#visualize-the-optimized-design">Visualize the optimized design</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#analyze-the-optimized-spot-diagram">Analyze the optimized spot diagram</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#visualize-the-optimized-design-in-3d">Visualize the optimized design in 3D</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#close-opticstudio">Close OpticStudio</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <ul class="this-page-menu">
+      <li><a href="../../../_sources/examples/gallery_examples/00-workflows/01-seq_lens_design_and_optimization.rst.txt"
+            rel="nofollow">Show Source</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be"></script>
+
+
+  <!-- Include desired assets -->
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.7/require.min.js"></script>
+
+<script>
+// Passing the search options to the search.js file
+const SEARCH_OPTIONS = JSON.parse('{"includeMatches": true, "includeScore": true, "keys": [{"name": "section", "weight": 3}, {"name": "title", "weight": 3}, {"name": "text", "weight": 1}, {"name": "objectID", "weight": 0.5}], "limit": 10, "threshold": 0.2}');
+const SEARCH_FILE = "../../../_static/search.json";
+const ADVANCE_SEARCH_PATH = "../../../search.html";
+const EXTRA_SOURCES = JSON.parse('""');
+</script>
+
+
+<script src="../../../_static/js/search.js"></script>
+
+  
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<!--
+  Theme Version Footer
+  Displays the Sphinx theme version and the last updated date.
+  Accessibility and semantic improvements included.
+-->
+<footer class="theme-version" aria-label="Theme version and last update">
+  <span>
+    
+      Built with the
+      <a href="https://sphinxdocs.ansys.com/version/stable/index.html" target="_blank" rel="noopener noreferrer">
+        Ansys Sphinx Theme
+      </a>
+      1.12.1.
+    
+  </span>
+  <br />
+  <span>Last updated on <time id="ast_build_date"></time></span>
+</footer>
+<script>
+  // Set the last updated date in a readable format
+  (function() {
+    var options = { day: "numeric", month: "long", year: "numeric" };
+    var ast_lastModifiedDate = new Date(document.lastModified);
+    var ast_build_date = ast_lastModifiedDate.toLocaleDateString("en-US", options);
+    var dateElem = document.getElementById("ast_build_date");
+    if (dateElem) {
+      dateElem.textContent = ast_build_date;
+    }
+  })();
+</script></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

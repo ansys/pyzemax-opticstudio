@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``tce.py`` module
+=====================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.tce
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: tce
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.tce.TCEParameter`
+            - A thermal coefficient of expansion parameter type.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> TCEParameter</api/ansys/zemax/opticstudio/parameter/tce/TCEParameter>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Thermal coefficient of expansion parameter classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

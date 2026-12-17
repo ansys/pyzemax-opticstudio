@@ -1,0 +1,923 @@
+
+
+
+
+
+
+:class:`NscObjectFace`
+======================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.faces.NscObjectFace(owner: ansys.zemax.opticstudio.nsc_objects.nscobj.NscObject, face_number: int)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   A wrapper around coat/scatter settings for one non-sequential object face.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+.. py:currentmodule:: NscObjectFace
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~use_custom_settings`
+            - Use custom coat/scatter settings for this face.
+          * - :py:attr:`~use_profile`
+            - Use a saved coat/scatter profile for this face.
+          * - :py:attr:`~save_profile`
+            - Save this face's coat/scatter settings as a profile.
+          * - :py:attr:`~delete_profile`
+            - Delete the active coat/scatter profile.
+          * - :py:attr:`~create_scatter_model_settings`
+            - Create settings for a scatter model.
+          * - :py:attr:`~change_scatter_model_settings`
+            - Apply scatter model settings to this face.
+          * - :py:attr:`~copy_settings_from`
+            - Copy coat/scatter settings from another face to this face.
+          * - :py:attr:`~copy_settings_to_all`
+            - Copy this face's coat/scatter settings to all faces on the owning object.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of the face.
+          * - :py:attr:`~element_str`
+            - A compact string representation of the face's owning object and face number.
+          * - :py:attr:`~face_number`
+            - The 0-based face number.
+          * - :py:attr:`~number`
+            - The 0-based face number.
+          * - :py:attr:`~name`
+            - The face name.
+          * - :py:attr:`~owner`
+            - The :class:`.NscObject` which owns this face.
+          * - :py:attr:`~TheFaceData`
+            - The underlying face coat/scatter data object.
+          * - :py:attr:`~is_valid`
+            - Whether the underlying face data is valid.
+          * - :py:attr:`~is_read_only`
+            - Whether the face settings are read-only.
+          * - :py:attr:`~is_custom`
+            - Whether this face uses custom coat/scatter settings.
+          * - :py:attr:`~is_profile`
+            - Whether this face uses a saved profile.
+          * - :py:attr:`~profile_name`
+            - The active coat/scatter profile name.
+          * - :py:attr:`~face_is`
+            - The behavior of this face.
+          * - :py:attr:`~coating`
+            - The coating applied to this face.
+          * - :py:attr:`~current_scatter_model`
+            - The current scatter model for this face.
+          * - :py:attr:`~TheScatterModelSettings`
+            - The current underlying scatter model settings object for this face.
+          * - :py:attr:`~thin_window_scattering`
+            - Whether thin-window scattering is enabled for this face.
+          * - :py:attr:`~number_of_rays`
+            - The number of rays generated when scattering at this face.
+          * - :py:attr:`~available_coatings`
+            - The coatings available for this face.
+          * - :py:attr:`~available_profiles`
+            - The saved coat/scatter profiles available for this face.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__eq__`
+            - Compare faces by owner and number, or by face name for string compatibility.
+          * - :py:attr:`~__hash__`
+            - Hash the face by its owning object identity and face number.
+          * - :py:attr:`~__str__`
+            - Make a string representation of the face.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.faces import NscObjectFace
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of the face.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: element_str
+   :type: str
+
+
+   
+   A compact string representation of the face's owning object and face number.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: face_number
+   :type: int
+
+
+   
+   The 0-based face number.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: number
+   :type: int
+
+
+   
+   The 0-based face number.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: name
+   :type: str
+
+
+   
+   The face name.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: owner
+   :type: ansys.zemax.opticstudio.nsc_objects.nscobj.NscObject
+
+
+   
+   The :class:`.NscObject` which owns this face.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheFaceData
+
+   
+   The underlying face coat/scatter data object.
+
+   Type: ``ZOSAPI.Editors.NCE.INCECoatScatterFaceData``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_valid
+   :type: bool
+
+
+   
+   Whether the underlying face data is valid.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_read_only
+   :type: bool
+
+
+   
+   Whether the face settings are read-only.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_custom
+   :type: bool
+
+
+   
+   Whether this face uses custom coat/scatter settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_profile
+   :type: bool
+
+
+   
+   Whether this face uses a saved profile.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: profile_name
+   :type: str
+
+
+   
+   The active coat/scatter profile name.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: face_is
+   :type: ansys.zemax.opticstudio.enums.FaceIsType
+
+
+   
+   The behavior of this face.
+
+   This can be set to any of: "ObjectDefault", "Reflective", "Absorbing".
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: coating
+   :type: str
+
+
+   
+   The coating applied to this face.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: current_scatter_model
+   :type: ansys.zemax.opticstudio.enums.ObjectScatteringTypes | None
+
+
+   
+   The current scatter model for this face.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheScatterModelSettings
+
+   
+   The current underlying scatter model settings object for this face.
+
+   Type: ``ZOSAPI.Editors.NCE.IObjectScatteringSettings``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: thin_window_scattering
+   :type: bool
+
+
+   
+   Whether thin-window scattering is enabled for this face.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: number_of_rays
+   :type: int
+
+
+   
+   The number of rays generated when scattering at this face.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: available_coatings
+   :type: tuple[str, ...]
+
+
+   
+   The coatings available for this face.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: available_profiles
+   :type: tuple[str, ...]
+
+
+   
+   The saved coat/scatter profiles available for this face.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __eq__(other) -> bool
+
+   
+   Compare faces by owner and number, or by face name for string compatibility.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __hash__() -> int
+
+   
+   Hash the face by its owning object identity and face number.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the face.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: use_custom_settings()
+
+   
+   Use custom coat/scatter settings for this face.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: use_profile(profile: str)
+
+   
+   Use a saved coat/scatter profile for this face.
+
+
+   :Parameters:
+
+       **profile** : :class:`python:str`
+           The name of the saved coat/scatter profile to use.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: save_profile(profile_name: str)
+
+   
+   Save this face's coat/scatter settings as a profile.
+
+
+   :Parameters:
+
+       **profile_name** : :class:`python:str`
+           The name to save the coat/scatter profile as.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: delete_profile()
+
+   
+   Delete the active coat/scatter profile.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: create_scatter_model_settings(scatter_type: ansys.zemax.opticstudio.enums.ObjectScatteringTypes | str | None)
+
+   
+   Create settings for a scatter model.
+
+   Returns the raw ``ZOSAPI.Editors.NCE.IObjectScatteringSettings`` object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: change_scatter_model_settings(new_settings) -> bool
+
+   
+   Apply scatter model settings to this face.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: copy_settings_from(from_face: NscObjectFace)
+
+   
+   Copy coat/scatter settings from another face to this face.
+
+
+   :Parameters:
+
+       **from_face** : :class:`.NscObjectFace`
+           The face from which to copy the coat/scatter settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: copy_settings_to_all()
+
+   
+   Copy this face's coat/scatter settings to all faces on the owning object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

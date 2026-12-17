@@ -1,0 +1,183 @@
+
+
+
+
+
+
+:class:`ProxyNscObject`
+=======================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.nscobj.ProxyNscObject(Row, owner: ansys.zemax.opticstudio.model_dep_base.T_Owner)
+
+   Bases: :py:obj:`NscObject`\ [\ :py:obj:`ProxyNscObjectData`\ ]
+
+
+   
+   A proxy NSC object class for objects that are not yet implemented.
+
+   This allows for the creation of NSC objects for all object types, even if a specific object class has not
+   yet been implemented for a given NSC object type. The proxy NSC object has limited functionality, but
+   can be used for basic operations such as changing object types and accessing common properties.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+.. py:currentmodule:: ProxyNscObject
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~proxy_data`
+            - Dictionary of proxy data specific to this NSC object type.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__getattr__`
+            - Redirect attribute access to the underlying data.
+          * - :py:attr:`~__setattr__`
+            - Redirect attribute setting to the underlying data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.nscobj import ProxyNscObject
+
+Property detail
+---------------
+
+.. py:property:: proxy_data
+   :type: dict[str, Any]
+
+
+   
+   Dictionary of proxy data specific to this NSC object type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: __getattr__(name: str)
+
+   
+   Redirect attribute access to the underlying data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __setattr__(key, value)
+
+   
+   Redirect attribute setting to the underlying data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

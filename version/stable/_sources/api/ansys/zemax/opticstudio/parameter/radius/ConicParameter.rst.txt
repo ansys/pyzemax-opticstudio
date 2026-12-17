@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`ConicParameter`
+=======================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.radius.ConicParameter(axis: Literal['x', 'y'] | None = None, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.DimensionlessFloatParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]\ ]
+
+
+   
+   A conic constant type parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ConicParameter
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~axis`
+            - The axis this conic constant applies to, if applicable.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.radius import ConicParameter
+
+Property detail
+---------------
+
+.. py:property:: axis
+   :type: Literal['x', 'y'] | None
+
+
+   
+   The axis this conic constant applies to, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

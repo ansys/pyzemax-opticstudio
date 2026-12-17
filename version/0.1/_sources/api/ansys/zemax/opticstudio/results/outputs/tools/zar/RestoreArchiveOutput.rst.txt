@@ -1,0 +1,183 @@
+
+
+
+
+
+
+:class:`RestoreArchiveOutput`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.zar.RestoreArchiveOutput(metadata: RestoreArchiveExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.generic.ToolOutput`\ [\ :py:obj:`RestoreArchiveExecMetadata`\ ]
+
+
+   
+   Results from the execution of :meth:`.RestoreZARTool.run`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RestoreArchiveOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Brief description of the output.
+          * - :py:attr:`~zar_file`
+            - The Zemax Archive file restored from.
+          * - :py:attr:`~output_folder`
+            - The folder where files were restored to.
+          * - :py:attr:`~file_status`
+            - The list of files restored from the archive.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.zar import RestoreArchiveOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Brief description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: zar_file
+   :type: pathlib.Path
+
+
+   
+   The Zemax Archive file restored from.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: output_folder
+   :type: pathlib.Path
+
+
+   
+   The folder where files were restored to.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: file_status
+   :type: list[ArchivedFileOverwriteStatus]
+
+
+   
+   The list of files restored from the archive.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

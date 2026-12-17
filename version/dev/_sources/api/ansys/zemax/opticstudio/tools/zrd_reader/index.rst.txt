@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``zrd_reader.py`` module
+============================
+
+.. py:module:: ansys.zemax.opticstudio.tools.zrd_reader
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: zrd_reader
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.zrd_reader.RayDatabaseReaderTool`
+            - A non-sequential ZRD file reader tool.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> RayDatabaseReaderTool</api/ansys/zemax/opticstudio/tools/zrd_reader/RayDatabaseReaderTool>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+NSC ray database reader tool related classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

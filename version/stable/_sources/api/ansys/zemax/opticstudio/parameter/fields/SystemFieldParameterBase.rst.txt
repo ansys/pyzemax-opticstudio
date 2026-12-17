@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SystemFieldParameterBase`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.fields.SystemFieldParameterBase(*args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.QuantityParameter`
+
+
+   
+   Base class for system field of view parameters.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.fields import SystemFieldParameterBase
+
+
+
+
+

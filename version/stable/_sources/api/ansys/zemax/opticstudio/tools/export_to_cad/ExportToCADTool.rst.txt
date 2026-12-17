@@ -1,0 +1,1688 @@
+
+
+
+
+
+
+:class:`ExportToCADTool`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.export_to_cad.ExportToCADTool(opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.tool.Tool`
+
+
+   
+   A wrapper around the OpticStudio Export CAD tool.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ExportToCADTool
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~set_current_configuration`
+            - Set export to use current configuration.
+          * - :py:attr:`~set_single_configuration`
+            - Set export to a single configuration number.
+          * - :py:attr:`~set_configuration_all_by_file`
+            - Set export to all configurations by separate files.
+          * - :py:attr:`~set_configuration_all_by_layer`
+            - Set export to all configurations by separate layers.
+          * - :py:attr:`~set_configuration_all_at_once`
+            - Set export to all configurations in one layer.
+          * - :py:attr:`~run`
+            - Execute the CAD export with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Export CAD settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary Export CAD settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~output_file`
+            - The output CAD file path.
+          * - :py:attr:`~file_type`
+            - The output CAD file type.
+          * - :py:attr:`~first_comp`
+            - The first exported component (:class:`.Surface` for sequential, :class:`.NscObject` for non-sequential).
+          * - :py:attr:`~last_comp`
+            - The last exported component (:class:`.Surface` for sequential, :class:`.NscObject` for non-sequential).
+          * - :py:attr:`~first_surface`
+            - Compatibility alias for ``first_comp`` in sequential mode.
+          * - :py:attr:`~last_surface`
+            - Compatibility alias for ``last_comp`` in sequential mode.
+          * - :py:attr:`~first_object`
+            - Compatibility alias for ``first_comp`` in non-sequential mode.
+          * - :py:attr:`~last_object`
+            - Compatibility alias for ``last_comp`` in non-sequential mode.
+          * - :py:attr:`~num_rays`
+            - The number of rays to export.
+          * - :py:attr:`~wavelength`
+            - The wavelength to export.
+          * - :py:attr:`~field`
+            - The field to export.
+          * - :py:attr:`~ray_pattern`
+            - The ray pattern to export.
+          * - :py:attr:`~ray_layer`
+            - Layer of the output file to place rays.
+          * - :py:attr:`~lens_layer`
+            - Layer of the output file to place lenses.
+          * - :py:attr:`~delete_vignetted`
+            - Whether to delete vignetted rays.
+          * - :py:attr:`~surfaces_as_solids`
+            - Whether to export sequential surfaces as solids.
+          * - :py:attr:`~export_dummy_surfaces`
+            - Whether to export dummy surfaces.
+          * - :py:attr:`~dummy_thickness`
+            - The thickness of dummy surfaces to export.
+          * - :py:attr:`~spline_segments`
+            - The number of segments to use when exporting spline entities.
+          * - :py:attr:`~tolerance`
+            - The approximate accuracy of the exported objects in lens units.
+          * - :py:attr:`~angular_tolerance`
+            - The approximate angular accuracy of the exported objects.
+          * - :py:attr:`~scatter_nsc_rays`
+            - Whether to scatter non-sequential rays.
+          * - :py:attr:`~split_nsc_rays`
+            - Whether to split non-sequential rays.
+          * - :py:attr:`~use_polarization`
+            - Whether to use polarization.
+          * - :py:attr:`~ray_filter`
+            - The non-sequential ray filter to apply.
+          * - :py:attr:`~auto_name_faces`
+            - Whether to automatically name faces.
+          * - :py:attr:`~file_version`
+            - The file version to use for the exported CAD file.
+          * - :py:attr:`~export_ray_footprint`
+            - Whether to export the ray footprint.
+          * - :py:attr:`~ray_footprint_layer`
+            - The layer of the output file to place the ray footprint.
+          * - :py:attr:`~export_chief_ray`
+            - Whether to export the chief ray.
+          * - :py:attr:`~can_change_surface`
+            - Whether the surface range can be changed.
+          * - :py:attr:`~sequential_settings_enabled`
+            - Whether sequential-only settings are currently enabled.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.export_to_cad import ExportToCADTool
+
+Property detail
+---------------
+
+.. py:property:: output_file
+   :type: pathlib.Path
+
+
+   
+   The output CAD file path.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: file_type
+   :type: _TY_CAD_FILE_TYPE
+
+
+   
+   The output CAD file type.
+
+   This can be any of: "step", "iges", "sat", "stl".
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: first_comp
+   :type: ansys.zemax.opticstudio.surfaces.Surface | ansys.zemax.opticstudio.nsc_objects.NscObject
+
+
+   
+   The first exported component (:class:`.Surface` for sequential, :class:`.NscObject` for non-sequential).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: last_comp
+   :type: ansys.zemax.opticstudio.surfaces.Surface | ansys.zemax.opticstudio.nsc_objects.NscObject
+
+
+   
+   The last exported component (:class:`.Surface` for sequential, :class:`.NscObject` for non-sequential).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: first_surface
+   :type: ansys.zemax.opticstudio.surfaces.Surface
+
+
+   
+   Compatibility alias for ``first_comp`` in sequential mode.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: last_surface
+   :type: ansys.zemax.opticstudio.surfaces.Surface
+
+
+   
+   Compatibility alias for ``last_comp`` in sequential mode.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: first_object
+   :type: ansys.zemax.opticstudio.nsc_objects.NscObject
+
+
+   
+   Compatibility alias for ``first_comp`` in non-sequential mode.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: last_object
+   :type: ansys.zemax.opticstudio.nsc_objects.NscObject
+
+
+   
+   Compatibility alias for ``last_comp`` in non-sequential mode.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_rays
+   :type: int
+
+
+   
+   The number of rays to export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wavelength
+   :type: int | Literal['all']
+
+
+   
+   The wavelength to export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: field
+   :type: int | Literal['all']
+
+
+   
+   The field to export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ray_pattern
+   :type: _TY_RAY_PATTERN
+
+
+   
+   The ray pattern to export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ray_layer
+   :type: int
+
+
+   
+   Layer of the output file to place rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: lens_layer
+   :type: int
+
+
+   
+   Layer of the output file to place lenses.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: delete_vignetted
+   :type: bool
+
+
+   
+   Whether to delete vignetted rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: surfaces_as_solids
+   :type: bool
+
+
+   
+   Whether to export sequential surfaces as solids.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: export_dummy_surfaces
+   :type: bool
+
+
+   
+   Whether to export dummy surfaces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: dummy_thickness
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The thickness of dummy surfaces to export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: spline_segments
+   :type: int
+
+
+   
+   The number of segments to use when exporting spline entities.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: tolerance
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The approximate accuracy of the exported objects in lens units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: angular_tolerance
+   :type: _TY_ANGULAR_TOLERANCE
+
+
+   
+   The approximate angular accuracy of the exported objects.
+
+   This can be any of: "low", "medium", "high", "presentation".
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: scatter_nsc_rays
+   :type: bool
+
+
+   
+   Whether to scatter non-sequential rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: split_nsc_rays
+   :type: bool
+
+
+   
+   Whether to split non-sequential rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_polarization
+   :type: bool
+
+
+   
+   Whether to use polarization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ray_filter
+   :type: str
+
+
+   
+   The non-sequential ray filter to apply.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: auto_name_faces
+   :type: bool
+
+
+   
+   Whether to automatically name faces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: file_version
+   :type: str
+
+
+   
+   The file version to use for the exported CAD file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: export_ray_footprint
+   :type: bool
+
+
+   
+   Whether to export the ray footprint.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ray_footprint_layer
+   :type: int
+
+
+   
+   The layer of the output file to place the ray footprint.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: export_chief_ray
+   :type: bool
+
+
+   
+   Whether to export the chief ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: can_change_surface
+   :type: bool
+
+
+   
+   Whether the surface range can be changed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sequential_settings_enabled
+   :type: bool
+
+
+   
+   Whether sequential-only settings are currently enabled.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: set_current_configuration()
+
+   
+   Set export to use current configuration.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_single_configuration(config_number: int)
+
+   
+   Set export to a single configuration number.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_configuration_all_by_file()
+
+   
+   Set export to all configurations by separate files.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_configuration_all_by_layer()
+
+   
+   Set export to all configurations by separate layers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_configuration_all_at_once()
+
+   
+   Set export to all configurations in one layer.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, output_file: pathlib.Path | str | None = None, file_type: _TY_CAD_FILE_TYPE | None = None, configuration_mode: _TY_CONFIGURATION_MODE | None = None, configuration: int | None = None, first_comp: _TY_COMP | None = None, last_comp: _TY_COMP | None = None, first_surface: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, last_surface: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, first_object: int | None = None, last_object: int | None = None, wavelength: int | Literal['all'] | None = None, field: int | Literal['all'] | None = None, num_rays: int | None = None, ray_pattern: _TY_RAY_PATTERN | None = None, ray_layer: int | None = None, lens_layer: int | None = None, delete_vignetted: bool | None = None, surfaces_as_solids: bool | None = None, export_dummy_surfaces: bool | None = None, dummy_thickness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, spline_segments: int | str | None = None, tolerance: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, angular_tolerance: _TY_ANGULAR_TOLERANCE | str | None = None, split_nsc_rays: bool | None = None, scatter_nsc_rays: bool | None = None, use_polarization: bool | None = None, ray_filter: str | None = None, auto_name_faces: bool | None = None, file_version: str | None = None, export_ray_footprint: bool | None = None, ray_footprint_layer: int | None = None, export_chief_ray: bool | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.tools.export_to_cad.ExportToCADOutput
+
+   
+   Execute the CAD export with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the progress.
+           
+           Default: False
+
+       **output_file** : :obj:`pathlib.Path` | :class:`python:str`
+           The path of the exported CAD file.
+           
+           If no file extension is specified, the extension is determined from ``file_type``.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **file_type** : {'step', 'iges', 'sat', 'stl'}
+           The output CAD file type.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **configuration_mode** : {'current', 'single', 'all-by-file', 'all-by-layer', 'all-at-once'}
+           The configuration export mode.
+           
+           If ``configuration_mode`` is ``'single'``, ``configuration`` must also be specified. If
+           ``configuration`` is specified without ``configuration_mode``, the single-configuration mode is used.
+           
+           Default: None, such that the current configuration is used unless ``configuration`` is specified.
+
+       **configuration** : :class:`python:int`
+           The configuration number to export when using single-configuration mode.
+           
+           Default: None, such that the current configuration is used unless ``configuration_mode`` requires it.
+
+       **first_comp** : :class:`.Surface` | :class:`.NscObject` | :class:`python:str` | :class:`python:int` | {'auto'}
+           The first component to export.
+           
+           For sequential systems this corresponds to ``first_surface``. For non-sequential systems this corresponds
+           to ``first_object``.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **last_comp** : :class:`.Surface` | :class:`.NscObject` | :class:`python:str` | :class:`python:int` | {'auto'}
+           The last component to export.
+           
+           For sequential systems this corresponds to ``last_surface``. For non-sequential systems this corresponds
+           to ``last_object``.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **first_surface** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Compatibility alias for ``first_comp`` in sequential mode.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **last_surface** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Compatibility alias for ``last_comp`` in sequential mode.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **first_object** : :class:`python:int`
+           Compatibility alias for ``first_comp`` in non-sequential mode.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **last_object** : :class:`python:int`
+           Compatibility alias for ``last_comp`` in non-sequential mode.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **wavelength** : :class:`python:int` | {'all'}
+           The wavelength to export.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **field** : :class:`python:int` | {'all'}
+           The field to export.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **num_rays** : :class:`python:int`
+           The number of rays to export.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ray_pattern** : {'xy-fan', 'x-fan', 'y-fan', 'ring', 'list', 'random', 'grid', 'solid-ring', 'solid-beam'}
+           The ray pattern to export.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ray_layer** : :class:`python:int`
+           Layer of the output file to place rays.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **lens_layer** : :class:`python:int`
+           Layer of the output file to place lenses.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **delete_vignetted** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to delete vignetted rays.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **surfaces_as_solids** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to export sequential surfaces as solids.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **export_dummy_surfaces** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to export dummy surfaces.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **dummy_thickness** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The thickness of dummy surfaces to export.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the system associated with this tool instance.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **spline_segments** : :class:`python:int` | :class:`python:str`
+           The number of segments to use when exporting spline entities.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **tolerance** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The approximate accuracy of the exported objects in lens units.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the system associated with this tool instance.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **angular_tolerance** : {'low', 'medium', 'high', 'presentation'}
+           The approximate angular accuracy of the exported objects.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **split_nsc_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to split non-sequential rays.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **scatter_nsc_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to scatter non-sequential rays.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_polarization** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use polarization.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ray_filter** : :class:`python:str`
+           The non-sequential ray filter to apply.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **auto_name_faces** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to automatically name faces.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **file_version** : :class:`python:str`
+           The file version to use for the exported CAD file.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **export_ray_footprint** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to export the ray footprint.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ray_footprint_layer** : :class:`python:int`
+           The layer of the output file to place the ray footprint.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **export_chief_ray** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to export the chief ray.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.ExportToCADOutput`
+           The output object containing information about the exported CAD file.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, output_file: pathlib.Path | str | None = None, file_type: _TY_CAD_FILE_TYPE | None = None, first_comp: _TY_COMP | None = None, last_comp: _TY_COMP | None = None, first_surface: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, last_surface: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, first_object: int | None = None, last_object: int | None = None, num_rays: int | None = None, wavelength: int | Literal['all'] | None = None, field: int | Literal['all'] | None = None, ray_pattern: _TY_RAY_PATTERN | None = None, ray_layer: int | None = None, lens_layer: int | None = None, delete_vignetted: bool | None = None, surfaces_as_solids: bool | None = None, export_dummy_surfaces: bool | None = None, dummy_thickness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, spline_segments: int | str | None = None, tolerance: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, angular_tolerance: _TY_ANGULAR_TOLERANCE | str | None = None, split_nsc_rays: bool | None = None, scatter_nsc_rays: bool | None = None, use_polarization: bool | None = None, ray_filter: str | None = None, auto_name_faces: bool | None = None, file_version: str | None = None, export_ray_footprint: bool | None = None, ray_footprint_layer: int | None = None, export_chief_ray: bool | None = None, **_) -> ansys.zemax.opticstudio.task.SettingsView
+
+   
+   Specify / retrieve values for the Export CAD settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **output_file** : :obj:`pathlib.Path` | :class:`python:str`
+           The path of the exported CAD file.
+           
+           If no file extension is specified, the extension is determined from ``file_type``.
+           
+           Default: None, meaning this setting is not updated.
+
+       **file_type** : {'step', 'iges', 'sat', 'stl'}
+           The output CAD file type.
+           
+           Default: None, meaning this setting is not updated.
+
+       **first_comp** : :class:`.Surface` | :class:`.NscObject` | :class:`python:str` | :class:`python:int` | {'auto'}
+           The first component to export.
+           
+           For sequential systems this corresponds to ``first_surface``. For non-sequential systems this corresponds
+           to ``first_object``.
+           
+           Default: None, meaning this setting is not updated.
+
+       **last_comp** : :class:`.Surface` | :class:`.NscObject` | :class:`python:str` | :class:`python:int` | {'auto'}
+           The last component to export.
+           
+           For sequential systems this corresponds to ``last_surface``. For non-sequential systems this corresponds
+           to ``last_object``.
+           
+           Default: None, meaning this setting is not updated.
+
+       **first_surface** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Compatibility alias for ``first_comp`` in sequential mode.
+           
+           Default: None, meaning this setting is not updated.
+
+       **last_surface** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Compatibility alias for ``last_comp`` in sequential mode.
+           
+           Default: None, meaning this setting is not updated.
+
+       **first_object** : :class:`python:int`
+           Compatibility alias for ``first_comp`` in non-sequential mode.
+           
+           Default: None, meaning this setting is not updated.
+
+       **last_object** : :class:`python:int`
+           Compatibility alias for ``last_comp`` in non-sequential mode.
+           
+           Default: None, meaning this setting is not updated.
+
+       **num_rays** : :class:`python:int`
+           The number of rays to export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **wavelength** : :class:`python:int` | {'all'}
+           The wavelength to export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **field** : :class:`python:int` | {'all'}
+           The field to export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_pattern** : {'xy-fan', 'x-fan', 'y-fan', 'ring', 'list', 'random', 'grid', 'solid-ring', 'solid-beam'}
+           The ray pattern to export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_layer** : :class:`python:int`
+           Layer of the output file to place rays.
+           
+           Default: None, meaning this setting is not updated.
+
+       **lens_layer** : :class:`python:int`
+           Layer of the output file to place lenses.
+           
+           Default: None, meaning this setting is not updated.
+
+       **delete_vignetted** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to delete vignetted rays.
+           
+           Default: None, meaning this setting is not updated.
+
+       **surfaces_as_solids** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to export sequential surfaces as solids.
+           
+           Default: None, meaning this setting is not updated.
+
+       **export_dummy_surfaces** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to export dummy surfaces.
+           
+           Default: None, meaning this setting is not updated.
+
+       **dummy_thickness** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The thickness of dummy surfaces to export.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the system associated with this tool instance.
+           
+           Default: None, meaning this setting is not updated.
+
+       **spline_segments** : :class:`python:int` | :class:`python:str`
+           The number of segments to use when exporting spline entities.
+           
+           Default: None, meaning this setting is not updated.
+
+       **tolerance** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The approximate accuracy of the exported objects in lens units.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the system associated with this tool instance.
+           
+           Default: None, meaning this setting is not updated.
+
+       **angular_tolerance** : {'low', 'medium', 'high', 'presentation'}
+           The approximate angular accuracy of the exported objects.
+           
+           Default: None, meaning this setting is not updated.
+
+       **split_nsc_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to split non-sequential rays.
+           
+           Default: None, meaning this setting is not updated.
+
+       **scatter_nsc_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to scatter non-sequential rays.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_polarization** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use polarization.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_filter** : :class:`python:str`
+           The non-sequential ray filter to apply.
+           
+           Default: None, meaning this setting is not updated.
+
+       **auto_name_faces** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to automatically name faces.
+           
+           Default: None, meaning this setting is not updated.
+
+       **file_version** : :class:`python:str`
+           The file version to use for the exported CAD file.
+           
+           Default: None, meaning this setting is not updated.
+
+       **export_ray_footprint** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to export the ray footprint.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_footprint_layer** : :class:`python:int`
+           The layer of the output file to place the ray footprint.
+           
+           Default: None, meaning this setting is not updated.
+
+       **export_chief_ray** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to export the chief ray.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, output_file: pathlib.Path | str | None = None, file_type: _TY_CAD_FILE_TYPE | None = None, first_comp: _TY_COMP | None = None, last_comp: _TY_COMP | None = None, first_surface: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, last_surface: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, first_object: int | None = None, last_object: int | None = None, num_rays: int | None = None, wavelength: int | Literal['all'] | None = None, field: int | Literal['all'] | None = None, ray_pattern: _TY_RAY_PATTERN | None = None, ray_layer: int | None = None, lens_layer: int | None = None, delete_vignetted: bool | None = None, surfaces_as_solids: bool | None = None, export_dummy_surfaces: bool | None = None, dummy_thickness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, spline_segments: int | str | None = None, tolerance: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, angular_tolerance: _TY_ANGULAR_TOLERANCE | str | None = None, split_nsc_rays: bool | None = None, scatter_nsc_rays: bool | None = None, use_polarization: bool | None = None, ray_filter: str | None = None, auto_name_faces: bool | None = None, file_version: str | None = None, export_ray_footprint: bool | None = None, ray_footprint_layer: int | None = None, export_chief_ray: bool | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.SettingsView, None, None]
+
+   
+   Use temporary Export CAD settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **output_file** : :obj:`pathlib.Path` | :class:`python:str`
+           The path of the exported CAD file.
+           
+           If no file extension is specified, the extension is determined from ``file_type``.
+           
+           Default: None, meaning this setting is not updated.
+
+       **file_type** : {'step', 'iges', 'sat', 'stl'}
+           The output CAD file type.
+           
+           Default: None, meaning this setting is not updated.
+
+       **first_comp** : :class:`.Surface` | :class:`.NscObject` | :class:`python:str` | :class:`python:int` | {'auto'}
+           The first component to export.
+           
+           For sequential systems this corresponds to ``first_surface``. For non-sequential systems this corresponds
+           to ``first_object``.
+           
+           Default: None, meaning this setting is not updated.
+
+       **last_comp** : :class:`.Surface` | :class:`.NscObject` | :class:`python:str` | :class:`python:int` | {'auto'}
+           The last component to export.
+           
+           For sequential systems this corresponds to ``last_surface``. For non-sequential systems this corresponds
+           to ``last_object``.
+           
+           Default: None, meaning this setting is not updated.
+
+       **first_surface** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Compatibility alias for ``first_comp`` in sequential mode.
+           
+           Default: None, meaning this setting is not updated.
+
+       **last_surface** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Compatibility alias for ``last_comp`` in sequential mode.
+           
+           Default: None, meaning this setting is not updated.
+
+       **first_object** : :class:`python:int`
+           Compatibility alias for ``first_comp`` in non-sequential mode.
+           
+           Default: None, meaning this setting is not updated.
+
+       **last_object** : :class:`python:int`
+           Compatibility alias for ``last_comp`` in non-sequential mode.
+           
+           Default: None, meaning this setting is not updated.
+
+       **num_rays** : :class:`python:int`
+           The number of rays to export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **wavelength** : :class:`python:int` | {'all'}
+           The wavelength to export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **field** : :class:`python:int` | {'all'}
+           The field to export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_pattern** : {'xy-fan', 'x-fan', 'y-fan', 'ring', 'list', 'random', 'grid', 'solid-ring', 'solid-beam'}
+           The ray pattern to export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_layer** : :class:`python:int`
+           Layer of the output file to place rays.
+           
+           Default: None, meaning this setting is not updated.
+
+       **lens_layer** : :class:`python:int`
+           Layer of the output file to place lenses.
+           
+           Default: None, meaning this setting is not updated.
+
+       **delete_vignetted** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to delete vignetted rays.
+           
+           Default: None, meaning this setting is not updated.
+
+       **surfaces_as_solids** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to export sequential surfaces as solids.
+           
+           Default: None, meaning this setting is not updated.
+
+       **export_dummy_surfaces** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to export dummy surfaces.
+           
+           Default: None, meaning this setting is not updated.
+
+       **dummy_thickness** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The thickness of dummy surfaces to export.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the system associated with this tool instance.
+           
+           Default: None, meaning this setting is not updated.
+
+       **spline_segments** : :class:`python:int` | :class:`python:str`
+           The number of segments to use when exporting spline entities.
+           
+           Default: None, meaning this setting is not updated.
+
+       **tolerance** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The approximate accuracy of the exported objects in lens units.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the system associated with this tool instance.
+           
+           Default: None, meaning this setting is not updated.
+
+       **angular_tolerance** : {'low', 'medium', 'high', 'presentation'}
+           The approximate angular accuracy of the exported objects.
+           
+           Default: None, meaning this setting is not updated.
+
+       **split_nsc_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to split non-sequential rays.
+           
+           Default: None, meaning this setting is not updated.
+
+       **scatter_nsc_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to scatter non-sequential rays.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_polarization** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use polarization.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_filter** : :class:`python:str`
+           The non-sequential ray filter to apply.
+           
+           Default: None, meaning this setting is not updated.
+
+       **auto_name_faces** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to automatically name faces.
+           
+           Default: None, meaning this setting is not updated.
+
+       **file_version** : :class:`python:str`
+           The file version to use for the exported CAD file.
+           
+           Default: None, meaning this setting is not updated.
+
+       **export_ray_footprint** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to export the ray footprint.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_footprint_layer** : :class:`python:int`
+           The layer of the output file to place the ray footprint.
+           
+           Default: None, meaning this setting is not updated.
+
+       **export_chief_ray** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to export the chief ray.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

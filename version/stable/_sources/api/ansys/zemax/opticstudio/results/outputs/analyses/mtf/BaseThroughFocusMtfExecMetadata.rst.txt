@@ -1,0 +1,231 @@
+
+
+
+
+
+
+:class:`BaseThroughFocusMtfExecMetadata`
+========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.mtf.BaseThroughFocusMtfExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Base metadata for MTF analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseThroughFocusMtfExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~fields`
+            - The fields used in the analysis.
+          * - :py:attr:`~waves`
+            - The wavelengths used in the analysis.
+          * - :py:attr:`~used_pol`
+            - Whether polarization was used in the analysis.
+          * - :py:attr:`~delta_focus`
+            - The focus step size used in the analysis.
+          * - :py:attr:`~freq`
+            - The spatial frequency used in the analysis.
+          * - :py:attr:`~num_of_steps`
+            - The number of focus steps used in the analysis.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.mtf import BaseThroughFocusMtfExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: fields
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.field.FieldData]
+
+   
+   The fields used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: waves
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData]
+
+   
+   The wavelengths used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: used_pol
+   :type:  bool
+
+   
+   Whether polarization was used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: delta_focus
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The focus step size used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: freq
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The spatial frequency used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: num_of_steps
+   :type:  int
+
+   
+   The number of focus steps used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

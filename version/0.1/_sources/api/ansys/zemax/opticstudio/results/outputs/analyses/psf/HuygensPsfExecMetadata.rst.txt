@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`HuygensPsfExecMetadata`
+===============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.psf.HuygensPsfExecMetadata
+
+   Bases: :py:obj:`BasePsfExecMetadata`
+
+
+   
+   Huygens PSF analysis execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.psf import HuygensPsfExecMetadata
+
+
+
+
+

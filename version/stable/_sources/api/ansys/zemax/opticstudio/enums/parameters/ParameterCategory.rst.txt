@@ -1,0 +1,133 @@
+
+
+
+
+
+
+:class:`ParameterCategory`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.parameters.ParameterCategory
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   
+   Category of parameter, used for grouping and filtering parameters.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ParameterCategory
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~Misc`
+            - 
+          * - :py:attr:`~Curvature`
+            - 
+          * - :py:attr:`~SurfaceProfile`
+            - 
+          * - :py:attr:`~Thickness`
+            - 
+          * - :py:attr:`~SDIA`
+            - 
+          * - :py:attr:`~Material`
+            - 
+          * - :py:attr:`~Coating`
+            - 
+          * - :py:attr:`~TiltAngle`
+            - 
+          * - :py:attr:`~Decenter`
+            - 
+          * - :py:attr:`~Position`
+            - 
+          * - :py:attr:`~Wavelength`
+            - 
+          * - :py:attr:`~FieldOfView`
+            - 
+          * - :py:attr:`~Aperture`
+            - 
+          * - :py:attr:`~Thermal`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.parameters import ParameterCategory
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: Misc
+   :value: 0
+
+
+.. py:attribute:: Curvature
+
+.. py:attribute:: SurfaceProfile
+
+.. py:attribute:: Thickness
+
+.. py:attribute:: SDIA
+
+.. py:attribute:: Material
+
+.. py:attribute:: Coating
+
+.. py:attribute:: TiltAngle
+
+.. py:attribute:: Decenter
+
+.. py:attribute:: Position
+
+.. py:attribute:: Wavelength
+
+.. py:attribute:: FieldOfView
+
+.. py:attribute:: Aperture
+
+.. py:attribute:: Thermal
+
+
+
+
+

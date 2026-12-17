@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``gauss.py`` module
+=======================
+
+.. py:module:: ansys.zemax.opticstudio.nsc_objects.sources.gauss
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: gauss
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.gauss.SourceGaussianObjectData`
+            - Data associated with a non-sequential Gaussian source object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.gauss.SourceGaussianObject`
+            - A Gaussian source non-sequential object type.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SourceGaussianObjectData</api/ansys/zemax/opticstudio/nsc_objects/sources/gauss/SourceGaussianObjectData>
+    <span class="nf nf-cod-symbol_class"></span> SourceGaussianObject</api/ansys/zemax/opticstudio/nsc_objects/sources/gauss/SourceGaussianObject>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Gaussian source type and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

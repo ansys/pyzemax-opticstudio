@@ -1,0 +1,700 @@
+
+
+
+
+
+
+:class:`DataGrid`
+=================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.containers.DataGrid(TheGrid, description: str)
+
+   
+   Data container for grid results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+.. py:currentmodule:: DataGrid
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~plot`
+            - Automated plotting of the data grid.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - String describing what this data grid represents.
+          * - :py:attr:`~dx`
+            - Grid spacing in x-direction.
+          * - :py:attr:`~dy`
+            - Grid spacing in y-direction.
+          * - :py:attr:`~extent`
+            - Extent of the grid as a :class:`numpy.ndarray`.
+          * - :py:attr:`~mesh`
+            - A mesh-grid of the underlying grid data coordinates.
+          * - :py:attr:`~name`
+            - Name of the data series.
+          * - :py:attr:`~nx`
+            - Number of elements along x-direction.
+          * - :py:attr:`~ny`
+            - Number of elements along y-direction.
+          * - :py:attr:`~shape`
+            - Resolution of the grid, equivalent to (nx, ny).
+          * - :py:attr:`~xlabel`
+            - Description label for the x-axis data.
+          * - :py:attr:`~ylabel`
+            - Description label for the y-axis data.
+          * - :py:attr:`~zlabel`
+            - Description label for the z-axis data (i.e. the results).
+          * - :py:attr:`~xmin`
+            - Smallest grid coordinate along x-axis.
+          * - :py:attr:`~xmax`
+            - Largest grid coordinate along x-axis.
+          * - :py:attr:`~ymin`
+            - Smallest grid coordinate along y-axis.
+          * - :py:attr:`~ymax`
+            - Largest grid coordinate along y-axis.
+          * - :py:attr:`~z`
+            - The results as a 2D :class:`numpy.ndarray`.
+          * - :py:attr:`~TheGrid`
+            - The underlying ZOS-API grid data object.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__getstate__`
+            - Copy object state with underlying API attributes removed.
+          * - :py:attr:`~__setstate__`
+            - Restore instance attributes.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.containers import DataGrid
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   String describing what this data grid represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: dx
+   :type: float
+
+
+   
+   Grid spacing in x-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: dy
+   :type: float
+
+
+   
+   Grid spacing in y-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: extent
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   Extent of the grid as a :class:`numpy.ndarray`.
+
+   Equal to: [xmin, xmax, ymin, ymax].
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: mesh
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   A mesh-grid of the underlying grid data coordinates.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: name
+   :type: str
+
+
+   
+   Name of the data series.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: nx
+   :type: int
+
+
+   
+   Number of elements along x-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ny
+   :type: int
+
+
+   
+   Number of elements along y-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: shape
+   :type: tuple[int, int]
+
+
+   
+   Resolution of the grid, equivalent to (nx, ny).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xlabel
+   :type: str
+
+
+   
+   Description label for the x-axis data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ylabel
+   :type: str
+
+
+   
+   Description label for the y-axis data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: zlabel
+   :type: str
+
+
+   
+   Description label for the z-axis data (i.e. the results).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xmin
+   :type: float
+
+
+   
+   Smallest grid coordinate along x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xmax
+   :type: float
+
+
+   
+   Largest grid coordinate along x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ymin
+   :type: float
+
+
+   
+   Smallest grid coordinate along y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ymax
+   :type: float
+
+
+   
+   Largest grid coordinate along y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: z
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The results as a 2D :class:`numpy.ndarray`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheGrid
+   :type: Any
+
+
+   
+   The underlying ZOS-API grid data object.
+
+   Type: ``ZOSAPI.Analysis.Data.IAR_DataGrid``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __getstate__()
+
+   
+   Copy object state with underlying API attributes removed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __setstate__(state)
+
+   
+   Restore instance attributes.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: plot(fig=None, header: str | bool = True, title: str | bool = True, show: bool = True, plot_type: Literal['image', 'surface', 'contour', 'contourf'] = 'image', log: bool = False, cmap: str | None = None, **_) -> tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]
+
+   
+   Automated plotting of the data grid.
+
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure` | :data:`python:None`
+           A pre-existing figure to plot the results onto. The current axis of this figure is used.
+           
+           Default: None, such that a new figure is created.
+
+       **header** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Figure super-title, or flag indicating whether to use default header.
+           
+           Default: True, such that the default header is used.
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Axes title string, or flag indicating whether to use default title.
+           
+           Default: True, such that the default title is used.
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the resulting figure. This argument is effectively ignored when
+           in an IPython environment such as a Jupyter Notebook, as plots are automatically
+           shown anyway after the execution of a cell.
+           
+           Default: True
+
+       **plot_type** : :obj:`Literal`\["image", "surface", "contour", "contourf"]
+           Type of plot to display.
+           
+           Default: "image", such that :func:`matplotlib.pyplot.imshow` is used.
+
+       **log** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to apply a logarithmic normalization to the data values before plotting.
+           
+           Default: False
+
+       **cmap** : :class:`python:str` | :class:`matplotlib.colors.Colormap` | :data:`python:None`
+           Name of a colormap, or a colormap object itself.
+           
+           Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+
+
+   :Returns:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           The figure object.
+
+       **ax** : :class:`matplotlib.axes.Axes`
+           The corresponding axes object(s).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

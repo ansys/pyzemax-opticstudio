@@ -1,0 +1,101 @@
+
+
+
+
+
+
+The ``psf.py`` module
+=====================
+
+.. py:module:: ansys.zemax.opticstudio.analyses.psf
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: psf
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.psf.BasePsfAnalysis`
+            - Base class for PSF analyses.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.psf.FftPsfAnalysis`
+            - A sequential mode FFT-PSF analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.psf.HuygensPsfAnalysis`
+            - A sequential mode Huygens PSF analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.psf.FftPsfLineEdgeSpreadAnalysis`
+            - A sequential mode FFT-PSF line edge spread analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BasePsfAnalysis</api/ansys/zemax/opticstudio/analyses/psf/BasePsfAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> FftPsfAnalysis</api/ansys/zemax/opticstudio/analyses/psf/FftPsfAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> HuygensPsfAnalysis</api/ansys/zemax/opticstudio/analyses/psf/HuygensPsfAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> FftPsfLineEdgeSpreadAnalysis</api/ansys/zemax/opticstudio/analyses/psf/FftPsfLineEdgeSpreadAnalysis>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+PSF analysis classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SEQReflectionVsAngleOutput`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.coatings.SEQReflectionVsAngleOutput(TheResults, metadata, *args, **kwargs)
+
+   Bases: :py:obj:`ReflectionVsAngleOutput`\ [\ :py:obj:`SEQRTAAngleExecMetadata`\ ]
+
+
+   
+   Output class for SEQ Reflection vs Angle analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.coatings import SEQReflectionVsAngleOutput
+
+
+
+
+

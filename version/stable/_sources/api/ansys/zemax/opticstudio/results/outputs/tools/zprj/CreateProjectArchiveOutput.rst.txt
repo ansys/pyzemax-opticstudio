@@ -1,0 +1,129 @@
+
+
+
+
+
+
+:class:`CreateProjectArchiveOutput`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.zprj.CreateProjectArchiveOutput(metadata: CreateProjectArchiveExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.generic.ToolOutput`\ [\ :py:obj:`CreateProjectArchiveExecMetadata`\ ]
+
+
+   
+   Results from the execution of :meth:`.CreateZPRJTool.run`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: CreateProjectArchiveOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Brief description of the output.
+          * - :py:attr:`~zprj_file`
+            - The created Zemax Project Archive file.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.zprj import CreateProjectArchiveOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Brief description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: zprj_file
+   :type: pathlib.Path
+
+
+   
+   The created Zemax Project Archive file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

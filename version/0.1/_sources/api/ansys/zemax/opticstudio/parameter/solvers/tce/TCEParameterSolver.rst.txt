@@ -1,0 +1,193 @@
+
+
+
+
+
+
+:class:`TCEParameterSolver`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.tce.TCEParameterSolver(owner: Parameter[T_ParValueType, Self])
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.BaseParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]
+
+
+   
+   A parameter solver for the TCE parameter on sequential surfaces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: TCEParameterSolver
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~solve`
+            - Solve the TCE parameter.
+          * - :py:attr:`~make_fixed`
+            - Make the parameter fixed.
+          * - :py:attr:`~make_variable`
+            - Make the parameter variable.
+          * - :py:attr:`~pickup_from`
+            - Pickup the TCE parameter value from another numeric parameter.
+
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.tce import TCEParameterSolver
+
+
+
+Method detail
+-------------
+
+.. py:method:: solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Fixed, 'Fixed']) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Variable, 'Variable']) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.SurfacePickup, 'Pickup', 'pickup', 'SurfacePickup'], *, pickup_param: ansys.zemax.opticstudio.parameter.base.NumericParameter = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the TCE parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make_fixed() -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Make the parameter fixed.
+
+
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of making the parameter fixed.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make_variable() -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Make the parameter variable.
+
+
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of making the parameter variable.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: pickup_from(from_param: ansys.zemax.opticstudio.parameter.base.NumericParameter) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Pickup the TCE parameter value from another numeric parameter.
+
+
+   :Parameters:
+
+       **from_param** : :class:`.NumericParameter`
+           The numeric parameter to pickup the value from.
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of picking up the TCE parameter value from the specified parameter.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

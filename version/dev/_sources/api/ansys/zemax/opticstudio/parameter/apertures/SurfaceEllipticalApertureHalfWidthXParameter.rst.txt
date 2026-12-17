@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SurfaceEllipticalApertureHalfWidthXParameter`
+=====================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.apertures.SurfaceEllipticalApertureHalfWidthXParameter(*args, **kwargs)
+
+   Bases: :py:obj:`_ApertureParameterMixin`, :py:obj:`ansys.zemax.opticstudio.parameter.base.LensQuantityParameter`
+
+
+   
+   A parameter representing the half-width in x of a elliptical aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.apertures import SurfaceEllipticalApertureHalfWidthXParameter
+
+
+
+
+

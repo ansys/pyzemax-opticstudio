@@ -1,0 +1,177 @@
+
+
+
+
+
+
+The ``base.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.base
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: base
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.base.Parameter`
+            - Abstract base class for a parameter of an optical system.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.base.NumericParameter`
+            - Abstract base class for a numeric parameter of an optical system.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.base.IntegerParameter`
+            - Specialization of :class:`.Parameter` for an integer parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.base.QuantityParameter`
+            - Specialization of :class:`.NumericParameter` for a parameter with physical units.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.base.DimensionlessFloatParameter`
+            - Specialization of :class:`.QuantityParameter` for a dimensionless floating-point parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.base.LensQuantityParameter`
+            - Specialization of :class:`.QuantityParameter` for a parameter with lens units.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.base.StringParameter`
+            - Specialization of :class:`.Parameter` for a string parameter.
+
+
+
+    .. tab-item:: Enums
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.base.ParameterDataType`
+            - Enumeration of supported parameter data types.
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_ValueType`
+            - 
+
+
+          * - :py:obj:`~T_SolverType`
+            - 
+
+
+          * - :py:obj:`~T_NumericValueType`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> Parameter</api/ansys/zemax/opticstudio/parameter/base/Parameter>
+    <span class="nf nf-cod-symbol_class"></span> NumericParameter</api/ansys/zemax/opticstudio/parameter/base/NumericParameter>
+    <span class="nf nf-cod-symbol_class"></span> IntegerParameter</api/ansys/zemax/opticstudio/parameter/base/IntegerParameter>
+    <span class="nf nf-cod-symbol_class"></span> QuantityParameter</api/ansys/zemax/opticstudio/parameter/base/QuantityParameter>
+    <span class="nf nf-cod-symbol_class"></span> DimensionlessFloatParameter</api/ansys/zemax/opticstudio/parameter/base/DimensionlessFloatParameter>
+    <span class="nf nf-cod-symbol_class"></span> LensQuantityParameter</api/ansys/zemax/opticstudio/parameter/base/LensQuantityParameter>
+    <span class="nf nf-cod-symbol_class"></span> StringParameter</api/ansys/zemax/opticstudio/parameter/base/StringParameter>
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_enum"></span> ParameterDataType</api/ansys/zemax/opticstudio/parameter/base/ParameterDataType>
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Base parameter types.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_ValueType
+
+.. py:data:: T_SolverType
+
+.. py:data:: T_NumericValueType
+
+
+

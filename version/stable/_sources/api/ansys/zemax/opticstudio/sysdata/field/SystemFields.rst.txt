@@ -1,0 +1,970 @@
+
+
+
+
+
+
+:class:`SystemFields`
+=====================
+
+
+.. py:class:: ansys.zemax.opticstudio.sysdata.field.SystemFields(TheFields, owner: ansys.zemax.opticstudio.sysdata.seqsd.SeqSystemData)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   A wrapper around the system explorer field data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+
+
+
+.. py:currentmodule:: SystemFields
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~append`
+            - Append a new field to the system data.
+          * - :py:attr:`~asarray`
+            - Make a structured array of all field values with their weights and vignetting factors.
+          * - :py:attr:`~clear_vignetting`
+            - Clear all vignetting factors for each field.
+          * - :py:attr:`~find`
+            - Find the first field for which the unary ``predicate`` returns true.
+          * - :py:attr:`~get`
+            - Get a field by its alias, number, or by a unary predicate.
+          * - :py:attr:`~insert`
+            - Insert a new field to the system data at the specified ``index``.
+          * - :py:attr:`~make_equal_area`
+            - Replace the existing system fields with new fields spread over an equal area.
+          * - :py:attr:`~remove`
+            - Remove a field from the system data.
+          * - :py:attr:`~set_auto_vignetting`
+            - Automatically set vignetting factors for each field.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~reserved_aliases`
+            - Reserved names for fields, these cannot be used as custom aliases.
+          * - :py:attr:`~field_type`
+            - Get and set the field type definition used by all fields.
+          * - :py:attr:`~maximum_mag`
+            - Get the field object with the maximum field magnitude.
+          * - :py:attr:`~minimum_mag`
+            - Get the field object with the minimum field magnitude.
+          * - :py:attr:`~maximum_x`
+            - Get the field object with the maximum field x-value.
+          * - :py:attr:`~minimum_x`
+            - Get the field object with the minimum field x-value.
+          * - :py:attr:`~maximum_y`
+            - Get the field object with the maximum field y-value.
+          * - :py:attr:`~minimum_y`
+            - Get the field object with the minimum field y-value.
+          * - :py:attr:`~norm`
+            - Get and set the field normalization type used by all fields.
+          * - :py:attr:`~num`
+            - Get the number of fields currently defined in the system.
+          * - :py:attr:`~units`
+            - The units of the fields.
+          * - :py:attr:`~owner`
+            - The :class:`.SeqSystemData` instance which owns these field data.
+          * - :py:attr:`~TheFields`
+            - A reference to the underlying ``IFields`` object.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__getitem__`
+            - Access a field by its number, or aliased name.
+          * - :py:attr:`~__delitem__`
+            - Remove a field from the system data.
+          * - :py:attr:`~__iter__`
+            - Get an iterator for the field list.
+          * - :py:attr:`~__reversed__`
+            - Get a reverse iterator for the field list.
+          * - :py:attr:`~__len__`
+            - Get the number of fields.
+          * - :py:attr:`~__str__`
+            - Make a string representation of all the field data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.sysdata.field import SystemFields
+
+Property detail
+---------------
+
+.. py:property:: reserved_aliases
+   :type: tuple[str, ...]
+
+
+   
+   Reserved names for fields, these cannot be used as custom aliases.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: field_type
+   :type: ansys.zemax.opticstudio.enums.fields.FieldType
+
+
+   
+   Get and set the field type definition used by all fields.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: maximum_mag
+   :type: Field
+
+
+   
+   Get the field object with the maximum field magnitude.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: minimum_mag
+   :type: Field
+
+
+   
+   Get the field object with the minimum field magnitude.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: maximum_x
+   :type: Field
+
+
+   
+   Get the field object with the maximum field x-value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: minimum_x
+   :type: Field
+
+
+   
+   Get the field object with the minimum field x-value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: maximum_y
+   :type: Field
+
+
+   
+   Get the field object with the maximum field y-value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: minimum_y
+   :type: Field
+
+
+   
+   Get the field object with the minimum field y-value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: norm
+   :type: ansys.zemax.opticstudio.enums.fields.FieldNormType
+
+
+   
+   Get and set the field normalization type used by all fields.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num
+   :type: int
+
+
+   
+   Get the number of fields currently defined in the system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   The units of the fields.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: owner
+   :type: ansys.zemax.opticstudio.sysdata.seqsd.SeqSystemData
+
+
+   
+   The :class:`.SeqSystemData` instance which owns these field data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheFields
+
+   
+   A reference to the underlying ``IFields`` object.
+
+   Type: ``ZOSAPI.SystemData.IFields``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __getitem__(key: str | int) -> Field
+
+   
+   Access a field by its number, or aliased name.
+
+
+   :Parameters:
+
+       **key** : :class:`python:str` | :class:`python:int`
+           The field number (1-indexed), or the field alias name.
+
+
+
+   :Returns:
+
+       **field** : :class:`.Field`
+           The field object corresponding to ``key``.
+
+
+
+
+   :Raises:
+
+       :obj:`KeyError`
+           If ``key`` is not a valid field number or alias name.
+
+       :obj:`TypeError`
+           If ``key`` is not a string or integer.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __delitem__(key: Field | str | int)
+
+   
+   Remove a field from the system data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __iter__() -> Iterator[Field]
+
+   
+   Get an iterator for the field list.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __reversed__()
+
+   
+   Get a reverse iterator for the field list.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __len__() -> int
+
+   
+   Get the number of fields.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of all the field data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: append(x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy, y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy, weight: float = 1.0, vdx: float = 0.0, vdy: float = 0.0, vcx: float = 0.0, vcy: float = 0.0, van: float = 0.0, tan: float = 0.0, key: str | None = None) -> Field
+
+   
+   Append a new field to the system data.
+
+
+   :Parameters:
+
+       **x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The field x-value.
+           
+           If a value is specified without units, it is assumed to be in :attr:`.SystemFields.units`.
+
+       **y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The field y-value.
+           
+           If a value is specified without units, it is assumed to be in :attr:`.SystemFields.units`.
+
+       **weight** : :class:`python:float`
+           Optional weight.
+           
+           Default: 1.0
+
+       **vdx, vdy, vcx, vcy, van, tan** : :class:`python:float`
+           Optional vignetting factors.
+           
+           Default: 0.0 for each
+
+       **key** : :class:`python:str` | :data:`python:None`
+           Optional alias / key to assign to the field.
+           
+           Default: None
+
+
+
+   :Returns:
+
+       **field** : :class:`.Field`
+           The field which was added.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: asarray(units: str | pint.facets.plain.PlainUnit | None = None, exclude_inactive: bool = False) -> ansys.zemax.opticstudio.utilities._type_aliases.StructArrayTy
+
+   
+   Make a structured array of all field values with their weights and vignetting factors.
+
+
+   :Parameters:
+
+       **units** : :class:`python:str` | :obj:`pint.Unit` | :data:`python:None`
+           Units to convert field values to.
+           
+           Default: None, such that no conversion is performed.
+
+       **exclude_inactive: bool**
+           Whether to exclude any entries for inactive fields.
+           
+           Default: False
+
+
+
+   :Returns:
+
+       **arr** : :class:`numpy.ndarray`
+           A structured array with columns labelled with their respective field properties.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: clear_vignetting()
+
+   
+   Clear all vignetting factors for each field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: find(predicate: collections.abc.Callable[[Field], bool]) -> Field | None
+
+   
+   Find the first field for which the unary ``predicate`` returns true.
+
+   This is functionally equivalent to:
+
+   .. code:: python
+
+       fields = opsys.system_data.fields
+       field = next((fld for fld in fields if predicate(fld)), None)
+
+   :Parameters:
+
+       **predicate** : :obj:`Callable`\[[:class:`.Field`], :ref:`bool <python:bltin-boolean-values>`]
+           A unary predicate, taking a single :class:`.Field` instance and returning
+           a bool value.
+
+
+
+   :Returns:
+
+       **field** : :class:`.Field` | :data:`python:None`
+           The field object, or ``None`` if ``predicate`` was false for all fields.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get(key: str | int | collections.abc.Callable[[Field], bool]) -> Field | None
+
+   
+   Get a field by its alias, number, or by a unary predicate.
+
+   This is an alternative to using the ``[]`` operator, where (like a dict) this method
+   returns ``None`` if ``key`` is invalid rather than raising an exception.
+
+   :Parameters:
+
+       **key** : :class:`python:str` | :class:`python:int` | :obj:`Callable`\[[:class:`.Field`], :ref:`bool <python:bltin-boolean-values>`]
+           The alias name, field number, or a unary predicate. If the latter is used, the
+           function call is equivalent to :meth:`.SystemFields.find`.
+
+
+
+   :Returns:
+
+       **field** : :class:`.Field` | :data:`python:None`
+           The field object, or ``None`` if ``key`` was invalid.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: insert(index: int, x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy, y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy, weight: float = 1.0, vdx: float = 0.0, vdy: float = 0.0, vcx: float = 0.0, vcy: float = 0.0, van: float = 0.0, tan: float = 0.0, key: str | None = None) -> Field
+
+   
+   Insert a new field to the system data at the specified ``index``.
+
+
+   :Parameters:
+
+       **index** : :class:`python:int`
+           Position at which to insert the new field (1-based index).
+
+       **x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The field x-value.
+           
+           If a value is specified without units, it is assumed to be in :attr:`.SystemFields.units`.
+
+       **y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The field y-value.
+           
+           If a value is specified without units, it is assumed to be in :attr:`.SystemFields.units`.
+
+       **weight** : :class:`python:float`
+           Optional weight.
+           
+           Default: 1.0
+
+       **vdx, vdy, vcx, vcy, van, tan** : :class:`python:float`
+           Optional vignetting factors.
+           
+           Default: 0.0 for each
+
+       **key** : :class:`python:str` | :data:`python:None`
+           Optional alias / key to assign to the field.
+           
+           Default: None
+
+
+
+   :Returns:
+
+       **field** : :class:`.Field`
+           The field which was added.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make_equal_area(num: int, maximum: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy) -> bool
+
+   
+   Replace the existing system fields with new fields spread over an equal area.
+
+
+   :Parameters:
+
+       **num** : :class:`python:int`
+           The number of fields to create.
+
+       **maximum** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The maximum field value.
+           
+           If a value is specified without units, it is assumed to be in :attr:`.SystemFields.units`.
+
+
+
+   :Returns:
+
+       **success** : :ref:`bool <python:bltin-boolean-values>`
+           True if the fields were successfully replaced, False otherwise.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: remove(field: Field | str | int) -> FieldData
+
+   
+   Remove a field from the system data.
+
+
+   :Parameters:
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int`
+           The field, field name, or number of the field, to remove.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+
+
+
+   :Returns:
+
+       **data** : :class:`.FieldData`
+           A copy of the data associated with the removed field.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_auto_vignetting()
+
+   
+   Automatically set vignetting factors for each field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

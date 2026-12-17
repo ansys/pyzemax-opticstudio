@@ -1,0 +1,651 @@
+
+
+
+
+
+
+:class:`ExportToSpeosLensSystemTool`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.export_to_speos_lens_system.ExportToSpeosLensSystemTool(opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.tool.Tool`
+
+
+   
+   A wrapper around the OpticStudio Export to Speos Lens System tool.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ExportToSpeosLensSystemTool
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute Export to Speos Lens System with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Export to Speos Lens System settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary Export to Speos Lens System settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~output_file`
+            - Output .OPTDistortion file path.
+          * - :py:attr:`~sensor_width`
+            - Width of the sensor.
+          * - :py:attr:`~sensor_height`
+            - Height of the sensor.
+          * - :py:attr:`~skip_system_reversal`
+            - Whether automatic system reversal is skipped.
+          * - :py:attr:`~assume_radial_symmetry`
+            - Whether radial sensor sampling is assumed for axially symmetric systems.
+          * - :py:attr:`~sample_points`
+            - Number of radial sensor sample points (R Sensor Sampling).
+          * - :py:attr:`~x_sampling`
+            - Number of sensor sample points along X.
+          * - :py:attr:`~y_sampling`
+            - Number of sensor sample points along Y.
+          * - :py:attr:`~sample_size`
+            - Ray sampling grid used to compute transferred parameters.
+          * - :py:attr:`~configuration`
+            - Configuration index used by the tool (0 uses current configuration).
+          * - :py:attr:`~file_format_version`
+            - The OPTDistortion file format version.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.export_to_speos_lens_system import ExportToSpeosLensSystemTool
+
+Property detail
+---------------
+
+.. py:property:: output_file
+   :type: pathlib.Path
+
+
+   
+   Output .OPTDistortion file path.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sensor_width
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Width of the sensor.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sensor_height
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Height of the sensor.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: skip_system_reversal
+   :type: bool
+
+
+   
+   Whether automatic system reversal is skipped.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: assume_radial_symmetry
+   :type: bool
+
+
+   
+   Whether radial sensor sampling is assumed for axially symmetric systems.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sample_points
+   :type: int
+
+
+   
+   Number of radial sensor sample points (R Sensor Sampling).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x_sampling
+   :type: int
+
+
+   
+   Number of sensor sample points along X.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y_sampling
+   :type: int
+
+
+   
+   Number of sensor sample points along Y.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sample_size
+   :type: _TY_SAMPLE_SIZE
+
+
+   
+   Ray sampling grid used to compute transferred parameters.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: configuration
+   :type: int
+
+
+   
+   Configuration index used by the tool (0 uses current configuration).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: file_format_version
+   :type: Literal[2, 3]
+
+
+   
+   The OPTDistortion file format version.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, output_file: pathlib.Path | str | None = None, sensor_width: _TY_SENSOR_SIZE | None = None, sensor_height: _TY_SENSOR_SIZE | None = None, skip_system_reversal: bool | None = None, assume_radial_symmetry: bool | None = None, sample_points: int | None = None, x_sampling: int | None = None, y_sampling: int | None = None, sample_size: _TY_SAMPLE_SIZE | None = None, configuration: int | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.tools.export_to_speos_lens_system.ExportToSpeosLensSystemOutput
+
+   
+   Execute Export to Speos Lens System with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar during execution.
+           
+           Default: False
+
+       **output_file** : :obj:`pathlib.Path` | :class:`python:str`
+           Output .OPTDistortion file path. If set to "default", the current lens file name/path is used
+           with an .OPTDistortion extension.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **sensor_width** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str` | "auto"
+           Sensor width. If set to "auto", the value is computed as :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **sensor_height** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str` | "auto"
+           Sensor height. If set to "auto", the value is computed as :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **skip_system_reversal** : :ref:`bool <python:bltin-boolean-values>`
+           If True, skip automatic system reversal before export.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **assume_radial_symmetry** : :ref:`bool <python:bltin-boolean-values>`
+           If True, use radial sensor sampling for axially symmetric systems.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **sample_points** : :class:`python:int`
+           Number of radial sample points (R Sensor Sampling).
+           
+           Default: None, such that the current value of this setting is used.
+
+       **x_sampling** : :class:`python:int`
+           Number of sample points along X at the sensor.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **y_sampling** : :class:`python:int`
+           Number of sample points along Y at the sensor.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **sample_size** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048",
+           ..
+
+       **"4096x4096", "8192x8192", "16384x16384"}**
+           Ray sampling grid used to compute transferred parameters.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **configuration** : :class:`python:int`
+           Configuration index used by the tool. ``0`` selects current configuration.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.ExportToSpeosLensSystemOutput`
+           Output object containing execution metadata and file helpers.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, output_file: pathlib.Path | str | None = None, sensor_width: _TY_SENSOR_SIZE | None = None, sensor_height: _TY_SENSOR_SIZE | None = None, skip_system_reversal: bool | None = None, assume_radial_symmetry: bool | None = None, sample_points: int | None = None, x_sampling: int | None = None, y_sampling: int | None = None, sample_size: _TY_SAMPLE_SIZE | None = None, configuration: int | None = None, **_) -> ansys.zemax.opticstudio.task.SettingsView
+
+   
+   Specify / retrieve values for the Export to Speos Lens System settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **output_file** : :obj:`pathlib.Path` | :class:`python:str`
+           Output .OPTDistortion file path. If set to "default", the current lens file name/path is used
+           with an .OPTDistortion extension.
+           
+           Default: None, meaning this setting is not updated.
+
+       **sensor_width** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str` | "auto"
+           Sensor width. If set to "auto", the value is computed as :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
+           
+           Default: None, meaning this setting is not updated.
+
+       **sensor_height** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str` | "auto"
+           Sensor height. If set to "auto", the value is computed as :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
+           
+           Default: None, meaning this setting is not updated.
+
+       **skip_system_reversal** : :ref:`bool <python:bltin-boolean-values>`
+           If True, skip automatic system reversal before export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **assume_radial_symmetry** : :ref:`bool <python:bltin-boolean-values>`
+           If True, use radial sensor sampling for axially symmetric systems.
+           
+           Default: None, meaning this setting is not updated.
+
+       **sample_points** : :class:`python:int`
+           Number of radial sample points (R Sensor Sampling).
+           
+           Default: None, meaning this setting is not updated.
+
+       **x_sampling** : :class:`python:int`
+           Number of sample points along X at the sensor.
+           
+           Default: None, meaning this setting is not updated.
+
+       **y_sampling** : :class:`python:int`
+           Number of sample points along Y at the sensor.
+           
+           Default: None, meaning this setting is not updated.
+
+       **sample_size** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048",
+           ..
+
+       **"4096x4096", "8192x8192", "16384x16384"}**
+           Ray sampling grid used to compute transferred parameters.
+           
+           Default: None, meaning this setting is not updated.
+
+       **configuration** : :class:`python:int`
+           Configuration index used by the tool. ``0`` selects current configuration.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, output_file: pathlib.Path | str | None = None, sensor_width: _TY_SENSOR_SIZE | None = None, sensor_height: _TY_SENSOR_SIZE | None = None, skip_system_reversal: bool | None = None, assume_radial_symmetry: bool | None = None, sample_points: int | None = None, x_sampling: int | None = None, y_sampling: int | None = None, sample_size: _TY_SAMPLE_SIZE | None = None, configuration: int | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.SettingsView, None, None]
+
+   
+   Use temporary Export to Speos Lens System settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **output_file** : :obj:`pathlib.Path` | :class:`python:str`
+           Output .OPTDistortion file path. If set to "default", the current lens file name/path is used
+           with an .OPTDistortion extension.
+           
+           Default: None, meaning this setting is not updated.
+
+       **sensor_width** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str` | "auto"
+           Sensor width. If set to "auto", the value is computed as :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
+           
+           Default: None, meaning this setting is not updated.
+
+       **sensor_height** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str` | "auto"
+           Sensor height. If set to "auto", the value is computed as :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
+           
+           Default: None, meaning this setting is not updated.
+
+       **skip_system_reversal** : :ref:`bool <python:bltin-boolean-values>`
+           If True, skip automatic system reversal before export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **assume_radial_symmetry** : :ref:`bool <python:bltin-boolean-values>`
+           If True, use radial sensor sampling for axially symmetric systems.
+           
+           Default: None, meaning this setting is not updated.
+
+       **sample_points** : :class:`python:int`
+           Number of radial sample points (R Sensor Sampling).
+           
+           Default: None, meaning this setting is not updated.
+
+       **x_sampling** : :class:`python:int`
+           Number of sample points along X at the sensor.
+           
+           Default: None, meaning this setting is not updated.
+
+       **y_sampling** : :class:`python:int`
+           Number of sample points along Y at the sensor.
+           
+           Default: None, meaning this setting is not updated.
+
+       **sample_size** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048",
+           ..
+
+       **"4096x4096", "8192x8192", "16384x16384"}**
+           Ray sampling grid used to compute transferred parameters.
+           
+           Default: None, meaning this setting is not updated.
+
+       **configuration** : :class:`python:int`
+           Configuration index used by the tool. ``0`` selects current configuration.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

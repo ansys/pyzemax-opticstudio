@@ -1,0 +1,317 @@
+
+
+
+
+
+
+:class:`LateralColorAnalysis`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.color.LateralColorAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.color.LateralColorOutput`\ ]
+
+
+   
+   A sequential mode lateral color analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: LateralColorAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the Lateral Color analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Lateral Color analysis settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~all_waves`
+            - Whether to compute lateral color for all wavelengths.
+          * - :py:attr:`~use_real_rays`
+            - Whether to use real or paraxial rays.
+          * - :py:attr:`~include_airy_disk`
+            - Whether to include the Airy disk radius in the results data.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.color import LateralColorAnalysis
+
+Property detail
+---------------
+
+.. py:property:: all_waves
+   :type: bool
+
+
+   
+   Whether to compute lateral color for all wavelengths.
+
+   If False, then the difference between the shortest and longest wavelength rays is used.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_real_rays
+   :type: bool
+
+
+   
+   Whether to use real or paraxial rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: include_airy_disk
+   :type: bool
+
+
+   
+   Whether to include the Airy disk radius in the results data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, all_waves: bool | None = None, use_real_rays: bool | None = None, include_airy_disk: bool | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.color.LateralColorOutput
+
+   
+   Execute the Lateral Color analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **all_waves** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to compute lateral color for all wavelengths. If False, then the difference between the
+           shortest and longest wavelength rays is used.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_real_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use real or paraxial rays.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **include_airy_disk** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to include the Airy disk radius in the results data.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.LateralColorOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, all_waves: bool | None = None, use_real_rays: bool | None = None, include_airy_disk: bool | None = None, **_) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Specify / retrieve values for the Lateral Color analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **all_waves** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to compute lateral color for all wavelengths. If False, then the difference between the
+           shortest and longest wavelength rays is used.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_real_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use real or paraxial rays.
+           
+           Default: None, meaning this setting is not updated.
+
+       **include_airy_disk** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to include the Airy disk radius in the results data.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, all_waves: bool | None = None, use_real_rays: bool | None = None, include_airy_disk: bool | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **all_waves** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to compute lateral color for all wavelengths. If False, then the difference between the
+           shortest and longest wavelength rays is used.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_real_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use real or paraxial rays.
+           
+           Default: None, meaning this setting is not updated.
+
+       **include_airy_disk** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to include the Airy disk radius in the results data.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

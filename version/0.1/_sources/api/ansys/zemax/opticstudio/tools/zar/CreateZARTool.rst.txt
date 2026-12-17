@@ -1,0 +1,318 @@
+
+
+
+
+
+
+:class:`CreateZARTool`
+======================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.zar.CreateZARTool(opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.tool.Tool`
+
+
+   
+   Tool to create a Zemax Archive from an OpticStudio system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: CreateZARTool
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the Zemax Archive Creator tool with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Zemax Archive Creator settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~zar_file`
+            - The Zemax Archive file to create.
+          * - :py:attr:`~use_data_compression`
+            - Whether to use data compression in the Zemax Archive file.
+          * - :py:attr:`~overwrite`
+            - Whether to overwrite an existing Zemax Archive file.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.zar import CreateZARTool
+
+Property detail
+---------------
+
+.. py:property:: zar_file
+   :type: pathlib.Path
+
+
+   
+   The Zemax Archive file to create.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_data_compression
+   :type: bool
+
+
+   
+   Whether to use data compression in the Zemax Archive file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: overwrite
+   :type: bool
+
+
+   
+   Whether to overwrite an existing Zemax Archive file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, zar_file: str | pathlib.Path | None = None, use_data_compression: bool | None = None, overwrite: bool | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.tools.zar.CreateArchiveOutput
+
+   
+   Execute the Zemax Archive Creator tool with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the tool progress.
+           
+           Default: False
+
+       **zar_file** : :class:`python:str` | :obj:`pathlib.Path`
+           Path to the Zemax Archive file to create.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_data_compression** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use data compression in the Zemax Archive file.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **overwrite** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to overwrite the existing Zemax Archive file.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       :class:`.CreateArchiveOutput`
+           The output associated with the Create Zemax Archive execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, zar_file: str | pathlib.Path | None = None, use_data_compression: bool | None = None, overwrite: bool | None = None, **_) -> ansys.zemax.opticstudio.task.SettingsView
+
+   
+   Specify / retrieve values for the Zemax Archive Creator settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **zar_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The Zemax Archive file path.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_data_compression** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use data compression in the Zemax Archive file.
+           
+           Default: None, meaning this setting is not updated.
+
+       **overwrite** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to overwrite the existing Zemax Archive file.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, zar_file: str | pathlib.Path | None = None, use_data_compression: bool | None = None, overwrite: bool | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.SettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **zar_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The Zemax Archive file path.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_data_compression** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use data compression in the Zemax Archive file.
+           
+           Default: None, meaning this setting is not updated.
+
+       **overwrite** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to overwrite the existing Zemax Archive file.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

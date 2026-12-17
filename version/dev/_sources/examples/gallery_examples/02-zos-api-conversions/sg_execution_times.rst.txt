@@ -1,0 +1,106 @@
+
+:orphan:
+
+.. _sphx_glr_examples_gallery_examples_02-zos-api-conversions_sg_execution_times:
+
+
+Computation times
+=================
+**15:43.991** total execution time for 24 files **from examples/gallery_examples/02-zos-api-conversions**:
+
+.. container::
+
+  .. raw:: html
+
+    <style scoped>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+    </style>
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script type="text/javascript" class="init">
+    $(document).ready( function () {
+        $('table.sg-datatable').DataTable({order: [[1, 'desc']]});
+    } );
+    </script>
+
+  .. list-table::
+   :header-rows: 1
+   :class: table table-striped sg-datatable
+
+   * - Example
+     - Time
+     - Mem (MB)
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_22_seq_spot_diagram_pyzemax.py` (``22_seq_spot_diagram_pyzemax.py``)
+     - 07:31.363
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_20-export_CAD_File.py` (``20-export_CAD_File.py``)
+     - 01:24.787
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_15-Seq_Optimization.py` (``15-Seq_Optimization.py``)
+     - 00:43.060
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_02-nsc_ray_trace.py` (``02-nsc_ray_trace.py``)
+     - 00:41.651
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_21-White_LED_Phosphor.py` (``21-White_LED_Phosphor.py``)
+     - 00:26.992
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_08-NSCE_Detector_Data.py` (``08-NSCE_Detector_Data.py``)
+     - 00:25.059
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_17-NSC_BulkScatter.py` (``17-NSC_BulkScatter.py``)
+     - 00:23.675
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_03-open_file_and_optimise.py` (``03-open_file_and_optimise.py``)
+     - 00:22.127
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_09-NSC_CAD.py` (``09-NSC_CAD.py``)
+     - 00:21.297
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_07-tilt_decenter_and_MF_Operand.py` (``07-tilt_decenter_and_MF_Operand.py``)
+     - 00:20.487
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_14-Seq_Tolerance.py` (``14-Seq_Tolerance.py``)
+     - 00:19.687
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_25-source_spectrum_diffraction_grating.py` (``25-source_spectrum_diffraction_grating.py``)
+     - 00:18.675
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_05-read_ZRD_File.py` (``05-read_ZRD_File.py``)
+     - 00:17.224
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_26-modify_opticstudio_preferences.py` (``26-modify_opticstudio_preferences.py``)
+     - 00:15.655
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_24-nsc_detectors.py` (``24-nsc_detectors.py``)
+     - 00:15.122
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_01-new_file_quick_focus.py` (``01-new_file_quick_focus.py``)
+     - 00:14.602
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_10-NSC_ZRD_filter_string.py` (``10-NSC_ZRD_filter_string.py``)
+     - 00:13.289
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_06-nsc_phase.py` (``06-nsc_phase.py``)
+     - 00:11.523
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_23-ray_fan_native_manual_comparison.py` (``23-ray_fan_native_manual_comparison.py``)
+     - 00:10.935
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_18_SetMultiConfiguration_pyzemax.py` (``18_SetMultiConfiguration_pyzemax.py``)
+     - 00:10.425
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_04-pull_data_from_mtf.py` (``04-pull_data_from_mtf.py``)
+     - 00:09.660
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_11-BASIC_SEQ.py` (``11-BASIC_SEQ.py``)
+     - 00:09.244
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_19-Surface_Properties.py` (``19-Surface_Properties.py``)
+     - 00:08.739
+     - 0.0
+   * - :ref:`sphx_glr_examples_gallery_examples_02-zos-api-conversions_12-SEQ_SystemExplorer.py` (``12-SEQ_SystemExplorer.py``)
+     - 00:08.711
+     - 0.0

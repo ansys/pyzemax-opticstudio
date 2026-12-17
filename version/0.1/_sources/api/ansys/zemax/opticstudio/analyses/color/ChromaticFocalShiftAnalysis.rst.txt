@@ -1,0 +1,242 @@
+
+
+
+
+
+
+:class:`ChromaticFocalShiftAnalysis`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.color.ChromaticFocalShiftAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.color.ChromaticFocalShiftOutput`\ ]
+
+
+   
+   A sequential mode chromatic focal shift analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ChromaticFocalShiftAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the Chromatic Focal Shift analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Chromatic Focal Shift analysis settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~pupil_zone`
+            - The pupil zone at which to compute the chromatic focal shift.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.color import ChromaticFocalShiftAnalysis
+
+Property detail
+---------------
+
+.. py:property:: pupil_zone
+   :type: float
+
+
+   
+   The pupil zone at which to compute the chromatic focal shift.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, ref_wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, pupil_zone: float | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.color.ChromaticFocalShiftOutput
+
+   
+   Execute the Chromatic Focal Shift analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **ref_wave** : :class:`.Wavelength` | :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The reference wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - a value that converts to a :class:`pint.Quantity` representing a wavelength override, if no
+                 units are specified then microns are assumed.
+           
+           Default: None, meaning the current primary wavelength value is used.
+
+       **pupil_zone** : :class:`python:float`
+           The normalized radius of the pupil zone to consider for the analysis. Must be in the range [0, 1].
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.ChromaticFocalShiftOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, pupil_zone: float | None = None, **_) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Specify / retrieve values for the Chromatic Focal Shift analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **pupil_zone** : :class:`python:float`
+           The normalized radius of the pupil zone to consider for the analysis. Must be in the range [0, 1].
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, pupil_zone: float | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **pupil_zone** : :class:`python:float`
+           The normalized radius of the pupil zone to consider for the analysis. Must be in the range [0, 1].
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

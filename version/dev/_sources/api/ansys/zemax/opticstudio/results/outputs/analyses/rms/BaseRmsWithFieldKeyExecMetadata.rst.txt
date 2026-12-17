@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`BaseRmsWithFieldKeyExecMetadata`
+========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.rms.BaseRmsWithFieldKeyExecMetadata
+
+   Bases: :py:obj:`BaseRmsExecMetadata`
+
+
+   
+   Base execution metadata for RMS analyses with series by fields.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseRmsWithFieldKeyExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~fields`
+            - The fields used in the analysis.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.rms import BaseRmsWithFieldKeyExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: fields
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.field.FieldData]
+
+   
+   The fields used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

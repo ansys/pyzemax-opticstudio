@@ -1,0 +1,164 @@
+
+
+
+
+
+
+The ``sdia.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.sdia
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: sdia
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sdia.ChipZoneParameter`
+            - A chip zone type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sdia.TransverseLengthParameter`
+            - Base class for half-width, semi-diameter, and aperture type parameters.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sdia.MinApertureParameter`
+            - A minimum aperture type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sdia.MaxApertureParameter`
+            - A maximum aperture type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sdia.ClearSDIAParameter`
+            - A clear semi-diameter type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sdia.MechSDIAParameter`
+            - A mechanical semi-diameter type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sdia.HalfWidthParameter`
+            - A half-width type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sdia.ZHalfWidthParameter`
+            - A Z half-width type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sdia.ClearHalfWidthParameter`
+            - A clear half-width type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sdia.MechHalfWidthParameter`
+            - A mechanical half-width type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sdia.MinHalfWidthParameter`
+            - A half-width type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sdia.MaxHalfWidthParameter`
+            - A half-width type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sdia.RadialSizeParameter`
+            - A parameter representing the radial size of a spherical or cylindrical object.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> ChipZoneParameter</api/ansys/zemax/opticstudio/parameter/sdia/ChipZoneParameter>
+    <span class="nf nf-cod-symbol_class"></span> TransverseLengthParameter</api/ansys/zemax/opticstudio/parameter/sdia/TransverseLengthParameter>
+    <span class="nf nf-cod-symbol_class"></span> MinApertureParameter</api/ansys/zemax/opticstudio/parameter/sdia/MinApertureParameter>
+    <span class="nf nf-cod-symbol_class"></span> MaxApertureParameter</api/ansys/zemax/opticstudio/parameter/sdia/MaxApertureParameter>
+    <span class="nf nf-cod-symbol_class"></span> ClearSDIAParameter</api/ansys/zemax/opticstudio/parameter/sdia/ClearSDIAParameter>
+    <span class="nf nf-cod-symbol_class"></span> MechSDIAParameter</api/ansys/zemax/opticstudio/parameter/sdia/MechSDIAParameter>
+    <span class="nf nf-cod-symbol_class"></span> HalfWidthParameter</api/ansys/zemax/opticstudio/parameter/sdia/HalfWidthParameter>
+    <span class="nf nf-cod-symbol_class"></span> ZHalfWidthParameter</api/ansys/zemax/opticstudio/parameter/sdia/ZHalfWidthParameter>
+    <span class="nf nf-cod-symbol_class"></span> ClearHalfWidthParameter</api/ansys/zemax/opticstudio/parameter/sdia/ClearHalfWidthParameter>
+    <span class="nf nf-cod-symbol_class"></span> MechHalfWidthParameter</api/ansys/zemax/opticstudio/parameter/sdia/MechHalfWidthParameter>
+    <span class="nf nf-cod-symbol_class"></span> MinHalfWidthParameter</api/ansys/zemax/opticstudio/parameter/sdia/MinHalfWidthParameter>
+    <span class="nf nf-cod-symbol_class"></span> MaxHalfWidthParameter</api/ansys/zemax/opticstudio/parameter/sdia/MaxHalfWidthParameter>
+    <span class="nf nf-cod-symbol_class"></span> RadialSizeParameter</api/ansys/zemax/opticstudio/parameter/sdia/RadialSizeParameter>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Semi-diameter type parameter classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

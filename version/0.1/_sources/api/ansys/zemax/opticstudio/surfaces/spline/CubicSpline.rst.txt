@@ -1,0 +1,342 @@
+
+
+
+
+
+
+:class:`CubicSpline`
+====================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.spline.CubicSpline(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.Surface`\ [\ :py:obj:`CubicSplineData`\ ]
+
+
+   
+   A sequential cubic spline surface type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: CubicSpline
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~sag_mask`
+            - Boolean mask indicating valid sag points across the clear semi-diameter.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~sag_1_8`
+            - Sag at one eighth of the clear semi-diameter.
+          * - :py:attr:`~sag_2_8`
+            - Sag at two eighths of the clear semi-diameter.
+          * - :py:attr:`~sag_3_8`
+            - Sag at three eighths of the clear semi-diameter.
+          * - :py:attr:`~sag_4_8`
+            - Sag at four eighths of the clear semi-diameter.
+          * - :py:attr:`~sag_5_8`
+            - Sag at five eighths of the clear semi-diameter.
+          * - :py:attr:`~sag_6_8`
+            - Sag at six eighths of the clear semi-diameter.
+          * - :py:attr:`~sag_7_8`
+            - Sag at seven eighths of the clear semi-diameter.
+          * - :py:attr:`~sag_8_8`
+            - Sag at eight eighths of the clear semi-diameter.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.spline import CubicSpline
+
+Property detail
+---------------
+
+.. py:property:: sag_1_8
+   :type: ansys.zemax.opticstudio.parameter.spline.CubicSplineSagParameter
+
+
+   
+   Sag at one eighth of the clear semi-diameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sag_2_8
+   :type: ansys.zemax.opticstudio.parameter.spline.CubicSplineSagParameter
+
+
+   
+   Sag at two eighths of the clear semi-diameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sag_3_8
+   :type: ansys.zemax.opticstudio.parameter.spline.CubicSplineSagParameter
+
+
+   
+   Sag at three eighths of the clear semi-diameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sag_4_8
+   :type: ansys.zemax.opticstudio.parameter.spline.CubicSplineSagParameter
+
+
+   
+   Sag at four eighths of the clear semi-diameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sag_5_8
+   :type: ansys.zemax.opticstudio.parameter.spline.CubicSplineSagParameter
+
+
+   
+   Sag at five eighths of the clear semi-diameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sag_6_8
+   :type: ansys.zemax.opticstudio.parameter.spline.CubicSplineSagParameter
+
+
+   
+   Sag at six eighths of the clear semi-diameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sag_7_8
+   :type: ansys.zemax.opticstudio.parameter.spline.CubicSplineSagParameter
+
+
+   
+   Sag at seven eighths of the clear semi-diameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sag_8_8
+   :type: ansys.zemax.opticstudio.parameter.spline.CubicSplineSagParameter
+
+
+   
+   Sag at eight eighths of the clear semi-diameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: sag_mask(nx: int, ny: int)
+
+   
+   Boolean mask indicating valid sag points across the clear semi-diameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

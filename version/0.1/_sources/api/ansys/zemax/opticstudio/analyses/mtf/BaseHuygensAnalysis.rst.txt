@@ -1,0 +1,131 @@
+
+
+
+
+
+
+:class:`BaseHuygensAnalysis`
+============================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.mtf.BaseHuygensAnalysis(analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, opsys: Optional[Union[ansys.zemax.opticstudio.opsys.SeqSystem, ansys.zemax.opticstudio.opsys.NscSystem, str]] = None, defer_sview_init=False, existing_analysis_handle=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.analyses.analysis.T_Out`\ ]
+
+
+   
+   A base class of the Huygens settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseHuygensAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~pupil_sampling`
+            - Resolution of grid on which diffraction image intensity is computed.
+          * - :py:attr:`~image_delta`
+            - Distance between points in image space.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.mtf import BaseHuygensAnalysis
+
+Property detail
+---------------
+
+.. py:property:: pupil_sampling
+   :type: _TY_SAMPLING
+
+
+   
+   Resolution of grid on which diffraction image intensity is computed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: image_delta
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Distance between points in image space.
+
+   If zero, a default spacing is used. If negative, the image delta is set to the
+   maximum allowed value and the full sampling grid is used.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

@@ -1,0 +1,129 @@
+
+
+
+
+
+
+:class:`MarginalRayHeightParameterSolveSettingsData`
+====================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.thickness.MarginalRayHeightParameterSolveSettingsData(height: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, pupil_zone: float = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettingsData`
+
+
+   
+   Frozen data class for marginal ray height solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: MarginalRayHeightParameterSolveSettingsData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~height`
+            - The desired marginal ray height.
+          * - :py:attr:`~pupil_zone`
+            - The pupil zone associated with the marginal ray height.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.thickness import MarginalRayHeightParameterSolveSettingsData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: height
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The desired marginal ray height.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: pupil_zone
+   :type:  float
+   :value: 0.0
+
+
+   
+   The pupil zone associated with the marginal ray height.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

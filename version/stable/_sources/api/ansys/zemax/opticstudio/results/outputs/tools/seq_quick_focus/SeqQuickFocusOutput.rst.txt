@@ -1,0 +1,142 @@
+
+
+
+
+
+
+:class:`SeqQuickFocusOutput`
+============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.seq_quick_focus.SeqQuickFocusOutput(metadata: SeqQuickFocusExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.generic.ToolOutput`\ [\ :py:obj:`SeqQuickFocusExecMetadata`\ ]
+
+
+   
+   Results from the execution of :meth:`.SeqQuickFocus.run`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SeqQuickFocusOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~delta_back_thickness`
+            - Get the change in back surface thickness due to quick focus.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Brief description of the output.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.seq_quick_focus import SeqQuickFocusOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Brief description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: delta_back_thickness() -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Get the change in back surface thickness due to quick focus.
+
+
+
+
+
+   :Returns:
+
+       **delta** : :obj:`pint.Quantity`
+           The change in back surface thickness.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

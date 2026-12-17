@@ -1,0 +1,495 @@
+
+
+
+
+
+
+:class:`SourceDiodeObject`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.diode.SourceDiodeObject(Row, owner: ansys.zemax.opticstudio.opsys.nsc.NscSystem)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.sources.base.SourceObject`\ [\ :py:obj:`SourceDiodeObjectData`\ ]
+
+
+   
+   A source diode non-sequential object type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SourceDiodeObject
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~astigmatism`
+            - Astigmatism offset of the source diode.
+          * - :py:attr:`~x_divergence`
+            - X-direction diode divergence.
+          * - :py:attr:`~y_divergence`
+            - Y-direction diode divergence.
+          * - :py:attr:`~x_super_gauss`
+            - X-direction angular super-Gaussian factor.
+          * - :py:attr:`~y_super_gauss`
+            - Y-direction angular super-Gaussian factor.
+          * - :py:attr:`~number_x`
+            - Number of diodes in the x direction.
+          * - :py:attr:`~number_y`
+            - Number of diodes in the y direction.
+          * - :py:attr:`~delta_x`
+            - Spacing between diodes in the x direction.
+          * - :py:attr:`~delta_y`
+            - Spacing between diodes in the y direction.
+          * - :py:attr:`~x_sigma`
+            - Gaussian width of the x-direction spatial distribution.
+          * - :py:attr:`~y_sigma`
+            - Gaussian width of the y-direction spatial distribution.
+          * - :py:attr:`~x_width`
+            - Half-width of the x-direction rectangular emitting region.
+          * - :py:attr:`~y_width`
+            - Half-width of the y-direction rectangular emitting region.
+          * - :py:attr:`~x_width_hx`
+            - X-direction spatial super-Gaussian factor.
+          * - :py:attr:`~y_width_hy`
+            - Y-direction spatial super-Gaussian factor.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.diode import SourceDiodeObject
+
+Property detail
+---------------
+
+.. py:property:: astigmatism
+   :type: ansys.zemax.opticstudio.parameter.sources.DiodeAstigmatismParameter
+
+
+   
+   Astigmatism offset of the source diode.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x_divergence
+   :type: ansys.zemax.opticstudio.parameter.sources.DiodeDivergenceParameter
+
+
+   
+   X-direction diode divergence.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y_divergence
+   :type: ansys.zemax.opticstudio.parameter.sources.DiodeDivergenceParameter
+
+
+   
+   Y-direction diode divergence.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x_super_gauss
+   :type: ansys.zemax.opticstudio.parameter.sources.DiodeSuperGaussParameter
+
+
+   
+   X-direction angular super-Gaussian factor.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y_super_gauss
+   :type: ansys.zemax.opticstudio.parameter.sources.DiodeSuperGaussParameter
+
+
+   
+   Y-direction angular super-Gaussian factor.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: number_x
+   :type: ansys.zemax.opticstudio.parameter.sources.DiodeNumberParameter
+
+
+   
+   Number of diodes in the x direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: number_y
+   :type: ansys.zemax.opticstudio.parameter.sources.DiodeNumberParameter
+
+
+   
+   Number of diodes in the y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: delta_x
+   :type: ansys.zemax.opticstudio.parameter.sources.DiodeDeltaParameter
+
+
+   
+   Spacing between diodes in the x direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: delta_y
+   :type: ansys.zemax.opticstudio.parameter.sources.DiodeDeltaParameter
+
+
+   
+   Spacing between diodes in the y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x_sigma
+   :type: ansys.zemax.opticstudio.parameter.sources.DiodeSigmaParameter
+
+
+   
+   Gaussian width of the x-direction spatial distribution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y_sigma
+   :type: ansys.zemax.opticstudio.parameter.sources.DiodeSigmaParameter
+
+
+   
+   Gaussian width of the y-direction spatial distribution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x_width
+   :type: ansys.zemax.opticstudio.parameter.sources.DiodeWidthParameter
+
+
+   
+   Half-width of the x-direction rectangular emitting region.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y_width
+   :type: ansys.zemax.opticstudio.parameter.sources.DiodeWidthParameter
+
+
+   
+   Half-width of the y-direction rectangular emitting region.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x_width_hx
+   :type: ansys.zemax.opticstudio.parameter.sources.DiodeWidthSuperGaussParameter
+
+
+   
+   X-direction spatial super-Gaussian factor.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y_width_hy
+   :type: ansys.zemax.opticstudio.parameter.sources.DiodeWidthSuperGaussParameter
+
+
+   
+   Y-direction spatial super-Gaussian factor.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

@@ -1,0 +1,85 @@
+
+
+
+
+
+
+:class:`PupilApodizationType`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.apertures.PupilApodizationType
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   
+   Sequential mode pupil apodization types.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: PupilApodizationType
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~Gaussian`
+            - 
+          * - :py:attr:`~Tangential`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.apertures import PupilApodizationType
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: Gaussian
+   :value: 1
+
+
+.. py:attribute:: Tangential
+
+
+
+
+

@@ -1,0 +1,157 @@
+
+
+
+
+
+
+The ``enums`` package
+=========================
+
+.. py:module:: ansys.zemax.opticstudio.enums
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: enums
+.. tab-set::
+
+
+    .. tab-item:: Submodules
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.analyses`
+            - Enums for analysis types.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.apertures`
+            - Enums for apertures.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.base`
+            - Base enum types providing common capabilities.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.conn`
+            - Enums for PyZemax session status.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.detectors`
+            - Enums relating to detector NSC objects.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.fields`
+            - Enums for sequential fields.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.file_manager`
+            - Enums for File Manager.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.files`
+            - Enums for file types and formats.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.logs`
+            - Logging-related enums.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.nscobjects`
+            - Enums for non-sequential objects.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.parameters`
+            - Enums for PyZemax parameter categories and types.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.surfaces`
+            - Enums for sequential surfaces.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.tools`
+            - Enums for tool types.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.tracing`
+            - Enums associated with ray tracing data.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-fa-file"></span> analyses</api/ansys/zemax/opticstudio/enums/analyses/index>
+    <span class="nf nf-fa-file"></span> apertures</api/ansys/zemax/opticstudio/enums/apertures/index>
+    <span class="nf nf-fa-file"></span> base</api/ansys/zemax/opticstudio/enums/base/index>
+    <span class="nf nf-fa-file"></span> conn</api/ansys/zemax/opticstudio/enums/conn/index>
+    <span class="nf nf-fa-file"></span> detectors</api/ansys/zemax/opticstudio/enums/detectors/index>
+    <span class="nf nf-fa-file"></span> fields</api/ansys/zemax/opticstudio/enums/fields/index>
+    <span class="nf nf-fa-file"></span> file_manager</api/ansys/zemax/opticstudio/enums/file_manager/index>
+    <span class="nf nf-fa-file"></span> files</api/ansys/zemax/opticstudio/enums/files/index>
+    <span class="nf nf-fa-file"></span> logs</api/ansys/zemax/opticstudio/enums/logs/index>
+    <span class="nf nf-fa-file"></span> nscobjects</api/ansys/zemax/opticstudio/enums/nscobjects/index>
+    <span class="nf nf-fa-file"></span> parameters</api/ansys/zemax/opticstudio/enums/parameters/index>
+    <span class="nf nf-fa-file"></span> surfaces</api/ansys/zemax/opticstudio/enums/surfaces/index>
+    <span class="nf nf-fa-file"></span> tools</api/ansys/zemax/opticstudio/enums/tools/index>
+    <span class="nf nf-fa-file"></span> tracing</api/ansys/zemax/opticstudio/enums/tracing/index>
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+
+Pythonic enums corresponding to ZOS-API equivalents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+

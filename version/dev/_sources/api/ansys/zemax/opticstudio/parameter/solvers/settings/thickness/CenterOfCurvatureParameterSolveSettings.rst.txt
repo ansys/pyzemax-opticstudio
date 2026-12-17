@@ -1,0 +1,117 @@
+
+
+
+
+
+
+:class:`CenterOfCurvatureParameterSolveSettings`
+================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.thickness.CenterOfCurvatureParameterSolveSettings(owner, NewSolveData=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettings`\ [\ :py:obj:`CenterOfCurvatureParameterSolveSettingsData`\ ]
+
+
+   
+   Center of curvature parameter solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: CenterOfCurvatureParameterSolveSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~ref_surf`
+            - The reference surface for maintaining the center of curvature solve.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.thickness import CenterOfCurvatureParameterSolveSettings
+
+Property detail
+---------------
+
+.. py:property:: ref_surf
+   :type: ansys.zemax.opticstudio.surfaces.surface.Surface
+
+
+   
+   The reference surface for maintaining the center of curvature solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

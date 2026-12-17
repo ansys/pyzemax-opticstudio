@@ -1,0 +1,100 @@
+
+
+
+
+
+
+The ``surfaces.py`` module
+==========================
+
+.. py:module:: ansys.zemax.opticstudio.enums.surfaces
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: surfaces
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.surfaces.SurfaceType`
+            - Available sequential surface types.
+
+
+
+    .. tab-item:: Enums
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.surfaces.ParaxialSurfaceOPDMode`
+            - Paraxial surface OPD calculation modes.
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SurfaceType</api/ansys/zemax/opticstudio/enums/surfaces/SurfaceType>
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_enum"></span> ParaxialSurfaceOPDMode</api/ansys/zemax/opticstudio/enums/surfaces/ParaxialSurfaceOPDMode>
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Enums for sequential surfaces.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

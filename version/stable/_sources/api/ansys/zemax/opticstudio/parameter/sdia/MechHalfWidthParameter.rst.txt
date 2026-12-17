@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`MechHalfWidthParameter`
+===============================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.sdia.MechHalfWidthParameter(axis: Literal['x', 'y'] | None = None, *args, **kwargs)
+
+   Bases: :py:obj:`HalfWidthParameter`
+
+
+   
+   A mechanical half-width type parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.sdia import MechHalfWidthParameter
+
+
+
+
+

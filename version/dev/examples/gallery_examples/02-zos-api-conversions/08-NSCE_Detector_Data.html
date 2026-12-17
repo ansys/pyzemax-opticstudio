@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>NSC detector data &#8212; pyzemax-opticstudio</title>
+  
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/ansys-sphinx-theme.css?v=e717c1d8" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/jupyter-sphinx.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/thebelab.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles\ansys-sphinx-theme.css?v=e717c1d8" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://www.nerdfonts.com/assets/css/webfont.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/pyzos.css?v=fd943ce0" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=18bd87630a240e9c25be"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
+
+
+  <!-- Include desired assets -->
+  <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+  
+
+  
+    <link href="../../../_static/css/breadcrumbs.css" rel="stylesheet" />
+  
+    <script src="../../../_static/documentation_options.js?v=e7fb764e"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/thebelab-helper.js"></script>
+    <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="https://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@jupyter-widgets/html-manager@^1.0.1/dist/embed-amd.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'examples/gallery_examples/02-zos-api-conversions/08-NSCE_Detector_Data';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://opticstudio.zemax.docs.pyansys.com/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../../../_static/ansys-favicon.png"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="NSC CAD objects" href="09-NSC_CAD.html" />
+    <link rel="prev" title="Tilt/decenter and merit function operand" href="07-tilt_decenter_and_MF_Operand.html" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.dev0" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+  
+  <link rel="canonical" href="https://opticstudio.zemax.docs.pyansys.com/version/stable/examples/gallery_examples/02-zos-api-conversions/08-NSCE_Detector_Data.html" />
+  <meta name="robots" content="noindex, follow" />
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+
+<a class="navbar-brand logo" href="https://docs.pyansys.com/">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/pyansys_logo_transparent_black.png" class="logo__image only-light" alt="pyzemax-opticstudio - Home"/>
+    <img src="../../../_static/pyansys_logo_transparent_white.png" class="logo__image only-dark pst-js-only" alt="pyzemax-opticstudio - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../index.html" title="pyzemax-opticstudio home">Home</a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../../index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../quickref.html">
+    Quick reference
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../contributing/index.html">
+    Contribute
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../changelog.html">
+    Release notes
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav>
+</div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+      
+        <div class="navbar-item">
+<div class="search-bar pst-js-only" id="search-bar">
+  <form class="bd-search d-flex align-items-center" action="../../../search.html" method="get">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" class="form-control" name="q" placeholder="Search the docs ..."
+      aria-label="Search the docs ..." autocomplete="off" autocorrect="off"
+      autocapitalize="off" spellcheck="false" />
+    <span class="search-button__kbd-shortcut">
+      <kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd>
+    </span>
+  </form>
+  
+  <div id="static-search-results" class="static-search-results" style="display:none;" tabindex="0"></div>
+  
+</div></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ansys/pyzemax-opticstudio" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+  
+
+  
+
+
+
+
+
+
+
+
+
+<div class="ast-announcement-wrap" role="region" aria-label="Announcement" hidden>
+    <div class="ast-announcement info">
+        <span class="ast-announcement-icon" aria-hidden="true"></span>
+        <span class="ast-announcement-text" id="ast-announcement-text"></span>
+        <!-- djlint:off H021-->
+        <!-- for inline styles -->
+        <a class="ast-announcement-details-btn" id="ast-announcement-details-btn"
+           href=""
+           data-ast-url=""
+           aria-label="View notifications"
+           style="display:none">View</a>
+        <!-- djlint:on -->
+        <!-- djlint:off H023-->
+        <!-- use entity reference for &times; -->
+        <button type="button" class="ast-announcement-close" id="ast-announcement-close" aria-label="Close announcement">&times;</button>
+        <!-- djlint:on -->
+    </div>
+</div>
+
+<!-- Modal overlay -->
+<!-- djlint:off H023-->
+<!-- use entity reference for &times; -->
+<div class="ast-announcement-overlay" id="ast-announcement-overlay" role="dialog" aria-modal="true" aria-label="Announcement details">
+    <div class="ast-announcement-modal info">
+        <div class="ast-announcement-modal-body"
+             data-ast-items='[]'>
+        </div>
+        <button type="button" class="ast-announcement-modal-close" id="ast-announcement-modal-close" aria-label="Close">&times;</button>
+    </div>
+</div>
+<!-- djlint:on -->
+
+<script src="../../../_static/js/announcement_banner.js"
+        data-base-url="../../../"></script>
+
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../index.html" title="pyzemax-opticstudio home">Home</a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../../index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../quickref.html">
+    Quick reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contributing/index.html">
+    Contribute
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../changelog.html">
+    Release notes
+  </a>
+</li>
+
+  </ul>
+</nav>
+</div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="search-bar pst-js-only" id="search-bar">
+  <form class="bd-search d-flex align-items-center" action="../../../search.html" method="get">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" class="form-control" name="q" placeholder="Search the docs ..."
+      aria-label="Search the docs ..." autocomplete="off" autocorrect="off"
+      autocapitalize="off" spellcheck="false" />
+    <span class="search-button__kbd-shortcut">
+      <kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd>
+    </span>
+  </form>
+  
+  <div id="static-search-results" class="static-search-results" style="display:none;" tabindex="0"></div>
+  
+</div></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ansys/pyzemax-opticstudio" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Examples">
+  <p class="bd-links__title" role="heading" aria-level="1">Examples</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../00-workflows/index.html">Full examples using PyZemax</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../01-misc/index.html">Miscellaneous examples</a></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">ZOS-API example conversions</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="01-new_file_quick_focus.html">New file and quick focus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02-nsc_ray_trace.html">Non-sequential ray trace</a></li>
+<li class="toctree-l2"><a class="reference internal" href="03-open_file_and_optimise.html">Open file and optimize</a></li>
+<li class="toctree-l2"><a class="reference internal" href="04-pull_data_from_mtf.html">Retrieve data from FFT MTF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="05-read_ZRD_File.html">Read a ZRD file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="06-nsc_phase.html">Non-sequential phase</a></li>
+<li class="toctree-l2"><a class="reference internal" href="07-tilt_decenter_and_MF_Operand.html">Tilt/decenter and merit function operand</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">NSC detector data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="09-NSC_CAD.html">NSC CAD objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="10-NSC_ZRD_filter_string.html">ZRD filter string</a></li>
+<li class="toctree-l2"><a class="reference internal" href="11-BASIC_SEQ.html">Basic sequential system</a></li>
+<li class="toctree-l2"><a class="reference internal" href="12-SEQ_SystemExplorer.html">Sequential system explorer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="14-Seq_Tolerance.html">Sequential tolerancing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="15-Seq_Optimization.html">Sequential optimization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="17-NSC_BulkScatter.html">NSC bulk scatter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="18_SetMultiConfiguration_pyzemax.html">Multi-configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="19-Surface_Properties.html">Surface properties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="20-export_CAD_File.html">Export a CAD file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="21-White_LED_Phosphor.html">White LED phosphor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="22_seq_spot_diagram_pyzemax.html">Sequential spot diagram</a></li>
+<li class="toctree-l2"><a class="reference internal" href="23-ray_fan_native_manual_comparison.html">Native and manual ray fans</a></li>
+<li class="toctree-l2"><a class="reference internal" href="24-nsc_detectors.html">NSC detectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="25-source_spectrum_diffraction_grating.html">Source spectrum and diffraction grating</a></li>
+<li class="toctree-l2"><a class="reference internal" href="26-modify_opticstudio_preferences.html">Modify OpticStudio preferences</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+<nav aria-label="Breadcrumb">
+  <ul class="bd-breadcrumbs">
+         
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="https://docs.pyansys.com/" class="nav-link">PyAnsys</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a
+        href="../../../index.html"
+        class="nav-link"
+        aria-label="Home"
+      >
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="../../index.html" class="nav-link">Examples</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="index.html" class="nav-link">ZOS-API example conversions</a>
+    </li>
+      
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">NSC detector data</span></li>
+    
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+  
+
+  
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <div class="sphx-glr-download-link-note admonition note">
+<p class="admonition-title">Note</p>
+<p><a class="reference internal" href="#sphx-glr-download-examples-gallery-examples-02-zos-api-conversions-08-nsce-detector-data-py"><span class="std std-ref">Go to the end</span></a>
+to download the full example code.</p>
+</div>
+<section class="sphx-glr-example-title" id="nsc-detector-data">
+<span id="ref-translated-08-nsc-detector-data"></span><span id="sphx-glr-examples-gallery-examples-02-zos-api-conversions-08-nsce-detector-data-py"></span><h1>NSC detector data<a class="headerlink" href="#nsc-detector-data" title="Link to this heading">#</a></h1>
+<p>This example demonstrates how to replace an object with a polar detector, align it using the global
+transform of another object, run a ray trace, save and reload detector data files, and read
+single-value, full-grid and coherent data from polar and rectangular detectors.</p>
+<p>The first step is to import the package and call <a class="reference internal" href="../../../api/ansys/zemax/opticstudio/env/index.html#env.auto_configure" title="env.auto_configure"><code class="xref py py-func docutils literal notranslate"><span class="pre">auto_configure()</span></code></a> to set up the environment
+(logging, plotting theme, etc.).</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="w">
+</span><span class="w">
+</span><span class="kn">import</span><span class="w"> </span><span class="nn">ansys</span><span class="nn">.</span><span class="nn">zemax</span><span class="nn">.</span><span class="nn">opticstudio</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">zmx</span><span class="w">
+</span><span class="w">
+</span><span class="n">zmx</span><span class="o">.</span><span class="n">auto_configure</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">SAMPLE</span></a> <span class="o">=</span> <span class="s2">&quot;</span><span class="s2">Non-sequential/Scattering/ABg scattering surface.zmx</span><span class="s2">&quot;</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>[7:15:23 PM] INFO     Set PyZemax visualization theme to 'dark' mode.                                                                                                                                            env.py:228
+</pre></div>
+</div>
+<section id="launch-opticstudio">
+<h2>Launch OpticStudio<a class="headerlink" href="#launch-opticstudio" title="Link to this heading">#</a></h2>
+<p>Next, start OpticStudio and load the ABg scattering surface sample system.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-zos sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/zos/ZOS.html#ansys.zemax.opticstudio.zos.ZOS" title="ansys.zemax.opticstudio.zos.ZOS"><span class="n">zos</span></a> <span class="o">=</span> <span class="n">zmx</span><span class="o">.</span><span class="n">launch_zos</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/nsc/NscSystem.html#ansys.zemax.opticstudio.opsys.nsc.NscSystem" title="ansys.zemax.opticstudio.opsys.NscSystem"><span class="n">opsys</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-zos sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/zos/ZOS.html#ansys.zemax.opticstudio.zos.ZOS" title="ansys.zemax.opticstudio.zos.ZOS"><span class="n">zos</span></a><span class="o">.</span><span class="n">load_nsc_sample</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">SAMPLE</span></a><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/nsc/NscSystem.html#ansys.zemax.opticstudio.opsys.nsc.NscSystem" title="ansys.zemax.opticstudio.opsys.NscSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">filepath</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.WindowsPath" title="pathlib.WindowsPath"><span class="n">out_dir</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-zos sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/zos/ZOS.html#ansys.zemax.opticstudio.zos.ZOS" title="ansys.zemax.opticstudio.zos.ZOS"><span class="n">zos</span></a><span class="o">.</span><span class="n">samples_dir</span> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">API</span><span class="s2">&quot;</span> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">Python</span><span class="s2">&quot;</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>             INFO     Opening connection to ZOS-API.                                                                                                                                                         session.py:197
+             INFO     Successfully connected to ZOS-API in 32.361 ms                                                                                                                                         session.py:214
+             INFO     Launching a new OpticStudio application instance.                                                                                                                                     _backend.py:188
+[7:15:30 PM] INFO     Successfully launched new OpticStudio application instance in 7.287 s                                                                                                                 _backend.py:199
+             INFO     Ansys Zemax OpticStudio (connected in Standalone mode)                                                                                                                                     zos.py:117
+                          Version                 : 2027 R1.00
+                          License Status          : Enterprise Edition
+                          Instance ID             : 0020
+                          Is Subscription License : True
+                          Expiration Date         : 2027-01-19
+                          Program Directory       : 'C:\Program Files\Ansys Zemax OpticStudio 2027 R1.00'
+                          Data Directory          : 'C:\Users\ansys\Documents\Zemax'
+[7:15:31 PM] INFO     Loading the lens file 'C:\Users\ansys\Documents\Zemax\Samples\Non-sequential\Scattering\ABg scattering surface.zmx' into system 'Primary'                                                  zos.py:506
+[7:15:33 PM] INFO     Lens file loaded in 2.234 s                                                                                                                                                                zos.py:511
+[7:15:35 PM] DETAIL                                 Base data in 'Primary'                                                                                                                                       zos.py:546
+
+                        #   Name   Type                Y [mm]   Z [mm]   Tilt about X [deg]   Material
+                       ────────────────────────────────────────────────────────────────────────────────
+                        1     O1   SourcePoint         0        0        45                   -
+                        2     O2   Rectangle           -10      10       90                   MIRROR
+                        3     O3   DetectorRectangle   -5       14.999   0                    ABSORB
+                        4     O4   DetectorRectangle   -5       15       0                    ABSORB
+
+                                             SourceObjectData in 'Primary'
+
+                        #   Name   Type          Num Analysis Rays   Num Layout Rays   Power [W]
+                       ──────────────────────────────────────────────────────────────────────────
+                        1     O1   SourcePoint   1e+06               1                 1
+
+                                                                                                             BaseDetectorRectangleObjectData in 'Primary'
+
+                                                     X Half Width      Y Half Width      Number of X       Number of Y       Min X Angle       Max X Angle       Min Y Angle       Max Y Angle
+                      Mirroring
+                        #   Name   Type              [mm]              [mm]              Pixels            Pixels            [deg]             [deg]             [deg]             [deg]
+                      Polarization   Mirroring   Conserve Energy
+                       ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                      ────────────────────────────────
+                        3     O3   DetectorRectang   0.01              0.01              1                 1                 -90               90                -90               90                IGNORE
+                      OFF         Yes
+                                   le
+                        4     O4   DetectorRectang   5                 5                 120               120               -90               90                -90               90                IGNORE
+                      OFF         Yes
+                                   le
+
+                      SourcePoint
+                        data in
+                       'Primary'
+
+                        #   Name
+                       ──────────
+                        1     O1
+
+                                  Rectangle data in 'Primary'
+
+                        #   Name   Half Width X [mm]   Half Width Y [mm]
+                       ──────────────────────────────────────────────────
+                        2     O2   5                   5
+
+
+C:\Users\ansys\Documents\Zemax\Samples\Non-sequential\Scattering\ABg scattering surface.zmx
+</pre></div>
+</div>
+</section>
+<section id="replace-object-3-with-a-polar-detector">
+<h2>Replace object 3 with a polar detector<a class="headerlink" href="#replace-object-3-with-a-polar-detector" title="Link to this heading">#</a></h2>
+<p>Delete the specular ray blocker and insert a polar detector in its place. The detector is co-located
+and co-aligned with object 2 using its global transform, converting the rotation matrix to tilts as
+described in the KBA “Rotation Matrix and Tilt About X/Y/Z in OpticStudio”.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/nsc/NscSystem.html#ansys.zemax.opticstudio.opsys.nsc.NscSystem" title="ansys.zemax.opticstudio.opsys.NscSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/polar/DetectorPolarObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.polar.DetectorPolarObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorPolarObject"><span class="n">polar_det</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/nsc/NscSystem.html#ansys.zemax.opticstudio.opsys.nsc.NscSystem" title="ansys.zemax.opticstudio.opsys.NscSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/enums/nscobjects/NscObjectType.html#ansys.zemax.opticstudio.enums.nscobjects.NscObjectType" title="ansys.zemax.opticstudio.NscObjectType"><span class="n">zmx</span><span class="o">.</span><span class="n">NscObjectType</span><span class="o">.</span><span class="n">DetectorPolar</span></a><span class="p">,</span> <span class="n">radial_size</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/polar/DetectorPolarObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.polar.DetectorPolarObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorPolarObject"><span class="n">polar_det</span></a><span class="o">.</span><span class="n">colocate_to</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="c1"># Remove the ABSORB material from object 4, which is the rectangular detector</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/rectangle/DetectorRectangleObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorRectangleObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorRectangleObject"><span class="n">rect_det</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/nsc/NscSystem.html#ansys.zemax.opticstudio.opsys.nsc.NscSystem" title="ansys.zemax.opticstudio.opsys.NscSystem"><span class="n">opsys</span></a><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">.</span><span class="n">infer_as</span><span class="p">(</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/enums/nscobjects/NscObjectType.html#ansys.zemax.opticstudio.enums.nscobjects.NscObjectType" title="ansys.zemax.opticstudio.NscObjectType"><span class="n">zmx</span><span class="o">.</span><span class="n">NscObjectType</span><span class="o">.</span><span class="n">DetectorRectangle</span></a><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/rectangle/DetectorRectangleObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorRectangleObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorRectangleObject"><span class="n">rect_det</span></a><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">clear</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>INFO     Removed object number 3 ([DetectorRectangle]: (x, y, z) = (0.000 mm, -5.000 mm, 14.999 mm), material = 'ABSORB') from system 'Primary'                                                    nsc.py:1148
+DETAIL   Set parameter 'O3 Radial Size' to value: 20 mm                                                                                                                                            base.py:402
+INFO     Inserted a new DetectorPolar object at index 3 of system 'Primary'                                                                                                                        nsc.py:1000
+DETAIL   Set parameter 'O3 y' to value: -10.0 mm                                                                                                                                                   base.py:402
+DETAIL   Set parameter 'O3 z' to value: 10.0 mm                                                                                                                                                    base.py:402
+INFO     Colocated 'O3' to 'O2' at:                                                                                                                                                              nscobj.py:830
+             (x, y, z) = (0.0 mm, -10.0 mm, 10.0 mm)
+             (tx, ty, tz) = (90.0 deg, 0.0 deg, 0.0 deg)
+DETAIL   Set parameter 'O4 Material' to value: ''                                                                                                                                                  base.py:402
+</pre></div>
+</div>
+</section>
+<section id="run-a-non-sequential-ray-trace">
+<h2>Run a non-sequential ray trace<a class="headerlink" href="#run-a-non-sequential-ray-trace" title="Link to this heading">#</a></h2>
+<p>Trace with scattering enabled. <code class="docutils literal notranslate"><span class="pre">clear_detectors=True</span></code> clears all detectors before tracing.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-results-outputs-tools-nsc_ray_trace sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/results/outputs/tools/nsc_ray_trace/NscRayTraceOutput.html#ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace.NscRayTraceOutput" title="ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace.NscRayTraceOutput"><span class="n">out</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/nsc/NscSystem.html#ansys.zemax.opticstudio.opsys.nsc.NscSystem" title="ansys.zemax.opticstudio.opsys.NscSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">tools</span><span class="o">.</span><span class="n">run_nsc_ray_trace</span><span class="p">(</span><span class="w">
+</span>    <span class="n">clear_detectors</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="w">
+</span>    <span class="n">split_rays</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
+</span>    <span class="n">scatter_rays</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="w">
+</span>    <span class="n">use_pol</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
+</span>    <span class="n">ignore_err</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-results-outputs-tools-nsc_ray_trace sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/results/outputs/tools/nsc_ray_trace/NscRayTraceOutput.html#ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace.NscRayTraceOutput" title="ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace.NscRayTraceOutput"><span class="n">out</span></a><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>             INFO     1000000 total rays will be traced from the following sources:                                                                                                                    nsc_ray_trace.py:480
+                        - O1 (SourcePoint): 1000000 rays
+             INFO     Running a NSCRayTrace on system 'Primary'                                                                                                                                                 tool.py:182
+
+[7:15:43 PM] INFO     NSCRayTrace on system 'Primary' completed in 8.048 s                                                                                                                                      tool.py:216
+             DETAIL   Meta-data from NSCRayTrace execution:                                                                                                                                                    task.py:1177
+                          NSC Ray Trace Execution
+                              OpticStudio Version   : 2027 R1.00
+                              OpticStudio License   : Enterprise Edition
+                              Lens File             : 'C:\Users\ansys\Documents\Zemax\Samples\Non-sequential\Scattering\ABg scattering surface.zmx'
+                              System Title          : 'Scattering surface using ABg'
+                              System Author         : ''
+                              System Description    : 'Scattering surface using ABg'
+                              Time to Execute       : 8.048 s
+                              Total Energy          : 1.0 W
+                              Lost Energy           : 0.0 W
+                              Lost Energy Threshold : 0.0 W
+NSC Ray Trace Execution
+    OpticStudio Version   : 2027 R1.00
+    OpticStudio License   : Enterprise Edition
+    Lens File             : 'C:\Users\ansys\Documents\Zemax\Samples\Non-sequential\Scattering\ABg scattering surface.zmx'
+    System Title          : 'Scattering surface using ABg'
+    System Author         : ''
+    System Description    : 'Scattering surface using ABg'
+    Time to Execute       : 8.048 s
+    Total Energy          : 1.0 W
+    Lost Energy           : 0.0 W
+    Lost Energy Threshold : 0.0 W
+</pre></div>
+</div>
+</section>
+<section id="save-and-reload-detector-data">
+<h2>Save and reload detector data<a class="headerlink" href="#save-and-reload-detector-data" title="Link to this heading">#</a></h2>
+<p>Save the detector data to file and load it back. This is not strictly needed here, since the results
+are already loaded, but it demonstrates the API. Polar detectors use <code class="docutils literal notranslate"><span class="pre">.DDP</span></code> files and rectangular
+detectors <code class="docutils literal notranslate"><span class="pre">.DDR</span></code> files.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.WindowsPath" title="pathlib.WindowsPath"><span class="n">polar_file</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/polar/DetectorPolarObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.polar.DetectorPolarObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorPolarObject"><span class="n">polar_det</span></a><span class="o">.</span><span class="n">save_data</span><span class="p">(</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.WindowsPath" title="pathlib.WindowsPath"><span class="n">out_dir</span></a> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">08_detector3polar.ddp</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">on_overwrite</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">pass</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.WindowsPath" title="pathlib.WindowsPath"><span class="n">rect_file</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/rectangle/DetectorRectangleObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorRectangleObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorRectangleObject"><span class="n">rect_det</span></a><span class="o">.</span><span class="n">save_data</span><span class="p">(</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.WindowsPath" title="pathlib.WindowsPath"><span class="n">out_dir</span></a> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">08_detector4rect.ddr</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">on_overwrite</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">pass</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Saved detector data to: </span><span class="si">{</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.WindowsPath" title="pathlib.WindowsPath"><span class="n">polar_file</span></a><span class="si">}</span><span class="s2"> and </span><span class="si">{</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.WindowsPath" title="pathlib.WindowsPath"><span class="n">rect_file</span></a><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/polar/DetectorPolarObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.polar.DetectorPolarObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorPolarObject"><span class="n">polar_det</span></a><span class="o">.</span><span class="n">load_data</span><span class="p">(</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.WindowsPath" title="pathlib.WindowsPath"><span class="n">polar_file</span></a><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/rectangle/DetectorRectangleObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorRectangleObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorRectangleObject"><span class="n">rect_det</span></a><span class="o">.</span><span class="n">load_data</span><span class="p">(</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.WindowsPath" title="pathlib.WindowsPath"><span class="n">rect_file</span></a><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>[7:15:44 PM] INFO     Saved data from detector 'O3' (DetectorPolar) to file: 'C:\Users\ansys\Documents\Zemax\Samples\API\Python\08_detector3polar.ddp'                                                          base.py:673
+             INFO     Saved data from detector 'O4' (DetectorRectangle) to file: 'C:\Users\ansys\Documents\Zemax\Samples\API\Python\08_detector4rect.ddr'                                                       base.py:673
+Saved detector data to: C:\Users\ansys\Documents\Zemax\Samples\API\Python\08_detector3polar.ddp and C:\Users\ansys\Documents\Zemax\Samples\API\Python\08_detector4rect.ddr
+             INFO     Loaded data into detector 'O3' (DetectorPolar) from file: 'C:\Users\ansys\Documents\Zemax\Samples\API\Python\08_detector3polar.ddp'                                                       base.py:527
+             INFO     Loaded data into detector 'O4' (DetectorRectangle) from file: 'C:\Users\ansys\Documents\Zemax\Samples\API\Python\08_detector4rect.ddr'                                                    base.py:527
+</pre></div>
+</div>
+</section>
+<section id="read-polar-detector-data">
+<h2>Read polar detector data<a class="headerlink" href="#read-polar-detector-data" title="Link to this heading">#</a></h2>
+<p>Read single-value and full-grid data from the polar detector. The radial RMS is obtained from pixel -4,
+the chromaticity from the detector property, and full grids are extracted using the provided methods.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">the_nce</span> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/nsc/NscSystem.html#ansys.zemax.opticstudio.opsys.nsc.NscSystem" title="ansys.zemax.opticstudio.opsys.NscSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">NCE</span><span class="w">
+</span><span class="n">flag_power</span> <span class="o">=</span> <span class="n">zmx</span><span class="o">.</span><span class="n">get_zosapi_symbol</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Editors.NCE.PolarDetectorDataType.Power</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="bool"><span class="n">_</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">polar_radial_rms</span></a> <span class="o">=</span> <span class="n">the_nce</span><span class="o">.</span><span class="n">GetPolarDetectorData</span><span class="p">(</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/polar/DetectorPolarObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.polar.DetectorPolarObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorPolarObject"><span class="n">polar_det</span></a><span class="o">.</span><span class="n">number</span><span class="p">,</span> <span class="o">-</span><span class="mi">4</span><span class="p">,</span> <span class="n">flag_power</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">polar_chrom_x</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">polar_chrom_y</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/polar/DetectorPolarObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.polar.DetectorPolarObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorPolarObject"><span class="n">polar_det</span></a><span class="o">.</span><span class="n">chromaticity</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Polar detector radial RMS: </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">polar_radial_rms</span></a><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> deg</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Polar detector chromaticity: Cx = </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">polar_chrom_x</span></a><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">, Cy = </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">polar_chrom_y</span></a><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">polar_cxy</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/polar/DetectorPolarObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.polar.DetectorPolarObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorPolarObject"><span class="n">polar_det</span></a><span class="o">.</span><span class="n">extract_polar_data</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">CIE 1931 xy</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Polar detector CIE 1931 xy sums: X = </span><span class="si">{</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">polar_cxy</span></a><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="p">)</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">, Y = </span><span class="si">{</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">polar_cxy</span></a><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="p">)</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-pint sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://pint.readthedocs.io/en/stable/api/base.html#pint.Quantity" title="pint.Quantity"><span class="n">tristimulus</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/polar/DetectorPolarObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.polar.DetectorPolarObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorPolarObject"><span class="n">polar_det</span></a><span class="o">.</span><span class="n">extract_polar_data</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">CIE 1931 tristimulus xyz</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-pint sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://pint.readthedocs.io/en/stable/api/base.html#pint.Quantity" title="pint.Quantity"><span class="n">tri_x</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-pint sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://pint.readthedocs.io/en/stable/api/base.html#pint.Quantity" title="pint.Quantity"><span class="n">tri_y</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-pint sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://pint.readthedocs.io/en/stable/api/base.html#pint.Quantity" title="pint.Quantity"><span class="n">tri_z</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pint sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://pint.readthedocs.io/en/stable/api/base.html#pint.Quantity" title="pint.Quantity"><span class="n">tristimulus</span></a><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Tristimulus grids </span><span class="si">{</span><a class="sphx-glr-backref-module-pint sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://pint.readthedocs.io/en/stable/api/base.html#pint.Quantity" title="pint.Quantity"><span class="n">tri_x</span></a><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">, totals: X = </span><span class="si">{</span><a class="sphx-glr-backref-module-functools sphx-glr-backref-type-py-function reference external" href="https://docs.python.org/3/library/functools.html#functools.partial" title="functools.partial"><span class="n">tri_x</span><span class="o">.</span><span class="n">sum</span></a><span class="p">(</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">, Y = </span><span class="si">{</span><a class="sphx-glr-backref-module-functools sphx-glr-backref-type-py-function reference external" href="https://docs.python.org/3/library/functools.html#functools.partial" title="functools.partial"><span class="n">tri_y</span><span class="o">.</span><span class="n">sum</span></a><span class="p">(</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">, Z = </span><span class="si">{</span><a class="sphx-glr-backref-module-functools sphx-glr-backref-type-py-function reference external" href="https://docs.python.org/3/library/functools.html#functools.partial" title="functools.partial"><span class="n">tri_z</span><span class="o">.</span><span class="n">sum</span></a><span class="p">(</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-pint sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://pint.readthedocs.io/en/stable/api/base.html#pint.Quantity" title="pint.Quantity"><span class="n">polar_power</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/polar/DetectorPolarObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.polar.DetectorPolarObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorPolarObject"><span class="n">polar_det</span></a><span class="o">.</span><span class="n">extract_polar_data</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">power</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Polar detector total power: </span><span class="si">{</span><a class="sphx-glr-backref-module-functools sphx-glr-backref-type-py-function reference external" href="https://docs.python.org/3/library/functools.html#functools.partial" title="functools.partial"><span class="n">polar_power</span><span class="o">.</span><span class="n">sum</span></a><span class="p">(</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/polar/DetectorPolarObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.polar.DetectorPolarObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorPolarObject"><span class="n">polar_det</span></a><span class="o">.</span><span class="n">plot_polar_data</span><span class="p">(</span><span class="n">data_type</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">CIE 1931 tristimulus xyz</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<img src="../../../_images/sphx_glr_08-NSCE_Detector_Data_001.png" srcset="../../../_images/sphx_glr_08-NSCE_Detector_Data_001.png" alt="Ansys Zemax OpticStudio Enterprise 2027 R1.00 ABg scattering surface.zmx  Scattering surface using ABg, CIE 1931 tristimulus X at Detector: O3 Max. CIE 1931 tristimulus X: 5.8981×10⁵ lm/cm², CIE 1931 tristimulus Y at Detector: O3 Max. CIE 1931 tristimulus Y: 1.3539×10⁶ lm/cm², CIE 1931 tristimulus Z at Detector: O3 Max. CIE 1931 tristimulus Z: 11906 lm/cm²" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Polar detector radial RMS: 135.139210 deg
+Polar detector chromaticity: Cx = 0.301604, Cy = 0.692308
+Polar detector CIE 1931 xy sums: X = 4363.603679, Y = 10016.308797
+Tristimulus grids (180, 181), totals: X = 708506.7198446901 lm/cm², Y = 1626321.4107428761 lm/cm², Z = 14302.536869778622 lm/cm²
+Polar detector total power: 0.999999999999794 W
+
+(&lt;Figure size 1920x480 with 6 Axes&gt;, [&lt;PolarAxes: title={'center': 'CIE 1931 tristimulus X at Detector: O3\nMax. CIE 1931 tristimulus X: 5.8981×10⁵ lm/cm²'}, ylabel='Polar angle [deg]'&gt;, &lt;PolarAxes: title={'center': 'CIE 1931 tristimulus Y at Detector: O3\nMax. CIE 1931 tristimulus Y: 1.3539×10⁶ lm/cm²'}, ylabel='Polar angle [deg]'&gt;, &lt;PolarAxes: title={'center': 'CIE 1931 tristimulus Z at Detector: O3\nMax. CIE 1931 tristimulus Z: 11906 lm/cm²'}, ylabel='Polar angle [deg]'&gt;])
+</pre></div>
+</div>
+</section>
+<section id="read-rectangular-detector-data">
+<h2>Read rectangular detector data<a class="headerlink" href="#read-rectangular-detector-data" title="Link to this heading">#</a></h2>
+<p>The flux grids are extracted natively, with units attached. To compute the standard deviation,
+the native NumPy methods are used.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Rectangular detector incident rays: </span><span class="si">{</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/rectangle/DetectorRectangleObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorRectangleObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorRectangleObject"><span class="n">rect_det</span></a><span class="o">.</span><span class="n">num_incident_rays</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-pint sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://pint.readthedocs.io/en/stable/api/base.html#pint.Quantity" title="pint.Quantity"><span class="n">rect_flux</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/rectangle/DetectorRectangleObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorRectangleObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorRectangleObject"><span class="n">rect_det</span></a><span class="o">.</span><span class="n">extract_flux_data</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">flux</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-pint sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://pint.readthedocs.io/en/stable/api/base.html#pint.Quantity" title="pint.Quantity"><span class="n">rect_flux_area</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/rectangle/DetectorRectangleObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorRectangleObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorRectangleObject"><span class="n">rect_det</span></a><span class="o">.</span><span class="n">extract_flux_data</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">flux / area</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-pint sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://pint.readthedocs.io/en/stable/api/base.html#pint.Quantity" title="pint.Quantity"><span class="n">rect_flux_solid_angle</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/rectangle/DetectorRectangleObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorRectangleObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorRectangleObject"><span class="n">rect_det</span></a><span class="o">.</span><span class="n">extract_flux_data</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">flux / solid angle</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Total flux: </span><span class="si">{</span><a class="sphx-glr-backref-module-functools sphx-glr-backref-type-py-function reference external" href="https://docs.python.org/3/library/functools.html#functools.partial" title="functools.partial"><span class="n">rect_flux</span><span class="o">.</span><span class="n">sum</span></a><span class="p">(</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Peak flux / area: </span><span class="si">{</span><a class="sphx-glr-backref-module-functools sphx-glr-backref-type-py-function reference external" href="https://docs.python.org/3/library/functools.html#functools.partial" title="functools.partial"><span class="n">rect_flux_area</span><span class="o">.</span><span class="n">max</span></a><span class="p">(</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Peak flux / solid angle: </span><span class="si">{</span><a class="sphx-glr-backref-module-functools sphx-glr-backref-type-py-function reference external" href="https://docs.python.org/3/library/functools.html#functools.partial" title="functools.partial"><span class="n">rect_flux_solid_angle</span><span class="o">.</span><span class="n">max</span></a><span class="p">(</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Flux standard deviation (excluding zeros): </span><span class="si">{</span><a class="sphx-glr-backref-module-functools sphx-glr-backref-type-py-function reference external" href="https://docs.python.org/3/library/functools.html#functools.partial" title="functools.partial"><span class="n">rect_flux</span><span class="o">.</span><span class="n">std</span></a><span class="p">(</span><span class="n">where</span><span class="o">=</span><a class="sphx-glr-backref-module-pint sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://pint.readthedocs.io/en/stable/api/base.html#pint.Quantity" title="pint.Quantity"><span class="n">rect_flux</span></a><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Flux standard deviation (including zeros): </span><span class="si">{</span><a class="sphx-glr-backref-module-functools sphx-glr-backref-type-py-function reference external" href="https://docs.python.org/3/library/functools.html#functools.partial" title="functools.partial"><span class="n">rect_flux</span><span class="o">.</span><span class="n">std</span></a><span class="p">(</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/rectangle/DetectorRectangleObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorRectangleObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorRectangleObject"><span class="n">rect_det</span></a><span class="o">.</span><span class="n">plot_flux_data</span><span class="p">(</span><span class="n">data_type</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">flux</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/rectangle/DetectorRectangleObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorRectangleObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorRectangleObject"><span class="n">rect_det</span></a><span class="o">.</span><span class="n">plot_flux_data</span><span class="p">(</span><span class="n">data_type</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">flux / area</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/rectangle/DetectorRectangleObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorRectangleObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorRectangleObject"><span class="n">rect_det</span></a><span class="o">.</span><span class="n">plot_flux_data</span><span class="p">(</span><span class="n">data_type</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">flux / solid angle</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<ul class="sphx-glr-horizontal">
+<li><img src="../../../_images/sphx_glr_08-NSCE_Detector_Data_002.png" srcset="../../../_images/sphx_glr_08-NSCE_Detector_Data_002.png" alt="Ansys Zemax OpticStudio Enterprise 2027 R1.00 ABg scattering surface.zmx  Scattering surface using ABg, Flux data at Detector: O4 Number of incident rays: 964500 Total Flux: 0.9645 W; Max. flux: 0.85783 W" class = "sphx-glr-multi-img"/></li>
+<li><img src="../../../_images/sphx_glr_08-NSCE_Detector_Data_003.png" srcset="../../../_images/sphx_glr_08-NSCE_Detector_Data_003.png" alt="Ansys Zemax OpticStudio Enterprise 2027 R1.00 ABg scattering surface.zmx  Scattering surface using ABg, Flux / area data at Detector: O4 Number of incident rays: 964500 Total Flux / area: 13889 W/mm²; Max. flux / area: 12353 W/mm²" class = "sphx-glr-multi-img"/></li>
+<li><img src="../../../_images/sphx_glr_08-NSCE_Detector_Data_004.png" srcset="../../../_images/sphx_glr_08-NSCE_Detector_Data_004.png" alt="Ansys Zemax OpticStudio Enterprise 2027 R1.00 ABg scattering surface.zmx  Scattering surface using ABg, Flux / solid angle data at Detector: O4 Number of incident rays: 964500 Total Flux / solid angle: 1568.6 W/sr; Max. flux / solid angle: 1396.4 W/sr" class = "sphx-glr-multi-img"/></li>
+</ul>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Rectangular detector incident rays: 964500
+Total flux: 0.9644999999997829 W
+Peak flux / area: 12352.737599996874 W/mm²
+Peak flux / solid angle: 1396.359188245596 W/sr
+Flux standard deviation (excluding zeros): 0.007877884426002391 W
+Flux standard deviation (including zeros): 0.007148279829584186 W
+
+(&lt;Figure size 640x480 with 2 Axes&gt;, &lt;Axes: title={'center': 'Flux / solid angle data at Detector: O4\nNumber of incident rays: 964500\nTotal Flux / solid angle: 1568.6 W/sr; Max. flux / solid angle: 1396.4 W/sr'}, xlabel='X [deg]', ylabel='Y [deg]'&gt;)
+</pre></div>
+</div>
+</section>
+<section id="read-coherent-data">
+<h2>Read coherent data<a class="headerlink" href="#read-coherent-data" title="Link to this heading">#</a></h2>
+<p>Read the coherent data of the rectangular detector. The values are not very meaningful for this file;
+they only demonstrate the API.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Total coherent amplitude: </span><span class="si">{</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/rectangle/DetectorRectangleObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorRectangleObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorRectangleObject"><span class="n">rect_det</span></a><span class="o">.</span><span class="n">total_coherent_amplitude</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Total coherent power: </span><span class="si">{</span><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/rectangle/DetectorRectangleObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorRectangleObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorRectangleObject"><span class="n">rect_det</span></a><span class="o">.</span><span class="n">total_coherent_power</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">coherent</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-nsc_objects-detectors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/nsc_objects/detectors/rectangle/DetectorRectangleObject.html#ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorRectangleObject" title="ansys.zemax.opticstudio.nsc_objects.detectors.DetectorRectangleObject"><span class="n">rect_det</span></a><span class="o">.</span><span class="n">extract_coherent_data</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">complex</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Coherent field grid </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">coherent</span><span class="o">.</span><span class="n">shape</span></a><span class="si">}</span><span class="s2">, peak modulus: </span><span class="si">{</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ufunc.html#numpy.ufunc" title="numpy.ufunc"><span class="n">np</span><span class="o">.</span><span class="n">abs</span></a><span class="p">(</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">coherent</span></a><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="p">)</span><span class="si">:</span><span class="s2">.6g</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Total coherent amplitude: 1.0914288578150235 W⁰⋅⁵
+Total coherent power: 0.9644999999997805 W
+Coherent field grid (120, 120), peak modulus: 0.982088
+</pre></div>
+</div>
+</section>
+<section id="save-the-system">
+<h2>Save the system<a class="headerlink" href="#save-the-system" title="Link to this heading">#</a></h2>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.WindowsPath" title="pathlib.WindowsPath"><span class="n">saved</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-ansys-zemax-opticstudio-opsys sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/opsys/nsc/NscSystem.html#ansys.zemax.opticstudio.opsys.nsc.NscSystem" title="ansys.zemax.opticstudio.opsys.NscSystem"><span class="n">opsys</span></a><span class="o">.</span><span class="n">save</span><span class="p">(</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.WindowsPath" title="pathlib.WindowsPath"><span class="n">out_dir</span></a> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">08_NSCEDetectorData.zmx</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Saved file: </span><span class="si">{</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.WindowsPath" title="pathlib.WindowsPath"><span class="n">saved</span></a><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>[7:15:48 PM] WARNING  File 'C:\Users\ansys\Documents\Zemax\Samples\API\Python\08_NSCEDetectorData.zmx' already exists, this will be overwritten.                                                               base.py:1271
+             INFO     Saving the system 'Primary' to the file: 'C:\Users\ansys\Documents\Zemax\Samples\API\Python\08_NSCEDetectorData.zmx'                                                                     base.py:1283
+             INFO     Save completed in 19.715 ms                                                                                                                                                              base.py:1287
+Saved file: C:\Users\ansys\Documents\Zemax\Samples\API\Python\08_NSCEDetectorData.zmx
+</pre></div>
+</div>
+</section>
+<section id="close-opticstudio">
+<h2>Close OpticStudio<a class="headerlink" href="#close-opticstudio" title="Link to this heading">#</a></h2>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-ansys-zemax-opticstudio-zos sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../../api/ansys/zemax/opticstudio/zos/ZOS.html#ansys.zemax.opticstudio.zos.ZOS" title="ansys.zemax.opticstudio.zos.ZOS"><span class="n">zos</span></a><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>INFO     Closing connection to ZOS-API.                                                                                                                                                         session.py:252
+INFO     Closing the OpticStudio application instance.                                                                                                                                              zos.py:276
+INFO     Successfully closed the OpticStudio application instance.                                                                                                                                  zos.py:278
+INFO     Successfully closed connection to ZOS-API.                                                                                                                                             session.py:262
+</pre></div>
+</div>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 25.059 seconds)</p>
+<div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-examples-gallery-examples-02-zos-api-conversions-08-nsce-detector-data-py">
+<div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
+<p><a class="reference download internal" download="" href="../../../_downloads/2062ce48dba3f86a10e038f20d5f57c3/08-NSCE_Detector_Data.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">08-NSCE_Detector_Data.ipynb</span></code></a></p>
+</div>
+<div class="sphx-glr-download sphx-glr-download-python docutils container">
+<p><a class="reference download internal" download="" href="../../../_downloads/a5e03fcedfaeb3dba6875e4d24aae769/08-NSCE_Detector_Data.py"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Python</span> <span class="pre">source</span> <span class="pre">code:</span> <span class="pre">08-NSCE_Detector_Data.py</span></code></a></p>
+</div>
+<div class="sphx-glr-download sphx-glr-download-zip docutils container">
+<p><a class="reference download internal" download="" href="../../../_downloads/6f613fe0239e8bc5d22f1ea4c6ed7293/08-NSCE_Detector_Data.zip"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">zipped:</span> <span class="pre">08-NSCE_Detector_Data.zip</span></code></a></p>
+</div>
+</div>
+<p class="sphx-glr-signature"><a class="reference external" href="https://sphinx-gallery.github.io">Gallery generated by Sphinx-Gallery</a></p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#launch-opticstudio">Launch OpticStudio</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#replace-object-3-with-a-polar-detector">Replace object 3 with a polar detector</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-a-non-sequential-ray-trace">Run a non-sequential ray trace</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#save-and-reload-detector-data">Save and reload detector data</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#read-polar-detector-data">Read polar detector data</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#read-rectangular-detector-data">Read rectangular detector data</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#read-coherent-data">Read coherent data</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#save-the-system">Save the system</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#close-opticstudio">Close OpticStudio</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <ul class="this-page-menu">
+      <li><a href="../../../_sources/examples/gallery_examples/02-zos-api-conversions/08-NSCE_Detector_Data.rst.txt"
+            rel="nofollow">Show Source</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be"></script>
+
+
+  <!-- Include desired assets -->
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.7/require.min.js"></script>
+
+<script>
+// Passing the search options to the search.js file
+const SEARCH_OPTIONS = JSON.parse('{"includeMatches": true, "includeScore": true, "keys": [{"name": "section", "weight": 3}, {"name": "title", "weight": 3}, {"name": "text", "weight": 1}, {"name": "objectID", "weight": 0.5}], "limit": 10, "threshold": 0.2}');
+const SEARCH_FILE = "../../../_static/search.json";
+const ADVANCE_SEARCH_PATH = "../../../search.html";
+const EXTRA_SOURCES = JSON.parse('""');
+</script>
+
+
+<script src="../../../_static/js/search.js"></script>
+
+  
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<!--
+  Theme Version Footer
+  Displays the Sphinx theme version and the last updated date.
+  Accessibility and semantic improvements included.
+-->
+<footer class="theme-version" aria-label="Theme version and last update">
+  <span>
+    
+      Built with the
+      <a href="https://sphinxdocs.ansys.com/version/stable/index.html" target="_blank" rel="noopener noreferrer">
+        Ansys Sphinx Theme
+      </a>
+      1.12.1.
+    
+  </span>
+  <br />
+  <span>Last updated on <time id="ast_build_date"></time></span>
+</footer>
+<script>
+  // Set the last updated date in a readable format
+  (function() {
+    var options = { day: "numeric", month: "long", year: "numeric" };
+    var ast_lastModifiedDate = new Date(document.lastModified);
+    var ast_build_date = ast_lastModifiedDate.toLocaleDateString("en-US", options);
+    var dateElem = document.getElementById("ast_build_date");
+    if (dateElem) {
+      dateElem.textContent = ast_build_date;
+    }
+  })();
+</script></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

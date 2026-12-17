@@ -1,0 +1,167 @@
+
+
+
+
+
+
+:class:`BaseUserDefinedApertureData`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.apertures.BaseUserDefinedApertureData(filepath: pathlib.Path | str | None = None, scale_factor: ansys.zemax.opticstudio.utilities._type_aliases.RealValueOrQuantityTy = 1.0)
+
+   Bases: :py:obj:`DecenterableApertureData`
+
+
+   
+   Data class representing the frozen data for a user-defined aperture or obscuration.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseUserDefinedApertureData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief, one-liner description of the user-defined aperture data.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~filepath`
+            - Path to the user-defined aperture file.
+          * - :py:attr:`~scale_factor`
+            - Scale factor for the user-defined aperture.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.apertures import BaseUserDefinedApertureData
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief, one-liner description of the user-defined aperture data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: filepath
+   :type:  pathlib.Path | None
+   :value: None
+
+
+   
+   Path to the user-defined aperture file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: scale_factor
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Scale factor for the user-defined aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

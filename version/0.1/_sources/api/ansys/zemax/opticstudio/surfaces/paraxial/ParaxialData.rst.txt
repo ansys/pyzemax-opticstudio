@@ -1,0 +1,132 @@
+
+
+
+
+
+
+:class:`ParaxialData`
+=====================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.paraxial.ParaxialData(*, focal_length: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 100.0, opd_mode: ansys.zemax.opticstudio.enums.surfaces.ParaxialSurfaceOPDMode | ansys.zemax.opticstudio.enums.surfaces._TY_PARAXIAL_OPD_MODE = OPDMode.PhaseIntegration, thickness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, clear_sdia: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tce: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.SurfaceData`
+
+
+   
+   Data associated with a paraxial surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ParaxialData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~focal_length`
+            - Focal length of the paraxial surface as measured in air (unity index).
+          * - :py:attr:`~opd_mode`
+            - OPD calculation mode.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.paraxial import ParaxialData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: focal_length
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Focal length of the paraxial surface as measured in air (unity index).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: opd_mode
+   :type:  ansys.zemax.opticstudio.enums.surfaces.ParaxialSurfaceOPDMode
+
+   
+   OPD calculation mode.
+
+   This can be any of the following:
+       - :attr:`.ParaxialSurfaceOPDMode.RealParabasalRayConjugates` or "real parabasal ray conjugates"
+       - :attr:`.ParaxialSurfaceOPDMode.PhaseIntegration` or "phase integration"
+       - :attr:`.ParaxialSurfaceOPDMode.AssumeInfiniteConjugates` or "assume infinite conjugates"
+       - :attr:`.ParaxialSurfaceOPDMode.ParaxialParabasalRayConjugates` or "paraxial parabasal ray conjugates"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

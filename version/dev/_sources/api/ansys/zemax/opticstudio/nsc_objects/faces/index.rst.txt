@@ -1,0 +1,104 @@
+
+
+
+
+
+
+The ``faces.py`` module
+=======================
+
+.. py:module:: ansys.zemax.opticstudio.nsc_objects.faces
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: faces
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.faces.NscObjectFace`
+            - A wrapper around coat/scatter settings for one non-sequential object face.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.faces.NscObjectFaces`
+            - A container for the faces of a non-sequential object.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> NscObjectFace</api/ansys/zemax/opticstudio/nsc_objects/faces/NscObjectFace>
+    <span class="nf nf-cod-symbol_class"></span> NscObjectFaces</api/ansys/zemax/opticstudio/nsc_objects/faces/NscObjectFaces>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Face wrappers for non-sequential objects.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

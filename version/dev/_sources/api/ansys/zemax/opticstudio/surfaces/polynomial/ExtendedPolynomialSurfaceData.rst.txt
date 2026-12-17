@@ -1,0 +1,127 @@
+
+
+
+
+
+
+:class:`ExtendedPolynomialSurfaceData`
+======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.polynomial.ExtendedPolynomialSurfaceData(coeffs: Ty_Coeffs | None = None, *, norm_radius: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 100.0, radius: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = math.inf, conic: ansys.zemax.opticstudio.utilities._type_aliases.RealValueOrQuantityTy = 0.0, thickness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, material: str = '', coating: str = '', clear_sdia: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tce: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.SurfaceData`
+
+
+   
+   Data associated with an Extended Polynomial lens surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ExtendedPolynomialSurfaceData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~norm_radius`
+            - Normalization radius for the polynomial coefficients.
+          * - :py:attr:`~coeffs`
+            - Polynomial coefficients for the extended polynomial surface.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.polynomial import ExtendedPolynomialSurfaceData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: norm_radius
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Normalization radius for the polynomial coefficients.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: coeffs
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   Polynomial coefficients for the extended polynomial surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

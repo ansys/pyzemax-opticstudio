@@ -1,0 +1,171 @@
+
+
+
+
+
+
+:class:`RayStatus`
+==================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.tracing.RayStatus
+
+   Bases: :py:obj:`enum.IntFlag`
+
+
+   
+   Status of the ray segment from a NSC Ray Trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RayStatus
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~Parent`
+            - 
+          * - :py:attr:`~Terminated`
+            - 
+          * - :py:attr:`~Reflected`
+            - 
+          * - :py:attr:`~Transmitted`
+            - 
+          * - :py:attr:`~Scattered`
+            - 
+          * - :py:attr:`~Diffracted`
+            - 
+          * - :py:attr:`~GhostedFrom`
+            - 
+          * - :py:attr:`~DiffractedFrom`
+            - 
+          * - :py:attr:`~ScatteredFrom`
+            - 
+          * - :py:attr:`~RayError`
+            - 
+          * - :py:attr:`~BulkScattered`
+            - 
+          * - :py:attr:`~WaveShifted`
+            - 
+          * - :py:attr:`~TIR`
+            - 
+          * - :py:attr:`~OrdinaryRay`
+            - 
+          * - :py:attr:`~ExtraordinaryRay`
+            - 
+          * - :py:attr:`~WaveShiftPL`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.tracing import RayStatus
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: Parent
+   :value: 0
+
+
+.. py:attribute:: Terminated
+   :value: 1
+
+
+.. py:attribute:: Reflected
+   :value: 2
+
+
+.. py:attribute:: Transmitted
+   :value: 4
+
+
+.. py:attribute:: Scattered
+   :value: 8
+
+
+.. py:attribute:: Diffracted
+   :value: 16
+
+
+.. py:attribute:: GhostedFrom
+   :value: 32
+
+
+.. py:attribute:: DiffractedFrom
+   :value: 64
+
+
+.. py:attribute:: ScatteredFrom
+   :value: 128
+
+
+.. py:attribute:: RayError
+   :value: 256
+
+
+.. py:attribute:: BulkScattered
+   :value: 512
+
+
+.. py:attribute:: WaveShifted
+   :value: 1024
+
+
+.. py:attribute:: TIR
+   :value: 2048
+
+
+.. py:attribute:: OrdinaryRay
+   :value: 65536
+
+
+.. py:attribute:: ExtraordinaryRay
+   :value: 131072
+
+
+.. py:attribute:: WaveShiftPL
+   :value: 262144
+
+
+
+
+
+

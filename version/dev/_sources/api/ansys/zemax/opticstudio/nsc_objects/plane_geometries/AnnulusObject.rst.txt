@@ -1,0 +1,198 @@
+
+
+
+
+
+
+:class:`AnnulusObject`
+======================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.plane_geometries.AnnulusObject(Row, owner: ansys.zemax.opticstudio.model_dep_base.T_Owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.nscobj.NscObject`\ [\ :py:obj:`AnnulusObjectData`\ ]
+
+
+   
+   Non-sequential annulus geometry object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: AnnulusObject
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~min_half_width_x`
+            - The minimum half-width in the x direction.
+          * - :py:attr:`~min_half_width_y`
+            - The minimum half-width in the y direction.
+          * - :py:attr:`~max_half_width_x`
+            - The maximum half-width in the x direction.
+          * - :py:attr:`~max_half_width_y`
+            - The maximum half-width in the y direction.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.plane_geometries import AnnulusObject
+
+Property detail
+---------------
+
+.. py:property:: min_half_width_x
+   :type: ansys.zemax.opticstudio.parameter.sdia.MinHalfWidthParameter
+
+
+   
+   The minimum half-width in the x direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: min_half_width_y
+   :type: ansys.zemax.opticstudio.parameter.sdia.MinHalfWidthParameter
+
+
+   
+   The minimum half-width in the y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: max_half_width_x
+   :type: ansys.zemax.opticstudio.parameter.sdia.MaxHalfWidthParameter
+
+
+   
+   The maximum half-width in the x direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: max_half_width_y
+   :type: ansys.zemax.opticstudio.parameter.sdia.MaxHalfWidthParameter
+
+
+   
+   The maximum half-width in the y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

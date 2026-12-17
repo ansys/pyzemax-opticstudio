@@ -1,0 +1,183 @@
+
+
+
+
+
+
+:class:`BaseSurfaceSagAnalysis`
+===============================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.surface.BaseSurfaceSagAnalysis(analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, opsys: Optional[Union[ansys.zemax.opticstudio.opsys.SeqSystem, ansys.zemax.opticstudio.opsys.NscSystem, str]] = None, defer_sview_init=False, existing_analysis_handle=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.analyses.analysis.T_Out`\ ]
+
+
+   
+   Base class for Surface Sag analysis types.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseSurfaceSagAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~remove_option`
+            - Which remove option is used.
+          * - :py:attr:`~criterion`
+            - Which best fit sphere option is used.
+          * - :py:attr:`~consider_off_axis_aperture`
+            - Whether to consider the off-axis aperture.
+          * - :py:attr:`~reversed`
+            - Which direction when trying to remove minimum best fit sphere sag, and the criterion is 'Minimum value'.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.surface import BaseSurfaceSagAnalysis
+
+Property detail
+---------------
+
+.. py:property:: remove_option
+   :type: str
+
+
+   
+   Which remove option is used.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: criterion
+   :type: str
+
+
+   
+   Which best fit sphere option is used.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: consider_off_axis_aperture
+   :type: bool
+
+
+   
+   Whether to consider the off-axis aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: reversed
+   :type: bool
+
+
+   
+   Which direction when trying to remove minimum best fit sphere sag, and the criterion is 'Minimum value'.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

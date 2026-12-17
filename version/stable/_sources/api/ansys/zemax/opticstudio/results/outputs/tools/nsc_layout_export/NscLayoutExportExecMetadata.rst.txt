@@ -1,0 +1,127 @@
+
+
+
+
+
+
+:class:`NscLayoutExportExecMetadata`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.nsc_layout_export.NscLayoutExportExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.layout_export.LayoutExportExecMetadata`
+
+
+   
+   Execution metadata for non-sequential layout export tool executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscLayoutExportExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~zrd_file`
+            - Path to the ZRD file associated with the non-sequential layout export (if applicable).
+          * - :py:attr:`~ray_filter`
+            - Ray filter applied during the non-sequential layout export (if applicable).
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.nsc_layout_export import NscLayoutExportExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: zrd_file
+   :type:  pathlib.Path | None
+
+   
+   Path to the ZRD file associated with the non-sequential layout export (if applicable).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: ray_filter
+   :type:  str | None
+
+   
+   Ray filter applied during the non-sequential layout export (if applicable).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

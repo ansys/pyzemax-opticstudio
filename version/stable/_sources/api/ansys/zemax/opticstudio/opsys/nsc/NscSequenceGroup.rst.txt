@@ -1,0 +1,541 @@
+
+
+
+
+
+
+:class:`NscSequenceGroup`
+=========================
+
+
+.. py:class:: ansys.zemax.opticstudio.opsys.nsc.NscSequenceGroup(owner: NscSequenceList, name: str)
+
+   
+   Pythonic wrapper around a named sequence group.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+
+
+.. py:currentmodule:: NscSequenceGroup
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get`
+            - Retrieve one sequence from this group by index or sequence name.
+          * - :py:attr:`~add`
+            - Add one sequence to this group.
+          * - :py:attr:`~remove`
+            - Remove one sequence from this group.
+          * - :py:attr:`~discard`
+            - Remove one sequence from this group if present.
+          * - :py:attr:`~rename`
+            - Rename this group.
+          * - :py:attr:`~delete`
+            - Delete this group.
+          * - :py:attr:`~tabulate`
+            - Create a rich table of sequences currently in this group.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~owner`
+            - The :class:`.NscSequenceList` which owns this group wrapper.
+          * - :py:attr:`~name`
+            - Current name of the sequence group.
+          * - :py:attr:`~names`
+            - Names of sequences currently contained in this group.
+          * - :py:attr:`~sequences`
+            - Live sequence views for all group members.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__len__`
+            - Get the number of sequences currently in this group.
+          * - :py:attr:`~__iter__`
+            - Iterate live sequence views in this group.
+          * - :py:attr:`~__getitem__`
+            - Get one group sequence by index or name, or many via slicing.
+          * - :py:attr:`~__contains__`
+            - Whether a sequence (or sequence name) is currently in this group.
+          * - :py:attr:`~__repr__`
+            - Make a representation of the sequence group.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.opsys.nsc import NscSequenceGroup
+
+Property detail
+---------------
+
+.. py:property:: owner
+   :type: NscSequenceList
+
+
+   
+   The :class:`.NscSequenceList` which owns this group wrapper.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: name
+   :type: str
+
+
+   
+   Current name of the sequence group.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: names
+   :type: tuple[str, ...]
+
+
+   
+   Names of sequences currently contained in this group.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sequences
+   :type: tuple[NscSequence, ...]
+
+
+   
+   Live sequence views for all group members.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: get(key: int | str, default: NscSequence | None = None) -> NscSequence | None
+
+   
+   Retrieve one sequence from this group by index or sequence name.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: add(sequence: int | str | NscSequence)
+
+   
+   Add one sequence to this group.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: remove(sequence: int | str | NscSequence)
+
+   
+   Remove one sequence from this group.
+
+
+
+
+
+
+
+
+
+   :Raises:
+
+       :obj:`KeyError`
+           If the specified sequence is not currently in this group.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: discard(sequence: int | str | NscSequence)
+
+   
+   Remove one sequence from this group if present.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: rename(new_name: str)
+
+   
+   Rename this group.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: delete()
+
+   
+   Delete this group.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __len__() -> int
+
+   
+   Get the number of sequences currently in this group.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __iter__() -> Iterator[NscSequence]
+
+   
+   Iterate live sequence views in this group.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getitem__(key: int | str) -> NscSequence
+               __getitem__(key: slice) -> list[NscSequence]
+
+   
+   Get one group sequence by index or name, or many via slicing.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __contains__(item: object) -> bool
+
+   
+   Whether a sequence (or sequence name) is currently in this group.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __repr__() -> str
+
+   
+   Make a representation of the sequence group.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: tabulate(max_rows: int | None = None, filter_fn: Callable[[NscSequence], bool] | None = None, overflow: rich.console.OverflowMethod = 'fold', show: bool = True, double_fmt: str = '.5g', **kwargs) -> rich.table.Table
+
+   
+   Create a rich table of sequences currently in this group.
+
+
+   :Parameters:
+
+       **max_rows** : :class:`python:int` | :data:`python:None`
+           Optional limit for the number of displayed sequences after filtering.
+           
+           Default: None
+
+       **filter_fn** : :obj:`Callable`\[[:class:`.NscSequence`], :ref:`bool <python:bltin-boolean-values>`] | :data:`python:None`
+           Optional predicate used to include only matching sequences.
+           
+           Default: None
+
+       **overflow** : {"fold", "crop", "ellipsis", "ignore"}
+           The overflow handling method for each table column.
+           
+           Default: "fold"
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the generated table via a :func:`rich.print` call.
+           
+           Default: True
+
+       **double_fmt** : :class:`python:str`
+           The format specifier for floating point values in the table.
+           
+           Default: ``".5g"``
+
+       **kwargs: Keyword Arguments**
+           Additional arguments forwarded to :class:`rich.table.Table`.
+
+
+
+   :Returns:
+
+       **table** : :class:`rich.table.Table`
+           The generated rich table.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

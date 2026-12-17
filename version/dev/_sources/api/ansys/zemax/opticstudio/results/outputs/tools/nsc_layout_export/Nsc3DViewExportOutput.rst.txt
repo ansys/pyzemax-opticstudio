@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`Nsc3DViewExportOutput`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.nsc_layout_export.Nsc3DViewExportOutput(metadata: Nsc3DViewExportExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.layout_export.LayoutExportOutput`\ [\ :py:obj:`Nsc3DViewExportExecMetadata`\ ]
+
+
+   
+   Output for non-sequential 3D view export tool executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: Nsc3DViewExportOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Description of the output.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.nsc_layout_export import Nsc3DViewExportOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

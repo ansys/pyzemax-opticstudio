@@ -1,0 +1,360 @@
+
+
+
+
+
+
+:class:`SourceEllipseObject`
+============================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.ellipse.SourceEllipseObject(Row, owner: ansys.zemax.opticstudio.opsys.nsc.NscSystem)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.sources.base.SourceObject`\ [\ :py:obj:`SourceEllipseObjectData`\ ]
+
+
+   
+   A source ellipse non-sequential object type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SourceEllipseObject
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~cosine_exp`
+            - Power on the cosine term of the source distribution.
+          * - :py:attr:`~distance`
+            - Distance along local z-axis from apparent source point to source object.
+          * - :py:attr:`~gauss_x`
+            - The x term in the source Gaussian distribution.
+          * - :py:attr:`~gauss_y`
+            - The y term in the source Gaussian distribution.
+          * - :py:attr:`~source_x`
+            - X coordinate of the point that emits the rays.
+          * - :py:attr:`~source_y`
+            - Y coordinate of the point that emits the rays.
+          * - :py:attr:`~x_half_width`
+            - Half width in the x direction.
+          * - :py:attr:`~y_half_width`
+            - Half width in the y direction.
+          * - :py:attr:`~min_x_half_width`
+            - Minimum half width in the x direction.
+          * - :py:attr:`~min_y_half_width`
+            - Minimum half width in the y direction.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.ellipse import SourceEllipseObject
+
+Property detail
+---------------
+
+.. py:property:: cosine_exp
+   :type: ansys.zemax.opticstudio.parameter.sources.CosineExponentParameter
+
+
+   
+   Power on the cosine term of the source distribution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: distance
+   :type: ansys.zemax.opticstudio.parameter.sources.SourceDistanceParameter
+
+
+   
+   Distance along local z-axis from apparent source point to source object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: gauss_x
+   :type: ansys.zemax.opticstudio.parameter.sources.GaussDistributionParameter
+
+
+   
+   The x term in the source Gaussian distribution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: gauss_y
+   :type: ansys.zemax.opticstudio.parameter.sources.GaussDistributionParameter
+
+
+   
+   The y term in the source Gaussian distribution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: source_x
+   :type: ansys.zemax.opticstudio.parameter.coord.PositionParameter
+
+
+   
+   X coordinate of the point that emits the rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: source_y
+   :type: ansys.zemax.opticstudio.parameter.coord.PositionParameter
+
+
+   
+   Y coordinate of the point that emits the rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x_half_width
+   :type: ansys.zemax.opticstudio.parameter.sdia.HalfWidthParameter
+
+
+   
+   Half width in the x direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y_half_width
+   :type: ansys.zemax.opticstudio.parameter.sdia.HalfWidthParameter
+
+
+   
+   Half width in the y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: min_x_half_width
+   :type: ansys.zemax.opticstudio.parameter.sdia.MinHalfWidthParameter
+
+
+   
+   Minimum half width in the x direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: min_y_half_width
+   :type: ansys.zemax.opticstudio.parameter.sdia.MinHalfWidthParameter
+
+
+   
+   Minimum half width in the y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

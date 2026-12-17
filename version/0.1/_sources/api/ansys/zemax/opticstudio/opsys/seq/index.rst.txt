@@ -1,0 +1,180 @@
+
+
+
+
+
+
+The ``seq.py`` module
+=====================
+
+.. py:module:: ansys.zemax.opticstudio.opsys.seq
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: seq
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.seq.SeqFirstOrderData`
+            - First order data describing a sequential lens system.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.seq.SeqPupilData`
+            - Pupil data describing a sequential lens system.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.seq.SeqDrawRayTraceOptionsBase`
+            - Base options for the automatic ray trace visualization in :meth:`.SeqSystem.draw`.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.seq.SeqDrawHexapolarRayTraceOptions`
+            - Options for the hexapolar ray trace visualization in :meth:`.SeqSystem.draw`.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.seq.SeqDrawXYFanRayTraceOptions`
+            - Options for the xy-fan ray trace visualization in :meth:`.SeqSystem.draw`.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.seq.SeqDrawXFanRayTraceOptions`
+            - Options for the x-fan ray trace visualization in :meth:`.SeqSystem.draw`.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.seq.SeqDrawYFanRayTraceOptions`
+            - Options for the y-fan ray trace visualization in :meth:`.SeqSystem.draw`.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.seq.SeqDrawRingRayTraceOptions`
+            - Options for the ring ray trace visualization in :meth:`.SeqSystem.draw`.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.seq.SeqDrawListRayTraceOptions`
+            - Options for the list ray trace visualization in :meth:`.SeqSystem.draw`.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.seq.SeqDrawRandomRayTraceOptions`
+            - Options for the random ray trace visualization in :meth:`.SeqSystem.draw`.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.seq.SeqDrawGridRayTraceOptions`
+            - Options for the grid ray trace visualization in :meth:`.SeqSystem.draw`.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.seq.SeqSystem`
+            - A sequential optical system.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_SeqDrawRayTraceOptions`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SeqFirstOrderData</api/ansys/zemax/opticstudio/opsys/seq/SeqFirstOrderData>
+    <span class="nf nf-cod-symbol_class"></span> SeqPupilData</api/ansys/zemax/opticstudio/opsys/seq/SeqPupilData>
+    <span class="nf nf-cod-symbol_class"></span> SeqDrawRayTraceOptionsBase</api/ansys/zemax/opticstudio/opsys/seq/SeqDrawRayTraceOptionsBase>
+    <span class="nf nf-cod-symbol_class"></span> SeqDrawHexapolarRayTraceOptions</api/ansys/zemax/opticstudio/opsys/seq/SeqDrawHexapolarRayTraceOptions>
+    <span class="nf nf-cod-symbol_class"></span> SeqDrawXYFanRayTraceOptions</api/ansys/zemax/opticstudio/opsys/seq/SeqDrawXYFanRayTraceOptions>
+    <span class="nf nf-cod-symbol_class"></span> SeqDrawXFanRayTraceOptions</api/ansys/zemax/opticstudio/opsys/seq/SeqDrawXFanRayTraceOptions>
+    <span class="nf nf-cod-symbol_class"></span> SeqDrawYFanRayTraceOptions</api/ansys/zemax/opticstudio/opsys/seq/SeqDrawYFanRayTraceOptions>
+    <span class="nf nf-cod-symbol_class"></span> SeqDrawRingRayTraceOptions</api/ansys/zemax/opticstudio/opsys/seq/SeqDrawRingRayTraceOptions>
+    <span class="nf nf-cod-symbol_class"></span> SeqDrawListRayTraceOptions</api/ansys/zemax/opticstudio/opsys/seq/SeqDrawListRayTraceOptions>
+    <span class="nf nf-cod-symbol_class"></span> SeqDrawRandomRayTraceOptions</api/ansys/zemax/opticstudio/opsys/seq/SeqDrawRandomRayTraceOptions>
+    <span class="nf nf-cod-symbol_class"></span> SeqDrawGridRayTraceOptions</api/ansys/zemax/opticstudio/opsys/seq/SeqDrawGridRayTraceOptions>
+    <span class="nf nf-cod-symbol_class"></span> SeqSystem</api/ansys/zemax/opticstudio/opsys/seq/SeqSystem>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Sequential optical system wrapper class and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_SeqDrawRayTraceOptions
+
+
+

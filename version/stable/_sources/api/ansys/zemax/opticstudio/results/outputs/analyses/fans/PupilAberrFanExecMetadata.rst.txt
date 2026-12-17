@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`PupilAberrFanExecMetadata`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.fans.PupilAberrFanExecMetadata
+
+   Bases: :py:obj:`BaseFanExecMetadata`
+
+
+   
+   Pupil Aberration Fan analysis execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.fans import PupilAberrFanExecMetadata
+
+
+
+
+

@@ -1,0 +1,127 @@
+
+
+
+
+
+
+:class:`GeometricMtfVsFieldExecMetadata`
+========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.mtf.GeometricMtfVsFieldExecMetadata
+
+   Bases: :py:obj:`BaseMtfVsFieldExecMetadata`
+
+
+   
+   Metadata for Geometric MTF vs Field analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: GeometricMtfVsFieldExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~mult_by_diff_lim`
+            - Whether the geometric MTF vs Field is multiplied by the diffraction limit.
+          * - :py:attr:`~scattered_rays`
+            - Whether scattered rays are considered in the geometric MTF vs Field analysis.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.mtf import GeometricMtfVsFieldExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: mult_by_diff_lim
+   :type:  bool
+
+   
+   Whether the geometric MTF vs Field is multiplied by the diffraction limit.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: scattered_rays
+   :type:  bool
+
+   
+   Whether scattered rays are considered in the geometric MTF vs Field analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

@@ -1,0 +1,437 @@
+
+
+
+
+
+
+:class:`BatchRayInterceptDataBasic`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.BatchRayInterceptDataBasic
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.data.BaseFrozenData`
+
+
+   
+   Basic data for a single ray intercept from a batch ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: BatchRayInterceptDataBasic
+
+Overview
+--------
+
+.. tab-set::
+
+
+   .. tab-item:: Constructors
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_dtype`
+            - Make a :class:`numpy.dtype` object holding type information for each field.
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~error_code`
+            - The error code for the ray intercept.
+          * - :py:attr:`~vignette_code`
+            - The vignette code for the ray intercept.
+          * - :py:attr:`~x`
+            - The x-coordinate of the ray intercept.
+          * - :py:attr:`~y`
+            - The y-coordinate of the ray intercept.
+          * - :py:attr:`~z`
+            - The z-coordinate of the ray intercept.
+          * - :py:attr:`~l`
+            - The direction cosine along the x-axis for the ray intercept.
+          * - :py:attr:`~m`
+            - The direction cosine along the y-axis for the ray intercept.
+          * - :py:attr:`~n`
+            - The direction cosine along the z-axis for the ray intercept.
+          * - :py:attr:`~l2`
+            - The second direction cosine along the x-axis for the ray intercept.
+          * - :py:attr:`~m2`
+            - The second direction cosine along the y-axis for the ray intercept.
+          * - :py:attr:`~n2`
+            - The second direction cosine along the z-axis for the ray intercept.
+          * - :py:attr:`~intensity`
+            - The intensity of the ray intercept.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace import BatchRayInterceptDataBasic
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: error_code
+   :type:  numpy.int32
+
+   
+   The error code for the ray intercept.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: vignette_code
+   :type:  numpy.int32
+
+   
+   The vignette code for the ray intercept.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: x
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The x-coordinate of the ray intercept.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: y
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The y-coordinate of the ray intercept.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: z
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The z-coordinate of the ray intercept.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: l
+   :type:  numpy.float64
+
+   
+   The direction cosine along the x-axis for the ray intercept.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: m
+   :type:  numpy.float64
+
+   
+   The direction cosine along the y-axis for the ray intercept.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: n
+   :type:  numpy.float64
+
+   
+   The direction cosine along the z-axis for the ray intercept.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: l2
+   :type:  numpy.float64
+
+   
+   The second direction cosine along the x-axis for the ray intercept.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: m2
+   :type:  numpy.float64
+
+   
+   The second direction cosine along the y-axis for the ray intercept.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: n2
+   :type:  numpy.float64
+
+   
+   The second direction cosine along the z-axis for the ray intercept.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: intensity
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The intensity of the ray intercept.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Method detail
+-------------
+
+.. py:method:: get_dtype(quantity_as_float: bool = False) -> numpy.dtype
+   :classmethod:
+
+
+   
+   Make a :class:`numpy.dtype` object holding type information for each field.
+
+
+   :Parameters:
+
+       **quantity_as_float** : :ref:`bool <python:bltin-boolean-values>`
+           If set to True then any fields which are of type :class:`.Quantity`
+           is interpreted as having type ``float`` instead of ``object``.
+           
+           Default: False
+
+
+
+   :Returns:
+
+       **dtype** : :class:`numpy.dtype`
+           The dtype object representing field names with their types.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

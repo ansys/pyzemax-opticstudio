@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`FftPsfOutput`
+=====================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.psf.FftPsfOutput(TheResults, metadata: FftPsfExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BasePsfOutput`\ [\ :py:obj:`FftPsfExecMetadata`\ ]
+
+
+   
+   Analysis results class for FFT-PSF analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FftPsfOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of what this FFT PSF output represents.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.psf import FftPsfOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of what this FFT PSF output represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

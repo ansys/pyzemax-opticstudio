@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``gridsag.py`` module
+=========================
+
+.. py:module:: ansys.zemax.opticstudio.surfaces.gridsag
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: gridsag
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.gridsag.GridSagData`
+            - Data associated with a Grid Sag surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.gridsag.GridSagSurface`
+            - A sequential Grid Sag surface.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> GridSagData</api/ansys/zemax/opticstudio/surfaces/gridsag/GridSagData>
+    <span class="nf nf-cod-symbol_class"></span> GridSagSurface</api/ansys/zemax/opticstudio/surfaces/gridsag/GridSagSurface>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Grid Sag sequential surface type and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

@@ -1,0 +1,609 @@
+
+
+
+
+
+
+:class:`PhysicalOpticsSurfaceSettings`
+======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.pop.PhysicalOpticsSurfaceSettings(owner: ansys.zemax.opticstudio.surfaces.surface.Surface)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   Physical optics settings associated with a sequential surface.
+
+   Access these settings through :attr:`.Surface.physical_optics_settings`.
+   Widths and pilot radii accept quantities, unit-bearing strings, or numbers
+   in the owning system's lens units. Sampling counts are integers rather than
+   ZOS-API enum indices.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: PhysicalOpticsSurfaceSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~use_rays`
+            - Use ray tracing instead of diffraction to propagate to the next surface.
+          * - :py:attr:`~rescale_beam`
+            - Use ray data to account for changes in beam shape and size.
+          * - :py:attr:`~use_angular_spectrum`
+            - Force the angular spectrum propagator instead of automatic selection.
+          * - :py:attr:`~draw_beam`
+            - Draw the saved beam file at this surface in shaded model layouts.
+          * - :py:attr:`~recompute_pilot_beam`
+            - Refit the pilot beam to the actual beam after this surface.
+          * - :py:attr:`~use_x_axis_reference`
+            - Align the transfer-function ray grid with the beam's X-axis.
+          * - :py:attr:`~resample`
+            - Resample the beam after refraction through this surface.
+          * - :py:attr:`~auto_resample`
+            - Automatically refit the pilot beam and choose resampled beam widths.
+          * - :py:attr:`~sampling_x`
+            - Number of X sampling points after resampling, a power of two from 32 to 16384.
+          * - :py:attr:`~sampling_y`
+            - Number of Y sampling points after resampling, a power of two from 32 to 16384.
+          * - :py:attr:`~width_x`
+            - Full X array width for manual resampling, in lens units.
+          * - :py:attr:`~width_y`
+            - Full Y array width for manual resampling, in lens units.
+          * - :py:attr:`~pilot_radius_mode`
+            - Method used to select the output pilot beam's phase radius of curvature.
+          * - :py:attr:`~pilot_radius_x`
+            - User-defined X phase radius in lens units; zero means infinite radius.
+          * - :py:attr:`~pilot_radius_y`
+            - User-defined Y phase radius in lens units; zero means infinite radius.
+          * - :py:attr:`~owner`
+            - The surface that owns these physical optics settings.
+          * - :py:attr:`~ThePhysicalOpticsData`
+            - The underlying ``ZOSAPI.Editors.LDE.ILDEPhysicalOpticsData``.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the physical optics settings.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.pop import PhysicalOpticsSurfaceSettings
+
+Property detail
+---------------
+
+.. py:property:: use_rays
+   :type: bool
+
+
+   
+   Use ray tracing instead of diffraction to propagate to the next surface.
+
+   This is required for non-sequential, birefringent, gradient-index, and
+   STAR volumetric surfaces. OpticStudio enables it automatically when
+   these surface types are added.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: rescale_beam
+   :type: bool
+
+
+   
+   Use ray data to account for changes in beam shape and size.
+
+   This is the inverse of ZOS-API's ``DoNotRescaleBeamSizeUsingRayData``.
+   Disable it when the ray grid is unsuitable for determining the beam
+   shape, for example near a caustic.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_angular_spectrum
+   :type: bool
+
+
+   
+   Force the angular spectrum propagator instead of automatic selection.
+
+   The array width remains constant. Use this only when the beam size
+   does not change substantially over the propagation distance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: draw_beam
+   :type: bool
+
+
+   
+   Draw the saved beam file at this surface in shaded model layouts.
+
+   The ZBF filename must match the lens filename with a four-digit surface
+   number suffix. If the file exists, it is drawn instead of the surface.
+   This option is therefore best suited to dummy surfaces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: recompute_pilot_beam
+   :type: bool
+
+
+   
+   Refit the pilot beam to the actual beam after this surface.
+
+   This is useful after a surface such as a pinhole that changes the beam
+   characteristics without introducing optical power.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_x_axis_reference
+   :type: bool
+
+
+   
+   Align the transfer-function ray grid with the beam's X-axis.
+
+   The default is alignment with the Y-axis. X-axis alignment can be
+   useful in highly tilted systems.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: resample
+   :type: bool
+
+
+   
+   Resample the beam after refraction through this surface.
+
+   Use :attr:`sampling_x`, :attr:`sampling_y`, :attr:`width_x`, and
+   :attr:`width_y` for manual resampling, or enable :attr:`auto_resample`.
+   OpticStudio ignores resampling when :attr:`use_rays` is enabled.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: auto_resample
+   :type: bool
+
+
+   
+   Automatically refit the pilot beam and choose resampled beam widths.
+
+   This applies when :attr:`resample` is enabled. The number of sampling
+   points along each axis is not changed. Enable :attr:`resample` before
+   setting this to True.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sampling_x
+   :type: int
+
+
+   
+   Number of X sampling points after resampling, a power of two from 32 to 16384.
+
+   Enable :attr:`resample` and disable :attr:`auto_resample` before setting.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sampling_y
+   :type: int
+
+
+   
+   Number of Y sampling points after resampling, a power of two from 32 to 16384.
+
+   Enable :attr:`resample` and disable :attr:`auto_resample` before setting.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: width_x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Full X array width for manual resampling, in lens units.
+
+   Enable :attr:`resample` and disable :attr:`auto_resample` before setting.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: width_y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Full Y array width for manual resampling, in lens units.
+
+   Enable :attr:`resample` and disable :attr:`auto_resample` before setting.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pilot_radius_mode
+   :type: _TY_PILOT_RADIUS_MODE
+
+
+   
+   Method used to select the output pilot beam's phase radius of curvature.
+
+   ``"best_fit"`` fits the pilot beam using ray tracing and is recommended.
+   ``"shorter"`` and ``"longer"`` select between the X/Y phase radii;
+   ``"x"`` and ``"y"`` select an axis explicitly. ``"plane"`` places a
+   waist at this surface with infinite phase radius. ``"user"`` uses
+   :attr:`pilot_radius_x` and :attr:`pilot_radius_y`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pilot_radius_x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   User-defined X phase radius in lens units; zero means infinite radius.
+
+   Set :attr:`pilot_radius_mode` to ``"user"`` before changing this value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pilot_radius_y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   User-defined Y phase radius in lens units; zero means infinite radius.
+
+   Set :attr:`pilot_radius_mode` to ``"user"`` before changing this value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: owner
+   :type: ansys.zemax.opticstudio.surfaces.surface.Surface
+
+
+   
+   The surface that owns these physical optics settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ThePhysicalOpticsData
+   :type: Any
+
+
+   
+   The underlying ``ZOSAPI.Editors.LDE.ILDEPhysicalOpticsData``.
+
+   Resolve through the surface so retained settings follow surface
+   insertions, removals, and type changes.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the physical optics settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,210 @@
+
+
+
+
+
+
+:class:`ParamCycleSolution`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.solution.ParamCycleSolution(name: str, param: ansys.zemax.opticstudio.parameter.base.Parameter[ansys.zemax.opticstudio.parameter.base.T_ValueType], cycle_values: list[ansys.zemax.opticstudio.parameter.base.T_ValueType], cycle_results: list[T_ResultsInnerType])
+
+   Bases: :py:obj:`Solution`, :py:obj:`Generic`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.base.T_ValueType`\ , :py:obj:`T_ResultsInnerType`\ ]
+
+
+   
+   Solution from a parameter cycle action.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ParamCycleSolution
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~initial_param_value`
+            - The initial value of the parameter (immediately before and after cycle).
+          * - :py:attr:`~param`
+            - The derivative object of :class:`.Parameter` which was cycled.
+          * - :py:attr:`~param_name`
+            - Name of the cycled parameter.
+          * - :py:attr:`~x`
+            - The cycle values.
+          * - :py:attr:`~y`
+            - The results from the cycle.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.solution import ParamCycleSolution
+
+Property detail
+---------------
+
+.. py:property:: initial_param_value
+   :type: ansys.zemax.opticstudio.parameter.base.T_ValueType
+
+
+   
+   The initial value of the parameter (immediately before and after cycle).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: param
+   :type: ansys.zemax.opticstudio.parameter.base.Parameter[ansys.zemax.opticstudio.parameter.base.T_ValueType]
+
+
+   
+   The derivative object of :class:`.Parameter` which was cycled.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: param_name
+   :type: str
+
+
+   
+   Name of the cycled parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x
+   :type: list[ansys.zemax.opticstudio.parameter.base.T_ValueType]
+
+
+   
+   The cycle values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y
+   :type: list[T_ResultsInnerType]
+
+
+   
+   The results from the cycle.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

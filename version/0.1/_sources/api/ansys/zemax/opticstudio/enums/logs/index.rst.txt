@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``logs.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.enums.logs
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: logs
+.. tab-set::
+
+
+
+
+
+    .. tab-item:: Enums
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.logs.ActionSystemStatusLogVerbosity`
+            - Verbosity levels for action on system status logs.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_enum"></span> ActionSystemStatusLogVerbosity</api/ansys/zemax/opticstudio/enums/logs/ActionSystemStatusLogVerbosity>
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Logging-related enums.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

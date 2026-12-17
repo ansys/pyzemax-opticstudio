@@ -1,0 +1,530 @@
+
+
+
+
+
+
+:class:`GlobalSearchDesignCandidatesViewer`
+===========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.optimize.global_search.GlobalSearchDesignCandidatesViewer(folder: pathlib.Path, instance_id: int, filtering_level: _TY_FILTERING_LEVEL | None = None, min_design: int = 1, max_design: int | None = None)
+
+   
+   A viewer for designs saved during a global search optimization execution.
+
+   This class provides a lazy-loading iteration pattern for accessing designs on-demand, enabling efficient
+   memory usage and convenient access to each design candidate. It also provides methods for automatically
+   comparing design images and models.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+.. py:currentmodule:: GlobalSearchDesignCandidatesViewer
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~merit_of_design`
+            - Get the merit function value of a design saved during the global search optimization.
+          * - :py:attr:`~path_of_design`
+            - Get the path of a design saved during the global search optimization.
+          * - :py:attr:`~process`
+            - Process the designs saved during the global search optimization into a structured array.
+          * - :py:attr:`~load_design`
+            - Load a design saved during the global search optimization into an existing system.
+          * - :py:attr:`~load_new_design`
+            - Load a design saved during the global search optimization as a new system.
+          * - :py:attr:`~compare_design_images`
+            - Compare the images of designs saved during the global search optimization.
+          * - :py:attr:`~compare_design_models`
+            - Compare the 3D models of designs saved during the global search optimization.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~design_paths`
+            - Get the paths of the designs saved during the global search optimization.
+          * - :py:attr:`~filtering_level`
+            - Get the filtering level used during the global search optimization.
+          * - :py:attr:`~num_designs`
+            - Get the number of designs saved during the global search optimization.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__iter__`
+            - Iterate over the designs saved during the global search optimization.
+          * - :py:attr:`~__len__`
+            - Get the number of designs saved during the global search optimization.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.optimize.global_search import GlobalSearchDesignCandidatesViewer
+
+Property detail
+---------------
+
+.. py:property:: design_paths
+   :type: list[pathlib.Path]
+
+
+   
+   Get the paths of the designs saved during the global search optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: filtering_level
+   :type: _TY_FILTERING_LEVEL | None
+
+
+   
+   Get the filtering level used during the global search optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_designs
+   :type: int
+
+
+   
+   Get the number of designs saved during the global search optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __iter__() -> Generator[Union[ansys.zemax.opticstudio.opsys.seq.SeqSystem, ansys.zemax.opticstudio.opsys.nsc.NscSystem], None, None]
+
+   
+   Iterate over the designs saved during the global search optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __len__() -> int
+
+   
+   Get the number of designs saved during the global search optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: merit_of_design(n: int) -> float
+
+   
+   Get the merit function value of a design saved during the global search optimization.
+
+
+   :Parameters:
+
+       **n** : :class:`python:int`
+           The index of the design to retrieve. Must be between 1 and the number of designs saved.
+
+
+
+   :Returns:
+
+       **merit** : :class:`python:float`
+           The merit function value of the design.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: path_of_design(n: int) -> pathlib.Path
+
+   
+   Get the path of a design saved during the global search optimization.
+
+
+   :Parameters:
+
+       **n** : :class:`python:int`
+           The index of the design to retrieve. Must be between 1 and the number of designs saved.
+
+
+
+   :Returns:
+
+       **path** : :obj:`pathlib.Path`
+           The path of the design file.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: process(num: int | None = None, show_progress: bool = True) -> StructuredGlobalSearchDesignCandidateArray
+
+   
+   Process the designs saved during the global search optimization into a structured array.
+
+
+   :Parameters:
+
+       **num** : :class:`python:int` | :data:`python:None`
+           The number of designs to process. If None, all designs are processed.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to show a progress bar while processing the designs.
+           
+           Default: True
+
+
+
+   :Returns:
+
+       **designs** : :class:`.StructuredGlobalSearchDesignCandidateArray`
+           A structured array of design candidate design data.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: load_design(n: int, opsys: Union[ansys.zemax.opticstudio.opsys.seq.SeqSystem, ansys.zemax.opticstudio.opsys.nsc.NscSystem]) -> Union[ansys.zemax.opticstudio.opsys.seq.SeqSystem, ansys.zemax.opticstudio.opsys.nsc.NscSystem]
+
+   
+   Load a design saved during the global search optimization into an existing system.
+
+
+   :Parameters:
+
+       **n** : :class:`python:int`
+           The index of the design to load. Must be between 1 and the number of designs saved.
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem`
+           The system to load the design into.
+
+
+
+   :Returns:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem`
+           The system with the design loaded.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: load_new_design(n: int, name: str | None = None) -> Union[ansys.zemax.opticstudio.opsys.seq.SeqSystem, ansys.zemax.opticstudio.opsys.nsc.NscSystem]
+
+   
+   Load a design saved during the global search optimization as a new system.
+
+
+   :Parameters:
+
+       **n** : :class:`python:int`
+           The index of the design to load. Must be between 1 and the number of designs saved.
+
+       **name** : :class:`python:str` | :data:`python:None`
+           The name of the new system. If not provided, a default name is generated.
+           
+           Default: None
+
+
+
+   :Returns:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem`
+           The loaded design as a new system.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: compare_design_images(mode: Literal['cross-section', '3d layout', 'shaded model'], max_designs: int = 10, nrows: int = 2, custom_titler: collections.abc.Callable[[int, ansys.zemax.opticstudio.opsys.OpticalSystem], str] | None = None, show: bool = True, show_progress: bool = True) -> matplotlib.figure.Figure
+
+   
+   Compare the images of designs saved during the global search optimization.
+
+
+   :Parameters:
+
+       **mode** : {"cross-section", "3d layout", "shaded model"}
+           The mode in which to export the design file images.
+           
+           Note that if "cross-section" is specified, and any design files are non-sequential, the function
+           automatically switches to "3d layout" mode for those designs, as cross-section images are not supported for
+           non-sequential systems.
+
+       **max_designs** : :class:`python:int`
+           The maximum number of designs to display.
+           
+           Default: 10
+
+       **nrows** : :class:`python:int`
+           The number of rows in the display grid.
+           
+           Default: 2
+
+       **custom_titler** : :obj:`Callable`\[[:class:`python:int`, :class:`.OpticalSystem`], :class:`python:str`] | :data:`python:None`
+           A function that takes the design index and the optical system and returns a custom title
+           string for the subplot.
+           
+           Default: None, which uses the default titler that includes the design number, merit and first-order data.
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to immediately display the images.
+           
+           Default: True
+
+
+
+   :Returns:
+
+       :class:`matplotlib.figure.Figure`
+           The matplotlib figure object containing the drawn designs.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: compare_design_models(max_designs: int = 6, nrows: int = 2, custom_titler: collections.abc.Callable[[int, ansys.zemax.opticstudio.opsys.OpticalSystem], str] | None = None, link_views: bool = True, show: bool = True, show_progress: bool = True, **kwargs) -> pyvista.Plotter
+
+   
+   Compare the 3D models of designs saved during the global search optimization.
+
+   .. note::
+
+       This function is typically much slower than :meth:`.compare_design_images`, as it renders
+       the full 3D layout of each design using PyVista - providing fully interactive 3D visualizations at the
+       cost of performance. If you only need quick static images of the designs, consider using
+       :meth:`.compare_design_images` instead.
+
+   :Parameters:
+
+       **max_designs** : :class:`python:int`
+           The maximum number of designs to draw.
+           
+           Default: 6
+
+       **nrows** : :class:`python:int`
+           The number of rows in the grid layout.
+           
+           Default: 2
+
+       **custom_titler** : :obj:`Callable`\[[:class:`python:int`, :class:`.OpticalSystem`], :class:`python:str`] | :data:`python:None`
+           A function that takes the index of the design and the system object, and returns a title
+           string for the subplot.
+           
+           Default: None, which uses the default titler that includes the design number, merit and first-order data.
+
+       **link_views** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to link the views of the subplots, so that they rotate and zoom together.
+           
+           Default: True
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to show the plotter after drawing the designs.
+           
+           Default: True
+
+       **\*\*kwargs**
+           Additional keyword arguments to pass to the :meth:`.SeqSystem.draw` or
+           :meth:`.NscSystem.draw` method calls.
+
+
+
+   :Returns:
+
+       :class:`pyvista.Plotter`
+           The PyVista plotter object containing the drawn designs.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

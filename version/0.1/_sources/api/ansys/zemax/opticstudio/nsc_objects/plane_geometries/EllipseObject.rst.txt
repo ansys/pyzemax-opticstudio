@@ -1,0 +1,171 @@
+
+
+
+
+
+
+:class:`EllipseObject`
+======================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.plane_geometries.EllipseObject(Row, owner: ansys.zemax.opticstudio.model_dep_base.T_Owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.nscobj.NscObject`\ [\ :py:obj:`EllipseObjectData`\ ]
+
+
+   
+   Non-sequential ellipse geometry object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: EllipseObject
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~half_width_x`
+            - The half-width in the x direction.
+          * - :py:attr:`~half_width_y`
+            - The half-width in the y direction.
+          * - :py:attr:`~is_circle`
+            - Whether the ellipse is a circle (i.e., half-widths are equal).
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.plane_geometries import EllipseObject
+
+Property detail
+---------------
+
+.. py:property:: half_width_x
+   :type: ansys.zemax.opticstudio.parameter.sdia.HalfWidthParameter
+
+
+   
+   The half-width in the x direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: half_width_y
+   :type: ansys.zemax.opticstudio.parameter.sdia.HalfWidthParameter
+
+
+   
+   The half-width in the y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_circle
+   :type: bool
+
+
+   
+   Whether the ellipse is a circle (i.e., half-widths are equal).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

@@ -1,0 +1,199 @@
+
+
+
+
+
+
+:class:`CoatingParameter`
+=========================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.coating.CoatingParameter(owner: OpticalModelDependentBase[T_ModelDependentData, T_Owner], cell: str, cell_func_args: tuple | None = None, converter: list[_Ty_Param_Converter] | _Ty_Param_Converter | None = None, validator: list[_Ty_Param_Validator] | _Ty_Param_Validator | None = None, enabled: bool = True)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.StringParameter`
+
+
+   
+   A coating type parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: CoatingParameter
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~clear`
+            - Remove the coating.
+          * - :py:attr:`~get_available`
+            - Get all the available coating name options that can be chosen.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~TheCoatingData`
+            - The underlying surface coating data object.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__bool__`
+            - Check if a coating has been applied.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.coating import CoatingParameter
+
+Property detail
+---------------
+
+.. py:property:: TheCoatingData
+
+   
+   The underlying surface coating data object.
+
+   Type: ``ZOSAPI.Editors.LDE.ILDECoatingData``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __bool__() -> bool
+
+   
+   Check if a coating has been applied.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: clear()
+
+   
+   Remove the coating.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_available() -> tuple[str, ...]
+
+   
+   Get all the available coating name options that can be chosen.
+
+
+
+
+
+   :Returns:
+
+       **coatings** : :class:`python:tuple`\[:class:`python:str`, ...]
+           The names of all available coatings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

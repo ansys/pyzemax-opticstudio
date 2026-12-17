@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`VariableParameterSolveSettingsData`
+===========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.base.VariableParameterSolveSettingsData
+
+   Bases: :py:obj:`BaseParameterSolveSettingsData`
+
+
+   
+   Frozen solve settings for a variable solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.base import VariableParameterSolveSettingsData
+
+
+
+
+

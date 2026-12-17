@@ -1,0 +1,97 @@
+
+
+
+
+
+
+The ``nscsettings.py`` module
+=============================
+
+.. py:module:: ansys.zemax.opticstudio.sysdata.nscsettings
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: nscsettings
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.nscsettings.SystemNSCSettings`
+            - Wrapper for system explorer non-sequential mode settings data.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SystemNSCSettings</api/ansys/zemax/opticstudio/sysdata/nscsettings/SystemNSCSettings>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+System explorer non-sequential mode settings wrapper.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

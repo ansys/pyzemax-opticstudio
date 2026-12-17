@@ -1,0 +1,594 @@
+
+
+
+
+
+
+:class:`GeneralizedFresnelSurface`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.fresnel.GeneralizedFresnelSurface(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.Surface`\ [\ :py:obj:`GeneralizedFresnelSurfaceData`\ ]
+
+
+   
+   A sequential Generalized Fresnel surface type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: GeneralizedFresnelSurface
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_substrate_coeff_values`
+            - Make a :class:`numpy.ndarray` of current substrate coefficient values.
+          * - :py:attr:`~get_coeff_values`
+            - Make a :class:`numpy.ndarray` of current polynomial coefficient values.
+          * - :py:attr:`~power`
+            - Get the polynomial coefficient parameter for the specified powers in x and y.
+          * - :py:attr:`~sag_mask`
+            - Boolean mask indicating valid sag points within the generalized Fresnel substrate aperture.
+          * - :py:attr:`~sag`
+            - Sag of the generalized Fresnel substrate, as measured from the vertex along the local z-axis.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~coeffs`
+            - A :class:`numpy.ndarray` of polynomial coefficients, ordered by increasing polynomial order.
+          * - :py:attr:`~has_nonzero_terms`
+            - Whether any substrate or polynomial terms are non-zero.
+          * - :py:attr:`~norm_radius`
+            - Normalization radius parameter.
+          * - :py:attr:`~num_terms`
+            - Number of polynomial terms parameter.
+          * - :py:attr:`~max_order`
+            - Maximum polynomial order currently supported by the surface.
+          * - :py:attr:`~a1`
+            - First substrate coefficient, for :math:`r^2` term.
+          * - :py:attr:`~a2`
+            - Second substrate coefficient, for :math:`r^4` term.
+          * - :py:attr:`~a3`
+            - Third substrate coefficient, for :math:`r^6` term.
+          * - :py:attr:`~a4`
+            - Fourth substrate coefficient, for :math:`r^8` term.
+          * - :py:attr:`~a5`
+            - Fifth substrate coefficient, for :math:`r^10` term.
+          * - :py:attr:`~a6`
+            - Sixth substrate coefficient, for :math:`r^12` term.
+          * - :py:attr:`~a7`
+            - Seventh substrate coefficient, for :math:`r^14` term.
+          * - :py:attr:`~a8`
+            - Eighth substrate coefficient, for :math:`r^16` term.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.fresnel import GeneralizedFresnelSurface
+
+Property detail
+---------------
+
+.. py:property:: coeffs
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy
+
+
+   
+   A :class:`numpy.ndarray` of polynomial coefficients, ordered by increasing polynomial order.
+
+   When setting this property, the value can be given as:
+       - a dictionary with keys as (order_x, order_y) int tuple and values as the corresponding coefficients
+       - an array containing the coefficients in order
+       - a :class:`pint.Quantity` representing the coefficients as a single array
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_nonzero_terms
+   :type: numpy.bool_
+
+
+   
+   Whether any substrate or polynomial terms are non-zero.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: norm_radius
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.NormalizationRadiusParameter
+
+
+   
+   Normalization radius parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_terms
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.NumPolynomialTermsParameter
+
+
+   
+   Number of polynomial terms parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: max_order
+   :type: int
+
+
+   
+   Maximum polynomial order currently supported by the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: a1
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfaceRadialPowerCoeffParameter
+
+
+   
+   First substrate coefficient, for :math:`r^2` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: a2
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfaceRadialPowerCoeffParameter
+
+
+   
+   Second substrate coefficient, for :math:`r^4` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: a3
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfaceRadialPowerCoeffParameter
+
+
+   
+   Third substrate coefficient, for :math:`r^6` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: a4
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfaceRadialPowerCoeffParameter
+
+
+   
+   Fourth substrate coefficient, for :math:`r^8` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: a5
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfaceRadialPowerCoeffParameter
+
+
+   
+   Fifth substrate coefficient, for :math:`r^10` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: a6
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfaceRadialPowerCoeffParameter
+
+
+   
+   Sixth substrate coefficient, for :math:`r^12` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: a7
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfaceRadialPowerCoeffParameter
+
+
+   
+   Seventh substrate coefficient, for :math:`r^14` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: a8
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfaceRadialPowerCoeffParameter
+
+
+   
+   Eighth substrate coefficient, for :math:`r^16` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: get_substrate_coeff_values() -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+   
+   Make a :class:`numpy.ndarray` of current substrate coefficient values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_coeff_values() -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+   
+   Make a :class:`numpy.ndarray` of current polynomial coefficient values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: power(nx: int, ny: int) -> ansys.zemax.opticstudio.parameter.asphere_coeff.NormalizedExtendedSurfacePolynomialCoeffParameter
+
+   
+   Get the polynomial coefficient parameter for the specified powers in x and y.
+
+
+   :Parameters:
+
+       **nx** : :class:`python:int`
+           Power of x in the polynomial term.
+
+       **ny** : :class:`python:int`
+           Power of y in the polynomial term.
+
+
+
+   :Returns:
+
+       :class:`.NormalizedExtendedSurfacePolynomialCoeffParameter`
+           The polynomial coefficient parameter corresponding to the specified powers.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: sag_mask(nx: int, ny: int) -> ansys.zemax.opticstudio.utilities._type_aliases.BooleanArrayTy
+
+   
+   Boolean mask indicating valid sag points within the generalized Fresnel substrate aperture.
+
+   See :meth:`.Surface.sag_mask` for parameter and return object details.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: sag(x: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str, y: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str) -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityMaybeArrayTy
+
+   
+   Sag of the generalized Fresnel substrate, as measured from the vertex along the local z-axis.
+
+   See :meth:`.Surface.sag` for parameter and return object details.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``tools.py`` module
+=======================
+
+.. py:module:: ansys.zemax.opticstudio.enums.tools
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: tools
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.tools.ToolType`
+            - The type of an tool.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> ToolType</api/ansys/zemax/opticstudio/enums/tools/ToolType>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Enums for tool types.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

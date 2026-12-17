@@ -1,0 +1,444 @@
+
+
+
+
+
+
+:class:`SurfaceType`
+====================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.surfaces.SurfaceType
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.enums.base.VersionedEnum`
+
+
+   
+   Available sequential surface types.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: SurfaceType
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~ABCD`
+            - 
+          * - :py:attr:`~AlternateEven`
+            - 
+          * - :py:attr:`~AlternateOdd`
+            - 
+          * - :py:attr:`~AnnularZernikeSag`
+            - 
+          * - :py:attr:`~Atmospheric`
+            - 
+          * - :py:attr:`~Biconic`
+            - 
+          * - :py:attr:`~BiconicZernike`
+            - 
+          * - :py:attr:`~Binary1`
+            - 
+          * - :py:attr:`~Binary2`
+            - 
+          * - :py:attr:`~Binary3`
+            - 
+          * - :py:attr:`~Binary4`
+            - 
+          * - :py:attr:`~BirefringentIn`
+            - 
+          * - :py:attr:`~BirefringentOut`
+            - 
+          * - :py:attr:`~BlackBoxLens`
+            - 
+          * - :py:attr:`~ChebyShv`
+            - 
+          * - :py:attr:`~Conjugate`
+            - 
+          * - :py:attr:`~CoordinateBreak`
+            - 
+          * - :py:attr:`~CubicSpline`
+            - 
+          * - :py:attr:`~CylinderFresnel`
+            - 
+          * - :py:attr:`~Data`
+            - 
+          * - :py:attr:`~DiffractionGrating`
+            - 
+          * - :py:attr:`~EllipticalGrating1`
+            - 
+          * - :py:attr:`~EllipticalGrating2`
+            - 
+          * - :py:attr:`~EvenAspheric`
+            - 
+          * - :py:attr:`~ExtendedToroidalGrating`
+            - 
+          * - :py:attr:`~ExtendedAsphere`
+            - 
+          * - :py:attr:`~ExtendedCubicSpline`
+            - 
+          * - :py:attr:`~ExtendedFresnel`
+            - 
+          * - :py:attr:`~ExtendedOddAsphere`
+            - 
+          * - :py:attr:`~ExtendedPolynomial`
+            - 
+          * - :py:attr:`~Fresnel`
+            - 
+          * - :py:attr:`~GeneralizedFresnel`
+            - 
+          * - :py:attr:`~Gradient1`
+            - 
+          * - :py:attr:`~Gradient2`
+            - 
+          * - :py:attr:`~Gradient3`
+            - 
+          * - :py:attr:`~Gradient4`
+            - 
+          * - :py:attr:`~Gradient5`
+            - 
+          * - :py:attr:`~Gradient6`
+            - 
+          * - :py:attr:`~Gradient7`
+            - 
+          * - :py:attr:`~Gradient9`
+            - 
+          * - :py:attr:`~Gradient10`
+            - 
+          * - :py:attr:`~Gradient12`
+            - 
+          * - :py:attr:`~Gradium`
+            - 
+          * - :py:attr:`~GridGradient`
+            - 
+          * - :py:attr:`~GridPhase`
+            - 
+          * - :py:attr:`~GridSag`
+            - 
+          * - :py:attr:`~Hologram1`
+            - 
+          * - :py:attr:`~Hologram2`
+            - 
+          * - :py:attr:`~Irregular`
+            - 
+          * - :py:attr:`~JonesMatrix`
+            - 
+          * - :py:attr:`~NonSequential`
+            - 
+          * - :py:attr:`~OddAsphere`
+            - 
+          * - :py:attr:`~OddCosine`
+            - 
+          * - :py:attr:`~OffAxisConicFreeform`
+            - 
+          * - :py:attr:`~OpticallyFabricatedHologram`
+            - 
+          * - :py:attr:`~Paraxial`
+            - 
+          * - :py:attr:`~ParaxialXY`
+            - 
+          * - :py:attr:`~Periodic`
+            - 
+          * - :py:attr:`~Polynomial`
+            - 
+          * - :py:attr:`~QTypeAsphere`
+            - 
+          * - :py:attr:`~QTypeFreeform`
+            - 
+          * - :py:attr:`~RadialGrating`
+            - 
+          * - :py:attr:`~RadialNurbs`
+            - 
+          * - :py:attr:`~RetroReflect`
+            - 
+          * - :py:attr:`~SlideSurface`
+            - 
+          * - :py:attr:`~Standard`
+            - 
+          * - :py:attr:`~Superconic`
+            - 
+          * - :py:attr:`~Tilted`
+            - 
+          * - :py:attr:`~Toroidal`
+            - 
+          * - :py:attr:`~ToroidalGrat`
+            - 
+          * - :py:attr:`~ToroidalHologram`
+            - 
+          * - :py:attr:`~ToroidalNurbs`
+            - 
+          * - :py:attr:`~UserDefined`
+            - 
+          * - :py:attr:`~VariableLineSpaceGrating`
+            - 
+          * - :py:attr:`~ZernikeAnnularPhase`
+            - 
+          * - :py:attr:`~ZernikeFringePhase`
+            - 
+          * - :py:attr:`~ZernikeFringeSag`
+            - 
+          * - :py:attr:`~ZernikeStandardPhase`
+            - 
+          * - :py:attr:`~ZernikeStandardSag`
+            - 
+          * - :py:attr:`~ZonePlate`
+            - 
+          * - :py:attr:`~Freeform`
+            - 
+          * - :py:attr:`~MuellerMatrix`
+            - 
+
+
+   .. tab-item:: Static methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_version_constraints`
+            - Retrieve a map of enum member names to their minimum required AZOS versions.
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.surfaces import SurfaceType
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: ABCD
+   :value: 0
+
+
+.. py:attribute:: AlternateEven
+
+.. py:attribute:: AlternateOdd
+
+.. py:attribute:: AnnularZernikeSag
+
+.. py:attribute:: Atmospheric
+
+.. py:attribute:: Biconic
+
+.. py:attribute:: BiconicZernike
+
+.. py:attribute:: Binary1
+
+.. py:attribute:: Binary2
+
+.. py:attribute:: Binary3
+
+.. py:attribute:: Binary4
+
+.. py:attribute:: BirefringentIn
+
+.. py:attribute:: BirefringentOut
+
+.. py:attribute:: BlackBoxLens
+
+.. py:attribute:: ChebyShv
+
+.. py:attribute:: Conjugate
+
+.. py:attribute:: CoordinateBreak
+
+.. py:attribute:: CubicSpline
+
+.. py:attribute:: CylinderFresnel
+
+.. py:attribute:: Data
+
+.. py:attribute:: DiffractionGrating
+
+.. py:attribute:: EllipticalGrating1
+
+.. py:attribute:: EllipticalGrating2
+
+.. py:attribute:: EvenAspheric
+
+.. py:attribute:: ExtendedToroidalGrating
+
+.. py:attribute:: ExtendedAsphere
+
+.. py:attribute:: ExtendedCubicSpline
+
+.. py:attribute:: ExtendedFresnel
+
+.. py:attribute:: ExtendedOddAsphere
+
+.. py:attribute:: ExtendedPolynomial
+
+.. py:attribute:: Fresnel
+
+.. py:attribute:: GeneralizedFresnel
+
+.. py:attribute:: Gradient1
+
+.. py:attribute:: Gradient2
+
+.. py:attribute:: Gradient3
+
+.. py:attribute:: Gradient4
+
+.. py:attribute:: Gradient5
+
+.. py:attribute:: Gradient6
+
+.. py:attribute:: Gradient7
+
+.. py:attribute:: Gradient9
+
+.. py:attribute:: Gradient10
+
+.. py:attribute:: Gradient12
+
+.. py:attribute:: Gradium
+
+.. py:attribute:: GridGradient
+
+.. py:attribute:: GridPhase
+
+.. py:attribute:: GridSag
+
+.. py:attribute:: Hologram1
+
+.. py:attribute:: Hologram2
+
+.. py:attribute:: Irregular
+
+.. py:attribute:: JonesMatrix
+
+.. py:attribute:: NonSequential
+
+.. py:attribute:: OddAsphere
+
+.. py:attribute:: OddCosine
+
+.. py:attribute:: OffAxisConicFreeform
+
+.. py:attribute:: OpticallyFabricatedHologram
+
+.. py:attribute:: Paraxial
+
+.. py:attribute:: ParaxialXY
+
+.. py:attribute:: Periodic
+
+.. py:attribute:: Polynomial
+
+.. py:attribute:: QTypeAsphere
+
+.. py:attribute:: QTypeFreeform
+
+.. py:attribute:: RadialGrating
+
+.. py:attribute:: RadialNurbs
+
+.. py:attribute:: RetroReflect
+
+.. py:attribute:: SlideSurface
+
+.. py:attribute:: Standard
+
+.. py:attribute:: Superconic
+
+.. py:attribute:: Tilted
+
+.. py:attribute:: Toroidal
+
+.. py:attribute:: ToroidalGrat
+
+.. py:attribute:: ToroidalHologram
+
+.. py:attribute:: ToroidalNurbs
+
+.. py:attribute:: UserDefined
+
+.. py:attribute:: VariableLineSpaceGrating
+
+.. py:attribute:: ZernikeAnnularPhase
+
+.. py:attribute:: ZernikeFringePhase
+
+.. py:attribute:: ZernikeFringeSag
+
+.. py:attribute:: ZernikeStandardPhase
+
+.. py:attribute:: ZernikeStandardSag
+
+.. py:attribute:: ZonePlate
+
+.. py:attribute:: Freeform
+
+.. py:attribute:: MuellerMatrix
+
+
+
+Method detail
+-------------
+
+.. py:method:: get_version_constraints()
+   :staticmethod:
+
+
+   
+   Retrieve a map of enum member names to their minimum required AZOS versions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

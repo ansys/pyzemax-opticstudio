@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`Seq3DModelExportToolBase`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.seq_layout_export_common.Seq3DModelExportToolBase(tool_type: Literal[ansys.zemax.opticstudio.enums.tools.ToolType.CrossSectionExport, ansys.zemax.opticstudio.enums.tools.ToolType.Seq3DViewerExport, ansys.zemax.opticstudio.enums.tools.ToolType.SeqShadedModelExport, ansys.zemax.opticstudio.enums.tools.ToolType.Nsc3DViewerExport, ansys.zemax.opticstudio.enums.tools.ToolType.NscShadedModelExport], opsys=None)
+
+   Bases: :py:obj:`SeqLayoutExportToolBase`, :py:obj:`ansys.zemax.opticstudio.tools.layout_export_common.Layout3DExportToolBase`
+
+
+   
+   A sequential 3D view export tool.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: Seq3DModelExportToolBase
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~ray_pattern`
+            - The ray pattern type for the 3D view export.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.seq_layout_export_common import Seq3DModelExportToolBase
+
+Property detail
+---------------
+
+.. py:property:: ray_pattern
+   :type: _TY_RAY_PATTERN_TYPE
+
+
+   
+   The ray pattern type for the 3D view export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

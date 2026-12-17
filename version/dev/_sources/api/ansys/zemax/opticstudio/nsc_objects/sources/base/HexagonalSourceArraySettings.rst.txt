@@ -1,0 +1,144 @@
+
+
+
+
+
+
+:class:`HexagonalSourceArraySettings`
+=====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.base.HexagonalSourceArraySettings(owner: T_Owner)
+
+   Bases: :py:obj:`BaseSourceArraySettings`\ [\ :py:obj:`HexagonalSourceArrayData`\ ]
+
+
+   
+   Settings class for hexagonal source arrays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: HexagonalSourceArraySettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~n_rings`
+            - The number of rings in the hexagonal source array.
+          * - :py:attr:`~spacing`
+            - The spacing between rings in the hexagonal source array.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.base import HexagonalSourceArraySettings
+
+Property detail
+---------------
+
+.. py:property:: n_rings
+   :type: ansys.zemax.opticstudio.parameter.sources.SourceArrayNumSourceRingsParameter
+
+
+   
+   The number of rings in the hexagonal source array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: spacing
+   :type: ansys.zemax.opticstudio.parameter.sources.SourceArrayRingSpacingParameter
+
+
+   
+   The spacing between rings in the hexagonal source array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

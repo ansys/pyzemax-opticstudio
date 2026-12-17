@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`LocalOptimizationExecMetadata`
+======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.optimize.local.LocalOptimizationExecMetadata
+
+   Bases: :py:obj:`BaseLocalOptimizationExecMetadata`
+
+
+   
+   Local optimization execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: LocalOptimizationExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~cycles`
+            - Number / type of optimization cycles performed during the local optimization.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.optimize.local import LocalOptimizationExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: cycles
+   :type:  str
+
+   
+   Number / type of optimization cycles performed during the local optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

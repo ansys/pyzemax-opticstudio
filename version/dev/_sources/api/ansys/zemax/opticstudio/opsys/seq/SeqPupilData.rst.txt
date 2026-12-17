@@ -1,0 +1,283 @@
+
+
+
+
+
+
+:class:`SeqPupilData`
+=====================
+
+
+.. py:class:: ansys.zemax.opticstudio.opsys.seq.SeqPupilData
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.data.BaseFrozenData`
+
+
+   
+   Pupil data describing a sequential lens system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SeqPupilData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~aperture_type`
+            - Type of the system aperture.
+          * - :py:attr:`~aperture_value`
+            - Value of the system aperture.
+          * - :py:attr:`~entrance_diameter`
+            - Diameter of the entrance pupil.
+          * - :py:attr:`~entrance_position`
+            - Position of the entrance pupil.
+          * - :py:attr:`~exit_diameter`
+            - Diameter of the exit pupil.
+          * - :py:attr:`~exit_position`
+            - Position of the exit pupil.
+          * - :py:attr:`~apodization_type`
+            - Type of the pupil apodization, if any.
+          * - :py:attr:`~apodization_factor`
+            - Factor of the pupil apodization.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.opsys.seq import SeqPupilData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: aperture_type
+   :type:  ansys.zemax.opticstudio.enums.apertures.SystemApertureType
+
+   
+   Type of the system aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: aperture_value
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Value of the system aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: entrance_diameter
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Diameter of the entrance pupil.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: entrance_position
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Position of the entrance pupil.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: exit_diameter
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Diameter of the exit pupil.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: exit_position
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Position of the exit pupil.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: apodization_type
+   :type:  ansys.zemax.opticstudio.enums.apertures.PupilApodizationType | None
+
+   
+   Type of the pupil apodization, if any.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: apodization_factor
+   :type:  float
+
+   
+   Factor of the pupil apodization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

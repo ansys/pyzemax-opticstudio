@@ -1,0 +1,94 @@
+
+
+
+
+
+
+The ``sdia.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.solvers.sdia
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: sdia
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.sdia.ClearSDIAParameterSolver`
+            - A parameter solver for the clear semi-diameter (SDIA) parameter on sequential surfaces.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.sdia.MechanicalSDIAParameterSolver`
+            - A parameter solver for the mechanical semi-diameter (SDIA) parameter on sequential surfaces.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.sdia.ChipZoneParameterSolver`
+            - A parameter solver for the chip zone parameter on sequential surfaces.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> ClearSDIAParameterSolver</api/ansys/zemax/opticstudio/parameter/solvers/sdia/ClearSDIAParameterSolver>
+    <span class="nf nf-cod-symbol_class"></span> MechanicalSDIAParameterSolver</api/ansys/zemax/opticstudio/parameter/solvers/sdia/MechanicalSDIAParameterSolver>
+    <span class="nf nf-cod-symbol_class"></span> ChipZoneParameterSolver</api/ansys/zemax/opticstudio/parameter/solvers/sdia/ChipZoneParameterSolver>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Semi-diameter parameter solver classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

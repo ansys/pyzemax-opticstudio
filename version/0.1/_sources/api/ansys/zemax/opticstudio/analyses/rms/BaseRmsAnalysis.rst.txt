@@ -1,0 +1,210 @@
+
+
+
+
+
+
+:class:`BaseRmsAnalysis`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.rms.BaseRmsAnalysis(analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, opsys: Optional[Union[ansys.zemax.opticstudio.opsys.SeqSystem, ansys.zemax.opticstudio.opsys.NscSystem, str]] = None, defer_sview_init=False, existing_analysis_handle=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.analyses.analysis.T_Out`\ ]
+
+
+   
+   Base class for RMS analysis types.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseRmsAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_type`
+            - Type of data to compute.
+          * - :py:attr:`~ray_density`
+            - Density / sampling of the ray grid.
+          * - :py:attr:`~refer_to`
+            - The reference point for the calculations.
+          * - :py:attr:`~method`
+            - Method of computation.
+          * - :py:attr:`~use_pol`
+            - Whether polarization is considered in the calculation.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.rms import BaseRmsAnalysis
+
+Property detail
+---------------
+
+.. py:property:: data_type
+   :type: _TY_DATA_TYPE
+
+
+   
+   Type of data to compute.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ray_density
+   :type: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA
+
+
+   
+   Density / sampling of the ray grid.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: refer_to
+   :type: _TY_REFER_TO
+
+
+   
+   The reference point for the calculations.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: method
+   :type: _TY_METHOD
+
+
+   
+   Method of computation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_pol
+   :type: bool
+
+
+   
+   Whether polarization is considered in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

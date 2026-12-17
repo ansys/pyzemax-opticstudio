@@ -1,0 +1,264 @@
+
+
+
+
+
+
+:class:`BatchRayTraceDirectBase`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTraceDirectBase(opsys=None)
+
+   Bases: :py:obj:`BatchRayTraceBase`
+
+
+   
+   Batch ray trace tool base class for batch ray traces that use direct rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BatchRayTraceDirectBase
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~start_surf`
+            - The starting surface from which rays are traced.
+          * - :py:attr:`~x`
+            - The X coordinate(s) of the ray intersection on the starting surface for the batch ray trace.
+          * - :py:attr:`~y`
+            - The Y coordinate(s) of the ray intersection on the starting surface for the batch ray trace.
+          * - :py:attr:`~z`
+            - The Z coordinate(s) of the ray intersection on the starting surface for the batch ray trace.
+          * - :py:attr:`~l`
+            - The direction cosine(s) in X of the ray for the batch ray trace.
+          * - :py:attr:`~m`
+            - The direction cosine(s) in Y of the ray for the batch ray trace.
+          * - :py:attr:`~n`
+            - The direction cosine(s) in Z of the ray for the batch ray trace.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.seq_ray_trace import BatchRayTraceDirectBase
+
+Property detail
+---------------
+
+.. py:property:: start_surf
+   :type: ansys.zemax.opticstudio.surfaces.surface.Surface
+
+
+   
+   The starting surface from which rays are traced.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityMaybeArrayTy
+
+
+   
+   The X coordinate(s) of the ray intersection on the starting surface for the batch ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityMaybeArrayTy
+
+
+   
+   The Y coordinate(s) of the ray intersection on the starting surface for the batch ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: z
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityMaybeArrayTy
+
+
+   
+   The Z coordinate(s) of the ray intersection on the starting surface for the batch ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: l
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy
+
+
+   
+   The direction cosine(s) in X of the ray for the batch ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: m
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy
+
+
+   
+   The direction cosine(s) in Y of the ray for the batch ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: n
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy
+
+
+   
+   The direction cosine(s) in Z of the ray for the batch ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

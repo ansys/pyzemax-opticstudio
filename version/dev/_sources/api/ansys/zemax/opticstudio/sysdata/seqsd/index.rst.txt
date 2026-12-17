@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``seqsd.py`` module
+=======================
+
+.. py:module:: ansys.zemax.opticstudio.sysdata.seqsd
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: seqsd
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.seqsd.SeqSystemData`
+            - Sequential mode specific system explorer wrapper.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SeqSystemData</api/ansys/zemax/opticstudio/sysdata/seqsd/SeqSystemData>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+System explorer data wrappers for sequential mode.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

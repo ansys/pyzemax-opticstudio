@@ -1,0 +1,166 @@
+
+
+
+
+
+
+The ``file.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.nsc_objects.sources.file
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: file
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.file.SourceFileObjectData`
+            - Data associated with a non-sequential source file object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.file.SourceDLLObjectData`
+            - Data associated with a non-sequential source DLL object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.file.SourceEULUMDATFileObjectData`
+            - Data associated with a non-sequential EULUMDAT source file object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.file.SourceIESNAFileObjectData`
+            - Data associated with a non-sequential IESNA source file object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.file.SourceImportedObjectData`
+            - Data associated with a non-sequential imported source object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.file.SourceFileObject`
+            - A source file non-sequential object type.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.file.SourceDLLObject`
+            - A source DLL non-sequential object type.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.file.SourceEULUMDATFileObject`
+            - A EULUMDAT source file non-sequential object type.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.file.SourceIESNAFileObject`
+            - An IESNA source file non-sequential object type.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.file.SourceImportedObject`
+            - An imported source non-sequential object type.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_FileBackedSourceObjectData`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SourceFileObjectData</api/ansys/zemax/opticstudio/nsc_objects/sources/file/SourceFileObjectData>
+    <span class="nf nf-cod-symbol_class"></span> SourceDLLObjectData</api/ansys/zemax/opticstudio/nsc_objects/sources/file/SourceDLLObjectData>
+    <span class="nf nf-cod-symbol_class"></span> SourceEULUMDATFileObjectData</api/ansys/zemax/opticstudio/nsc_objects/sources/file/SourceEULUMDATFileObjectData>
+    <span class="nf nf-cod-symbol_class"></span> SourceIESNAFileObjectData</api/ansys/zemax/opticstudio/nsc_objects/sources/file/SourceIESNAFileObjectData>
+    <span class="nf nf-cod-symbol_class"></span> SourceImportedObjectData</api/ansys/zemax/opticstudio/nsc_objects/sources/file/SourceImportedObjectData>
+    <span class="nf nf-cod-symbol_class"></span> SourceFileObject</api/ansys/zemax/opticstudio/nsc_objects/sources/file/SourceFileObject>
+    <span class="nf nf-cod-symbol_class"></span> SourceDLLObject</api/ansys/zemax/opticstudio/nsc_objects/sources/file/SourceDLLObject>
+    <span class="nf nf-cod-symbol_class"></span> SourceEULUMDATFileObject</api/ansys/zemax/opticstudio/nsc_objects/sources/file/SourceEULUMDATFileObject>
+    <span class="nf nf-cod-symbol_class"></span> SourceIESNAFileObject</api/ansys/zemax/opticstudio/nsc_objects/sources/file/SourceIESNAFileObject>
+    <span class="nf nf-cod-symbol_class"></span> SourceImportedObject</api/ansys/zemax/opticstudio/nsc_objects/sources/file/SourceImportedObject>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Source file object type and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_FileBackedSourceObjectData
+
+
+

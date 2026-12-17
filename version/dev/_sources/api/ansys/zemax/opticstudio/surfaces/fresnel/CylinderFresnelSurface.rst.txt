@@ -1,0 +1,303 @@
+
+
+
+
+
+
+:class:`CylinderFresnelSurface`
+===============================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.fresnel.CylinderFresnelSurface(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.asphere._BaseEvenAsphere`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.asphere_coeff.SurfaceRadialPowerCoeffParameter`\ , :py:obj:`CylinderFresnelSurfaceData`\ ]
+
+
+   
+   A sequential Cylinder Fresnel surface type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: CylinderFresnelSurface
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~facet_radial_power`
+            - Get or set the facet coefficient parameter for the :math:`y^n` term.
+          * - :py:attr:`~getdata`
+            - Get a frozen copy of the data associated with the surface.
+          * - :py:attr:`~sag_mask`
+            - Boolean mask indicating valid sag points within the Cylinder Fresnel substrate aperture.
+          * - :py:attr:`~sag`
+            - Sag of the Cylinder Fresnel substrate, as measured from the vertex along the local z-axis.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~has_nonzero_terms`
+            - Whether any substrate or facet polynomial terms are non-zero.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+          * - :py:attr:`~a1`
+            - 
+          * - :py:attr:`~a2`
+            - 
+          * - :py:attr:`~a3`
+            - 
+          * - :py:attr:`~a4`
+            - 
+          * - :py:attr:`~a5`
+            - 
+          * - :py:attr:`~a6`
+            - 
+          * - :py:attr:`~a7`
+            - 
+          * - :py:attr:`~a8`
+            - 
+          * - :py:attr:`~num_facet_terms`
+            - 
+          * - :py:attr:`~facet_curv`
+            - 
+          * - :py:attr:`~facet_conic`
+            - 
+          * - :py:attr:`~facet_coeffs`
+            - 
+          * - :py:attr:`~facet_alpha`
+            - 
+          * - :py:attr:`~get_facet_coeff_values`
+            - 
+          * - :py:attr:`~zero_facet_coeffs`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.fresnel import CylinderFresnelSurface
+
+Property detail
+---------------
+
+.. py:property:: has_nonzero_terms
+   :type: numpy.bool_
+
+
+   
+   Whether any substrate or facet polynomial terms are non-zero.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+.. py:attribute:: a1
+
+.. py:attribute:: a2
+
+.. py:attribute:: a3
+
+.. py:attribute:: a4
+
+.. py:attribute:: a5
+
+.. py:attribute:: a6
+
+.. py:attribute:: a7
+
+.. py:attribute:: a8
+
+.. py:attribute:: num_facet_terms
+
+.. py:attribute:: facet_curv
+
+.. py:attribute:: facet_conic
+
+.. py:attribute:: facet_coeffs
+
+.. py:attribute:: facet_alpha
+
+.. py:attribute:: get_facet_coeff_values
+
+.. py:attribute:: zero_facet_coeffs
+
+
+
+Method detail
+-------------
+
+.. py:method:: facet_radial_power(n: int, value: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None) -> ansys.zemax.opticstudio.parameter.asphere_coeff.SurfaceRadialPowerCoeffParameter
+
+   
+   Get or set the facet coefficient parameter for the :math:`y^n` term.
+
+
+   :Parameters:
+
+       **n** : :class:`python:int`
+           The radial power, which must be an even integer.
+
+       **value** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str` | :data:`python:None`
+           If provided, the new value for the specified coefficient parameter.
+           
+           Default: None, such that the coefficient is not changed.
+
+
+
+   :Returns:
+
+       :class:`.SurfaceRadialPowerCoeffParameter`
+           The facet coefficient parameter for the specified radial power.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: getdata() -> CylinderFresnelSurfaceData
+
+   
+   Get a frozen copy of the data associated with the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: sag_mask(nx: int, ny: int) -> ansys.zemax.opticstudio.utilities._type_aliases.BooleanArrayTy
+
+   
+   Boolean mask indicating valid sag points within the Cylinder Fresnel substrate aperture.
+
+   See :meth:`.Surface.sag_mask` for parameter and return object details.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: sag(x: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str, y: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str) -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityMaybeArrayTy
+
+   
+   Sag of the Cylinder Fresnel substrate, as measured from the vertex along the local z-axis.
+
+   See :meth:`.Surface.sag` for parameter and return object details.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

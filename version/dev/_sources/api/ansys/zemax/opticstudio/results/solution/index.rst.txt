@@ -1,0 +1,144 @@
+
+
+
+
+
+
+The ``solution.py`` module
+==========================
+
+.. py:module:: ansys.zemax.opticstudio.results.solution
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: solution
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.solution.Solution`
+            - Base object storing results from multiple actions (e.g. analysis executions).
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.solution.OutputSolution`
+            - A wrapper around multiple :class:`.Output` (or output-like) objects.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.solution.ParamCycleSolution`
+            - Solution from a parameter cycle action.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.solution.ParamScanSolution`
+            - Solution from a parameter scan action.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.solution.AnalysisParamCycleSolution`
+            - Solution from a parameter cycle action performed on an analysis object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.solution.AnalysisParamScanSolution`
+            - Solution from a parameter scan action performed on an analysis object.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_ResultsInnerType`
+            - 
+
+
+          * - :py:obj:`~T_AnalysisResultsInnerType`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> Solution</api/ansys/zemax/opticstudio/results/solution/Solution>
+    <span class="nf nf-cod-symbol_class"></span> OutputSolution</api/ansys/zemax/opticstudio/results/solution/OutputSolution>
+    <span class="nf nf-cod-symbol_class"></span> ParamCycleSolution</api/ansys/zemax/opticstudio/results/solution/ParamCycleSolution>
+    <span class="nf nf-cod-symbol_class"></span> ParamScanSolution</api/ansys/zemax/opticstudio/results/solution/ParamScanSolution>
+    <span class="nf nf-cod-symbol_class"></span> AnalysisParamCycleSolution</api/ansys/zemax/opticstudio/results/solution/AnalysisParamCycleSolution>
+    <span class="nf nf-cod-symbol_class"></span> AnalysisParamScanSolution</api/ansys/zemax/opticstudio/results/solution/AnalysisParamScanSolution>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Logic associated with holding and performing convenient actions on multiple outputs.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_ResultsInnerType
+
+.. py:data:: T_AnalysisResultsInnerType
+
+
+

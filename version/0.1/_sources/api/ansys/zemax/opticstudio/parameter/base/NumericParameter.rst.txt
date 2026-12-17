@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`NumericParameter`
+=========================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.base.NumericParameter(owner: OpticalModelDependentBase[T_ModelDependentData, T_Owner], cell: str, cell_func_args: tuple | None = None, converter: list[_Ty_Param_Converter] | _Ty_Param_Converter | None = None, validator: list[_Ty_Param_Validator] | _Ty_Param_Validator | None = None, enabled: bool = True)
+
+   Bases: :py:obj:`Parameter`\ [\ :py:obj:`T_NumericValueType`\ , :py:obj:`T_SolverType`\ ]
+
+
+   
+   Abstract base class for a numeric parameter of an optical system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: NumericParameter
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__float__`
+            - Convert the parameter value magnitude to a float.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.base import NumericParameter
+
+
+
+Method detail
+-------------
+
+.. py:method:: __float__()
+
+   
+   Convert the parameter value magnitude to a float.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

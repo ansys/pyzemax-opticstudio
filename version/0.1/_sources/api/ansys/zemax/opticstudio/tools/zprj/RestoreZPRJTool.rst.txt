@@ -1,0 +1,549 @@
+
+
+
+
+
+
+:class:`RestoreZPRJTool`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.zprj.RestoreZPRJTool(opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.tool.Tool`
+
+
+   
+   Tool to restore an OpticStudio system from a Zemax Project Archive.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RestoreZPRJTool
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~show_current_cache`
+            - Log the current file information.
+          * - :py:attr:`~set_group_to_project`
+            - Make all files in the known folder to have their source to project.
+          * - :py:attr:`~set_group_to_root`
+            - Make all files in the known folder to have their source to root.
+          * - :py:attr:`~set_file_overwrite`
+            - Set whether to overwrite an individual file during extraction.
+          * - :py:attr:`~set_group_overwrite`
+            - Set whether to overwrite all files in a known folder during extraction.
+          * - :py:attr:`~run`
+            - Execute the Restore Project Archive tool with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Restore Project Archive settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~zprj_file`
+            - The Zemax Project Archive file to restore.
+          * - :py:attr:`~output_folder`
+            - The output folder where the files are restored.
+          * - :py:attr:`~files_in_use`
+            - The list of files in use.
+          * - :py:attr:`~additional_files`
+            - The list of additional files.
+          * - :py:attr:`~all_to`
+            - The current file source setting across all files in use.
+          * - :py:attr:`~overwrite`
+            - Whether to overwrite existing files during extraction.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.zprj import RestoreZPRJTool
+
+Property detail
+---------------
+
+.. py:property:: zprj_file
+   :type: pathlib.Path | None
+
+
+   
+   The Zemax Project Archive file to restore.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: output_folder
+   :type: pathlib.Path | None
+
+
+   
+   The output folder where the files are restored.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: files_in_use
+   :type: list[ansys.zemax.opticstudio.results.outputs.tools.zprj.FileWithOverwrite]
+
+
+   
+   The list of files in use.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: additional_files
+   :type: list[ansys.zemax.opticstudio.results.outputs.tools.zprj.FileWithOverwrite]
+
+
+   
+   The list of additional files.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: all_to
+   :type: str
+
+
+   
+   The current file source setting across all files in use.
+
+   Returns ``'project'`` if every file uses the project source,
+   ``'root'`` if every file uses the root source, or ``'mixed'`` otherwise.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: overwrite
+   :type: str
+
+
+   
+   Whether to overwrite existing files during extraction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: show_current_cache()
+
+   
+   Log the current file information.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_group_to_project(target: ansys.zemax.opticstudio.enums.file_manager._TY_KNOWN_FOLDERS)
+
+   
+   Make all files in the known folder to have their source to project.
+
+
+   :Parameters:
+
+       **target** : :class:`python:str`
+           The known folder name identifying the group of files to update.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_group_to_root(target: ansys.zemax.opticstudio.enums.file_manager._TY_KNOWN_FOLDERS)
+
+   
+   Make all files in the known folder to have their source to root.
+
+
+   :Parameters:
+
+       **target** : :class:`python:str`
+           The known folder name identifying the group of files to update.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_file_overwrite(target: int, overwrite: bool)
+
+   
+   Set whether to overwrite an individual file during extraction.
+
+
+   :Parameters:
+
+       **target** : :class:`python:int`
+           The id of the file to update the overwrite setting for. The file id can be
+           found in the :attr:`.files_in_use` property.
+
+       **overwrite** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to overwrite the file during extraction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_group_overwrite(target: ansys.zemax.opticstudio.enums.file_manager._TY_KNOWN_FOLDERS, overwrite: bool)
+
+   
+   Set whether to overwrite all files in a known folder during extraction.
+
+
+   :Parameters:
+
+       **target** : :class:`python:str`
+           The known folder name identifying the group of files to update.
+
+       **overwrite** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to overwrite the files during extraction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, zprj_file: str | pathlib.Path | None = None, output_folder: str | pathlib.Path | None = None, overwrite: Literal['all', 'none'] | None = None, **kwargs) -> ansys.zemax.opticstudio.results.outputs.tools.zprj.RestoreProjectArchiveOutput
+
+   
+   Execute the Restore Project Archive tool with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the tool progress.
+           
+           Default: False
+
+       **zprj_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The Zemax Project Archive file path.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **output_folder** : :class:`python:str` | :obj:`pathlib.Path`
+           The output folder where the files are restored.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **overwrite** : {"all", "none"}
+           Whether to overwrite existing files during extraction.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.RestoreProjectArchiveOutput`
+           The output object containing information about the extraction operation.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, zprj_file: str | pathlib.Path | None = None, output_folder: str | pathlib.Path | None = None, overwrite: Literal['all', 'none'] | None = None, **_) -> ansys.zemax.opticstudio.task.SettingsView
+
+   
+   Specify / retrieve values for the Restore Project Archive settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **zprj_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The Zemax Project Archive file path.
+           
+           Default: None, meaning this setting is not updated.
+
+       **output_folder** : :class:`python:str` | :obj:`pathlib.Path`
+           The output folder where the files are restored.
+           
+           Default: None, meaning this setting is not updated.
+
+       **overwrite** : {"all", "none"}
+           Whether to overwrite existing files during extraction.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, zprj_file: str | pathlib.Path | None = None, output_folder: str | pathlib.Path | None = None, overwrite: Literal['all', 'none'] | None = None, **_)
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **zprj_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The Zemax Project Archive file path.
+           
+           Default: None, meaning this setting is not updated.
+
+       **output_folder** : :class:`python:str` | :obj:`pathlib.Path`
+           The output folder where the files are restored.
+           
+           Default: None, meaning this setting is not updated.
+
+       **overwrite** : {"all", "none"}
+           Whether to overwrite existing files during extraction.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

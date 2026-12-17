@@ -1,0 +1,851 @@
+
+
+
+
+
+
+:class:`Parameter`
+==================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.base.Parameter(owner: OpticalModelDependentBase[T_ModelDependentData, T_Owner], cell: str, cell_func_args: tuple | None = None, converter: list[_Ty_Param_Converter] | _Ty_Param_Converter | None = None, validator: list[_Ty_Param_Validator] | _Ty_Param_Validator | None = None, enabled: bool = True)
+
+   Bases: :py:obj:`Generic`\ [\ :py:obj:`T_ValueType`\ , :py:obj:`T_SolverType`\ ], :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   Abstract base class for a parameter of an optical system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+.. py:currentmodule:: Parameter
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~temp_value`
+            - Use temporary values for the parameter in a context-managed scope.
+          * - :py:attr:`~unsafe_set_value`
+            - Set the parameter value without any checks or conversions, directly on the underlying editor cell.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~category`
+            - Get the parameter category.
+          * - :py:attr:`~default_cmap_dark`
+            - Get the default dark mode colormap name for the parameter.
+          * - :py:attr:`~default_cmap_light`
+            - Get the default light mode colormap name for the parameter.
+          * - :py:attr:`~cmap_cutoffs`
+            - Get the colormap cutoff values for this parameter.
+          * - :py:attr:`~data_type`
+            - Data type of the parameter.
+          * - :py:attr:`~editor_column_number`
+            - Get the column number of the parameter in the underlying editor, if applicable.
+          * - :py:attr:`~is_auxiliary`
+            - Whether the parameter is an auxiliary parameter.
+          * - :py:attr:`~is_enabled`
+            - Whether the parameter is enabled.
+          * - :py:attr:`~is_numeric`
+            - Whether the parameter is numeric (float or int).
+          * - :py:attr:`~is_read_only`
+            - Whether the parameter is read-only.
+          * - :py:attr:`~is_solvable`
+            - Whether the parameter is solvable (i.e., has an associated :attr:`.Parameter.solver`).
+          * - :py:attr:`~is_fixed`
+            - Whether the parameter is currently set as fixed in its solver.
+          * - :py:attr:`~is_variable`
+            - Whether the parameter is currently set as variable in its solver.
+          * - :py:attr:`~can_be_variable`
+            - Whether the parameter can be set as variable in a solver.
+          * - :py:attr:`~has_active_solver`
+            - Whether the parameter currently has an active solver applied to it.
+          * - :py:attr:`~name`
+            - Name of the parameter.
+          * - :py:attr:`~linked_name`
+            - Linked name of the underlying parameter, if applicable.
+          * - :py:attr:`~owner`
+            - The :class:`.OpticalModelDependentBase` which owns this parameter.
+          * - :py:attr:`~value`
+            - Get and set the value of the parameter.
+          * - :py:attr:`~solver`
+            - The solver associated with this parameter, if applicable.
+          * - :py:attr:`~TheCell`
+            - The underlying editor cell object.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__hash__`
+            - Hash value for the parameter, guaranteed to be unique for each instance.
+          * - :py:attr:`~__repr__`
+            - Make a representation of the parameter.
+          * - :py:attr:`~__str__`
+            - Make a string representation of the parameter.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.base import Parameter
+
+Property detail
+---------------
+
+.. py:property:: category
+   :type: ansys.zemax.opticstudio.enums.parameters.ParameterCategory
+
+
+   
+   Get the parameter category.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: default_cmap_dark
+   :type: str
+
+
+   
+   Get the default dark mode colormap name for the parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: default_cmap_light
+   :type: str
+
+
+   
+   Get the default light mode colormap name for the parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: cmap_cutoffs
+   :type: tuple[float, ...]
+
+
+   
+   Get the colormap cutoff values for this parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: data_type
+   :type: ParameterDataType
+
+
+   
+   Data type of the parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: editor_column_number
+   :type: Optional[int]
+
+
+   
+   Get the column number of the parameter in the underlying editor, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_auxiliary
+   :type: bool
+
+
+   
+   Whether the parameter is an auxiliary parameter.
+
+   An auxiliary parameter is one which is linked to another primary parameter,
+   such as a curvature parameter being linked to a radius parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_enabled
+   :type: bool
+
+
+   
+   Whether the parameter is enabled.
+
+   This is false for a parameter of a surface which is not used, such
+   as the radius parameter of a :class:`.CoordinateBreak` type surface.
+
+   Disabled parameters always store ``NaN`` in the value magnitude, and
+   attempting to set the parameter value results in a warning with no
+   other side-effects.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_numeric
+   :type: bool
+
+
+   
+   Whether the parameter is numeric (float or int).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_read_only
+   :type: bool
+
+
+   
+   Whether the parameter is read-only.
+
+   Attempting to set the value of a read-only parameter raises a warning.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_solvable
+   :type: bool
+
+
+   
+   Whether the parameter is solvable (i.e., has an associated :attr:`.Parameter.solver`).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_fixed
+   :type: bool
+
+
+   
+   Whether the parameter is currently set as fixed in its solver.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_variable
+   :type: bool
+
+
+   
+   Whether the parameter is currently set as variable in its solver.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: can_be_variable
+   :type: bool
+
+
+   
+   Whether the parameter can be set as variable in a solver.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_active_solver
+   :type: bool
+
+
+   
+   Whether the parameter currently has an active solver applied to it.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: name
+   :type: str
+
+
+   
+   Name of the parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: linked_name
+   :type: Optional[str]
+
+
+   
+   Linked name of the underlying parameter, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: owner
+   :type: ansys.zemax.opticstudio.model_dep_base.OpticalModelDependentBase
+
+
+   
+   The :class:`.OpticalModelDependentBase` which owns this parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: value
+   :type: T_ValueType
+
+
+   
+   Get and set the value of the parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: solver
+   :type: T_SolverType
+
+
+   
+   The solver associated with this parameter, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheCell
+   :type: Any
+
+
+   
+   The underlying editor cell object.
+
+   Type: ``ZOSAPI.Editors.IEditorCell``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __hash__() -> int
+
+   
+   Hash value for the parameter, guaranteed to be unique for each instance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __repr__() -> str
+
+   
+   Make a representation of the parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_value(value: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fractional: bool = False) -> Generator[Parameter, None, None]
+
+   
+   Use temporary values for the parameter in a context-managed scope.
+
+   Any changes to the parameter inside the context block are reversed (to its initial
+   value) on exit from the scope. Use :meth:`.OpticalSystem.temp_params` for temporarily
+   modifying multiple parameters of a system in a context-managed block.
+
+   :Parameters:
+
+       **value** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str` | :data:`python:None`
+           New value to set the parameter to temporarily. You can also just modify the parameter
+           inside the context block as usual, so you don't have to specify a value on calling
+           this method.
+           
+           Default: None, such that no change is yet made to the parameter.
+
+       **fractional** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to interpret the ``value`` as a fractional change to the current value.
+           
+           Default: False, meaning the ``value`` is an absolute value to set the parameter to.
+
+
+
+
+   :Yields:
+
+       **self** : :class:`.Parameter`
+           The parameter with the temporary value applied.
+
+
+
+   :Raises:
+
+       :obj:`TypeError`
+           If ``fractional`` is True and the parameter is not numeric.
+
+
+
+
+
+
+   .. rubric:: Examples
+
+   Temporarily change the thickness of a lens:
+
+   .. code:: python
+
+       front = opsys["front"]
+       with front.thickness.temp_value(2.0) as fr_thick:
+           # Do some calculations...
+
+           # Can also further modify this parameter in the block, it still
+           # gets reset to its initial value on exit from the scope
+           fr_thick.value = "3 inch"
+
+       # Value of front.thickness reset now
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: unsafe_set_value(value: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy)
+
+   
+   Set the parameter value without any checks or conversions, directly on the underlying editor cell.
+
+   .. warning::
+
+       This method should be used with caution, as it bypasses all validation and conversion logic, as well
+       as other safeguards and status checks that occur in the normal :attr:`.value` setter. This could lead
+       to unexpected behavior if the value being set is not compatible with the underlying editor cell or the
+       expected parameter value type. It is recommended only for use cases where faster setting of the parameter
+       value is desired and the caller can guarantee the correctness of the value being set.
+
+       Use of this method also does not trigger any of the usual logging messages, regardless of the logging
+       level configured for the current session.
+
+   :Parameters:
+
+       **value** : :class:`pint.Quantity` | :class:`python:str` | :class:`python:float`
+           The value to set the parameter to.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,115 @@
+
+
+
+
+
+
+The ``base.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.opsys.base
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: base
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.base.OpticalSystem`
+            - Abstract base class for optical systems.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_Component`
+            - 
+
+
+          * - :py:obj:`~T_CompData`
+            - 
+
+
+          * - :py:obj:`~T_SysData`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> OpticalSystem</api/ansys/zemax/opticstudio/opsys/base/OpticalSystem>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Common optical system wrapper logic for both sequential and non-sequential systems.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_Component
+
+.. py:data:: T_CompData
+
+.. py:data:: T_SysData
+
+
+

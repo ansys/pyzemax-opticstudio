@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Physical optics propagation &#8212; pyzemax-opticstudio</title>
+  
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/ansys-sphinx-theme.css?v=e717c1d8" />
+    <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/jupyter-sphinx.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/thebelab.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles\ansys-sphinx-theme.css?v=e717c1d8" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://www.nerdfonts.com/assets/css/webfont.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/pyzos.css?v=fd943ce0" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=18bd87630a240e9c25be"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
+
+
+  <!-- Include desired assets -->
+  <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+  
+
+  
+    <link href="../_static/css/breadcrumbs.css" rel="stylesheet" />
+  
+    <script src="../_static/documentation_options.js?v=38b66d78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/thebelab-helper.js"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="https://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@jupyter-widgets/html-manager@^1.0.1/dist/embed-amd.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/physical_optics_propagation';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://opticstudio.zemax.docs.pyansys.com/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../_static/ansys-favicon.png"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Access the ZOS-API" href="accessing_zos_api.html" />
+    <link rel="prev" title="Non-sequential ray tracing" href="trace_nsc_systems.html" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  
+  <link rel="canonical" href="https://opticstudio.zemax.docs.pyansys.com/version/stable/user_guide/physical_optics_propagation.html" />
+  <meta name="robots" content="noindex, follow" />
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+
+<a class="navbar-brand logo" href="https://docs.pyansys.com/">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/pyansys_logo_transparent_black.png" class="logo__image only-light" alt="pyzemax-opticstudio - Home"/>
+    <img src="../_static/pyansys_logo_transparent_white.png" class="logo__image only-dark pst-js-only" alt="pyzemax-opticstudio - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../index.html" title="pyzemax-opticstudio home">Home</a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../quickref.html">
+    Quick reference
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../contributing/index.html">
+    Contribute
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../changelog.html">
+    Release notes
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav>
+</div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+      
+        <div class="navbar-item">
+<div class="search-bar pst-js-only" id="search-bar">
+  <form class="bd-search d-flex align-items-center" action="../search.html" method="get">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" class="form-control" name="q" placeholder="Search the docs ..."
+      aria-label="Search the docs ..." autocomplete="off" autocorrect="off"
+      autocapitalize="off" spellcheck="false" />
+    <span class="search-button__kbd-shortcut">
+      <kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd>
+    </span>
+  </form>
+  
+  <div id="static-search-results" class="static-search-results" style="display:none;" tabindex="0"></div>
+  
+</div></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ansys/pyzemax-opticstudio" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+  
+
+  
+
+
+
+
+
+
+
+
+
+<div class="ast-announcement-wrap" role="region" aria-label="Announcement" hidden>
+    <div class="ast-announcement info">
+        <span class="ast-announcement-icon" aria-hidden="true"></span>
+        <span class="ast-announcement-text" id="ast-announcement-text"></span>
+        <!-- djlint:off H021-->
+        <!-- for inline styles -->
+        <a class="ast-announcement-details-btn" id="ast-announcement-details-btn"
+           href=""
+           data-ast-url=""
+           aria-label="View notifications"
+           style="display:none">View</a>
+        <!-- djlint:on -->
+        <!-- djlint:off H023-->
+        <!-- use entity reference for &times; -->
+        <button type="button" class="ast-announcement-close" id="ast-announcement-close" aria-label="Close announcement">&times;</button>
+        <!-- djlint:on -->
+    </div>
+</div>
+
+<!-- Modal overlay -->
+<!-- djlint:off H023-->
+<!-- use entity reference for &times; -->
+<div class="ast-announcement-overlay" id="ast-announcement-overlay" role="dialog" aria-modal="true" aria-label="Announcement details">
+    <div class="ast-announcement-modal info">
+        <div class="ast-announcement-modal-body"
+             data-ast-items='[]'>
+        </div>
+        <button type="button" class="ast-announcement-modal-close" id="ast-announcement-modal-close" aria-label="Close">&times;</button>
+    </div>
+</div>
+<!-- djlint:on -->
+
+<script src="../_static/js/announcement_banner.js"
+        data-base-url="../"></script>
+
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../index.html" title="pyzemax-opticstudio home">Home</a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../quickref.html">
+    Quick reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../contributing/index.html">
+    Contribute
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../changelog.html">
+    Release notes
+  </a>
+</li>
+
+  </ul>
+</nav>
+</div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="search-bar pst-js-only" id="search-bar">
+  <form class="bd-search d-flex align-items-center" action="../search.html" method="get">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" class="form-control" name="q" placeholder="Search the docs ..."
+      aria-label="Search the docs ..." autocomplete="off" autocorrect="off"
+      autocapitalize="off" spellcheck="false" />
+    <span class="search-button__kbd-shortcut">
+      <kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd>
+    </span>
+  </form>
+  
+  <div id="static-search-results" class="static-search-results" style="display:none;" tabindex="0"></div>
+  
+</div></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ansys/pyzemax-opticstudio" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="User guide">
+  <p class="bd-links__title" role="heading" aria-level="1">User guide</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="running_analyses.html">Running analyses</a></li>
+<li class="toctree-l1"><a class="reference internal" href="working_with_seq_sys.html">Work with sequential optical systems</a></li>
+<li class="toctree-l1"><a class="reference internal" href="working_with_nonseq_sys.html">Work with non-sequential optical systems</a></li>
+<li class="toctree-l1"><a class="reference internal" href="visualizing_optical_systems.html">Visualize optical systems</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tracing_rays.html">Tracing rays</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Physical optics propagation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="accessing_zos_api.html">Access the ZOS-API</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+<nav aria-label="Breadcrumb">
+  <ul class="bd-breadcrumbs">
+         
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="https://docs.pyansys.com/" class="nav-link">PyAnsys</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a
+        href="../index.html"
+        class="nav-link"
+        aria-label="Home"
+      >
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="index.html" class="nav-link">User guide</a>
+    </li>
+      
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Physical optics propagation</span></li>
+    
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+  
+
+  
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="physical-optics-propagation">
+<span id="id1"></span><h1>Physical optics propagation<a class="headerlink" href="#physical-optics-propagation" title="Link to this heading">#</a></h1>
+<p>Use <a class="reference internal" href="../api/ansys/zemax/opticstudio/analyses/ops/seq/SeqSystemAnalyses.html#SeqSystemAnalyses.run_physical_optics_propagation" title="SeqSystemAnalyses.run_physical_optics_propagation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">SeqSystemAnalyses.run_physical_optics_propagation()</span></code></a> to propagate a
+beam through a sequential system. Like the helpers in <a class="reference internal" href="running_analyses.html"><span class="doc">Running analyses</span></a>,
+it opens the analysis, applies settings, extracts the results, and closes it.
+The examples below use the <strong>Basic Propagation.zmx</strong> sample.</p>
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+</div>
+</div>
+<section id="run-and-inspect-results">
+<h2>Run and inspect results<a class="headerlink" href="#run-and-inspect-results" title="Link to this heading">#</a></h2>
+<p>Start with a Gaussian-waist beam. Lengths accept quantities or unit-bearing
+strings; bare numbers use the system’s lens units.</p>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">opsys</span> <span class="o">=</span> <span class="n">zos</span><span class="o">.</span><span class="n">load_seq_sample</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Physical Optics\Basic Propagation.zmx"</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_physical_optics_propagation</span><span class="p">(</span>
+    <span class="n">beam_type</span><span class="o">=</span><span class="s2">"gaussian_waist"</span><span class="p">,</span> <span class="n">waist_x</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span> <span class="n">waist_y</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span>
+    <span class="n">zoom</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>  <span class="c1"># show the beam profile more clearly</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+</div>
+</div>
+<div class="only-light docutils container">
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+</div>
+</div>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">set_size_inches</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/physical_optics_propagation_3_0.png" src="../_images/physical_optics_propagation_3_0.png" />
+</div>
+</div>
+</div>
+<div class="only-dark docutils container">
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+</div>
+</div>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">set_size_inches</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/physical_optics_propagation_5_0.png" src="../_images/physical_optics_propagation_5_0.png" />
+</div>
+</div>
+</div>
+<p>The <a class="reference internal" href="../api/ansys/zemax/opticstudio/results/outputs/analyses/pop/PhysicalOpticsPropagationOutput.html#ansys.zemax.opticstudio.results.outputs.analyses.pop.PhysicalOpticsPropagationOutput" title="ansys.zemax.opticstudio.results.outputs.analyses.pop.PhysicalOpticsPropagationOutput"><code class="xref py py-class docutils literal notranslate"><span class="pre">PhysicalOpticsPropagationOutput</span></code></a> owns its data, so it remains
+usable after the analysis closes. <code class="docutils literal notranslate"><span class="pre">grid</span></code> (also called <code class="docutils literal notranslate"><span class="pre">mesh</span></code>) contains the
+X/Y coordinates; <code class="docutils literal notranslate"><span class="pre">z</span></code> contains irradiance, phase, or transfer data.</p>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">X</span><span class="p">,</span> <span class="n">Y</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">grid</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Coordinates:"</span><span class="p">,</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">Y</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="s2">"Data:"</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">z</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Beam widths:"</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">beam_width_x</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">beam_width_y</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-none notranslate"><div class="highlight"><pre><span></span>Coordinates: (64, 64) (64, 64) Data: (64, 64)
+Beam widths: 0.05 millimeter 0.05 millimeter
+</pre></div>
+</div>
+</div>
+</div>
+<p>Arrays use <code class="docutils literal notranslate"><span class="pre">[y,</span> <span class="pre">x]</span></code> indexing and carry units. Coordinates and bounds
+(<code class="docutils literal notranslate"><span class="pre">xmin</span></code>, <code class="docutils literal notranslate"><span class="pre">xmax</span></code>, <code class="docutils literal notranslate"><span class="pre">ymin</span></code>, <code class="docutils literal notranslate"><span class="pre">ymax</span></code>) use lens units; irradiance uses source
+units per square lens unit, independently of detector-analysis area units.
+Beam widths are second-moment widths. Phase is relative to the pilot reference
+plane or sphere, not absolute optical path.</p>
+<p>The pilot beam data is accessed through the <a class="reference internal" href="../api/ansys/zemax/opticstudio/results/outputs/analyses/pop/PhysicalOpticsPropagationOutput.html#PhysicalOpticsPropagationOutput.pilot_beams" title="PhysicalOpticsPropagationOutput.pilot_beams"><code class="xref py py-attr docutils literal notranslate"><span class="pre">PhysicalOpticsPropagationOutput.pilot_beams</span></code></a> property. If the
+propagation was separated into x, y directions, the pilot beams for each direction are available individually through
+the <code class="docutils literal notranslate"><span class="pre">&quot;x&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;y&quot;</span></code> keys, respectively. Otherwise, a single <code class="docutils literal notranslate"><span class="pre">&quot;beam&quot;</span></code> key contains the pilot beam data.</p>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">pilot_beams</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">pilot_beams</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Pilot beams dict:"</span><span class="p">,</span> <span class="n">pilot_beams</span><span class="p">)</span>
+<span class="n">pilot_beams</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"beam"</span><span class="p">)</span><span class="o">.</span><span class="n">print</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-none notranslate"><div class="highlight"><pre><span></span>Pilot beams dict: {'beam': PopPilotBeamData(size=Quantity(0.05, "millimeter"), waist=Quantity(0.05, "millimeter"), position=Quantity(0.0, "millimeter"), rayleigh_range=Quantity(2.5, "millimeter"))}
+</pre></div>
+</div>
+<div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">Size           : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.05</span> mm
+Waist          : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.05</span> mm
+Position       : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span> mm
+Rayleigh Range : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">2.5</span> mm
+</pre>
+</div></div>
+</div>
+</section>
+<section id="configure-propagation-at-a-surface">
+<h2>Configure propagation at a surface<a class="headerlink" href="#configure-propagation-at-a-surface" title="Link to this heading">#</a></h2>
+<p>Each surface exposes its Physical Optics tab through
+<a class="reference internal" href="../api/ansys/zemax/opticstudio/surfaces/surface/Surface.html#Surface.physical_optics_settings" title="Surface.physical_optics_settings"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Surface.physical_optics_settings</span></code></a>, a
+<a class="reference internal" href="../api/ansys/zemax/opticstudio/surfaces/pop/PhysicalOpticsSurfaceSettings.html#ansys.zemax.opticstudio.surfaces.pop.PhysicalOpticsSurfaceSettings" title="ansys.zemax.opticstudio.surfaces.pop.PhysicalOpticsSurfaceSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">PhysicalOpticsSurfaceSettings</span></code></a> instance. These settings are distinct
+from the analysis’s initial beam settings.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pop</span> <span class="o">=</span> <span class="n">opsys</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">physical_optics_settings</span>
+<span class="n">pop</span><span class="o">.</span><span class="n">resample</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="n">pop</span><span class="o">.</span><span class="n">auto_resample</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="n">pop</span><span class="o">.</span><span class="n">sampling_x</span> <span class="o">=</span> <span class="mi">256</span>
+<span class="n">pop</span><span class="o">.</span><span class="n">sampling_y</span> <span class="o">=</span> <span class="mi">512</span>
+<span class="n">pop</span><span class="o">.</span><span class="n">width_x</span> <span class="o">=</span> <span class="s2">"2 mm"</span>
+<span class="n">pop</span><span class="o">.</span><span class="n">width_y</span> <span class="o">=</span> <span class="s2">"3 mm"</span>
+<span class="n">pop</span><span class="o">.</span><span class="n">pilot_radius_mode</span> <span class="o">=</span> <span class="s2">"user"</span>
+<span class="n">pop</span><span class="o">.</span><span class="n">pilot_radius_x</span> <span class="o">=</span> <span class="s2">"100 mm"</span>
+<span class="n">pop</span><span class="o">.</span><span class="n">pilot_radius_y</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># Infinite phase radius</span>
+</pre></div>
+</div>
+<p>Sampling counts are powers of two from 32 through 16384, not ZOS-API enum indices.
+Widths and pilot radii return quantities in the owning system’s lens units.
+Bare numbers use those units, and a zero pilot radius denotes infinity.
+The radius modes are <code class="docutils literal notranslate"><span class="pre">&quot;best_fit&quot;</span></code> (recommended), <code class="docutils literal notranslate"><span class="pre">&quot;shorter&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;longer&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;x&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;y&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;plane&quot;</span></code>, and <code class="docutils literal notranslate"><span class="pre">&quot;user&quot;</span></code>.</p>
+<p>Enable <code class="docutils literal notranslate"><span class="pre">resample</span></code> before enabling <code class="docutils literal notranslate"><span class="pre">auto_resample</span></code>. To assign manual
+sampling counts or widths, enable <code class="docutils literal notranslate"><span class="pre">resample</span></code> and disable <code class="docutils literal notranslate"><span class="pre">auto_resample</span></code>
+first. To assign pilot radii, select <code class="docutils literal notranslate"><span class="pre">pilot_radius_mode</span> <span class="pre">=</span> <span class="pre">&quot;user&quot;</span></code> first.
+Writes to disabled controls raise an error instead of being silently ignored.</p>
+<p><code class="docutils literal notranslate"><span class="pre">use_rays</span></code> enables ray-based propagation to the next surface; OpticStudio
+ignores resampling in that case. <code class="docutils literal notranslate"><span class="pre">auto_resample</span></code> refits the pilot beam and
+chooses new widths without changing the sampling counts. <code class="docutils literal notranslate"><span class="pre">rescale_beam</span></code> uses
+ray data to scale the beam; it is the inverse of the ZOS-API
+<code class="docutils literal notranslate"><span class="pre">DoNotRescaleBeamSizeUsingRayData</span></code> flag.</p>
+<p>Other options include <code class="docutils literal notranslate"><span class="pre">use_angular_spectrum</span></code> to force constant-width angular
+spectrum propagation, <code class="docutils literal notranslate"><span class="pre">recompute_pilot_beam</span></code> to refit after a beam-altering
+surface, and <code class="docutils literal notranslate"><span class="pre">use_x_axis_reference</span></code> to align the transfer-function ray grid
+with the X-axis instead of the Y-axis. <code class="docutils literal notranslate"><span class="pre">draw_beam</span></code> draws a saved ZBF file in
+shaded model layouts instead of the surface, when a file with the lens name
+and four-digit surface-number suffix exists.</p>
+</section>
+<section id="choose-a-beam-distribution">
+<h2>Choose a beam distribution<a class="headerlink" href="#choose-a-beam-distribution" title="Link to this heading">#</a></h2>
+<p>Select <code class="docutils literal notranslate"><span class="pre">beam_type</span></code> for completion of its named arguments. Length arguments
+accept quantities; divergence half-angles and <code class="docutils literal notranslate"><span class="pre">fiber_tilt_about_x/y</span></code> accept
+angles, with bare numbers interpreted as degrees. Mode orders and <code class="docutils literal notranslate"><span class="pre">seed</span></code>
+are integers; <code class="docutils literal notranslate"><span class="pre">scale</span></code> is dimensionless.</p>
+<div class="pst-scrollable-table-container"><table class="table" id="id2">
+<caption><span class="caption-text">Named beam arguments</span><a class="headerlink" href="#id2" title="Link to this table">#</a></caption>
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Beam type</p></th>
+<th class="head"><p>Arguments</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gaussian_waist</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">waist_x</span></code>, <code class="docutils literal notranslate"><span class="pre">waist_y</span></code>, <code class="docutils literal notranslate"><span class="pre">decenter_x</span></code>, <code class="docutils literal notranslate"><span class="pre">decenter_y</span></code>,
+<code class="docutils literal notranslate"><span class="pre">aperture_x</span></code>, <code class="docutils literal notranslate"><span class="pre">aperture_y</span></code>, <code class="docutils literal notranslate"><span class="pre">order_x</span></code>, <code class="docutils literal notranslate"><span class="pre">order_y</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gaussian_angle</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">angle_x</span></code>, <code class="docutils literal notranslate"><span class="pre">angle_y</span></code>, <code class="docutils literal notranslate"><span class="pre">decenter_x</span></code>, <code class="docutils literal notranslate"><span class="pre">decenter_y</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gaussian_size_angle</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">size_x</span></code>, <code class="docutils literal notranslate"><span class="pre">size_y</span></code>, <code class="docutils literal notranslate"><span class="pre">angle_x</span></code>, <code class="docutils literal notranslate"><span class="pre">angle_y</span></code>, <code class="docutils literal notranslate"><span class="pre">decenter_x</span></code>, <code class="docutils literal notranslate"><span class="pre">decenter_y</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">top_hat</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">waist_x</span></code>, <code class="docutils literal notranslate"><span class="pre">waist_y</span></code>, <code class="docutils literal notranslate"><span class="pre">decenter_x</span></code>, <code class="docutils literal notranslate"><span class="pre">decenter_y</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">astigmatic_gaussian</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">waist_x</span></code>, <code class="docutils literal notranslate"><span class="pre">waist_y</span></code>, <code class="docutils literal notranslate"><span class="pre">waist_position_x</span></code>, <code class="docutils literal notranslate"><span class="pre">waist_position_y</span></code>,
+<code class="docutils literal notranslate"><span class="pre">decenter_x</span></code>, <code class="docutils literal notranslate"><span class="pre">decenter_y</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">multimode</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">beam_file</span></code>, <code class="docutils literal notranslate"><span class="pre">seed</span></code>, <code class="docutils literal notranslate"><span class="pre">scale</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">file</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">beam_file</span></code>; no named beam parameters</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dll</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">beam_file</span></code> and DLL-defined <code class="docutils literal notranslate"><span class="pre">beam_parameters</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>These tabs illustrate beam distributions on the same system; the file-backed examples use standard Zemax
+sample files.</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-0-content" class="sd-tab-label" for="sd-tab-item-0">
+Gaussian waist</label><div class="sd-tab-content docutils" id="sd-tab-item-0-content">
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">waist</span> <span class="o">=</span> <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_physical_optics_propagation</span><span class="p">(</span>
+    <span class="n">beam_type</span><span class="o">=</span><span class="s2">"gaussian_waist"</span><span class="p">,</span>
+    <span class="n">waist_x</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span> <span class="n">waist_y</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span>
+    <span class="n">order_x</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">order_y</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">zoom</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+</div>
+</div>
+<div class="only-light docutils container">
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+<img alt="../_images/physical_optics_propagation_9_0.png" src="../_images/physical_optics_propagation_9_0.png" />
+</div>
+</div>
+</div>
+<div class="only-dark docutils container">
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+<img alt="../_images/physical_optics_propagation_10_0.png" src="../_images/physical_optics_propagation_10_0.png" />
+</div>
+</div>
+</div>
+</div>
+<input id="sd-tab-item-1" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-1-content" class="sd-tab-label" for="sd-tab-item-1">
+Gaussian angle</label><div class="sd-tab-content docutils" id="sd-tab-item-1-content">
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">angle</span> <span class="o">=</span> <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_physical_optics_propagation</span><span class="p">(</span>
+    <span class="n">beam_type</span><span class="o">=</span><span class="s2">"gaussian_angle"</span><span class="p">,</span> <span class="n">angle_x</span><span class="o">=</span><span class="s2">"2 mrad"</span><span class="p">,</span> <span class="n">angle_y</span><span class="o">=</span><span class="s2">"3 mrad"</span><span class="p">,</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+</div>
+</div>
+<div class="only-light docutils container">
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+<img alt="../_images/physical_optics_propagation_12_0.png" src="../_images/physical_optics_propagation_12_0.png" />
+</div>
+</div>
+</div>
+<div class="only-dark docutils container">
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+<img alt="../_images/physical_optics_propagation_13_0.png" src="../_images/physical_optics_propagation_13_0.png" />
+</div>
+</div>
+</div>
+</div>
+<input id="sd-tab-item-2" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-2-content" class="sd-tab-label" for="sd-tab-item-2">
+Gaussian size and angle</label><div class="sd-tab-content docutils" id="sd-tab-item-2-content">
+<p><code class="docutils literal notranslate"><span class="pre">size_x/y</span></code> specify the initial radius, not the waist radius.</p>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">size_angle</span> <span class="o">=</span> <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_physical_optics_propagation</span><span class="p">(</span>
+    <span class="n">beam_type</span><span class="o">=</span><span class="s2">"gaussian_size_angle"</span><span class="p">,</span>
+    <span class="n">size_x</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span> <span class="n">size_y</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span>
+    <span class="n">angle_x</span><span class="o">=</span><span class="s2">"2 mrad"</span><span class="p">,</span> <span class="n">angle_y</span><span class="o">=</span><span class="s2">"2 mrad"</span><span class="p">,</span>
+    <span class="n">x_sampling</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span> <span class="n">y_sampling</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span>
+    <span class="n">zoom</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+</div>
+</div>
+<div class="only-light docutils container">
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+<img alt="../_images/physical_optics_propagation_15_0.png" src="../_images/physical_optics_propagation_15_0.png" />
+</div>
+</div>
+</div>
+<div class="only-dark docutils container">
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+<img alt="../_images/physical_optics_propagation_16_0.png" src="../_images/physical_optics_propagation_16_0.png" />
+</div>
+</div>
+</div>
+</div>
+<input id="sd-tab-item-3" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-3-content" class="sd-tab-label" for="sd-tab-item-3">
+Top hat</label><div class="sd-tab-content docutils" id="sd-tab-item-3-content">
+<p><code class="docutils literal notranslate"><span class="pre">waist_x/y</span></code> specify the beam half-widths.</p>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">top_hat</span> <span class="o">=</span> <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_physical_optics_propagation</span><span class="p">(</span>
+    <span class="n">beam_type</span><span class="o">=</span><span class="s2">"top_hat"</span><span class="p">,</span> <span class="n">waist_x</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span> <span class="n">waist_y</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+</div>
+</div>
+<div class="only-light docutils container">
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+<img alt="../_images/physical_optics_propagation_18_0.png" src="../_images/physical_optics_propagation_18_0.png" />
+</div>
+</div>
+</div>
+<div class="only-dark docutils container">
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+<img alt="../_images/physical_optics_propagation_19_0.png" src="../_images/physical_optics_propagation_19_0.png" />
+</div>
+</div>
+</div>
+</div>
+<input id="sd-tab-item-4" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-4-content" class="sd-tab-label" for="sd-tab-item-4">
+Astigmatic Gaussian</label><div class="sd-tab-content docutils" id="sd-tab-item-4-content">
+<p>The two axes can have different waist radii and positions.</p>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">astigmatic</span> <span class="o">=</span> <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_physical_optics_propagation</span><span class="p">(</span>
+    <span class="n">beam_type</span><span class="o">=</span><span class="s2">"astigmatic_gaussian"</span><span class="p">,</span>
+    <span class="n">waist_x</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span> <span class="n">waist_y</span><span class="o">=</span><span class="s2">"65 um"</span><span class="p">,</span>
+    <span class="n">waist_position_x</span><span class="o">=</span><span class="s2">"-1 mm"</span><span class="p">,</span>
+    <span class="n">zoom</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+</div>
+</div>
+<div class="only-light docutils container">
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+<img alt="../_images/physical_optics_propagation_21_0.png" src="../_images/physical_optics_propagation_21_0.png" />
+</div>
+</div>
+</div>
+<div class="only-dark docutils container">
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+<img alt="../_images/physical_optics_propagation_22_0.png" src="../_images/physical_optics_propagation_22_0.png" />
+</div>
+</div>
+</div>
+</div>
+<input id="sd-tab-item-5" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-5-content" class="sd-tab-label" for="sd-tab-item-5">
+Beam file</label><div class="sd-tab-content docutils" id="sd-tab-item-5-content">
+<p>A ZBF supplies the complex field and its sampling. Total power defaults
+to <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>, preserving the power read from the file.</p>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">from_file</span> <span class="o">=</span> <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_physical_optics_propagation</span><span class="p">(</span>
+    <span class="n">beam_type</span><span class="o">=</span><span class="s2">"file"</span><span class="p">,</span> <span class="n">beam_file</span><span class="o">=</span><span class="s2">"test_one_64.zbf"</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+</div>
+</div>
+<div class="only-light docutils container">
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+<img alt="../_images/physical_optics_propagation_24_0.png" src="../_images/physical_optics_propagation_24_0.png" />
+</div>
+</div>
+</div>
+<div class="only-dark docutils container">
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+<img alt="../_images/physical_optics_propagation_25_0.png" src="../_images/physical_optics_propagation_25_0.png" />
+</div>
+</div>
+</div>
+</div>
+<input id="sd-tab-item-6" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-6-content" class="sd-tab-label" for="sd-tab-item-6">
+Multimode</label><div class="sd-tab-content docutils" id="sd-tab-item-6-content">
+<p>Select a mode-definition file; <code class="docutils literal notranslate"><span class="pre">seed</span></code> and <code class="docutils literal notranslate"><span class="pre">scale</span></code> control its
+randomization and transverse scale. This file uses 1 mm waist radii,
+so set wider array extents and keep <code class="docutils literal notranslate"><span class="pre">zoom=1</span></code> to show the whole ring.</p>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">multimode</span> <span class="o">=</span> <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_physical_optics_propagation</span><span class="p">(</span>
+    <span class="n">beam_type</span><span class="o">=</span><span class="s2">"multimode"</span><span class="p">,</span> <span class="n">beam_file</span><span class="o">=</span><span class="s2">"donut.zmm"</span><span class="p">,</span>
+    <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">x_width</span><span class="o">=</span><span class="s2">"4 mm"</span><span class="p">,</span> <span class="n">y_width</span><span class="o">=</span><span class="s2">"4 mm"</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+</div>
+</div>
+<div class="only-light docutils container">
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+<img alt="../_images/physical_optics_propagation_27_0.png" src="../_images/physical_optics_propagation_27_0.png" />
+</div>
+</div>
+</div>
+<div class="only-dark docutils container">
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+<img alt="../_images/physical_optics_propagation_28_0.png" src="../_images/physical_optics_propagation_28_0.png" />
+</div>
+</div>
+</div>
+</div>
+<input id="sd-tab-item-7" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-7-content" class="sd-tab-label" for="sd-tab-item-7">
+DLL</label><div class="sd-tab-content docutils" id="sd-tab-item-7-content">
+<p>DLL availability and compatibility depend on the installation. List
+the installed plugins before selecting one:</p>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">open_physical_optics_propagation</span><span class="p">()</span> <span class="k">as</span> <span class="n">pop</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">pop</span><span class="o">.</span><span class="n">get_beam_files</span><span class="p">(</span><span class="s2">"dll"</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-none notranslate"><div class="highlight"><pre><span></span>('beamsamp1.DLL', 'Ince-Gaussian-64.dll', 'Laguerre beam.dll')
+</pre></div>
+</div>
+</div>
+</div>
+<p>After installing a compatible plugin, run it by filename:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">dll</span> <span class="o">=</span> <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_physical_optics_propagation</span><span class="p">(</span>
+    <span class="n">beam_type</span><span class="o">=</span><span class="s2">"dll"</span><span class="p">,</span> <span class="n">beam_file</span><span class="o">=</span><span class="s2">"my_beam.dll"</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>Only DLL beams accept <code class="docutils literal notranslate"><span class="pre">beam_parameters</span></code> mappings. Keys are native
+parameter names or zero-based indices; values use the DLL’s own units.
+Inspect <code class="docutils literal notranslate"><span class="pre">pop.beam_parameters</span></code> after selecting a compatible DLL.
+Incompatible plugins can raise native errors during parameter discovery
+or execution; these errors are not suppressed.</p>
+</div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">beam_file</span></code> and <code class="docutils literal notranslate"><span class="pre">fiber_file</span></code> accept names or paths in the project’s or
+Zemax data directory’s <code class="docutils literal notranslate"><span class="pre">POP\BEAMFILES</span></code> folder (ZBF/ZMM) or
+<code class="docutils literal notranslate"><span class="pre">DLL\PhysicalOptics</span></code> folder (DLL). Bare names are searched in the project
+first; files outside these folders are rejected. Use
+<a class="reference internal" href="../api/ansys/zemax/opticstudio/analyses/pop/PhysicalOpticsPropagationAnalysis.html#PhysicalOpticsPropagationAnalysis.get_beam_files" title="PhysicalOpticsPropagationAnalysis.get_beam_files"><code class="xref py py-meth docutils literal notranslate"><span class="pre">PhysicalOpticsPropagationAnalysis.get_beam_files()</span></code></a> and
+<a class="reference internal" href="../api/ansys/zemax/opticstudio/analyses/pop/PhysicalOpticsPropagationAnalysis.html#PhysicalOpticsPropagationAnalysis.get_fiber_files" title="PhysicalOpticsPropagationAnalysis.get_fiber_files"><code class="xref py py-meth docutils literal notranslate"><span class="pre">PhysicalOpticsPropagationAnalysis.get_fiber_files()</span></code></a> to discover choices. If
+logging is enabled, these discoveries are also reported there when changing the beam
+or fiber type in the analysis settings:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">open_physical_optics_propagation</span><span class="p">()</span> <span class="k">as</span> <span class="n">pop</span><span class="p">:</span>
+    <span class="n">pop</span><span class="o">.</span><span class="n">beam_type</span> <span class="o">=</span> <span class="s2">"file"</span>
+    <span class="n">pop</span><span class="o">.</span><span class="n">beam_type</span> <span class="o">=</span> <span class="s2">"multimode"</span>
+    <span class="n">pop</span><span class="o">.</span><span class="n">fiber_type</span> <span class="o">=</span> <span class="s2">"dll"</span>
+</pre></div>
+</div>
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+<div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">[16:39:25] </span><span style="color: #5fd7ff; text-decoration-color: #5fd7ff">DETAIL  </span> Beam type set to <span style="color: #008000; text-decoration-color: #008000">'file'</span>, available file names: <span style="font-weight: bold">(</span><span style="color: #008000; text-decoration-color: #008000">'test_one_32.zbf'</span>,                   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">pop.py:584</span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="color: #008000; text-decoration-color: #008000">'test_one_64.zbf'</span><span style="font-weight: bold">)</span>                                                                   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">          </span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span><span style="color: #5fd7ff; text-decoration-color: #5fd7ff">DETAIL  </span> Beam type set to <span style="color: #008000; text-decoration-color: #008000">'multimode'</span>, available file names: <span style="font-weight: bold">(</span><span style="color: #008000; text-decoration-color: #008000">'donut.zmm'</span>, <span style="color: #008000; text-decoration-color: #008000">'mixedmode.zmm'</span>,   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">pop.py:584</span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="color: #008000; text-decoration-color: #008000">'random_use_seed.zmm'</span>, <span style="color: #008000; text-decoration-color: #008000">'sample.zmm'</span>, <span style="color: #008000; text-decoration-color: #008000">'two_top_hats.zmm'</span><span style="font-weight: bold">)</span>                             <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">          </span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span><span style="color: #5fd7ff; text-decoration-color: #5fd7ff">DETAIL  </span> Fiber type set to <span style="color: #008000; text-decoration-color: #008000">'dll'</span>, available file names: <span style="font-weight: bold">(</span><span style="color: #008000; text-decoration-color: #008000">'beamsamp1.DLL'</span>,                     <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">pop.py:594</span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="color: #008000; text-decoration-color: #008000">'Ince-Gaussian-64.dll'</span>, <span style="color: #008000; text-decoration-color: #008000">'Laguerre beam.dll'</span><span style="font-weight: bold">)</span>                                         <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">          </span>
+</pre>
+</div></div>
+</div>
+</section>
+<section id="defaults-power-and-reusable-settings">
+<h2>Defaults, power, and reusable settings<a class="headerlink" href="#defaults-power-and-reusable-settings" title="Link to this heading">#</a></h2>
+<p>The one-shot helper defaults to a 256 by 256 irradiance grid, automatically
+calculated array widths, surface 1 to the image surface, field 1, and the
+primary wavelength. Generated beams default to total power 1 in source units;
+file beams read their power from the file. To normalize by peak irradiance:</p>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">normalized</span> <span class="o">=</span> <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_physical_optics_propagation</span><span class="p">(</span>
+    <span class="n">total_power</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">peak_irradiance</span><span class="o">=</span><span class="s2">"3 mW/mm^2"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">normalized</span><span class="o">.</span><span class="n">peak_irradiance</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-none notranslate"><div class="highlight"><pre><span></span>0.003 watt / millimeter ** 2
+</pre></div>
+</div>
+</div>
+</div>
+<p>A non-<code class="docutils literal notranslate"><span class="pre">None</span></code> power or irradiance enables its normalization mode, including
+zero. Peak irradiance takes precedence when both are supplied. Beam-type-specific
+defaults are documented on <a class="reference internal" href="../api/ansys/zemax/opticstudio/analyses/ops/seq/SeqSystemAnalyses.html#SeqSystemAnalyses.run_physical_optics_propagation" title="SeqSystemAnalyses.run_physical_optics_propagation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">SeqSystemAnalyses.run_physical_optics_propagation()</span></code></a>.</p>
+<p>For repeated runs, keep an analysis open. <a class="reference internal" href="../api/ansys/zemax/opticstudio/analyses/pop/PhysicalOpticsPropagationAnalysis.html#PhysicalOpticsPropagationAnalysis.settings" title="PhysicalOpticsPropagationAnalysis.settings"><code class="xref py py-meth docutils literal notranslate"><span class="pre">PhysicalOpticsPropagationAnalysis.settings()</span></code></a>
+keeps updates; <a class="reference internal" href="../api/ansys/zemax/opticstudio/analyses/pop/PhysicalOpticsPropagationAnalysis.html#PhysicalOpticsPropagationAnalysis.temp_settings" title="PhysicalOpticsPropagationAnalysis.temp_settings"><code class="xref py py-meth docutils literal notranslate"><span class="pre">PhysicalOpticsPropagationAnalysis.temp_settings()</span></code></a> and
+<a class="reference internal" href="../api/ansys/zemax/opticstudio/analyses/pop/PhysicalOpticsPropagationAnalysis.html#PhysicalOpticsPropagationAnalysis.run" title="PhysicalOpticsPropagationAnalysis.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">PhysicalOpticsPropagationAnalysis.run()</span></code></a> restore overrides on exit.
+Here, the temporary beam type returns to Gaussian waist:</p>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">open_physical_optics_propagation</span><span class="p">()</span> <span class="k">as</span> <span class="n">pop</span><span class="p">:</span>
+    <span class="n">pop</span><span class="o">.</span><span class="n">settings</span><span class="p">(</span><span class="n">beam_type</span><span class="o">=</span><span class="s2">"gaussian_waist"</span><span class="p">,</span> <span class="n">waist_x</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span> <span class="n">waist_y</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">pop</span><span class="o">.</span><span class="n">temp_settings</span><span class="p">(</span><span class="n">beam_type</span><span class="o">=</span><span class="s2">"gaussian_angle"</span><span class="p">,</span> <span class="n">angle_x</span><span class="o">=</span><span class="s2">"2 mrad"</span><span class="p">,</span> <span class="n">angle_y</span><span class="o">=</span><span class="s2">"3 mrad"</span><span class="p">):</span>
+        <span class="n">temporary</span> <span class="o">=</span> <span class="n">pop</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Restored beam type:"</span><span class="p">,</span> <span class="n">pop</span><span class="o">.</span><span class="n">beam_type</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-none notranslate"><div class="highlight"><pre><span></span>Restored beam type: gaussian_waist
+</pre></div>
+</div>
+</div>
+</div>
+<p>On an open analysis, <code class="docutils literal notranslate"><span class="pre">None</span></code> leaves a setting unchanged; the one-shot helper
+instead supplies explicit defaults. Named beam arguments reject incompatible
+beam types. Power, irradiance, and fiber-tilt properties return quantities;
+<code class="docutils literal notranslate"><span class="pre">beam_parameters</span></code> and <code class="docutils literal notranslate"><span class="pre">fiber_parameters</span></code> expose native numeric mappings.</p>
+</section>
+<section id="computing-fiber-coupling">
+<h2>Computing fiber coupling<a class="headerlink" href="#computing-fiber-coupling" title="Link to this heading">#</a></h2>
+<p>On the one-shot helpers, select a non-<code class="docutils literal notranslate"><span class="pre">None</span></code> <code class="docutils literal notranslate"><span class="pre">fiber_type</span></code> to enable
+receiving-mode overlap calculations. Omitting it, or passing <code class="docutils literal notranslate"><span class="pre">None</span></code>,
+disables fiber coupling.</p>
+<p>Receiving fibers use the same named arguments as the corresponding beam type,
+prefixed with <code class="docutils literal notranslate"><span class="pre">fiber_</span></code>. For example:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">coupled</span> <span class="o">=</span> <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_physical_optics_propagation</span><span class="p">(</span>
+    <span class="n">beam_type</span><span class="o">=</span><span class="s2">"gaussian_angle"</span><span class="p">,</span> <span class="n">angle_x</span><span class="o">=</span><span class="s2">"2 mrad"</span><span class="p">,</span> <span class="n">angle_y</span><span class="o">=</span><span class="s2">"3 mrad"</span><span class="p">,</span>
+    <span class="n">fiber_type</span><span class="o">=</span><span class="s2">"gaussian_waist"</span><span class="p">,</span>
+    <span class="n">fiber_waist_x</span><span class="o">=</span><span class="s2">"3 um"</span><span class="p">,</span> <span class="n">fiber_waist_y</span><span class="o">=</span><span class="s2">"3 um"</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>Fiber lengths and angles follow the same unit conversion rules as beam arguments;
+<code class="docutils literal notranslate"><span class="pre">fiber_order_x/y</span></code> are integers. Multimode is beam-only. Existing
+<code class="docutils literal notranslate"><span class="pre">fiber_parameters</span></code> mappings remain supported for native numeric parameters,
+but cannot be combined with named fiber arguments in the same call. DLL fiber
+parameters remain plugin-defined.</p>
+<p>The generated overloads provide completion for each beam/fiber combination.
+For the one-shot helpers, the <code class="docutils literal notranslate"><span class="pre">fiber_type=None</span></code> overload exposes no other
+fiber options. An already-open analysis still uses <code class="docutils literal notranslate"><span class="pre">compute_fiber_coupling</span></code>
+to control coupling independently of its stored fiber settings; omitting that
+flag retains its current value, and <code class="docutils literal notranslate"><span class="pre">False</span></code> exposes no fiber options.</p>
+<div class="pst-scrollable-table-container"><table class="table" id="id3">
+<caption><span class="caption-text">Named fiber arguments</span><a class="headerlink" href="#id3" title="Link to this table">#</a></caption>
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Fiber type</p></th>
+<th class="head"><p>Arguments</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gaussian_waist</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fiber_waist_x</span></code>, <code class="docutils literal notranslate"><span class="pre">fiber_waist_y</span></code>, <code class="docutils literal notranslate"><span class="pre">fiber_decenter_x</span></code>, <code class="docutils literal notranslate"><span class="pre">fiber_decenter_y</span></code>,
+<code class="docutils literal notranslate"><span class="pre">fiber_aperture_x</span></code>, <code class="docutils literal notranslate"><span class="pre">fiber_aperture_y</span></code>, <code class="docutils literal notranslate"><span class="pre">fiber_order_x</span></code>, <code class="docutils literal notranslate"><span class="pre">fiber_order_y</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gaussian_angle</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fiber_angle_x</span></code>, <code class="docutils literal notranslate"><span class="pre">fiber_angle_y</span></code>, <code class="docutils literal notranslate"><span class="pre">fiber_decenter_x</span></code>, <code class="docutils literal notranslate"><span class="pre">fiber_decenter_y</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gaussian_size_angle</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fiber_size_x</span></code>, <code class="docutils literal notranslate"><span class="pre">fiber_size_y</span></code>, <code class="docutils literal notranslate"><span class="pre">fiber_angle_x</span></code>, <code class="docutils literal notranslate"><span class="pre">fiber_angle_y</span></code>,
+<code class="docutils literal notranslate"><span class="pre">fiber_decenter_x</span></code>, <code class="docutils literal notranslate"><span class="pre">fiber_decenter_y</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">top_hat</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fiber_waist_x</span></code>, <code class="docutils literal notranslate"><span class="pre">fiber_waist_y</span></code>, <code class="docutils literal notranslate"><span class="pre">fiber_decenter_x</span></code>, <code class="docutils literal notranslate"><span class="pre">fiber_decenter_y</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">astigmatic_gaussian</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fiber_waist_x</span></code>, <code class="docutils literal notranslate"><span class="pre">fiber_waist_y</span></code>, <code class="docutils literal notranslate"><span class="pre">fiber_waist_position_x</span></code>, <code class="docutils literal notranslate"><span class="pre">fiber_waist_position_y</span></code>,
+<code class="docutils literal notranslate"><span class="pre">fiber_decenter_x</span></code>, <code class="docutils literal notranslate"><span class="pre">fiber_decenter_y</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">file</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fiber_file</span></code>; no named fiber parameters</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dll</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fiber_file</span></code> and DLL-defined <code class="docutils literal notranslate"><span class="pre">fiber_parameters</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Each example below propagates a Gaussian-waist beam with 50 micrometer waist
+radii and prints its coupling to a different receiving mode. <code class="docutils literal notranslate"><span class="pre">System</span></code> is
+the system transmission efficiency, <code class="docutils literal notranslate"><span class="pre">Receiver</span></code> is the receiving-mode overlap,
+and <code class="docutils literal notranslate"><span class="pre">Coupling</span></code> is their product.</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-8" name="sd-tab-set-1" type="radio">
+<label aria-controls="sd-tab-item-8-content" class="sd-tab-label" for="sd-tab-item-8">
+Gaussian waist</label><div class="sd-tab-content docutils" id="sd-tab-item-8-content">
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">out</span> <span class="o">=</span> <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_physical_optics_propagation</span><span class="p">(</span>
+    <span class="n">waist_x</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span> <span class="n">waist_y</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span>
+    <span class="n">fiber_type</span><span class="o">=</span><span class="s2">"gaussian_waist"</span><span class="p">,</span>
+    <span class="n">fiber_waist_x</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span> <span class="n">fiber_waist_y</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">out</span><span class="o">.</span><span class="n">fiber_coupling</span><span class="o">.</span><span class="n">print</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">System   : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">1.0</span>
+Receiver : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">1.0</span>
+Coupling : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">1.0</span>
+</pre>
+</div></div>
+</div>
+</div>
+<input id="sd-tab-item-9" name="sd-tab-set-1" type="radio">
+<label aria-controls="sd-tab-item-9-content" class="sd-tab-label" for="sd-tab-item-9">
+Gaussian angle</label><div class="sd-tab-content docutils" id="sd-tab-item-9-content">
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">out</span> <span class="o">=</span> <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_physical_optics_propagation</span><span class="p">(</span>
+    <span class="n">waist_x</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span> <span class="n">waist_y</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span>
+    <span class="n">fiber_type</span><span class="o">=</span><span class="s2">"gaussian_angle"</span><span class="p">,</span>
+    <span class="n">fiber_angle_x</span><span class="o">=</span><span class="s2">"20 mrad"</span><span class="p">,</span> <span class="n">fiber_angle_y</span><span class="o">=</span><span class="s2">"20 mrad"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">out</span><span class="o">.</span><span class="n">fiber_coupling</span><span class="o">.</span><span class="n">print</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">System   : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">1.0</span>
+Receiver : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">1.0</span>
+Coupling : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">1.0</span>
+</pre>
+</div></div>
+</div>
+</div>
+<input id="sd-tab-item-10" name="sd-tab-set-1" type="radio">
+<label aria-controls="sd-tab-item-10-content" class="sd-tab-label" for="sd-tab-item-10">
+Gaussian size and angle</label><div class="sd-tab-content docutils" id="sd-tab-item-10-content">
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">out</span> <span class="o">=</span> <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_physical_optics_propagation</span><span class="p">(</span>
+    <span class="n">waist_x</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span> <span class="n">waist_y</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span>
+    <span class="n">fiber_type</span><span class="o">=</span><span class="s2">"gaussian_size_angle"</span><span class="p">,</span>
+    <span class="n">fiber_size_x</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span> <span class="n">fiber_size_y</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span>
+    <span class="n">fiber_angle_x</span><span class="o">=</span><span class="s2">"20 mrad"</span><span class="p">,</span> <span class="n">fiber_angle_y</span><span class="o">=</span><span class="s2">"20 mrad"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">out</span><span class="o">.</span><span class="n">fiber_coupling</span><span class="o">.</span><span class="n">print</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">System   : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">1.0</span>
+Receiver : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.999934</span>
+Coupling : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.999934</span>
+</pre>
+</div></div>
+</div>
+</div>
+<input id="sd-tab-item-11" name="sd-tab-set-1" type="radio">
+<label aria-controls="sd-tab-item-11-content" class="sd-tab-label" for="sd-tab-item-11">
+Top hat</label><div class="sd-tab-content docutils" id="sd-tab-item-11-content">
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">out</span> <span class="o">=</span> <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_physical_optics_propagation</span><span class="p">(</span>
+    <span class="n">waist_x</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span> <span class="n">waist_y</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span>
+    <span class="n">fiber_type</span><span class="o">=</span><span class="s2">"top_hat"</span><span class="p">,</span>
+    <span class="n">fiber_waist_x</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span> <span class="n">fiber_waist_y</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">out</span><span class="o">.</span><span class="n">fiber_coupling</span><span class="o">.</span><span class="n">print</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">System   : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">1.0</span>
+Receiver : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.797198</span>
+Coupling : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.797198</span>
+</pre>
+</div></div>
+</div>
+</div>
+<input id="sd-tab-item-12" name="sd-tab-set-1" type="radio">
+<label aria-controls="sd-tab-item-12-content" class="sd-tab-label" for="sd-tab-item-12">
+Astigmatic Gaussian</label><div class="sd-tab-content docutils" id="sd-tab-item-12-content">
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">out</span> <span class="o">=</span> <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_physical_optics_propagation</span><span class="p">(</span>
+    <span class="n">waist_x</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span> <span class="n">waist_y</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span>
+    <span class="n">fiber_type</span><span class="o">=</span><span class="s2">"astigmatic_gaussian"</span><span class="p">,</span>
+    <span class="n">fiber_waist_x</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span> <span class="n">fiber_waist_y</span><span class="o">=</span><span class="s2">"100 um"</span><span class="p">,</span>
+    <span class="n">fiber_waist_position_x</span><span class="o">=</span><span class="s2">"-1 mm"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">out</span><span class="o">.</span><span class="n">fiber_coupling</span><span class="o">.</span><span class="n">print</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">System   : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">1.0</span>
+Receiver : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.784464</span>
+Coupling : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.784464</span>
+</pre>
+</div></div>
+</div>
+</div>
+<input id="sd-tab-item-13" name="sd-tab-set-1" type="radio">
+<label aria-controls="sd-tab-item-13-content" class="sd-tab-label" for="sd-tab-item-13">
+Beam file</label><div class="sd-tab-content docutils" id="sd-tab-item-13-content">
+<p>Use the standard ZBF sample as the receiving mode.</p>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">out</span> <span class="o">=</span> <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_physical_optics_propagation</span><span class="p">(</span>
+    <span class="n">waist_x</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span> <span class="n">waist_y</span><span class="o">=</span><span class="s2">"50 um"</span><span class="p">,</span>
+    <span class="n">fiber_type</span><span class="o">=</span><span class="s2">"file"</span><span class="p">,</span> <span class="n">fiber_file</span><span class="o">=</span><span class="s2">"test_one_64.zbf"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">out</span><span class="o">.</span><span class="n">fiber_coupling</span><span class="o">.</span><span class="n">print</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">System   : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">1.0</span>
+Receiver : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.008436</span>
+Coupling : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.008436</span>
+</pre>
+</div></div>
+</div>
+</div>
+</div>
+</section>
+<section id="saving-and-high-sampling">
+<h2>Saving and high sampling<a class="headerlink" href="#saving-and-high-sampling" title="Link to this heading">#</a></h2>
+<p>The one-shot helper saves a ZBF when <code class="docutils literal notranslate"><span class="pre">output_beam_file</span></code> is a filename.
+<code class="docutils literal notranslate"><span class="pre">True</span></code> uses the lens filename with a <code class="docutils literal notranslate"><span class="pre">.zbf</span></code> suffix; <code class="docutils literal notranslate"><span class="pre">None</span></code> disables saving.
+OpticStudio writes these files in its POP beam files folder. On an open analysis,
+also set <code class="docutils literal notranslate"><span class="pre">save_output_beam=True</span></code>. <code class="docutils literal notranslate"><span class="pre">save_beam_at_all_surfaces=True</span></code> adds
+surface-specific files. Saving examples are not executed here, to avoid
+overwriting user beam files.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_physical_optics_propagation</span><span class="p">(</span><span class="n">output_beam_file</span><span class="o">=</span><span class="s2">"my_beam.zbf"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Sampling accepts powers of two from 32 through 1,073,741,824. If either axis
+exceeds 16,384, the same interface automatically uses <code class="docutils literal notranslate"><span class="pre">RunHighSamplingPOP</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">high</span> <span class="o">=</span> <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_physical_optics_propagation</span><span class="p">(</span>
+    <span class="n">x_sampling</span><span class="o">=</span><span class="mi">32768</span><span class="p">,</span> <span class="n">y_sampling</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">end_surf</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Large grids require substantial memory, time, and temporary disk space.
+High-sampling results use text-export precision and have no <code class="docutils literal notranslate"><span class="pre">TheResults</span></code>
+handle. Extended sampling survives JSON settings export/import, but cannot
+be saved in an ordinary CFG file.</p>
+</div>
+<p>Both backends return full grids. Native cross-section displays are reset to a
+grid display and logarithmic scaling to linear; use NumPy slicing or
+<code class="docutils literal notranslate"><span class="pre">result.plot(log=True)</span></code> for visualization. Results also support
+<a class="reference internal" href="../api/ansys/zemax/opticstudio/results/outputs/analyses/pop/PhysicalOpticsPropagationOutput.html#PhysicalOpticsPropagationOutput.pvplot" title="PhysicalOpticsPropagationOutput.pvplot"><code class="xref py py-meth docutils literal notranslate"><span class="pre">PhysicalOpticsPropagationOutput.pvplot()</span></code></a> for 3D surfaces, cached text
+through <code class="docutils literal notranslate"><span class="pre">retrieve_results_text()</span></code>, and available pilot-beam and fiber-coupling data.</p>
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+</div>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-and-inspect-results">Run and inspect results</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configure-propagation-at-a-surface">Configure propagation at a surface</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choose-a-beam-distribution">Choose a beam distribution</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#defaults-power-and-reusable-settings">Defaults, power, and reusable settings</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#computing-fiber-coupling">Computing fiber coupling</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#saving-and-high-sampling">Saving and high sampling</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <ul class="this-page-menu">
+      <li><a href="../_sources/user_guide/physical_optics_propagation.rst.txt"
+            rel="nofollow">Show Source</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be"></script>
+
+
+  <!-- Include desired assets -->
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.7/require.min.js"></script>
+
+<script>
+// Passing the search options to the search.js file
+const SEARCH_OPTIONS = JSON.parse('{"includeMatches": true, "includeScore": true, "keys": [{"name": "section", "weight": 3}, {"name": "title", "weight": 3}, {"name": "text", "weight": 1}, {"name": "objectID", "weight": 0.5}], "limit": 10, "threshold": 0.2}');
+const SEARCH_FILE = "../_static/search.json";
+const ADVANCE_SEARCH_PATH = "../search.html";
+const EXTRA_SOURCES = JSON.parse('""');
+</script>
+
+
+<script src="../_static/js/search.js"></script>
+
+  
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<!--
+  Theme Version Footer
+  Displays the Sphinx theme version and the last updated date.
+  Accessibility and semantic improvements included.
+-->
+<footer class="theme-version" aria-label="Theme version and last update">
+  <span>
+    
+      Built with the
+      <a href="https://sphinxdocs.ansys.com/version/stable/index.html" target="_blank" rel="noopener noreferrer">
+        Ansys Sphinx Theme
+      </a>
+      1.12.1.
+    
+  </span>
+  <br />
+  <span>Last updated on <time id="ast_build_date"></time></span>
+</footer>
+<script>
+  // Set the last updated date in a readable format
+  (function() {
+    var options = { day: "numeric", month: "long", year: "numeric" };
+    var ast_lastModifiedDate = new Date(document.lastModified);
+    var ast_build_date = ast_lastModifiedDate.toLocaleDateString("en-US", options);
+    var dateElem = document.getElementById("ast_build_date");
+    if (dateElem) {
+      dateElem.textContent = ast_build_date;
+    }
+  })();
+</script></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

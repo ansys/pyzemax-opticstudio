@@ -1,0 +1,131 @@
+
+
+
+
+
+
+:class:`MaterialOffsetParameterSolveSettingsData`
+=================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.material.MaterialOffsetParameterSolveSettingsData
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettingsData`
+
+
+   
+   Data class for material offset parameter solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: MaterialOffsetParameterSolveSettingsData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~nd_offset`
+            - The offset to apply to the refractive index (Nd) of the current material.
+          * - :py:attr:`~vd_offset`
+            - The offset to apply to the Abbe number (Vd) of the current material.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.material import MaterialOffsetParameterSolveSettingsData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: nd_offset
+   :type:  float
+   :value: 0.0
+
+
+   
+   The offset to apply to the refractive index (Nd) of the current material.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: vd_offset
+   :type:  float
+   :value: 0.0
+
+
+   
+   The offset to apply to the Abbe number (Vd) of the current material.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

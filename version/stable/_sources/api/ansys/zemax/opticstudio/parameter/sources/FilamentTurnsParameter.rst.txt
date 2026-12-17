@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`FilamentTurnsParameter`
+===============================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.sources.FilamentTurnsParameter(*args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.DimensionlessFloatParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]\ ]
+
+
+   
+   A parameter representing the number of turns in a source filament.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.sources import FilamentTurnsParameter
+
+
+
+
+

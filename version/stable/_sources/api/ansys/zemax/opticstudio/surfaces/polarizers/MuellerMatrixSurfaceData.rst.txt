@@ -1,0 +1,129 @@
+
+
+
+
+
+
+:class:`MuellerMatrixSurfaceData`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.polarizers.MuellerMatrixSurfaceData(matrix: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy = np.eye(4, dtype=np.float64), *, depolarize: bool = False, thickness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, material: str = '', coating: str = '', clear_sdia: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.SurfaceData`
+
+
+   
+   Data associated with a Mueller matrix surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: MuellerMatrixSurfaceData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~matrix`
+            - Mueller matrix of the surface.
+          * - :py:attr:`~depolarize`
+            - Whether the surface depolarizes incident light.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.polarizers import MuellerMatrixSurfaceData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: matrix
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+   
+   Mueller matrix of the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: depolarize
+   :type:  bool
+   :value: False
+
+
+   
+   Whether the surface depolarizes incident light.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

@@ -1,0 +1,144 @@
+
+
+
+
+
+
+:class:`ExtendedEvenAsphere`
+============================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.asphere.ExtendedEvenAsphere(Row, owner)
+
+   Bases: :py:obj:`_BaseEvenAsphere`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.asphere_coeff.NormalizedSurfaceRadialPowerCoeffParameter`\ , :py:obj:`ExtendedEvenAsphereData`\ ]
+
+
+   
+   A sequential extended even aspheric surface type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ExtendedEvenAsphere
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~norm_radius`
+            - Normalization radius parameter.
+          * - :py:attr:`~num_terms`
+            - Number of polynomial terms parameter.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.asphere import ExtendedEvenAsphere
+
+Property detail
+---------------
+
+.. py:property:: norm_radius
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.NormalizationRadiusParameter
+
+
+   
+   Normalization radius parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_terms
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.NumPolynomialTermsParameter
+
+
+   
+   Number of polynomial terms parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

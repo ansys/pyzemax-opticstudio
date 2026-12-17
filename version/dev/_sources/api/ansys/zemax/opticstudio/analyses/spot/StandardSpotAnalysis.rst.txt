@@ -1,0 +1,621 @@
+
+
+
+
+
+
+:class:`StandardSpotAnalysis`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.spot.StandardSpotAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.spot.StandardSpotOutput`\ ]
+
+
+   
+   A sequential standard spot analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: StandardSpotAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the Standard Spot analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Standard Spot analysis settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~surf`
+            - Surface at which the spot is evaluated.
+          * - :py:attr:`~field`
+            - Field used in the calculation.
+          * - :py:attr:`~wave`
+            - Wavelength used in the calculation.
+          * - :py:attr:`~ray_density`
+            - Density / sampling of the ray grid.
+          * - :py:attr:`~pattern`
+            - The pattern of rays as they appear in a pupil plane.
+          * - :py:attr:`~refer_to`
+            - The reference point for the calculations.
+          * - :py:attr:`~use_pol`
+            - Whether polarization is considered in the calculation.
+          * - :py:attr:`~use_direction_cosines`
+            - Whether to compute ray direction cosines instead of spatial coordinates.
+          * - :py:attr:`~scatter_rays`
+            - Whether rays are statistically scattered where appropriate.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.spot import StandardSpotAnalysis
+
+Property detail
+---------------
+
+.. py:property:: surf
+   :type: ansys.zemax.opticstudio.surfaces.Surface
+
+
+   
+   Surface at which the spot is evaluated.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: field
+   :type: ansys.zemax.opticstudio.sysdata.field.Field | Literal['all']
+
+
+   
+   Field used in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wave
+   :type: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | Literal['all']
+
+
+   
+   Wavelength used in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ray_density
+   :type: int
+
+
+   
+   Density / sampling of the ray grid.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pattern
+   :type: _TY_PATTERN
+
+
+   
+   The pattern of rays as they appear in a pupil plane.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: refer_to
+   :type: _TY_REFER_TO
+
+
+   
+   The reference point for the calculations.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_pol
+   :type: bool
+
+
+   
+   Whether polarization is considered in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_direction_cosines
+   :type: bool
+
+
+   
+   Whether to compute ray direction cosines instead of spatial coordinates.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: scatter_rays
+   :type: bool
+
+
+   
+   Whether rays are statistically scattered where appropriate.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | Literal['all'] | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, ray_density: int | None = None, pattern: _TY_PATTERN | None = None, refer_to: _TY_REFER_TO | None = None, use_direction_cosines: bool | None = None, use_pol: bool | None = None, scatter_rays: bool | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.spot.StandardSpotOutput
+
+   
+   Execute the Standard Spot analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface at which the Spot analysis is to be evaluated.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | {"all"}
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+               - the string "all" to indicate all fields should be used
+           
+           Default: None, such that the current value of this setting is used.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ray_density** : :class:`python:int`
+           Density / sampling of the ray grid.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **pattern** : {"square", "hexapolar", "dithered"}
+           The pattern of rays as they appear in a pupil plane.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **refer_to** : {"chief", "centroid", "middle", "vertex"}
+           The reference point for the calculations.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_direction_cosines** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to compute ray direction cosines instead of spatial coordinates.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **scatter_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether rays are statistically scattered where appropriate.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.StandardSpotOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | Literal['all'] | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, ray_density: int | None = None, pattern: _TY_PATTERN | None = None, refer_to: _TY_REFER_TO | None = None, use_direction_cosines: bool | None = None, use_pol: bool | None = None, scatter_rays: bool | None = None, **_) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Specify / retrieve values for the Standard Spot analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface at which the Spot analysis is to be evaluated.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | {"all"}
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+               - the string "all" to indicate all fields should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_density** : :class:`python:int`
+           Density / sampling of the ray grid.
+           
+           Default: None, meaning this setting is not updated.
+
+       **pattern** : {"square", "hexapolar", "dithered"}
+           The pattern of rays as they appear in a pupil plane.
+           
+           Default: None, meaning this setting is not updated.
+
+       **refer_to** : {"chief", "centroid", "middle", "vertex"}
+           The reference point for the calculations.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_direction_cosines** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to compute ray direction cosines instead of spatial coordinates.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, meaning this setting is not updated.
+
+       **scatter_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether rays are statistically scattered where appropriate.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | Literal['all'] | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, ray_density: int | None = None, pattern: _TY_PATTERN | None = None, refer_to: _TY_REFER_TO | None = None, use_direction_cosines: bool | None = None, use_pol: bool | None = None, scatter_rays: bool | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface at which the Spot analysis is to be evaluated.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | {"all"}
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+               - the string "all" to indicate all fields should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_density** : :class:`python:int`
+           Density / sampling of the ray grid.
+           
+           Default: None, meaning this setting is not updated.
+
+       **pattern** : {"square", "hexapolar", "dithered"}
+           The pattern of rays as they appear in a pupil plane.
+           
+           Default: None, meaning this setting is not updated.
+
+       **refer_to** : {"chief", "centroid", "middle", "vertex"}
+           The reference point for the calculations.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_direction_cosines** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to compute ray direction cosines instead of spatial coordinates.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, meaning this setting is not updated.
+
+       **scatter_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether rays are statistically scattered where appropriate.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

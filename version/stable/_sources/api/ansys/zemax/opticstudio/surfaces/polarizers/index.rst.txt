@@ -1,0 +1,101 @@
+
+
+
+
+
+
+The ``polarizers.py`` module
+============================
+
+.. py:module:: ansys.zemax.opticstudio.surfaces.polarizers
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: polarizers
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.polarizers.JonesMatrixSurfaceData`
+            - Data associated with a Jones matrix surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.polarizers.JonesMatrixSurface`
+            - A Jones matrix surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.polarizers.MuellerMatrixSurfaceData`
+            - Data associated with a Mueller matrix surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.polarizers.MuellerMatrixSurface`
+            - A Mueller matrix surface.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> JonesMatrixSurfaceData</api/ansys/zemax/opticstudio/surfaces/polarizers/JonesMatrixSurfaceData>
+    <span class="nf nf-cod-symbol_class"></span> JonesMatrixSurface</api/ansys/zemax/opticstudio/surfaces/polarizers/JonesMatrixSurface>
+    <span class="nf nf-cod-symbol_class"></span> MuellerMatrixSurfaceData</api/ansys/zemax/opticstudio/surfaces/polarizers/MuellerMatrixSurfaceData>
+    <span class="nf nf-cod-symbol_class"></span> MuellerMatrixSurface</api/ansys/zemax/opticstudio/surfaces/polarizers/MuellerMatrixSurface>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Polarizer-like surface types and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

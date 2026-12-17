@@ -1,0 +1,257 @@
+
+
+
+
+
+
+:class:`BaseExecMetadata`
+=========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.data.BaseFrozenData`
+
+
+   
+   Base class for task execution meta-data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~zos_version`
+            - The version of OpticStudio used for the execution.
+          * - :py:attr:`~zos_license`
+            - The OpticStudio license used for the execution.
+          * - :py:attr:`~lens_file`
+            - The path to the lens file used for the execution.
+          * - :py:attr:`~system_title`
+            - The title of the optical system.
+          * - :py:attr:`~system_author`
+            - The author of the optical system.
+          * - :py:attr:`~system_descr`
+            - The description of the optical system.
+          * - :py:attr:`~exec_time`
+            - The time taken to execute the task.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.base import BaseExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: zos_version
+   :type:  ansys.zemax.opticstudio.versioning.AZOSVersion
+
+   
+   The version of OpticStudio used for the execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: zos_license
+   :type:  str
+
+   
+   The OpticStudio license used for the execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: lens_file
+   :type:  pathlib.Path
+
+   
+   The path to the lens file used for the execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: system_title
+   :type:  str
+
+   
+   The title of the optical system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: system_author
+   :type:  str
+
+   
+   The author of the optical system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: system_descr
+   :type:  str
+
+   
+   The description of the optical system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: exec_time
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The time taken to execute the task.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

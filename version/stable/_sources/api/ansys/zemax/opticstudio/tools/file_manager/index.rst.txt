@@ -1,0 +1,104 @@
+
+
+
+
+
+
+The ``file_manager.py`` module
+==============================
+
+.. py:module:: ansys.zemax.opticstudio.tools.file_manager
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: file_manager
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.file_manager.FileManager`
+            - Tool for managing files in OpticStudio.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.file_manager.ProjectToFileConverter`
+            - Tool for converting project files to root files.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> FileManager</api/ansys/zemax/opticstudio/tools/file_manager/FileManager>
+    <span class="nf nf-cod-symbol_class"></span> ProjectToFileConverter</api/ansys/zemax/opticstudio/tools/file_manager/ProjectToFileConverter>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+File Manager tool related classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

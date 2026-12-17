@@ -1,0 +1,277 @@
+
+
+
+
+
+
+:class:`RayDatabaseReaderTool`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.zrd_reader.RayDatabaseReaderTool(opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.tool.Tool`
+
+
+   
+   A non-sequential ZRD file reader tool.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RayDatabaseReaderTool
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the ray database reader with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Ray Database Reader settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~zrd_file`
+            - The ZRD file to read from.
+          * - :py:attr:`~ray_filter`
+            - A filter to apply to the ray trees.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.zrd_reader import RayDatabaseReaderTool
+
+Property detail
+---------------
+
+.. py:property:: zrd_file
+   :type: pathlib.Path
+
+
+   
+   The ZRD file to read from.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ray_filter
+   :type: str
+
+
+   
+   A filter to apply to the ray trees.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, zrd_file: str | pathlib.Path | None = None, ray_filter: str | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.tools.zrd.ZRDResultsReader
+
+   
+   Execute the ray database reader with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the ray database reader tool progress.
+           
+           Default: False
+
+       **zrd_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The ZRD file to read rays from. Setting this to "default" results in an attempt
+           to read from a ZRD file with the same name as the lens file in the same directory.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ray_filter** : :class:`python:str`
+           Optional filter to apply to the read ray trees.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **reader** : :class:`.ZRDResultsReader`
+           A results object providing reader methods to process the ray database into structured arrays.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, zrd_file: str | pathlib.Path | None = None, ray_filter: str | None = None, **_) -> ansys.zemax.opticstudio.task.SettingsView
+
+   
+   Specify / retrieve values for the Ray Database Reader settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **zrd_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The ZRD file to read rays from.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_filter** : :class:`python:str`
+           Optional filter to apply to the read ray trees.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, zrd_file: str | pathlib.Path | None = None, ray_filter: str | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.SettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **zrd_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The ZRD file to read rays from.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_filter** : :class:`python:str`
+           Optional filter to apply to the read ray trees.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

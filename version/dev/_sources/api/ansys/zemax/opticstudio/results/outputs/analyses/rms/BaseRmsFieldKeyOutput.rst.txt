@@ -1,0 +1,345 @@
+
+
+
+
+
+
+:class:`BaseRmsFieldKeyOutput`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.rms.BaseRmsFieldKeyOutput(TheResults, analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, metadata: T_RmsFieldKeyExecMetaData, *args, **kwargs)
+
+   Bases: :py:obj:`BaseRmsOutput`\ [\ :py:obj:`T_RmsFieldKeyExecMetaData`\ ]
+
+
+   
+   Base class for RMS output analysis executions with data series by fields.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: BaseRmsFieldKeyOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get`
+            - Retrieve the RMS data for a given field, or other identifying name.
+          * - :py:attr:`~has_field_data`
+            - Check whether the output holds RMS data for the specified field / field-name.
+          * - :py:attr:`~keys`
+            - Retrieve the entry names of the structured array :attr:`.BaseRmsFieldKeyOutput.y`.
+          * - :py:attr:`~plot`
+            - Plot the RMS output results on a single figure.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~labels`
+            - A list of labels for each field.
+          * - :py:attr:`~y`
+            - The RMS data values as a structured :class:`numpy.ndarray`.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__getitem__`
+            - Get RMS data array by field object or identifying name.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.rms import BaseRmsFieldKeyOutput
+
+Property detail
+---------------
+
+.. py:property:: labels
+   :type: list[str]
+
+
+   
+   A list of labels for each field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.StructArrayQuantityTy
+
+
+   
+   The RMS data values as a structured :class:`numpy.ndarray`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __getitem__(key: ansys.zemax.opticstudio.sysdata.field.Field | str) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   Get RMS data array by field object or identifying name.
+
+
+   :Parameters:
+
+       **key** : :class:`.Field` | :class:`python:str`
+           This can be: a field object or the name of a field, or "diff_lim"
+           for diffraction limited data (if held).
+
+
+
+   :Returns:
+
+       **out** : :obj:`pint.Quantity`
+           The array containing the relevant data, as outlined above.
+
+
+
+
+   :Raises:
+
+       :obj:`KeyError`
+           If ``key`` is a string that does not correspond to any valid entry in the output.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get(key: ansys.zemax.opticstudio.sysdata.field.Field | str) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy | None
+
+   
+   Retrieve the RMS data for a given field, or other identifying name.
+
+
+   :Parameters:
+
+       **key** : :class:`.Field` | :class:`python:str`
+           This can be: a field object or the name of a field, or "diff_lim"
+           for diffraction limited data (if held).
+
+
+
+   :Returns:
+
+       **out** : :obj:`pint.Quantity`
+           The array containing the relevant data, as outlined above. If the output does
+           not hold data corresponding to ``key``, then ``None`` is returned instead.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: has_field_data(field: ansys.zemax.opticstudio.sysdata.field.Field | str) -> bool
+
+   
+   Check whether the output holds RMS data for the specified field / field-name.
+
+
+   :Parameters:
+
+       **field** : :class:`.Field` | :class:`python:str`
+           The field object, or name of the field, to query this object for.
+
+
+
+   :Returns:
+
+       **flag** : :ref:`bool <python:bltin-boolean-values>`
+           True if the output holds data for the given field, False otherwise.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: keys() -> tuple[str, ...]
+
+   
+   Retrieve the entry names of the structured array :attr:`.BaseRmsFieldKeyOutput.y`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: plot(fig: Optional[matplotlib.figure.Figure] = None, header: str | bool = True, title: str | bool = True, show: bool = True, cmap: Optional[Union[str, matplotlib.colors.Colormap]] = None, tight_autoscale: bool = True, **_) -> tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]
+
+   
+   Plot the RMS output results on a single figure.
+
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure` | :data:`python:None`
+           A pre-existing figure to plot the results onto. The current axis of this figure is used.
+           
+           Default: None, such that a new figure is created.
+
+       **header** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Figure super-title, or flag indicating whether to use default header.
+           
+           Default: True, such that the default header is used.
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Axes title string, or flag indicating whether to use default title.
+           
+           Default: True, such that the default title is used.
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the resulting figure. This argument is effectively ignored when
+           in an IPython environment such as a Jupyter Notebook, as plots are automatically
+           shown anyway after the execution of a cell.
+           
+           Default: True
+
+       **cmap** : :class:`python:str` | :class:`matplotlib.colors.Colormap` | :data:`python:None`
+           Name of a colormap, or a colormap object itself. This is sampled from
+           to plot the individual wavelength data traces.
+           
+           Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+       **tight_autoscale** : :ref:`bool <python:bltin-boolean-values>`
+           See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
+           
+           Default: True
+
+
+
+   :Returns:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           The figure object.
+
+       **ax** : :class:`matplotlib.axes.Axes`
+           The corresponding axes object(s).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

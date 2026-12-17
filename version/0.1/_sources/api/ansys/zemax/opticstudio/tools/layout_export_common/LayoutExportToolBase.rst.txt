@@ -1,0 +1,237 @@
+
+
+
+
+
+
+:class:`LayoutExportToolBase`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.layout_export_common.LayoutExportToolBase(tool_type: Literal[ansys.zemax.opticstudio.enums.tools.ToolType.CrossSectionExport, ansys.zemax.opticstudio.enums.tools.ToolType.Seq3DViewerExport, ansys.zemax.opticstudio.enums.tools.ToolType.SeqShadedModelExport, ansys.zemax.opticstudio.enums.tools.ToolType.Nsc3DViewerExport, ansys.zemax.opticstudio.enums.tools.ToolType.NscShadedModelExport], opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.tool.Tool`
+
+
+   
+   Layout export tool base class.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: LayoutExportToolBase
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~output_file`
+            - The output file path.
+          * - :py:attr:`~xpixels`
+            - The number of pixels in the x-direction.
+          * - :py:attr:`~ypixels`
+            - The number of pixels in the y-direction.
+          * - :py:attr:`~fletch_rays`
+            - Whether to fletch rays in the layout export.
+          * - :py:attr:`~surf_line_thickness`
+            - The surface line thickness for the layout export.
+          * - :py:attr:`~ray_line_thickness`
+            - The ray line thickness for the layout export.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.layout_export_common import LayoutExportToolBase
+
+Property detail
+---------------
+
+.. py:property:: output_file
+   :type: pathlib.Path
+
+
+   
+   The output file path.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xpixels
+   :type: int
+
+
+   
+   The number of pixels in the x-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ypixels
+   :type: int
+
+
+   
+   The number of pixels in the y-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: fletch_rays
+   :type: bool
+
+
+   
+   Whether to fletch rays in the layout export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: surf_line_thickness
+   :type: _TY_LINE_THICK_TYPE
+
+
+   
+   The surface line thickness for the layout export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ray_line_thickness
+   :type: _TY_LINE_THICK_TYPE
+
+
+   
+   The ray line thickness for the layout export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

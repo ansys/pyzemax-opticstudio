@@ -1,0 +1,150 @@
+
+
+
+
+
+
+The ``fields.py`` module
+========================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.fields
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: fields
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.fields.SystemFieldParameterBase`
+            - Base class for system field of view parameters.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.fields.SystemFieldXParameter`
+            - A parameter representing a system field of view in the x direction.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.fields.SystemFieldYParameter`
+            - A parameter representing a system field of view in the y direction.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.fields.SystemFieldWeightParameter`
+            - A parameter representing a dimensionless relative weight value for a system field.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.fields.SystemFieldVignetteParameterBase`
+            - Base class for system field vignetting parameters.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.fields.SystemFieldVDXParameter`
+            - A parameter representing the vdx vignetting factor for a system field.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.fields.SystemFieldVDYParameter`
+            - A parameter representing the vdy vignetting factor for a system field.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.fields.SystemFieldVCXParameter`
+            - A parameter representing the vcx vignetting factor for a system field.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.fields.SystemFieldVCYParameter`
+            - A parameter representing the vcy vignetting factor for a system field.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.fields.SystemFieldVANParameter`
+            - A parameter representing the van vignetting factor for a system field.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.fields.SystemFieldTANParameter`
+            - A parameter representing the tan vignetting factor for a system field.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SystemFieldParameterBase</api/ansys/zemax/opticstudio/parameter/fields/SystemFieldParameterBase>
+    <span class="nf nf-cod-symbol_class"></span> SystemFieldXParameter</api/ansys/zemax/opticstudio/parameter/fields/SystemFieldXParameter>
+    <span class="nf nf-cod-symbol_class"></span> SystemFieldYParameter</api/ansys/zemax/opticstudio/parameter/fields/SystemFieldYParameter>
+    <span class="nf nf-cod-symbol_class"></span> SystemFieldWeightParameter</api/ansys/zemax/opticstudio/parameter/fields/SystemFieldWeightParameter>
+    <span class="nf nf-cod-symbol_class"></span> SystemFieldVignetteParameterBase</api/ansys/zemax/opticstudio/parameter/fields/SystemFieldVignetteParameterBase>
+    <span class="nf nf-cod-symbol_class"></span> SystemFieldVDXParameter</api/ansys/zemax/opticstudio/parameter/fields/SystemFieldVDXParameter>
+    <span class="nf nf-cod-symbol_class"></span> SystemFieldVDYParameter</api/ansys/zemax/opticstudio/parameter/fields/SystemFieldVDYParameter>
+    <span class="nf nf-cod-symbol_class"></span> SystemFieldVCXParameter</api/ansys/zemax/opticstudio/parameter/fields/SystemFieldVCXParameter>
+    <span class="nf nf-cod-symbol_class"></span> SystemFieldVCYParameter</api/ansys/zemax/opticstudio/parameter/fields/SystemFieldVCYParameter>
+    <span class="nf nf-cod-symbol_class"></span> SystemFieldVANParameter</api/ansys/zemax/opticstudio/parameter/fields/SystemFieldVANParameter>
+    <span class="nf nf-cod-symbol_class"></span> SystemFieldTANParameter</api/ansys/zemax/opticstudio/parameter/fields/SystemFieldTANParameter>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Field of view related parameter classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

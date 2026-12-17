@@ -1,0 +1,148 @@
+
+
+
+
+
+
+:class:`StructuredSeidelAberrationWavesCoefficientsData`
+========================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.seidel.StructuredSeidelAberrationWavesCoefficientsData(shape, dtype=float, buffer=None, offset=0, strides=None, order=None)
+
+   Bases: :py:obj:`numpy.ndarray`
+
+
+   
+   Structured array of Seidel aberration coefficients, in waves, for multiple surfaces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: StructuredSeidelAberrationWavesCoefficientsData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~tabulate`
+            - Create a rich table from the Seidel coefficients data.
+
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__getitem__`
+            - Get an item from the structured Seidel aberration waves coefficients array.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.seidel import StructuredSeidelAberrationWavesCoefficientsData
+
+
+
+Method detail
+-------------
+
+.. py:method:: __getitem__(key: int) -> SeidelAberrationWavesCoefficients
+               __getitem__(key: slice) -> StructuredSeidelAberrationWavesCoefficientsData
+               __getitem__(key: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy) -> StructuredSeidelAberrationWavesCoefficientsData
+               __getitem__(key: Literal['surf']) -> ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+               __getitem__(key: Literal['spherical', 'W040', 'coma', 'W131', 'astigmatism', 'W222', 'field_curvature', 'W220', 'distortion', 'W311', 'longitudinal_color', 'W020', 'transverse_color', 'W111']) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+   
+   Get an item from the structured Seidel aberration waves coefficients array.
+
+
+   :Parameters:
+
+       **key** : :class:`python:int` | :obj:`slice` | :term:`numpy:array_like` | {"surf", "spherical", "W040", "coma", "W131", "astigmatism", "W222",
+           "field_curvature", "W220", "distortion", "W311", "longitudinal_color", "W020", "transverse_color", "W111"}
+           The index or field name to access.
+
+
+
+   :Returns:
+
+       :class:`.SeidelAberrationWavesCoefficients` | :class:`.StructuredSeidelAberrationWavesCoefficientsData`
+           | pint.Quantity | :class:`numpy.ndarray`
+           The requested item from the structured array.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: tabulate(title: str | None = None, show: bool = True, double_fmt: str = '.5g', **kwargs) -> rich.table.Table
+
+   
+   Create a rich table from the Seidel coefficients data.
+
+   See :func:`.rich_tabulate_array` for details on parameters and return value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,89 @@
+
+
+
+
+
+
+:class:`FileSource`
+===================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.file_manager.FileSource
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   
+   The source location of a file managed by the File Manager.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FileSource
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~Unknown`
+            - 
+          * - :py:attr:`~Project`
+            - 
+          * - :py:attr:`~Root`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.file_manager import FileSource
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: Unknown
+   :value: -1
+
+
+.. py:attribute:: Project
+
+.. py:attribute:: Root
+
+
+
+
+

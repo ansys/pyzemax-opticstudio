@@ -1,0 +1,491 @@
+
+
+
+
+
+
+:class:`DataSeries`
+===================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.containers.DataSeries(TheSeries, description: str)
+
+   
+   Data container for line series results.
+
+   Holds an array of x-axis values, and a matrix of 1D y-axis results. This matrix can also just be a single
+   column vector, if the analysis which produced this object only generates a single 1D array of results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+.. py:currentmodule:: DataSeries
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~plot`
+            - Automated plotting for the data-series.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - String describing what this data series represents.
+          * - :py:attr:`~name`
+            - Name of the data series.
+          * - :py:attr:`~num_series`
+            - Number of data columns in the y-data.
+          * - :py:attr:`~series_labels`
+            - Description labels for each data column.
+          * - :py:attr:`~x`
+            - The x-axis data as a :class:`numpy.ndarray`.
+          * - :py:attr:`~y`
+            - The full y-axis data (all columns) as a :class:`numpy.ndarray`.
+          * - :py:attr:`~xlabel`
+            - Description label for the x-axis data.
+          * - :py:attr:`~ylabel`
+            - Description label for the y-axis data.
+          * - :py:attr:`~TheSeries`
+            - The underlying ZOS-API series data object.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__getstate__`
+            - Copy object state with underlying API attributes removed.
+          * - :py:attr:`~__setstate__`
+            - Restore instance attributes.
+          * - :py:attr:`~__getitem__`
+            - Retrieve the data column by named key or index.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.containers import DataSeries
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   String describing what this data series represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: name
+   :type: str
+
+
+   
+   Name of the data series.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_series
+   :type: int
+
+
+   
+   Number of data columns in the y-data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: series_labels
+   :type: tuple[str, ...]
+
+
+   
+   Description labels for each data column.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The x-axis data as a :class:`numpy.ndarray`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The full y-axis data (all columns) as a :class:`numpy.ndarray`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xlabel
+   :type: str
+
+
+   
+   Description label for the x-axis data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ylabel
+   :type: str
+
+
+   
+   Description label for the y-axis data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheSeries
+   :type: Any
+
+
+   
+   The underlying ZOS-API series data object.
+
+   Type: ``ZOSAPI.Analysis.Data.IAR_DataSeries``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __getstate__()
+
+   
+   Copy object state with underlying API attributes removed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __setstate__(state)
+
+   
+   Restore instance attributes.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getitem__(key: str | int) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+   
+   Retrieve the data column by named key or index.
+
+
+   :Parameters:
+
+       **key** : :class:`python:str` | :class:`python:int`
+           The name of the data column (as defined in :attr:`.DataSeries.keys`),
+           or the direct integer index of the column.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: plot(fig=None, header: str | bool = True, title: str | bool = True, show: bool = True, only_columns: Sequence[int] | None = None, append_label: str | None = None, tight_autoscale: bool = True, **_) -> tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]
+
+   
+   Automated plotting for the data-series.
+
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure` | :data:`python:None`
+           A pre-existing figure to plot the results onto. The current axis of this figure is used.
+           
+           Default: None, such that a new figure is created.
+
+       **header** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Figure super-title, or flag indicating whether to use default header.
+           
+           Default: True, such that the default header is used.
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Axes title string, or flag indicating whether to use default title.
+           
+           Default: True, such that the default title is used.
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the resulting figure. This argument is effectively ignored when
+           in an IPython environment such as a Jupyter Notebook, as plots are automatically
+           shown anyway after the execution of a cell.
+           
+           Default: True
+
+       **only_columns** : :obj:`Sequence`\[:class:`python:int`] | :data:`python:None`
+           A list of column indices to plot. By default, all columns are plotted.
+           
+           Default: None, such that all columns are plotted.
+
+       **append_label** : :class:`python:str` | :data:`python:None`
+           An optional string to append to the end of each data series label in the legend. This
+           can be useful to differentiate data series when plotting only a subset of the columns, or
+           when plotting multiple :class:`.DataSeries` objects on the same axes.
+           
+           Default: None, such that the original labels are not modified.
+
+       **tight_autoscale** : :ref:`bool <python:bltin-boolean-values>`
+           See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
+           
+           Default: True
+
+
+
+   :Returns:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           The figure object.
+
+       **ax** : :class:`matplotlib.axes.Axes`
+           The corresponding axes object(s).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

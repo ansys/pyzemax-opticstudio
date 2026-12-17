@@ -1,0 +1,231 @@
+
+
+
+
+
+
+:class:`ShadedModelVisualizationExportExecMetadata`
+===================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.shaded_model_visualization_export.ShadedModelVisualizationExportExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Execution metadata for shaded model visualization export tool executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ShadedModelVisualizationExportExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~start_surface`
+            - The starting surface for the shaded model visualization export.
+          * - :py:attr:`~end_surface`
+            - The ending surface for the shaded model visualization export.
+          * - :py:attr:`~object_number`
+            - The object number for the shaded model visualization export.
+          * - :py:attr:`~number_of_triangles`
+            - The number of triangles in the shaded model visualization export.
+          * - :py:attr:`~number_of_surfaces`
+            - The number of surfaces in the shaded model visualization export.
+          * - :py:attr:`~total_number_of_objects`
+            - The total number of objects in the shaded model visualization export.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.shaded_model_visualization_export import ShadedModelVisualizationExportExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: start_surface
+   :type:  int
+
+   
+   The starting surface for the shaded model visualization export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: end_surface
+   :type:  int
+
+   
+   The ending surface for the shaded model visualization export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: object_number
+   :type:  int
+
+   
+   The object number for the shaded model visualization export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: number_of_triangles
+   :type:  int
+
+   
+   The number of triangles in the shaded model visualization export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: number_of_surfaces
+   :type:  int
+
+   
+   The number of surfaces in the shaded model visualization export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: total_number_of_objects
+   :type:  int
+
+   
+   The total number of objects in the shaded model visualization export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

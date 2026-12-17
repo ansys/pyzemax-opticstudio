@@ -1,0 +1,77 @@
+
+
+
+
+
+
+The ``__version__.py`` module
+=============================
+
+.. py:module:: ansys.zemax.opticstudio.__version__
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: __version__
+.. tab-set::
+
+
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~__version__`
+            - 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Holds the version string of PyZemax.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: __version__
+
+
+

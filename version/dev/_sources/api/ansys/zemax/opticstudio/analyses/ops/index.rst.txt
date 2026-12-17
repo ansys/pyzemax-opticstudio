@@ -1,0 +1,107 @@
+
+
+
+
+
+
+The ``ops`` package
+=======================
+
+.. py:module:: ansys.zemax.opticstudio.analyses.ops
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: ops
+.. tab-set::
+
+
+    .. tab-item:: Submodules
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.ops.base`
+            - Generic analysis launchers and executors.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.ops.interface`
+            - Generic interface for accessing any analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.ops.nsc`
+            - Non-sequential analysis launchers and executors.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.ops.seq`
+            - Sequential analysis launchers and executors.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-fa-file"></span> base</api/ansys/zemax/opticstudio/analyses/ops/base/index>
+    <span class="nf nf-fa-file"></span> interface</api/ansys/zemax/opticstudio/analyses/ops/interface/index>
+    <span class="nf nf-fa-file"></span> nsc</api/ansys/zemax/opticstudio/analyses/ops/nsc/index>
+    <span class="nf nf-fa-file"></span> seq</api/ansys/zemax/opticstudio/analyses/ops/seq/index>
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+
+Operations (launching and executing) on analyses.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+

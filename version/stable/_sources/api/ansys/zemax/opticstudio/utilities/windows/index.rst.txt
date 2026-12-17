@@ -1,0 +1,112 @@
+
+
+
+
+
+
+The ``windows.py`` module
+=========================
+
+.. py:module:: ansys.zemax.opticstudio.utilities.windows
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: windows
+.. tab-set::
+
+
+
+
+
+
+
+    .. tab-item:: Functions
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~get_windows_file_property`
+            - Read a string property from a Windows PE version resource.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Utilities for interacting with Windows PE version resources.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:function:: get_windows_file_property(path: str | pathlib.Path, name: str) -> str | None
+
+   
+   Read a string property from a Windows PE version resource.
+
+   Common names include:
+   FileDescription, FileVersion, ProductVersion, ProductName,
+   CompanyName, LegalCopyright, OriginalFilename.
+
+   :Parameters:
+
+       **path** : :class:`python:str` | :obj:`pathlib.Path`
+           Path to the Windows PE file.
+
+       **name** : :class:`python:str`
+           Name of the property to read.
+
+
+
+   :Returns:
+
+       **text** : :class:`python:str` | :data:`python:None`
+           The value of the property, or None if it does not exist.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+

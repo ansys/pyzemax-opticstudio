@@ -1,0 +1,129 @@
+
+
+
+
+
+
+:class:`TransmissionVsWavelengthOutput`
+=======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.coatings.TransmissionVsWavelengthOutput(TheResults, metadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseRTAWavelengthOutput`\ [\ :py:obj:`T_RTAWavelengthExecMetadata`\ ]
+
+
+   
+   Output class for Transmission vs Wavelength analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: TransmissionVsWavelengthOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Description of the output.
+          * - :py:attr:`~ylabel`
+            - Label for the y-axis.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.coatings import TransmissionVsWavelengthOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ylabel
+   :type: str
+
+
+   
+   Label for the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

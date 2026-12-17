@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``thickness.py`` module
+===========================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.solvers.thickness
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: thickness
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.thickness.ThicknessParameterSolver`
+            - A parameter solver for thickness parameters on sequential surfaces.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> ThicknessParameterSolver</api/ansys/zemax/opticstudio/parameter/solvers/thickness/ThicknessParameterSolver>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Thickness parameter solver classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

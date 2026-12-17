@@ -1,0 +1,139 @@
+
+
+
+
+
+
+The ``seq_ray_trace.py`` module
+===============================
+
+.. py:module:: ansys.zemax.opticstudio.tools.seq_ray_trace
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: seq_ray_trace
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTraceBase`
+            - Batch ray trace tool base class.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTracePupilBase`
+            - Batch ray trace tool base class for batch ray traces that use normalized pupil coordinates.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTracePupilUnpolarized`
+            - Batch ray trace tool for non-polarized light using normalized pupil targets.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTracePupilPolarized`
+            - Batch ray trace tool for polarized light using normalized pupil targets.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTraceDirectBase`
+            - Batch ray trace tool base class for batch ray traces that use direct rays.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTraceDirectUnpolarized`
+            - Batch ray trace tool for non-polarized light using direct rays.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTraceDirectPolarized`
+            - Batch ray trace tool for polarized light using direct rays.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BatchRayTraceBase</api/ansys/zemax/opticstudio/tools/seq_ray_trace/BatchRayTraceBase>
+    <span class="nf nf-cod-symbol_class"></span> BatchRayTracePupilBase</api/ansys/zemax/opticstudio/tools/seq_ray_trace/BatchRayTracePupilBase>
+    <span class="nf nf-cod-symbol_class"></span> BatchRayTracePupilUnpolarized</api/ansys/zemax/opticstudio/tools/seq_ray_trace/BatchRayTracePupilUnpolarized>
+    <span class="nf nf-cod-symbol_class"></span> BatchRayTracePupilPolarized</api/ansys/zemax/opticstudio/tools/seq_ray_trace/BatchRayTracePupilPolarized>
+    <span class="nf nf-cod-symbol_class"></span> BatchRayTraceDirectBase</api/ansys/zemax/opticstudio/tools/seq_ray_trace/BatchRayTraceDirectBase>
+    <span class="nf nf-cod-symbol_class"></span> BatchRayTraceDirectUnpolarized</api/ansys/zemax/opticstudio/tools/seq_ray_trace/BatchRayTraceDirectUnpolarized>
+    <span class="nf nf-cod-symbol_class"></span> BatchRayTraceDirectPolarized</api/ansys/zemax/opticstudio/tools/seq_ray_trace/BatchRayTraceDirectPolarized>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+NSC ray trace tool related classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

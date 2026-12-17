@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`CubicSplineSagParameter`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.spline.CubicSplineSagParameter(eighth: int, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.LensQuantityParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]\ ]
+
+
+   
+   A sag sample parameter on a cubic spline surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: CubicSplineSagParameter
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~eighth`
+            - Index of the sag sample, measured in eighths of the clear semi-diameter.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.spline import CubicSplineSagParameter
+
+Property detail
+---------------
+
+.. py:property:: eighth
+   :type: int
+
+
+   
+   Index of the sag sample, measured in eighths of the clear semi-diameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

@@ -1,0 +1,341 @@
+
+
+
+
+
+
+:class:`SourceEllipseObjectData`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.ellipse.SourceEllipseObjectData(*, num_analysis_rays: int = 1000, num_layout_rays: int = 11, power: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0, wave_number: int = 0, x_half_width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0, y_half_width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0, distance: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, cosine_exp: float = 0.0, gauss_x: float = 0.0, gauss_y: float = 0.0, source_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, source_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, min_x_half_width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, min_y_half_width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, z: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tx: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, ty: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tz: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.sources.base.SourceObjectData`
+
+
+   
+   Data associated with a non-sequential source ellipse object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SourceEllipseObjectData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~x_half_width`
+            - X-axis half-width of the source ellipse.
+          * - :py:attr:`~y_half_width`
+            - Y-axis half-width of the source ellipse.
+          * - :py:attr:`~distance`
+            - Distance along local z-axis from apparent source point to source object.
+          * - :py:attr:`~cosine_exp`
+            - Cosine exponent of the source ellipse.
+          * - :py:attr:`~gauss_x`
+            - Gaussian distribution parameter in the x direction of the source ellipse.
+          * - :py:attr:`~gauss_y`
+            - Gaussian distribution parameter in the y direction of the source ellipse.
+          * - :py:attr:`~source_x`
+            - X coordinate of the apparent source point relative to the source object.
+          * - :py:attr:`~source_y`
+            - Y coordinate of the apparent source point relative to the source object.
+          * - :py:attr:`~min_x_half_width`
+            - Minimum X-axis half-width of the source ellipse.
+          * - :py:attr:`~min_y_half_width`
+            - Minimum Y-axis half-width of the source ellipse.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.ellipse import SourceEllipseObjectData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: x_half_width
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   X-axis half-width of the source ellipse.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: y_half_width
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Y-axis half-width of the source ellipse.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: distance
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Distance along local z-axis from apparent source point to source object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: cosine_exp
+   :type:  float
+   :value: 0.0
+
+
+   
+   Cosine exponent of the source ellipse.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: gauss_x
+   :type:  float
+   :value: 0.0
+
+
+   
+   Gaussian distribution parameter in the x direction of the source ellipse.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: gauss_y
+   :type:  float
+   :value: 0.0
+
+
+   
+   Gaussian distribution parameter in the y direction of the source ellipse.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: source_x
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   X coordinate of the apparent source point relative to the source object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: source_y
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Y coordinate of the apparent source point relative to the source object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: min_x_half_width
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Minimum X-axis half-width of the source ellipse.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: min_y_half_width
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Minimum Y-axis half-width of the source ellipse.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

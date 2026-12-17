@@ -1,0 +1,201 @@
+
+
+
+
+
+
+:class:`FftMtfOutput`
+=====================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.mtf.FftMtfOutput(TheResults, metadata: FftMtfExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseMtfOutput`\ [\ :py:obj:`FftMtfExecMetadata`\ ]
+
+
+   
+   Analysis results class for FFT-MTF analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: FftMtfOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of what this FFT-MTF output represents.
+          * - :py:attr:`~has_diff_lim_data`
+            - Whether the output holds MTF data for the diffraction limited case.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__getitem__`
+            - Get MTF data array(s) by field object or identifying name.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.mtf import FftMtfOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of what this FFT-MTF output represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_diff_lim_data
+   :type: bool
+
+
+   
+   Whether the output holds MTF data for the diffraction limited case.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __getitem__(key)
+
+   
+   Get MTF data array(s) by field object or identifying name.
+
+
+   :Parameters:
+
+       **key** : :class:`.Field` | :class:`python:str`
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - "tan" for tangential data for each field
+               - "sag" for sagittal data for each field
+               - "diff_lim" for diffraction limited data
+           
+           If a field or field name is given then this returns a tuple consisting
+           of two arrays: the first being the tangential data and the second the sagittal
+           data. If the name is suffixed with "_tan" then a single array is returned, and
+           similarly for "_sag".
+           
+           If "tan" or "sag" is given, and this output holds results for multiple fields,
+           then a structured array is returned, consisting of the MTF data for each field
+           as named entries. Otherwise a single array is returned for outputs holding one
+           field.
+
+
+
+   :Returns:
+
+       **out** : :obj:`pint.Quantity`
+           The array(s) containing the relevant data, as outlined above.
+
+
+
+
+   :Raises:
+
+       :obj:`KeyError`
+           If ``key`` is a string that does not match any of the expected formats, or if it
+           is a field object whose name does not match any of the fields in this output.
+
+       :obj:`TypeError`
+           If ``key`` is not a string or a field object.
+
+       :obj:`ValueError`
+           If ``key`` is None. This likely indicates that the 'get_field' method was used with an invalid input.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

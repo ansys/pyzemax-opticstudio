@@ -1,0 +1,338 @@
+
+
+
+
+
+
+The ``units.py`` module
+=======================
+
+.. py:module:: ansys.zemax.opticstudio.utilities.units
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: units
+.. tab-set::
+
+
+
+
+
+
+
+    .. tab-item:: Functions
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~to_quantity`
+            - Make a :class:`pint.Quantity` instance with specified ``units``.
+
+
+          * - :py:obj:`~to_array_quantity`
+            - Make a :class:`pint.Quantity` instance with specified ``units``, ensuring the magnitude is an array.
+
+
+          * - :py:obj:`~dimensionless_quantity`
+            - Make a :class:`pint.Quantity` instance with no units.
+
+
+          * - :py:obj:`~get_lens_units`
+            - Get the system lens units associated with the optical system.
+
+
+          * - :py:obj:`~lens_quantity`
+            - Make a :class:`pint.Quantity` instance with units equal to the system lens units.
+
+
+          * - :py:obj:`~array_lens_quantity`
+            - Make an array :class:`pint.Quantity` instance with units equal to the system lens units.
+
+
+          * - :py:obj:`~value_magnitude`
+            - Get the magnitude of a value if it is a :class:`pint.Quantity`, else the value itself.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Utilities relating to units.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:function:: to_quantity(value: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy, units: str | pint.facets.plain.PlainUnit) -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+                 to_quantity(value: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy | ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy, units: str | pint.facets.plain.PlainUnit) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+                 to_quantity(value: ansys.zemax.opticstudio.utilities._type_aliases.RealArrayTy | ansys.zemax.opticstudio.utilities._type_aliases.RealArrayQuantityTy, units: str | pint.facets.plain.PlainUnit) -> ansys.zemax.opticstudio.utilities._type_aliases.RealArrayQuantityTy
+
+   
+   Make a :class:`pint.Quantity` instance with specified ``units``.
+
+
+   :Parameters:
+
+       **value** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The value to convert to a quantity with the specified units.
+
+
+
+   :Returns:
+
+       **q** : :class:`pint.Quantity`
+           Quantity converted from ``value``, in specified units.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: to_array_quantity(value: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy, units: str | pint.facets.plain.PlainUnit) -> ansys.zemax.opticstudio.utilities._type_aliases.RealArrayQuantityTy
+
+   
+   Make a :class:`pint.Quantity` instance with specified ``units``, ensuring the magnitude is an array.
+
+
+   :Parameters:
+
+       **value** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str` | :class:`python:list` | :class:`numpy.ndarray`
+           The value to convert to a quantity with the specified units.
+
+
+
+   :Returns:
+
+       **q** : :class:`pint.Quantity`
+           Quantity converted from ``value``, in specified units, with a magnitude that is a :class:`numpy.ndarray`.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: dimensionless_quantity(value: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy) -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+                 dimensionless_quantity(value: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy | ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+                 dimensionless_quantity(value: ansys.zemax.opticstudio.utilities._type_aliases.RealArrayTy | ansys.zemax.opticstudio.utilities._type_aliases.RealArrayQuantityTy) -> ansys.zemax.opticstudio.utilities._type_aliases.RealArrayQuantityTy
+
+   
+   Make a :class:`pint.Quantity` instance with no units.
+
+   This raises a ``ValueError`` if the value passed in is a non-dimensionless
+   quantity, or converts to a non-dimensionless quantity.
+
+   :Parameters:
+
+       **value** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The value to convert to a dimensionless quantity.
+
+
+
+   :Returns:
+
+       **q** : :class:`pint.Quantity`
+           Quantity converted from ``value``.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: get_lens_units(opsys: Optional[ansys.zemax.opticstudio.opsys.OpticalSystem] = None) -> pint.facets.plain.PlainUnit
+
+   
+   Get the system lens units associated with the optical system.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem`
+           Optical system to use for retrieving lens units.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **unit** : :class:`pint.Unit`
+           The unit instance corresponding to the system lens units.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: lens_quantity(value: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy, opsys: Optional[ansys.zemax.opticstudio.opsys.OpticalSystem] = None) -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+                 lens_quantity(value: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy | ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy, opsys: Optional[ansys.zemax.opticstudio.opsys.OpticalSystem] = None) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+                 lens_quantity(value: ansys.zemax.opticstudio.utilities._type_aliases.RealArrayTy | ansys.zemax.opticstudio.utilities._type_aliases.RealArrayQuantityTy, opsys: Optional[ansys.zemax.opticstudio.opsys.OpticalSystem] = None) -> ansys.zemax.opticstudio.utilities._type_aliases.RealArrayQuantityTy
+
+   
+   Make a :class:`pint.Quantity` instance with units equal to the system lens units.
+
+
+   :Parameters:
+
+       **value** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The value to convert to a quantity with lens units.
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem`
+           Optical system to use for retrieving lens units.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **q** : :class:`pint.Quantity`
+           Quantity converted from ``value``, in lens units.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: array_lens_quantity(value: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy, opsys: Optional[ansys.zemax.opticstudio.opsys.OpticalSystem] = None) -> ansys.zemax.opticstudio.utilities._type_aliases.RealArrayQuantityTy
+
+   
+   Make an array :class:`pint.Quantity` instance with units equal to the system lens units.
+
+
+   :Parameters:
+
+       **value** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str` | :class:`python:list` | :class:`numpy.ndarray`
+           The value to convert to a quantity with lens units.
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem`
+           Optical system to use for retrieving lens units.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **q** : :class:`pint.Quantity`
+           Quantity converted from ``value``, in lens units, with a magnitude that is a :class:`numpy.ndarray`.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: value_magnitude(value: ansys.zemax.opticstudio.utilities._type_aliases.RealValueOrQuantityTy) -> float | int
+                 value_magnitude(value: ansys.zemax.opticstudio.utilities._type_aliases.RealArrayQuantityTy | ansys.zemax.opticstudio.utilities._type_aliases.RealArrayTy) -> ansys.zemax.opticstudio.utilities._type_aliases.RealArrayTy
+                 value_magnitude(value: str) -> str
+
+   
+   Get the magnitude of a value if it is a :class:`pint.Quantity`, else the value itself.
+
+
+   :Parameters:
+
+       **value** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`numpy.ndarray`
+           The value to get the magnitude of.
+
+
+
+   :Returns:
+
+       **mag** : :class:`python:float` | :class:`python:int` | :class:`numpy.ndarray`
+           The magnitude of the value.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+

@@ -1,0 +1,257 @@
+
+
+
+
+
+
+:class:`SeidelAberrationCoefficients`
+=====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.seidel.SeidelAberrationCoefficients
+
+   Bases: :py:obj:`BaseSeidelCoefficients`
+
+
+   
+   Seidel aberration coefficients for a single surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SeidelAberrationCoefficients
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~spherical`
+            - The spherical aberration coefficient.
+          * - :py:attr:`~coma`
+            - The coma aberration coefficient.
+          * - :py:attr:`~astigmatism`
+            - The astigmatism aberration coefficient.
+          * - :py:attr:`~field_curvature`
+            - The field curvature aberration coefficient.
+          * - :py:attr:`~distortion`
+            - The distortion aberration coefficient.
+          * - :py:attr:`~longitudinal_color`
+            - The longitudinal color aberration coefficient.
+          * - :py:attr:`~transverse_color`
+            - The transverse color aberration coefficient.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.seidel import SeidelAberrationCoefficients
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: spherical
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The spherical aberration coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: coma
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The coma aberration coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: astigmatism
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The astigmatism aberration coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: field_curvature
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The field curvature aberration coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: distortion
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The distortion aberration coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: longitudinal_color
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The longitudinal color aberration coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: transverse_color
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The transverse color aberration coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

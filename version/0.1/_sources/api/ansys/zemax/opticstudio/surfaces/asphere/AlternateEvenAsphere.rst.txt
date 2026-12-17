@@ -1,0 +1,306 @@
+
+
+
+
+
+
+:class:`AlternateEvenAsphere`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.asphere.AlternateEvenAsphere(Row, owner)
+
+   Bases: :py:obj:`_BaseEvenAsphere`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.asphere_coeff.SurfaceRadialPowerCoeffParameter`\ , :py:obj:`AlternateEvenAsphereData`\ ]
+
+
+   
+   A sequential alternate even aspheric surface type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: AlternateEvenAsphere
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~a1`
+            - First aspheric coefficient, for :math:`r^2` term.
+          * - :py:attr:`~a2`
+            - Second aspheric coefficient, for :math:`r^4` term.
+          * - :py:attr:`~a3`
+            - Third aspheric coefficient, for :math:`r^6` term.
+          * - :py:attr:`~a4`
+            - Fourth aspheric coefficient, for :math:`r^8` term.
+          * - :py:attr:`~a5`
+            - Fifth aspheric coefficient, for :math:`r^10` term.
+          * - :py:attr:`~a6`
+            - Sixth aspheric coefficient, for :math:`r^12` term.
+          * - :py:attr:`~a7`
+            - Seventh aspheric coefficient, for :math:`r^14` term.
+          * - :py:attr:`~a8`
+            - Eighth aspheric coefficient, for :math:`r^16` term.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.asphere import AlternateEvenAsphere
+
+Property detail
+---------------
+
+.. py:property:: a1
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfaceRadialPowerCoeffParameter
+
+
+   
+   First aspheric coefficient, for :math:`r^2` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: a2
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfaceRadialPowerCoeffParameter
+
+
+   
+   Second aspheric coefficient, for :math:`r^4` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: a3
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfaceRadialPowerCoeffParameter
+
+
+   
+   Third aspheric coefficient, for :math:`r^6` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: a4
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfaceRadialPowerCoeffParameter
+
+
+   
+   Fourth aspheric coefficient, for :math:`r^8` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: a5
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfaceRadialPowerCoeffParameter
+
+
+   
+   Fifth aspheric coefficient, for :math:`r^10` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: a6
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfaceRadialPowerCoeffParameter
+
+
+   
+   Sixth aspheric coefficient, for :math:`r^12` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: a7
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfaceRadialPowerCoeffParameter
+
+
+   
+   Seventh aspheric coefficient, for :math:`r^14` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: a8
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfaceRadialPowerCoeffParameter
+
+
+   
+   Eighth aspheric coefficient, for :math:`r^16` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

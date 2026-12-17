@@ -1,0 +1,407 @@
+
+
+
+
+
+
+:class:`AnalysisOutput`
+=======================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.generic.AnalysisOutput(TheResults, analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.Output`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.base.T_ExecMetaData`\ ]
+
+
+   
+   Base class for storing analysis results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: AnalysisOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~retrieve_results_text`
+            - Retrieve a text representation of the results as a string.
+          * - :py:attr:`~write_results_text`
+            - Write a text representation of the results to the given file.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~analysis_type`
+            - The analysis type which produced this output.
+          * - :py:attr:`~description`
+            - A brief description of the analysis output.
+          * - :py:attr:`~labels`
+            - A list of labels representing possible legend entries for plotting.
+          * - :py:attr:`~units_x`
+            - Units of the x data.
+          * - :py:attr:`~units_y`
+            - Units of the y data.
+          * - :py:attr:`~xlabel`
+            - Label for the x-axis.
+          * - :py:attr:`~ylabel`
+            - Label for the y-axis.
+          * - :py:attr:`~TheResults`
+            - The underlying ZOS-API results object.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__setstate__`
+            - Restore instance attributes.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.generic import AnalysisOutput
+
+Property detail
+---------------
+
+.. py:property:: analysis_type
+   :type: ansys.zemax.opticstudio.enums.analyses.AnalysisType
+
+
+   
+   The analysis type which produced this output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of the analysis output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: labels
+   :type: list[str]
+
+
+   
+   A list of labels representing possible legend entries for plotting.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_x
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units of the x data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_y
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units of the y data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xlabel
+   :type: str
+
+
+   
+   Label for the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ylabel
+   :type: str
+
+
+   
+   Label for the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheResults
+   :type: Any
+
+
+   
+   The underlying ZOS-API results object.
+
+   Type: ``ZOSAPI.Analysis.Data.IAR_``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __setstate__(state)
+
+   
+   Restore instance attributes.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: retrieve_results_text() -> str
+
+   
+   Retrieve a text representation of the results as a string.
+
+
+
+
+
+   :Returns:
+
+       **text** : :class:`python:str`
+           The text representation of the results.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: write_results_text(file: pathlib.Path | str, on_overwrite: Literal['error', 'warn', 'silent'] = 'warn') -> pathlib.Path
+
+   
+   Write a text representation of the results to the given file.
+
+
+   :Parameters:
+
+       **file** : :obj:`pathlib.Path` | :class:`python:str`
+           The file path to write the results to.
+
+       **on_overwrite** : {"error", "warn", "silent"}
+           What to do if the file already exists.
+           
+               - "error": Raise a FileExistsError.
+               - "warn": Log a warning and overwrite the file.
+               - "silent": Overwrite the file without any warning or error.
+           
+           Default: "warn"
+
+
+
+   :Returns:
+
+       **file** : :obj:`pathlib.Path`
+           The path to the written results file.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

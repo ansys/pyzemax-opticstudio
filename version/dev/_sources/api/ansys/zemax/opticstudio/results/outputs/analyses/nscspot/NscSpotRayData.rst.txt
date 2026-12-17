@@ -1,0 +1,254 @@
+
+
+
+
+
+
+:class:`NscSpotRayData`
+=======================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.nscspot.NscSpotRayData
+
+   
+   Ray intercept data for one NSC spot result.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscSpotRayData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~x`
+            - The x-coordinates of the ray intercepts, as a :class:`pint.Quantity` with a :class:`numpy.ndarray` magnitude.
+          * - :py:attr:`~y`
+            - The y-coordinates of the ray intercepts, as a :class:`pint.Quantity` with a :class:`numpy.ndarray` magnitude.
+          * - :py:attr:`~z`
+            - The z-coordinates of the ray intercepts, as a :class:`pint.Quantity` with a :class:`numpy.ndarray` magnitude.
+          * - :py:attr:`~l`
+            - The direction cosines of the ray intercepts along the x-axis, as a :class:`numpy.ndarray`.
+          * - :py:attr:`~m`
+            - The direction cosines of the ray intercepts along the y-axis, as a :class:`numpy.ndarray`.
+          * - :py:attr:`~n`
+            - The direction cosines of the ray intercepts along the z-axis, as a :class:`numpy.ndarray`.
+          * - :py:attr:`~flux`
+            - The flux of the ray intercepts, as a :class:`pint.Quantity` with a :class:`numpy.ndarray` magnitude.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.nscspot import NscSpotRayData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: x
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   The x-coordinates of the ray intercepts, as a :class:`pint.Quantity` with a :class:`numpy.ndarray` magnitude.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: y
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   The y-coordinates of the ray intercepts, as a :class:`pint.Quantity` with a :class:`numpy.ndarray` magnitude.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: z
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   The z-coordinates of the ray intercepts, as a :class:`pint.Quantity` with a :class:`numpy.ndarray` magnitude.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: l
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+   
+   The direction cosines of the ray intercepts along the x-axis, as a :class:`numpy.ndarray`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: m
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+   
+   The direction cosines of the ray intercepts along the y-axis, as a :class:`numpy.ndarray`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: n
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+   
+   The direction cosines of the ray intercepts along the z-axis, as a :class:`numpy.ndarray`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: flux
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   The flux of the ray intercepts, as a :class:`pint.Quantity` with a :class:`numpy.ndarray` magnitude.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

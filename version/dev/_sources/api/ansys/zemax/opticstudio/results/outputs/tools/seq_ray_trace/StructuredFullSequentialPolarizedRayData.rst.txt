@@ -1,0 +1,83 @@
+
+
+
+
+
+
+:class:`StructuredFullSequentialPolarizedRayData`
+=================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.StructuredFullSequentialPolarizedRayData(data: ansys.zemax.opticstudio.utilities._type_aliases.StructArrayTy, segs_per_ray: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy, wavelengths: ansys.zemax.opticstudio.utilities._type_aliases.FloatArrayQuantityTy, units_map: dict[str, pint.facets.plain.PlainUnit])
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.tracing.StructuredMultiRayCollection`\ [\ :py:obj:`StructuredSeqSegmentData`\ [\ :py:obj:`FullSeqRaySegmentPolarized`\ ]\ , :py:obj:`FullSeqRaySegmentPolarized`\ ]
+
+
+   
+   A wrapper around a structured :class:`numpy.ndarray` holding polarized sequential ray data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: StructuredFullSequentialPolarizedRayData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~segment_array_type`
+            - 
+          * - :py:attr:`~segment_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace import StructuredFullSequentialPolarizedRayData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: segment_array_type
+
+.. py:attribute:: segment_type
+
+
+
+
+

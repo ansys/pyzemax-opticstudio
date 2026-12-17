@@ -1,0 +1,297 @@
+
+
+
+
+
+
+:class:`ParameterSolveType`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.parameters.ParameterSolveType
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   
+   Type of solve for a parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ParameterSolveType
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~NoSolve`
+            - 
+          * - :py:attr:`~Fixed`
+            - 
+          * - :py:attr:`~Variable`
+            - 
+          * - :py:attr:`~SurfacePickup`
+            - 
+          * - :py:attr:`~ZPLMacro`
+            - 
+          * - :py:attr:`~MarginalRayAngle`
+            - 
+          * - :py:attr:`~MarginalRayHeight`
+            - 
+          * - :py:attr:`~ChiefRayAngle`
+            - 
+          * - :py:attr:`~MarginalRayNormal`
+            - 
+          * - :py:attr:`~ChiefRayNormal`
+            - 
+          * - :py:attr:`~Aplanatic`
+            - 
+          * - :py:attr:`~ElementPower`
+            - 
+          * - :py:attr:`~ConcentricSurface`
+            - 
+          * - :py:attr:`~ConcentricRadius`
+            - 
+          * - :py:attr:`~FNumber`
+            - 
+          * - :py:attr:`~ChiefRayHeight`
+            - 
+          * - :py:attr:`~EdgeThickness`
+            - 
+          * - :py:attr:`~OpticalPathDifference`
+            - 
+          * - :py:attr:`~Position`
+            - 
+          * - :py:attr:`~Compensator`
+            - 
+          * - :py:attr:`~CenterOfCurvature`
+            - 
+          * - :py:attr:`~PupilPosition`
+            - 
+          * - :py:attr:`~MaterialSubstitute`
+            - 
+          * - :py:attr:`~MaterialOffset`
+            - 
+          * - :py:attr:`~MaterialModel`
+            - 
+          * - :py:attr:`~Automatic`
+            - 
+          * - :py:attr:`~Maximum`
+            - 
+          * - :py:attr:`~PickupChiefRay`
+            - 
+          * - :py:attr:`~ObjectPickup`
+            - 
+          * - :py:attr:`~ConfigPickup`
+            - 
+          * - :py:attr:`~ThermalPickup`
+            - 
+          * - :py:attr:`~MarginPercent`
+            - 
+          * - :py:attr:`~CA_fill`
+            - 
+          * - :py:attr:`~DIA_fill`
+            - 
+          * - :py:attr:`~DuplicateSag`
+            - 
+          * - :py:attr:`~InvertSag`
+            - 
+          * - :py:attr:`~FieldPickup`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.parameters import ParameterSolveType
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: NoSolve
+   :value: 0
+
+
+.. py:attribute:: Fixed
+   :value: 1
+
+
+.. py:attribute:: Variable
+   :value: 2
+
+
+.. py:attribute:: SurfacePickup
+   :value: 3
+
+
+.. py:attribute:: ZPLMacro
+   :value: 4
+
+
+.. py:attribute:: MarginalRayAngle
+   :value: 5
+
+
+.. py:attribute:: MarginalRayHeight
+   :value: 6
+
+
+.. py:attribute:: ChiefRayAngle
+   :value: 7
+
+
+.. py:attribute:: MarginalRayNormal
+   :value: 8
+
+
+.. py:attribute:: ChiefRayNormal
+   :value: 9
+
+
+.. py:attribute:: Aplanatic
+   :value: 10
+
+
+.. py:attribute:: ElementPower
+   :value: 11
+
+
+.. py:attribute:: ConcentricSurface
+   :value: 12
+
+
+.. py:attribute:: ConcentricRadius
+   :value: 13
+
+
+.. py:attribute:: FNumber
+   :value: 14
+
+
+.. py:attribute:: ChiefRayHeight
+   :value: 15
+
+
+.. py:attribute:: EdgeThickness
+   :value: 16
+
+
+.. py:attribute:: OpticalPathDifference
+   :value: 17
+
+
+.. py:attribute:: Position
+   :value: 18
+
+
+.. py:attribute:: Compensator
+   :value: 19
+
+
+.. py:attribute:: CenterOfCurvature
+   :value: 20
+
+
+.. py:attribute:: PupilPosition
+   :value: 21
+
+
+.. py:attribute:: MaterialSubstitute
+   :value: 22
+
+
+.. py:attribute:: MaterialOffset
+   :value: 23
+
+
+.. py:attribute:: MaterialModel
+   :value: 24
+
+
+.. py:attribute:: Automatic
+   :value: 25
+
+
+.. py:attribute:: Maximum
+   :value: 26
+
+
+.. py:attribute:: PickupChiefRay
+   :value: 27
+
+
+.. py:attribute:: ObjectPickup
+   :value: 28
+
+
+.. py:attribute:: ConfigPickup
+   :value: 29
+
+
+.. py:attribute:: ThermalPickup
+   :value: 30
+
+
+.. py:attribute:: MarginPercent
+   :value: 31
+
+
+.. py:attribute:: CA_fill
+   :value: 32
+
+
+.. py:attribute:: DIA_fill
+   :value: 33
+
+
+.. py:attribute:: DuplicateSag
+   :value: 34
+
+
+.. py:attribute:: InvertSag
+   :value: 35
+
+
+.. py:attribute:: FieldPickup
+   :value: 10000
+
+
+
+
+
+

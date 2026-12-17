@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SourceArrayRectNumXSourcesParameter`
+============================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.sources.SourceArrayRectNumXSourcesParameter(*args, **kwargs)
+
+   Bases: :py:obj:`_SourceArrayParameterMixin`, :py:obj:`ansys.zemax.opticstudio.parameter.base.IntegerParameter`
+
+
+   
+   Parameter representing the number of sources in the X direction of a rectangular source array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.sources import SourceArrayRectNumXSourcesParameter
+
+
+
+
+

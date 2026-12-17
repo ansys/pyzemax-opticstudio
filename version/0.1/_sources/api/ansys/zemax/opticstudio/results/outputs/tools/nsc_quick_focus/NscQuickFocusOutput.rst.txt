@@ -1,0 +1,131 @@
+
+
+
+
+
+
+:class:`NscQuickFocusOutput`
+============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.nsc_quick_focus.NscQuickFocusOutput(metadata: NscQuickFocusExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.generic.ToolOutput`\ [\ :py:obj:`NscQuickFocusExecMetadata`\ ]
+
+
+   
+   Results from the execution of :meth:`.NscQuickFocus.run`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscQuickFocusOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Brief description of the output.
+          * - :py:attr:`~coordinate_transform`
+            - Homogeneous transform mapping the initial detector pose to the final detector pose.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.nsc_quick_focus import NscQuickFocusOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Brief description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: coordinate_transform
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   Homogeneous transform mapping the initial detector pose to the final detector pose.
+
+   The returned 4x4 matrix is ``T_final @ inv(T_initial)``. Translation values are expressed in the units of
+   :attr:`metadata.initial_detector_position`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

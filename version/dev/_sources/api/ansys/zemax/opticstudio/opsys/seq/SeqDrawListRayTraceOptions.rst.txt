@@ -1,0 +1,344 @@
+
+
+
+
+
+
+:class:`SeqDrawListRayTraceOptions`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.opsys.seq.SeqDrawListRayTraceOptions(*, pupilxy: Optional[ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy] = None, x0: Optional[ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy] = None, y0: Optional[ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy] = None, z0: Optional[ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy] = None, l0: Optional[ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy] = None, m0: Optional[ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy] = None, n0: Optional[ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy] = None, **kwargs)
+
+   Bases: :py:obj:`SeqDrawRayTraceOptionsBase`
+
+
+   
+   Options for the list ray trace visualization in :meth:`.SeqSystem.draw`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SeqDrawListRayTraceOptions
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~generate_pupil_arrays`
+            - Generate the pupil coordinate arrays for the list ray trace pattern.
+          * - :py:attr:`~generate_direct_arrays`
+            - Generate the direct ray definition arrays for the list ray trace pattern.
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~pupilxy`
+            - Pupil coordinates for the ray trace pattern, if any.
+          * - :py:attr:`~x0`
+            - Starting x coordinates for the rays, if any.
+          * - :py:attr:`~y0`
+            - Starting y coordinates for the rays, if any.
+          * - :py:attr:`~z0`
+            - Starting z coordinates for the rays, if any.
+          * - :py:attr:`~l0`
+            - Starting l direction cosines for the rays, if any.
+          * - :py:attr:`~m0`
+            - Starting m direction cosines for the rays, if any.
+          * - :py:attr:`~n0`
+            - Starting n direction cosines for the rays, if any.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.opsys.seq import SeqDrawListRayTraceOptions
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: pupilxy
+   :type:  Optional[ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy]
+   :value: None
+
+
+   
+   Pupil coordinates for the ray trace pattern, if any.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: x0
+   :type:  Optional[ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy]
+   :value: None
+
+
+   
+   Starting x coordinates for the rays, if any.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: y0
+   :type:  Optional[ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy]
+   :value: None
+
+
+   
+   Starting y coordinates for the rays, if any.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: z0
+   :type:  Optional[ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy]
+   :value: None
+
+
+   
+   Starting z coordinates for the rays, if any.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: l0
+   :type:  Optional[ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy]
+   :value: None
+
+
+   
+   Starting l direction cosines for the rays, if any.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: m0
+   :type:  Optional[ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy]
+   :value: None
+
+
+   
+   Starting m direction cosines for the rays, if any.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: n0
+   :type:  Optional[ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy]
+   :value: None
+
+
+   
+   Starting n direction cosines for the rays, if any.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Method detail
+-------------
+
+.. py:method:: generate_pupil_arrays() -> tuple[ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy, ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy]
+
+   
+   Generate the pupil coordinate arrays for the list ray trace pattern.
+
+
+
+
+
+   :Returns:
+
+       :class:`python:tuple`\[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
+           The x and y coordinate arrays of the pupil for the ray trace pattern.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: generate_direct_arrays() -> tuple[ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy, ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy, ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy, ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy, ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy, ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy]
+
+   
+   Generate the direct ray definition arrays for the list ray trace pattern.
+
+
+
+
+
+   :Returns:
+
+       :class:`python:tuple`\[
+           :class:`numpy.ndarray`, :class:`numpy.ndarray`, :class:`numpy.ndarray`,
+           :class:`numpy.ndarray`, :class:`numpy.ndarray`, :class:`numpy.ndarray`,
+
+       ]
+           The starting x, y, z coordinates and l, m, n direction cosines of the direct rays for the ray trace pattern.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

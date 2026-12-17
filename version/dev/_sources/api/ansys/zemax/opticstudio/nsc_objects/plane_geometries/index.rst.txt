@@ -1,0 +1,129 @@
+
+
+
+
+
+
+The ``plane_geometries.py`` module
+==================================
+
+.. py:module:: ansys.zemax.opticstudio.nsc_objects.plane_geometries
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: plane_geometries
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.plane_geometries.AnnulusObjectData`
+            - Data for an annulus geometry object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.plane_geometries.AnnulusObject`
+            - Non-sequential annulus geometry object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.plane_geometries.EllipseObjectData`
+            - Data for an ellipse geometry object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.plane_geometries.EllipseObject`
+            - Non-sequential ellipse geometry object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.plane_geometries.RectangleObjectData`
+            - Data for a rectangle geometry object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.plane_geometries.RectangleObject`
+            - Non-sequential rectangle geometry object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.plane_geometries.TriangleObjectData`
+            - Data for a triangle geometry object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.plane_geometries.TriangleObject`
+            - Non-sequential triangle geometry object.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> AnnulusObjectData</api/ansys/zemax/opticstudio/nsc_objects/plane_geometries/AnnulusObjectData>
+    <span class="nf nf-cod-symbol_class"></span> AnnulusObject</api/ansys/zemax/opticstudio/nsc_objects/plane_geometries/AnnulusObject>
+    <span class="nf nf-cod-symbol_class"></span> EllipseObjectData</api/ansys/zemax/opticstudio/nsc_objects/plane_geometries/EllipseObjectData>
+    <span class="nf nf-cod-symbol_class"></span> EllipseObject</api/ansys/zemax/opticstudio/nsc_objects/plane_geometries/EllipseObject>
+    <span class="nf nf-cod-symbol_class"></span> RectangleObjectData</api/ansys/zemax/opticstudio/nsc_objects/plane_geometries/RectangleObjectData>
+    <span class="nf nf-cod-symbol_class"></span> RectangleObject</api/ansys/zemax/opticstudio/nsc_objects/plane_geometries/RectangleObject>
+    <span class="nf nf-cod-symbol_class"></span> TriangleObjectData</api/ansys/zemax/opticstudio/nsc_objects/plane_geometries/TriangleObjectData>
+    <span class="nf nf-cod-symbol_class"></span> TriangleObject</api/ansys/zemax/opticstudio/nsc_objects/plane_geometries/TriangleObject>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Non-sequential 2D geometry objects.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

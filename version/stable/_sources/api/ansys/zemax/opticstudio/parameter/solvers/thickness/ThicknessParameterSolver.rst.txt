@@ -1,0 +1,440 @@
+
+
+
+
+
+
+:class:`ThicknessParameterSolver`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.thickness.ThicknessParameterSolver(owner: Parameter[T_ParValueType, Self])
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]
+
+
+   
+   A parameter solver for thickness parameters on sequential surfaces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ThicknessParameterSolver
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~solve`
+            - Solve the thickness parameter.
+          * - :py:attr:`~marginal_ray_height`
+            - Solve the thickness parameter to achieve a specified marginal ray height.
+          * - :py:attr:`~chief_ray_height`
+            - Solve the thickness parameter to achieve a specified chief ray height.
+          * - :py:attr:`~edge_thickness`
+            - Solve the thickness parameter to achieve a specified edge thickness.
+          * - :py:attr:`~optical_path_difference`
+            - Solve the thickness parameter to achieve a specified optical path difference.
+          * - :py:attr:`~position`
+            - Solve the thickness parameter to achieve a specified distance from another surface.
+          * - :py:attr:`~compensator`
+            - Solve the thickness parameter to achieve a specified sum of distances to another surface.
+          * - :py:attr:`~center_of_curvature`
+            - Solve the thickness parameter to make the vertex lie at the center of curvature of another surface.
+          * - :py:attr:`~pupil_position`
+            - Solve the thickness parameter to make the surface lie at the pupil plane.
+
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.thickness import ThicknessParameterSolver
+
+
+
+Method detail
+-------------
+
+.. py:method:: solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Fixed, 'Fixed']) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Variable, 'Variable']) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.SurfacePickup, 'Pickup', 'pickup', 'SurfacePickup'], *, pickup_param: ansys.zemax.opticstudio.parameter.base.NumericParameter = ..., scale_factor: float | None = ..., offset: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.ZPLMacro, 'ZPLMacro', 'ZPL', 'Macro', 'zpl', 'macro'], *, filename: pathlib.Path | str = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.MarginalRayHeight, 'MarginalRayHeight'], *, height: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., pupil_zone: float | None = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.ChiefRayHeight, 'ChiefRayHeight'], *, height: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.EdgeThickness, 'EdgeThickness'], *, thickness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., radial_height: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.OpticalPathDifference, 'opd', 'OpticalPathDifference'], *, opd: ansys.zemax.opticstudio.utilities._type_aliases.RealValueOrQuantityTy | None = ..., pupil_zone: float | None = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Position, 'position'], *, from_surf: Union[ansys.zemax.opticstudio.surfaces.surface.Surface, str, int] = ..., distance: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Compensator, 'compensator'], *, ref_surf: Union[ansys.zemax.opticstudio.surfaces.surface.Surface, str, int] = ..., distance_sum: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.CenterOfCurvature, 'CenterOfCurvature'], *, ref_surf: Union[ansys.zemax.opticstudio.surfaces.surface.Surface, str, int] = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.PupilPosition, 'PupilPosition']) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the thickness parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: marginal_ray_height(height: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, pupil_zone: float = 0.0) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the thickness parameter to achieve a specified marginal ray height.
+
+
+   :Parameters:
+
+       **height** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The desired marginal ray height.
+           
+           If a value is specified without units, it is assumed to be in :attr:`.OpticalSystem.lens_units`
+           of the optical system associated with this parameter.
+           
+           Default: 0.0.
+
+       **pupil_zone** : :class:`python:float`
+           The pupil zone for which to solve the marginal ray height.
+           
+           Default: 0.0.
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of solving for the specified marginal ray height.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: chief_ray_height(height: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the thickness parameter to achieve a specified chief ray height.
+
+
+   :Parameters:
+
+       **height** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The desired chief ray height.
+           
+           If a value is specified without units, it is assumed to be in :attr:`.OpticalSystem.lens_units`
+           of the optical system associated with this parameter.
+           
+           Default: 0.0.
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of solving for the specified chief ray height.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: edge_thickness(thickness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, radial_height: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the thickness parameter to achieve a specified edge thickness.
+
+
+   :Parameters:
+
+       **thickness** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The desired edge thickness.
+           
+           If a value is specified without units, it is assumed to be in :attr:`.OpticalSystem.lens_units`
+           of the optical system associated with this parameter.
+           
+           Default: 0.0.
+
+       **radial_height** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The radial height at which to solve for the edge thickness.
+           
+           If a value is specified without units, it is assumed to be in :attr:`.OpticalSystem.lens_units`
+           of the optical system associated with this parameter.
+           
+           Default: 0.0.
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of solving for the specified edge thickness.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: optical_path_difference(opd: ansys.zemax.opticstudio.utilities._type_aliases.RealValueOrQuantityTy = 0.0, pupil_zone: float = 1.0) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the thickness parameter to achieve a specified optical path difference.
+
+
+   :Parameters:
+
+       **opd** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int`
+           The desired optical path difference in waves (dimensionless).
+           
+           Default: 0.0.
+
+       **pupil_zone** : :class:`python:float`
+           The pupil zone at which to solve for the optical path difference.
+           
+           Default: 1.0.
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of solving for the specified optical path difference.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: position(from_surf: Union[ansys.zemax.opticstudio.surfaces.surface.Surface, str, int], distance: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the thickness parameter to achieve a specified distance from another surface.
+
+
+   :Parameters:
+
+       **from_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The reference surface from which to measure the distance.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+
+       **distance** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The desired distance from the reference surface.
+           
+           If a value is specified without units, it is assumed to be in :attr:`.OpticalSystem.lens_units`
+           of the optical system associated with this parameter.
+           
+           Default: 0.0.
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of solving for the specified distance from the reference surface.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: compensator(ref_surf: Union[ansys.zemax.opticstudio.surfaces.surface.Surface, str, int], distance_sum: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the thickness parameter to achieve a specified sum of distances to another surface.
+
+
+   :Parameters:
+
+       **ref_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The reference surface to which the sum of distances is measured.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+
+       **distance_sum** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The desired sum of distances to the reference surface.
+           
+           If a value is specified without units, it is assumed to be in :attr:`.OpticalSystem.lens_units`
+           of the optical system associated with this parameter.
+           
+           Default: 0.0.
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of solving for the specified sum of distances to the reference surface.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: center_of_curvature(ref_surf: Union[ansys.zemax.opticstudio.surfaces.surface.Surface, str, int]) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the thickness parameter to make the vertex lie at the center of curvature of another surface.
+
+
+   :Parameters:
+
+       **ref_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The reference surface whose center of curvature the vertex should lie at.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of solving for the center of curvature condition with the specified surface.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: pupil_position() -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the thickness parameter to make the surface lie at the pupil plane.
+
+
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of solving for the pupil plane condition.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

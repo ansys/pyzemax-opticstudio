@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``thickness.py`` module
+===========================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.thickness
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: thickness
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.thickness.ThicknessParameter`
+            - A surface thickness type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.thickness.FocalLengthParameter`
+            - A focal length type parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> ThicknessParameter</api/ansys/zemax/opticstudio/parameter/thickness/ThicknessParameter>
+    <span class="nf nf-cod-symbol_class"></span> FocalLengthParameter</api/ansys/zemax/opticstudio/parameter/thickness/FocalLengthParameter>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Surface thickness parameter classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

@@ -1,0 +1,153 @@
+
+
+
+
+
+
+:class:`ZRDReaderExecMetadata`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.zrd.ZRDReaderExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   ZRD Results Reader tool execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ZRDReaderExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~zrd_file`
+            - Path to the ZRD file from which rays are being read.
+          * - :py:attr:`~zrd_file_size`
+            - Size of the ZRD file being read.
+          * - :py:attr:`~zrd_format`
+            - Format of the ZRD file being read.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.zrd import ZRDReaderExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: zrd_file
+   :type:  pathlib.Path
+
+   
+   Path to the ZRD file from which rays are being read.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: zrd_file_size
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Size of the ZRD file being read.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: zrd_format
+   :type:  ansys.zemax.opticstudio.enums.files.ZRDFormatType
+
+   
+   Format of the ZRD file being read.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

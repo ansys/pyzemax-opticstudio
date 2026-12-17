@@ -1,0 +1,94 @@
+
+
+
+
+
+
+The ``diffraction.py`` module
+=============================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.diffraction
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: diffraction
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.diffraction.GratingFrequencyParameter`
+            - A grating frequency type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.diffraction.GratingSpacingAuxParameter`
+            - A grating spacing auxiliary type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.diffraction.DiffractionOrderParameter`
+            - A diffraction order type parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> GratingFrequencyParameter</api/ansys/zemax/opticstudio/parameter/diffraction/GratingFrequencyParameter>
+    <span class="nf nf-cod-symbol_class"></span> GratingSpacingAuxParameter</api/ansys/zemax/opticstudio/parameter/diffraction/GratingSpacingAuxParameter>
+    <span class="nf nf-cod-symbol_class"></span> DiffractionOrderParameter</api/ansys/zemax/opticstudio/parameter/diffraction/DiffractionOrderParameter>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Diffraction-related parameters.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``seq.py`` module
+=====================
+
+.. py:module:: ansys.zemax.opticstudio.analyses.ops.seq
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: seq
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.ops.seq.SeqAnalyses`
+            - An interface through which to open and run sequential mode analyses on any open system.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.ops.seq.SeqSystemAnalyses`
+            - An interface through which to open and run sequential mode analyses on a specific system.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SeqAnalyses</api/ansys/zemax/opticstudio/analyses/ops/seq/SeqAnalyses>
+    <span class="nf nf-cod-symbol_class"></span> SeqSystemAnalyses</api/ansys/zemax/opticstudio/analyses/ops/seq/SeqSystemAnalyses>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Sequential analysis launchers and executors.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

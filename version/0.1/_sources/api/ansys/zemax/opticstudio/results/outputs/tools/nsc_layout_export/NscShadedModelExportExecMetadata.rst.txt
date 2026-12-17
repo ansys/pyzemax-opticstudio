@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`NscShadedModelExportExecMetadata`
+=========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.nsc_layout_export.NscShadedModelExportExecMetadata
+
+   Bases: :py:obj:`NscLayoutExportExecMetadata`
+
+
+   
+   Execution metadata for non-sequential shaded model export tool executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.nsc_layout_export import NscShadedModelExportExecMetadata
+
+
+
+
+

@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`ChipZoneParameter`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.sdia.ChipZoneParameter(*args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.LensQuantityParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.sdia.ChipZoneParameterSolver`\ ]
+
+
+   
+   A chip zone type parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.sdia import ChipZoneParameter
+
+
+
+
+

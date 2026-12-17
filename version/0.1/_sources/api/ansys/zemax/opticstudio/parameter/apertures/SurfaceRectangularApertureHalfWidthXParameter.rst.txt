@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SurfaceRectangularApertureHalfWidthXParameter`
+======================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.apertures.SurfaceRectangularApertureHalfWidthXParameter(*args, **kwargs)
+
+   Bases: :py:obj:`_ApertureParameterMixin`, :py:obj:`ansys.zemax.opticstudio.parameter.base.LensQuantityParameter`
+
+
+   
+   A parameter representing the half-width in x of a rectangular aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.apertures import SurfaceRectangularApertureHalfWidthXParameter
+
+
+
+
+

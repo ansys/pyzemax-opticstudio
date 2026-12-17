@@ -1,0 +1,129 @@
+
+
+
+
+
+
+:class:`CreateArchiveOutput`
+============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.zar.CreateArchiveOutput(metadata: CreateArchiveExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.generic.ToolOutput`\ [\ :py:obj:`CreateArchiveExecMetadata`\ ]
+
+
+   
+   Results from the execution of :meth:`.CreateZARTool.run`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: CreateArchiveOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Brief description of the output.
+          * - :py:attr:`~zar_file`
+            - The created Zemax Archive file.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.zar import CreateArchiveOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Brief description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: zar_file
+   :type: pathlib.Path
+
+
+   
+   The created Zemax Archive file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

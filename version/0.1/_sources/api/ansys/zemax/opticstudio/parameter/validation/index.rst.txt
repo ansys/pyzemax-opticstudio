@@ -1,0 +1,77 @@
+
+
+
+
+
+
+The ``validation.py`` module
+============================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.validation
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: validation
+.. tab-set::
+
+
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Parameter value validation.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

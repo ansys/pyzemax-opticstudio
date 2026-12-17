@@ -1,0 +1,198 @@
+
+
+
+
+
+
+:class:`RectangularSourceArraySettings`
+=======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.base.RectangularSourceArraySettings(owner: T_Owner)
+
+   Bases: :py:obj:`BaseSourceArraySettings`\ [\ :py:obj:`RectangularSourceArrayData`\ ]
+
+
+   
+   Settings class for rectangular source arrays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RectangularSourceArraySettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~nx`
+            - The number of sources in the x-direction of the rectangular source array.
+          * - :py:attr:`~ny`
+            - The number of sources in the y-direction of the rectangular source array.
+          * - :py:attr:`~dx`
+            - The spacing between sources in the x-direction of the rectangular source array.
+          * - :py:attr:`~dy`
+            - The spacing between sources in the y-direction of the rectangular source array.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.base import RectangularSourceArraySettings
+
+Property detail
+---------------
+
+.. py:property:: nx
+   :type: ansys.zemax.opticstudio.parameter.sources.SourceArrayRectNumXSourcesParameter
+
+
+   
+   The number of sources in the x-direction of the rectangular source array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ny
+   :type: ansys.zemax.opticstudio.parameter.sources.SourceArrayRectNumYSourcesParameter
+
+
+   
+   The number of sources in the y-direction of the rectangular source array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: dx
+   :type: ansys.zemax.opticstudio.parameter.sources.SourceArrayRectSpacingXParameter
+
+
+   
+   The spacing between sources in the x-direction of the rectangular source array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: dy
+   :type: ansys.zemax.opticstudio.parameter.sources.SourceArrayRectSpacingYParameter
+
+
+   
+   The spacing between sources in the y-direction of the rectangular source array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

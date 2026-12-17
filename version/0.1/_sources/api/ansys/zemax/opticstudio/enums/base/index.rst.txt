@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``base.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.enums.base
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: base
+.. tab-set::
+
+
+
+
+
+    .. tab-item:: Enums
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.base.VersionedEnum`
+            - Version-aware enum.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_enum"></span> VersionedEnum</api/ansys/zemax/opticstudio/enums/base/VersionedEnum>
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Base enum types providing common capabilities.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

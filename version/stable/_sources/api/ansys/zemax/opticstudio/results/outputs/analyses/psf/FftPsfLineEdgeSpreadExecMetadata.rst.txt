@@ -1,0 +1,231 @@
+
+
+
+
+
+
+:class:`FftPsfLineEdgeSpreadExecMetadata`
+=========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.psf.FftPsfLineEdgeSpreadExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   FFT-PSF line/edge spread analysis execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FftPsfLineEdgeSpreadExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~field`
+            - The field used in the analysis.
+          * - :py:attr:`~waves`
+            - The wavelengths used in the analysis.
+          * - :py:attr:`~spread`
+            - The type of spread analyzed (line or edge).
+          * - :py:attr:`~psf_type`
+            - The type of the PSF (e.g., x-intensity, y-phase, etc.).
+          * - :py:attr:`~used_pol`
+            - Whether polarization was used in the analysis.
+          * - :py:attr:`~use_coherence`
+            - Whether the PSF data is coherent.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.psf import FftPsfLineEdgeSpreadExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: field
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.field.FieldData]
+
+   
+   The field used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: waves
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData]
+
+   
+   The wavelengths used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: spread
+   :type:  Literal['line', 'edge']
+
+   
+   The type of spread analyzed (line or edge).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: psf_type
+   :type:  Literal['x-intensity', 'x-phase', 'x-real', 'x-imag', 'y-intensity', 'y-phase', 'y-real', 'y-imag']
+
+   
+   The type of the PSF (e.g., x-intensity, y-phase, etc.).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: used_pol
+   :type:  bool
+
+   
+   Whether polarization was used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: use_coherence
+   :type:  bool
+
+   
+   Whether the PSF data is coherent.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

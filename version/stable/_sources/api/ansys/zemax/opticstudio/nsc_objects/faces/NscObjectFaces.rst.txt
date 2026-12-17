@@ -1,0 +1,543 @@
+
+
+
+
+
+
+:class:`NscObjectFaces`
+=======================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.faces.NscObjectFaces(owner: ansys.zemax.opticstudio.nsc_objects.nscobj.NscObject)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   A container for the faces of a non-sequential object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: NscObjectFaces
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get`
+            - Get a face by key, returning a default if not found.
+          * - :py:attr:`~index`
+            - Resolve a face key to a 0-based face number.
+          * - :py:attr:`~refresh`
+            - Refresh the internal face wrapper list from ZOS-API.
+          * - :py:attr:`~copy_settings_to_all`
+            - Copy one face's coat/scatter settings to all faces on the owning object.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~owner`
+            - The :class:`.NscObject` which owns these faces.
+          * - :py:attr:`~TheCoatScatterData`
+            - The underlying object coat/scatter data object.
+          * - :py:attr:`~is_available`
+            - Whether coat/scatter face data are available for the owning object.
+          * - :py:attr:`~names`
+            - The face names.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__bool__`
+            - Whether this container has any faces.
+          * - :py:attr:`~__contains__`
+            - Check whether a face or face name exists in this container.
+          * - :py:attr:`~__getitem__`
+            - Access a face by 0-based number or face name.
+          * - :py:attr:`~__iter__`
+            - Get an iterator over the faces.
+          * - :py:attr:`~__len__`
+            - Get the number of faces.
+          * - :py:attr:`~__reversed__`
+            - Get a reverse iterator over the faces.
+          * - :py:attr:`~__str__`
+            - Make a string representation of all face data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.faces import NscObjectFaces
+
+Property detail
+---------------
+
+.. py:property:: owner
+   :type: ansys.zemax.opticstudio.nsc_objects.nscobj.NscObject
+
+
+   
+   The :class:`.NscObject` which owns these faces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheCoatScatterData
+
+   
+   The underlying object coat/scatter data object.
+
+   Type: ``ZOSAPI.Editors.NCE.INCECoatScatterData``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_available
+   :type: bool
+
+
+   
+   Whether coat/scatter face data are available for the owning object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: names
+   :type: tuple[str, ...]
+
+
+   
+   The face names.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __bool__() -> bool
+
+   
+   Whether this container has any faces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __contains__(item: object) -> bool
+
+   
+   Check whether a face or face name exists in this container.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getitem__(key: str | int) -> NscObjectFace
+
+   
+   Access a face by 0-based number or face name.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __iter__() -> collections.abc.Iterator[NscObjectFace]
+
+   
+   Get an iterator over the faces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __len__() -> int
+
+   
+   Get the number of faces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __reversed__() -> collections.abc.Iterator[NscObjectFace]
+
+   
+   Get a reverse iterator over the faces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of all face data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get(key: str | int | NscObjectFace, default: Any = None) -> NscObjectFace | Any
+
+   
+   Get a face by key, returning a default if not found.
+
+
+   :Parameters:
+
+       **key** : :class:`python:str` | :class:`python:int` | :class:`.NscObjectFace`
+           The key identifying the face.
+           
+           This can be given as:
+           
+               - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
+               - a string representing the face name (for example, "1, Front Face")
+               - an integer face number (0-based indexing)
+           
+           .. hint::
+           
+               When a string is given, the face is looked-up on the object using a regular expression search
+               with caseless matching - for example, if the object has a face named "1, Front Face" then
+               ``face="front"`` matches this face.
+
+       **default** : :obj:`Any`
+           The value to return if the face is not found.
+           
+           Default: ``None``
+
+
+
+   :Returns:
+
+       **face** : :class:`.NscObjectFace` | :obj:`Any`
+           The resolved face if found, otherwise the default value.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: index(key: str | int | NscObjectFace) -> int
+
+   
+   Resolve a face key to a 0-based face number.
+
+
+   :Parameters:
+
+       **key** : :class:`python:str` | :class:`python:int` | :class:`.NscObjectFace`
+           The key identifying the face.
+           
+           This can be given as:
+           
+               - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
+               - a string representing the face name (for example, "1, Front Face")
+               - an integer face number (0-based indexing)
+           
+           .. hint::
+           
+               When a string is given, the face is looked-up on the object using a regular expression search
+               with caseless matching - for example, if the object has a face named "1, Front Face" then
+               ``face="front"`` matches this face.
+
+
+
+   :Returns:
+
+       **index** : :class:`python:int`
+           The 0-based face number corresponding to the given key.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: refresh()
+
+   
+   Refresh the internal face wrapper list from ZOS-API.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: copy_settings_to_all(from_face: str | int | NscObjectFace)
+
+   
+   Copy one face's coat/scatter settings to all faces on the owning object.
+
+
+   :Parameters:
+
+       **from_face** : :class:`python:str` | :class:`python:int` | :class:`.NscObjectFace`
+           The key identifying the face.
+           
+           This can be given as:
+           
+               - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
+               - a string representing the face name (for example, "1, Front Face")
+               - an integer face number (0-based indexing)
+           
+           .. hint::
+           
+               When a string is given, the face is looked-up on the object using a regular expression search
+               with caseless matching - for example, if the object has a face named "1, Front Face" then
+               ``face="front"`` matches this face.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

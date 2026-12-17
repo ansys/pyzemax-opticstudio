@@ -1,0 +1,205 @@
+
+
+
+
+
+
+:class:`SingleRayTraceTangentsRaySegment`
+=========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.seqsrt.SingleRayTraceTangentsRaySegment
+
+   Bases: :py:obj:`BaseSingleRayTraceRaySegment`
+
+
+   
+   Data for a single ray segment in a tangent angle ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SingleRayTraceTangentsRaySegment
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~x`
+            - The x-coordinate of the ray segment.
+          * - :py:attr:`~y`
+            - The y-coordinate of the ray segment.
+          * - :py:attr:`~z`
+            - The z-coordinate of the ray segment.
+          * - :py:attr:`~tan_x`
+            - The tangent of the angle along the x-axis.
+          * - :py:attr:`~tan_y`
+            - The tangent of the angle along the y-axis.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.seqsrt import SingleRayTraceTangentsRaySegment
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: x
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The x-coordinate of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: y
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The y-coordinate of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: z
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The z-coordinate of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: tan_x
+   :type:  numpy.float64
+
+   
+   The tangent of the angle along the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: tan_y
+   :type:  numpy.float64
+
+   
+   The tangent of the angle along the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

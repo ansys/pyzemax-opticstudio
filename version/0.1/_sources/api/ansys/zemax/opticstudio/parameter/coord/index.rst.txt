@@ -1,0 +1,136 @@
+
+
+
+
+
+
+The ``coord.py`` module
+=======================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.coord
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: coord
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.coord.DecenterParameter`
+            - A decenter type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.coord.PositionParameter`
+            - A coordinate position type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.coord.TiltParameter`
+            - A tilt angle type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.coord.TransverseAngleParameter`
+            - A transverse angle type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.coord.MinTransverseAngleParameter`
+            - A minimum transverse angle type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.coord.MaxTransverseAngleParameter`
+            - A maximum transverse angle type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.coord.MaxPolarAngleParameter`
+            - A maximum polar angle type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.coord.TangentAngleParameter`
+            - A tangent of an angle type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.coord.AngleFromTangentAuxParameter`
+            - An angle from tangent type parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> DecenterParameter</api/ansys/zemax/opticstudio/parameter/coord/DecenterParameter>
+    <span class="nf nf-cod-symbol_class"></span> PositionParameter</api/ansys/zemax/opticstudio/parameter/coord/PositionParameter>
+    <span class="nf nf-cod-symbol_class"></span> TiltParameter</api/ansys/zemax/opticstudio/parameter/coord/TiltParameter>
+    <span class="nf nf-cod-symbol_class"></span> TransverseAngleParameter</api/ansys/zemax/opticstudio/parameter/coord/TransverseAngleParameter>
+    <span class="nf nf-cod-symbol_class"></span> MinTransverseAngleParameter</api/ansys/zemax/opticstudio/parameter/coord/MinTransverseAngleParameter>
+    <span class="nf nf-cod-symbol_class"></span> MaxTransverseAngleParameter</api/ansys/zemax/opticstudio/parameter/coord/MaxTransverseAngleParameter>
+    <span class="nf nf-cod-symbol_class"></span> MaxPolarAngleParameter</api/ansys/zemax/opticstudio/parameter/coord/MaxPolarAngleParameter>
+    <span class="nf nf-cod-symbol_class"></span> TangentAngleParameter</api/ansys/zemax/opticstudio/parameter/coord/TangentAngleParameter>
+    <span class="nf nf-cod-symbol_class"></span> AngleFromTangentAuxParameter</api/ansys/zemax/opticstudio/parameter/coord/AngleFromTangentAuxParameter>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Coordinate break parameter classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

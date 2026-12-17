@@ -1,0 +1,144 @@
+
+
+
+
+
+
+:class:`SpiderApertureSettings`
+===============================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.apertures.SpiderApertureSettings(owner: T_Owner)
+
+   Bases: :py:obj:`DecenterableApertureSettings`\ [\ :py:obj:`SpiderApertureData`\ ]
+
+
+   
+   Aperture settings for a spider aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SpiderApertureSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~arm_width`
+            - The width of the spider aperture arms.
+          * - :py:attr:`~num_arms`
+            - The number of arms in the spider aperture.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.apertures import SpiderApertureSettings
+
+Property detail
+---------------
+
+.. py:property:: arm_width
+   :type: ansys.zemax.opticstudio.parameter.apertures.SurfaceSpiderApertureArmWidthParameter
+
+
+   
+   The width of the spider aperture arms.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_arms
+   :type: ansys.zemax.opticstudio.parameter.apertures.SurfaceSpiderNumberOfArmsParameter
+
+
+   
+   The number of arms in the spider aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

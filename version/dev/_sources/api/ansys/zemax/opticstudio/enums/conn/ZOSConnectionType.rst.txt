@@ -1,0 +1,93 @@
+
+
+
+
+
+
+:class:`ZOSConnectionType`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.conn.ZOSConnectionType
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   
+   Mode of connection to OpticStudio.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ZOSConnectionType
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~NotConnected`
+            - 
+          * - :py:attr:`~Standalone`
+            - 
+          * - :py:attr:`~Interactive`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.conn import ZOSConnectionType
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: NotConnected
+   :value: 0
+
+
+.. py:attribute:: Standalone
+   :value: 1
+
+
+.. py:attribute:: Interactive
+   :value: 2
+
+
+
+
+
+

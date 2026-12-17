@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``nsc_quick_focus.py`` module
+=================================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.tools.nsc_quick_focus
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: nsc_quick_focus
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.nsc_quick_focus.NscQuickFocusExecMetadata`
+            - NSC quick focus execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.nsc_quick_focus.NscQuickFocusOutput`
+            - Results from the execution of :meth:`.NscQuickFocus.run`.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> NscQuickFocusExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/nsc_quick_focus/NscQuickFocusExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> NscQuickFocusOutput</api/ansys/zemax/opticstudio/results/outputs/tools/nsc_quick_focus/NscQuickFocusOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Result classes for NSC Quick Focus tool executions.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

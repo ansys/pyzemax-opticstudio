@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SurfaceCircularApertureMaxRadiusParameter`
+==================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.apertures.SurfaceCircularApertureMaxRadiusParameter(*args, **kwargs)
+
+   Bases: :py:obj:`_ApertureParameterMixin`, :py:obj:`ansys.zemax.opticstudio.parameter.base.LensQuantityParameter`
+
+
+   
+   A parameter representing the maximum radius of a circular aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.apertures import SurfaceCircularApertureMaxRadiusParameter
+
+
+
+
+

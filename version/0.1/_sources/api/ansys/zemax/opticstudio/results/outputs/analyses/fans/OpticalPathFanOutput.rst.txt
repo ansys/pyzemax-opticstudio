@@ -1,0 +1,129 @@
+
+
+
+
+
+
+:class:`OpticalPathFanOutput`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.fans.OpticalPathFanOutput(TheResults, metadata: OpdFanExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseFanOutput`\ [\ :py:obj:`OpdFanExecMetadata`\ ]
+
+
+   
+   Analysis results class for OPD Fan analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: OpticalPathFanOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of the output.
+          * - :py:attr:`~ylabel`
+            - Label for the y-axis.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.fans import OpticalPathFanOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ylabel
+   :type: str
+
+
+   
+   Label for the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

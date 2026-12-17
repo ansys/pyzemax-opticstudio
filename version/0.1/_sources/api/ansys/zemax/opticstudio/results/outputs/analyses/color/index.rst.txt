@@ -1,0 +1,101 @@
+
+
+
+
+
+
+The ``color.py`` module
+=======================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.analyses.color
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: color
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.color.LateralColorExecMetadata`
+            - Metadata for Lateral Color analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.color.LateralColorOutput`
+            - Analysis results class for Lateral Color analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.color.ChromaticFocalShiftExecMetadata`
+            - Metadata for Chromatic Focal Shift analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.color.ChromaticFocalShiftOutput`
+            - Analysis results class for Chromatic Focal Shift analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> LateralColorExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/color/LateralColorExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> LateralColorOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/color/LateralColorOutput>
+    <span class="nf nf-cod-symbol_class"></span> ChromaticFocalShiftExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/color/ChromaticFocalShiftExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> ChromaticFocalShiftOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/color/ChromaticFocalShiftOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Color aberration output classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

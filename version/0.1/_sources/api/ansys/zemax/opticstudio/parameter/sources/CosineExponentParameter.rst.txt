@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`CosineExponentParameter`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.sources.CosineExponentParameter(*args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.DimensionlessFloatParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]\ ]
+
+
+   
+   A parameter representing power on cosine term of cosine distribution for a source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.sources import CosineExponentParameter
+
+
+
+
+

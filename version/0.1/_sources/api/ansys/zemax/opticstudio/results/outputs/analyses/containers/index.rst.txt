@@ -1,0 +1,104 @@
+
+
+
+
+
+
+The ``containers.py`` module
+============================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.analyses.containers
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: containers
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.containers.DataSeries`
+            - Data container for line series results.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.containers.DataGrid`
+            - Data container for grid results.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> DataSeries</api/ansys/zemax/opticstudio/results/outputs/analyses/containers/DataSeries>
+    <span class="nf nf-cod-symbol_class"></span> DataGrid</api/ansys/zemax/opticstudio/results/outputs/analyses/containers/DataGrid>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Classes wrapping data containers of the underlying ZOS-API.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

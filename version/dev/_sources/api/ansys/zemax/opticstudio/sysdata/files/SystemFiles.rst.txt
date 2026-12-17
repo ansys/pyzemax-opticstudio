@@ -1,0 +1,438 @@
+
+
+
+
+
+
+:class:`SystemFiles`
+====================
+
+
+.. py:class:: ansys.zemax.opticstudio.sysdata.files.SystemFiles(TheFiles, owner: ansys.zemax.opticstudio.sysdata.base.SystemData)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   Wrapper for system explorer files data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: SystemFiles
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_available_abg_data_filepaths`
+            - Get the available ABg data files for the current system.
+          * - :py:attr:`~get_available_coating_filepaths`
+            - Get the available coating files for the current system.
+          * - :py:attr:`~get_available_gradium_profile_filepaths`
+            - Get the available gradium profile files for the current system.
+          * - :py:attr:`~get_available_scatter_profile_filepaths`
+            - Get the available scatter profile files for the current system.
+          * - :py:attr:`~reload`
+            - Reload the system files from disk.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~abg_data_file`
+            - Get or set the ABg data file for the current system.
+          * - :py:attr:`~coating_file`
+            - Get or set the coating file for the current system.
+          * - :py:attr:`~gradium_profile_file`
+            - Get or set the gradium profile file for the current system.
+          * - :py:attr:`~scatter_profile_file`
+            - Get or set the scatter profile file for the current system.
+          * - :py:attr:`~owner`
+            - The :class:`.SystemData` which owns this system files object.
+          * - :py:attr:`~TheFiles`
+            - Get the underlying ``SystemFiles``.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~reload_on_set`
+            - 
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the system files data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.sysdata.files import SystemFiles
+
+Property detail
+---------------
+
+.. py:property:: abg_data_file
+   :type: pathlib.Path | None
+
+
+   
+   Get or set the ABg data file for the current system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: coating_file
+   :type: pathlib.Path | None
+
+
+   
+   Get or set the coating file for the current system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: gradium_profile_file
+   :type: pathlib.Path | None
+
+
+   
+   Get or set the gradium profile file for the current system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: scatter_profile_file
+   :type: pathlib.Path | None
+
+
+   
+   Get or set the scatter profile file for the current system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: owner
+   :type: ansys.zemax.opticstudio.sysdata.base.SystemData
+
+
+   
+   The :class:`.SystemData` which owns this system files object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheFiles
+
+   
+   Get the underlying ``SystemFiles``.
+
+   Type: ``ZOSAPI.SystemData.ISDFiles``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: reload_on_set
+   :value: True
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the system files data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_available_abg_data_filepaths() -> Generator[pathlib.Path, None, None]
+
+   
+   Get the available ABg data files for the current system.
+
+
+
+
+
+
+   :Yields:
+
+       **filepath** : :obj:`pathlib.Path`
+           The path of an available ABg data file.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_available_coating_filepaths() -> Generator[pathlib.Path, None, None]
+
+   
+   Get the available coating files for the current system.
+
+
+
+
+
+
+   :Yields:
+
+       **filepath** : :obj:`pathlib.Path`
+           The path of an available coating file.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_available_gradium_profile_filepaths() -> Generator[pathlib.Path, None, None]
+
+   
+   Get the available gradium profile files for the current system.
+
+
+
+
+
+
+   :Yields:
+
+       **filepath** : :obj:`pathlib.Path`
+           The path of an available gradium profile file.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_available_scatter_profile_filepaths() -> Generator[pathlib.Path, None, None]
+
+   
+   Get the available scatter profile files for the current system.
+
+
+
+
+
+
+   :Yields:
+
+       **filepath** : :obj:`pathlib.Path`
+           The path of an available scatter profile file.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: reload()
+
+   
+   Reload the system files from disk.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

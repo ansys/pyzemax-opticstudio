@@ -1,0 +1,176 @@
+
+
+
+
+
+
+:class:`StructuredLongitudinalAberrationCoefficientsData`
+=========================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.seidel.StructuredLongitudinalAberrationCoefficientsData(shape, dtype=float, buffer=None, offset=0, strides=None, order=None)
+
+   Bases: :py:obj:`numpy.ndarray`
+
+
+   
+   Structured array of longitudinal aberration coefficients for multiple surfaces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+.. py:currentmodule:: StructuredLongitudinalAberrationCoefficientsData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~tabulate`
+            - Create a rich table from the longitudinal aberration coefficients data.
+
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__array_finalize__`
+            - Finalize the array creation.
+          * - :py:attr:`~__getitem__`
+            - Get an item from the structured longitudinal aberration coefficients array.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.seidel import StructuredLongitudinalAberrationCoefficientsData
+
+
+
+Method detail
+-------------
+
+.. py:method:: __array_finalize__(obj)
+
+   
+   Finalize the array creation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getitem__(key: int) -> LongitudinalAberrationCoefficients
+               __getitem__(key: slice) -> StructuredLongitudinalAberrationCoefficientsData
+               __getitem__(key: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy) -> StructuredLongitudinalAberrationCoefficientsData
+               __getitem__(key: Literal['surf']) -> ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+               __getitem__(key: Literal['spherical', 'LSPH', 'coma_sagittal', 'LSCO', 'coma_tangential', 'LTCO', 'astigmatism', 'LAST', 'field_curvature_petzval', 'LPFC', 'field_curvature_sagittal', 'LSFC', 'field_curvature_tangential', 'LTFC', 'distortion', 'LDIS', 'axial_color', 'LAXC', 'lateral_color', 'LLAC']) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   Get an item from the structured longitudinal aberration coefficients array.
+
+
+   :Parameters:
+
+       **key** : :class:`python:int` | :obj:`slice` | :term:`numpy:array_like` | {"surf", "spherical", "LSPH", "coma_sagittal", "LSCO",
+           "coma_tangential", "LTCO", "astigmatism", "LAST", "field_curvature_petzval", "LPFC",
+           "field_curvature_sagittal", "LSFC", "field_curvature_tangential", "LTFC", "distortion", "LDIS",
+           "axial_color", "LAXC", "lateral_color", "LLAC"}
+           The index or field name to access.
+
+
+
+   :Returns:
+
+       :class:`.LongitudinalAberrationCoefficients` | :class:`.StructuredLongitudinalAberrationCoefficientsData`
+           | pint.Quantity | :class:`numpy.ndarray`
+           The requested item from the structured array.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: tabulate(title: str | None = None, show: bool = True, double_fmt: str = '.5g', **kwargs) -> rich.table.Table
+
+   
+   Create a rich table from the longitudinal aberration coefficients data.
+
+   See :func:`.rich_tabulate_array` for details on parameters and return value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

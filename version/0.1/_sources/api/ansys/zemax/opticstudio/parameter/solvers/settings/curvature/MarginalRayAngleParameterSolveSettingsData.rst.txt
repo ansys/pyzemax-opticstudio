@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`MarginalRayAngleParameterSolveSettingsData`
+===================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.curvature.MarginalRayAngleParameterSolveSettingsData(angle: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettingsData`
+
+
+   
+   Frozen data class for marginal ray angle solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: MarginalRayAngleParameterSolveSettingsData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~angle`
+            - The target value for the marginal ray angle solve.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.curvature import MarginalRayAngleParameterSolveSettingsData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: angle
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The target value for the marginal ray angle solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

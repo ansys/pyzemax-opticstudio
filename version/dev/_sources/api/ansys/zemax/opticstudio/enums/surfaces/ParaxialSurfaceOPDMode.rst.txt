@@ -1,0 +1,138 @@
+
+
+
+
+
+
+:class:`ParaxialSurfaceOPDMode`
+===============================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.surfaces.ParaxialSurfaceOPDMode
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   
+   Paraxial surface OPD calculation modes.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: ParaxialSurfaceOPDMode
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~RealParabasalRayConjugates`
+            - 
+          * - :py:attr:`~PhaseIntegration`
+            - 
+          * - :py:attr:`~AssumeInfiniteConjugates`
+            - 
+          * - :py:attr:`~ParaxialParabasalRayConjugates`
+            - 
+
+
+   .. tab-item:: Static methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~from_string`
+            - Convert a string to a :class:`ParaxialSurfaceOPDMode`.
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.surfaces import ParaxialSurfaceOPDMode
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: RealParabasalRayConjugates
+   :value: 0
+
+
+.. py:attribute:: PhaseIntegration
+   :value: 1
+
+
+.. py:attribute:: AssumeInfiniteConjugates
+   :value: 2
+
+
+.. py:attribute:: ParaxialParabasalRayConjugates
+   :value: 3
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: from_string(mode: str) -> ParaxialSurfaceOPDMode
+   :staticmethod:
+
+
+   
+   Convert a string to a :class:`ParaxialSurfaceOPDMode`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

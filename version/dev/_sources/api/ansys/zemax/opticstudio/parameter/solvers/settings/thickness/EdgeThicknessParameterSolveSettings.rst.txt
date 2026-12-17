@@ -1,0 +1,144 @@
+
+
+
+
+
+
+:class:`EdgeThicknessParameterSolveSettings`
+============================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.thickness.EdgeThicknessParameterSolveSettings(owner, NewSolveData=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettings`\ [\ :py:obj:`EdgeThicknessParameterSolveSettingsData`\ ]
+
+
+   
+   Edge thickness parameter solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: EdgeThicknessParameterSolveSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~thickness`
+            - The edge thickness target parameter.
+          * - :py:attr:`~radial_height`
+            - The radial height target parameter for an edge thickness solve.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.thickness import EdgeThicknessParameterSolveSettings
+
+Property detail
+---------------
+
+.. py:property:: thickness
+   :type: EdgeThicknessSolveParameter
+
+
+   
+   The edge thickness target parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: radial_height
+   :type: RadialHeightSolveParameter
+
+
+   
+   The radial height target parameter for an edge thickness solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

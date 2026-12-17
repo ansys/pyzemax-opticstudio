@@ -1,0 +1,477 @@
+
+
+
+
+
+
+:class:`SourceDiodeObjectData`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.diode.SourceDiodeObjectData(*, num_analysis_rays: int = 1000, num_layout_rays: int = 11, power: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0, wave_number: int = 0, astigmatism: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, x_divergence: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, y_divergence: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, x_super_gauss: float = 0.01, y_super_gauss: float = 0.01, number_x: int = 1, number_y: int = 1, delta_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, delta_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, x_sigma: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, y_sigma: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, x_width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, y_width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, x_width_hx: float = 0.01, y_width_hy: float = 0.01, x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, z: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tx: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, ty: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tz: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.sources.base.SourceObjectData`
+
+
+   
+   Data associated with a non-sequential source diode object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SourceDiodeObjectData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~astigmatism`
+            - Astigmatism of the diode source.
+          * - :py:attr:`~x_divergence`
+            - X-axis divergence of the diode source.
+          * - :py:attr:`~y_divergence`
+            - Y-axis divergence of the diode source.
+          * - :py:attr:`~x_super_gauss`
+            - X-axis super-Gauss parameter of the diode source.
+          * - :py:attr:`~y_super_gauss`
+            - Y-axis super-Gauss parameter of the diode source.
+          * - :py:attr:`~number_x`
+            - Number of emitters along the X-axis of the diode source.
+          * - :py:attr:`~number_y`
+            - Number of emitters along the Y-axis of the diode source.
+          * - :py:attr:`~delta_x`
+            - X-axis spacing between emitters of the diode source.
+          * - :py:attr:`~delta_y`
+            - Y-axis spacing between emitters of the diode source.
+          * - :py:attr:`~x_sigma`
+            - X-axis standard deviation of the diode source.
+          * - :py:attr:`~y_sigma`
+            - Y-axis standard deviation of the diode source.
+          * - :py:attr:`~x_width`
+            - X-axis width of the diode source.
+          * - :py:attr:`~y_width`
+            - Y-axis width of the diode source.
+          * - :py:attr:`~x_width_hx`
+            - X-axis spatial super-Gaussian parameter of the diode source.
+          * - :py:attr:`~y_width_hy`
+            - Y-axis spatial super-Gaussian parameter of the diode source.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.diode import SourceDiodeObjectData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: astigmatism
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Astigmatism of the diode source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: x_divergence
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   X-axis divergence of the diode source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: y_divergence
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Y-axis divergence of the diode source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: x_super_gauss
+   :type:  float
+   :value: 0.01
+
+
+   
+   X-axis super-Gauss parameter of the diode source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: y_super_gauss
+   :type:  float
+   :value: 0.01
+
+
+   
+   Y-axis super-Gauss parameter of the diode source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: number_x
+   :type:  int
+   :value: 1
+
+
+   
+   Number of emitters along the X-axis of the diode source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: number_y
+   :type:  int
+   :value: 1
+
+
+   
+   Number of emitters along the Y-axis of the diode source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: delta_x
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   X-axis spacing between emitters of the diode source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: delta_y
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Y-axis spacing between emitters of the diode source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: x_sigma
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   X-axis standard deviation of the diode source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: y_sigma
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Y-axis standard deviation of the diode source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: x_width
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   X-axis width of the diode source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: y_width
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Y-axis width of the diode source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: x_width_hx
+   :type:  float
+   :value: 0.01
+
+
+   
+   X-axis spatial super-Gaussian parameter of the diode source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: y_width_hy
+   :type:  float
+   :value: 0.01
+
+
+   
+   Y-axis spatial super-Gaussian parameter of the diode source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

@@ -1,0 +1,143 @@
+
+
+
+
+
+
+:class:`DetectorMirroringMode`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.detectors.DetectorMirroringMode
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   
+   Mirroring modes for relevant NSC detector objects.
+
+   Mapping to underlying integer flag:
+   - 0 : off (no mirroring)
+   - 1 : left_right (mirror about x axis)
+   - 2 : up_down (mirror about y axis)
+   - 3 : both (mirror about both x and y axes)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: DetectorMirroringMode
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~OFF`
+            - 
+          * - :py:attr:`~LEFT_RIGHT`
+            - 
+          * - :py:attr:`~UP_DOWN`
+            - 
+          * - :py:attr:`~BOTH`
+            - 
+
+
+   .. tab-item:: Static methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~from_string`
+            - Convert a string to a DetectorMirroringMode enum member.
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.detectors import DetectorMirroringMode
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: OFF
+   :value: 0
+
+
+.. py:attribute:: LEFT_RIGHT
+   :value: 1
+
+
+.. py:attribute:: UP_DOWN
+   :value: 2
+
+
+.. py:attribute:: BOTH
+   :value: 3
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: from_string(value: str) -> DetectorMirroringMode
+   :staticmethod:
+
+
+   
+   Convert a string to a DetectorMirroringMode enum member.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

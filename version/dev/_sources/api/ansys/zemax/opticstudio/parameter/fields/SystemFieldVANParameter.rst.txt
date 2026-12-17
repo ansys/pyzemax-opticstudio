@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SystemFieldVANParameter`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.fields.SystemFieldVANParameter(*args, **kwargs)
+
+   Bases: :py:obj:`SystemFieldVignetteParameterBase`
+
+
+   
+   A parameter representing the van vignetting factor for a system field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.fields import SystemFieldVANParameter
+
+
+
+
+

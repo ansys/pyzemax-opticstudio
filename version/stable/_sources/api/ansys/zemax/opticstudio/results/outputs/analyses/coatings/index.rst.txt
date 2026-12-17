@@ -1,0 +1,233 @@
+
+
+
+
+
+
+The ``coatings.py`` module
+==========================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.analyses.coatings
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: coatings
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.coatings.SEQRTAAngleExecMetadata`
+            - Metadata for RTAAngle analysis in SEQ mode.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.coatings.SEQRTAWavelengthExecMetadata`
+            - Metadata for RTAWavelength analysis in SEQ mode.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.coatings.BaseRTAOutput`
+            - Base class for RTA analysis outputs.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.coatings.BaseRTAAngleOutput`
+            - The base output class for RTAAngle analyses.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.coatings.ReflectionVsAngleOutput`
+            - Output class for SEQ Reflection vs Angle analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.coatings.SEQReflectionVsAngleOutput`
+            - Output class for SEQ Reflection vs Angle analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.coatings.TransmissionVsAngleOutput`
+            - Output class for SEQ Transmission vs Angle analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.coatings.SEQTransmissionVsAngleOutput`
+            - Output class for SEQ Transmission vs Angle analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.coatings.AbsorptionVsAngleOutput`
+            - Output class for SEQ Absorption vs Angle analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.coatings.SEQAbsorptionVsAngleOutput`
+            - Output class for SEQ Absorption vs Angle analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.coatings.BaseRTAWavelengthOutput`
+            - The base output class for RTAWavelength analyses.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.coatings.ReflectionVsWavelengthOutput`
+            - Output class for Reflection vs Wavelength analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.coatings.SEQReflectionVsWavelengthOutput`
+            - Output class for SEQ Reflection vs Wavelength analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.coatings.TransmissionVsWavelengthOutput`
+            - Output class for Transmission vs Wavelength analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.coatings.SEQTransmissionVsWavelengthOutput`
+            - Output class for SEQ Transmission vs Wavelength analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.coatings.AbsorptionVsWavelengthOutput`
+            - Output class for Absorption vs Wavelength analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.coatings.SEQAbsorptionVsWavelengthOutput`
+            - Output class for SEQ Absorption vs Wavelength analysis.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~T_SEQRTAAngleExecMetadata`
+            - 
+
+
+          * - :py:obj:`~T_SEQRTAWavelengthExecMetadata`
+            - 
+
+
+          * - :py:obj:`~T_BaseExecMetadata`
+            - 
+
+
+          * - :py:obj:`~T_RTAAngleExecMetadata`
+            - 
+
+
+          * - :py:obj:`~T_RTAWavelengthExecMetadata`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SEQRTAAngleExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/coatings/SEQRTAAngleExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> SEQRTAWavelengthExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/coatings/SEQRTAWavelengthExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> BaseRTAOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/coatings/BaseRTAOutput>
+    <span class="nf nf-cod-symbol_class"></span> BaseRTAAngleOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/coatings/BaseRTAAngleOutput>
+    <span class="nf nf-cod-symbol_class"></span> ReflectionVsAngleOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/coatings/ReflectionVsAngleOutput>
+    <span class="nf nf-cod-symbol_class"></span> SEQReflectionVsAngleOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/coatings/SEQReflectionVsAngleOutput>
+    <span class="nf nf-cod-symbol_class"></span> TransmissionVsAngleOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/coatings/TransmissionVsAngleOutput>
+    <span class="nf nf-cod-symbol_class"></span> SEQTransmissionVsAngleOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/coatings/SEQTransmissionVsAngleOutput>
+    <span class="nf nf-cod-symbol_class"></span> AbsorptionVsAngleOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/coatings/AbsorptionVsAngleOutput>
+    <span class="nf nf-cod-symbol_class"></span> SEQAbsorptionVsAngleOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/coatings/SEQAbsorptionVsAngleOutput>
+    <span class="nf nf-cod-symbol_class"></span> BaseRTAWavelengthOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/coatings/BaseRTAWavelengthOutput>
+    <span class="nf nf-cod-symbol_class"></span> ReflectionVsWavelengthOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/coatings/ReflectionVsWavelengthOutput>
+    <span class="nf nf-cod-symbol_class"></span> SEQReflectionVsWavelengthOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/coatings/SEQReflectionVsWavelengthOutput>
+    <span class="nf nf-cod-symbol_class"></span> TransmissionVsWavelengthOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/coatings/TransmissionVsWavelengthOutput>
+    <span class="nf nf-cod-symbol_class"></span> SEQTransmissionVsWavelengthOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/coatings/SEQTransmissionVsWavelengthOutput>
+    <span class="nf nf-cod-symbol_class"></span> AbsorptionVsWavelengthOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/coatings/AbsorptionVsWavelengthOutput>
+    <span class="nf nf-cod-symbol_class"></span> SEQAbsorptionVsWavelengthOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/coatings/SEQAbsorptionVsWavelengthOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Coating RTA analysis output classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: T_SEQRTAAngleExecMetadata
+
+.. py:data:: T_SEQRTAWavelengthExecMetadata
+
+.. py:data:: T_BaseExecMetadata
+
+.. py:data:: T_RTAAngleExecMetadata
+
+.. py:data:: T_RTAWavelengthExecMetadata
+
+
+

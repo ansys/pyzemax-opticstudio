@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``aperture.py`` module
+==========================
+
+.. py:module:: ansys.zemax.opticstudio.sysdata.aperture
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: aperture
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.aperture.SystemAperture`
+            - A wrapper around the system explorer aperture data.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SystemAperture</api/ansys/zemax/opticstudio/sysdata/aperture/SystemAperture>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+System explorer aperture data classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

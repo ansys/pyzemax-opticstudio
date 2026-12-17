@@ -1,0 +1,183 @@
+
+
+
+
+
+
+:class:`BaseSurfacePhaseAnalysis`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.surface.BaseSurfacePhaseAnalysis(analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, opsys: Optional[Union[ansys.zemax.opticstudio.opsys.SeqSystem, ansys.zemax.opticstudio.opsys.NscSystem, str]] = None, defer_sview_init=False, existing_analysis_handle=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.analyses.analysis.T_Out`\ ]
+
+
+   
+   Base class for Surface Phase analysis types.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseSurfacePhaseAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~remove_piston`
+            - Whether to remove piston from the data.
+          * - :py:attr:`~remove_tilt_x`
+            - Whether to remove tilt x from the data.
+          * - :py:attr:`~remove_tilt_y`
+            - Whether to remove tilt x from the data.
+          * - :py:attr:`~remove_power`
+            - Whether to remove power from the data.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.surface import BaseSurfacePhaseAnalysis
+
+Property detail
+---------------
+
+.. py:property:: remove_piston
+   :type: bool
+
+
+   
+   Whether to remove piston from the data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: remove_tilt_x
+   :type: bool
+
+
+   
+   Whether to remove tilt x from the data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: remove_tilt_y
+   :type: bool
+
+
+   
+   Whether to remove tilt x from the data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: remove_power
+   :type: bool
+
+
+   
+   Whether to remove power from the data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

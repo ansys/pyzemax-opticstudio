@@ -1,0 +1,139 @@
+
+
+
+
+
+
+The ``seq_layout_export.py`` module
+===================================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.tools.seq_layout_export
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: seq_layout_export
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_layout_export.SeqLayoutExportExecMetadata`
+            - Execution metadata for sequential layout export tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_layout_export.SeqCrossSectionExportExecMetadata`
+            - Execution metadata for sequential cross-section export tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_layout_export.SeqCrossSectionExportOutput`
+            - Output for sequential cross-section export tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_layout_export.Seq3DViewExportExecMetadata`
+            - Execution metadata for sequential 3D view export tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_layout_export.Seq3DViewExportOutput`
+            - Output for sequential 3D view export tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_layout_export.SeqShadedModelExportExecMetadata`
+            - Execution metadata for sequential shaded model export tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_layout_export.SeqShadedModelExportOutput`
+            - Output for sequential shaded model export tool executions.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SeqLayoutExportExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/seq_layout_export/SeqLayoutExportExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> SeqCrossSectionExportExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/seq_layout_export/SeqCrossSectionExportExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> SeqCrossSectionExportOutput</api/ansys/zemax/opticstudio/results/outputs/tools/seq_layout_export/SeqCrossSectionExportOutput>
+    <span class="nf nf-cod-symbol_class"></span> Seq3DViewExportExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/seq_layout_export/Seq3DViewExportExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> Seq3DViewExportOutput</api/ansys/zemax/opticstudio/results/outputs/tools/seq_layout_export/Seq3DViewExportOutput>
+    <span class="nf nf-cod-symbol_class"></span> SeqShadedModelExportExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/seq_layout_export/SeqShadedModelExportExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> SeqShadedModelExportOutput</api/ansys/zemax/opticstudio/results/outputs/tools/seq_layout_export/SeqShadedModelExportOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Result classes for sequential layout image exporting.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

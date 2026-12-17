@@ -1,0 +1,205 @@
+
+
+
+
+
+
+:class:`RestoreProjectArchiveExecMetadata`
+==========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.zprj.RestoreProjectArchiveExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Restore Zemax Project Archive execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RestoreProjectArchiveExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~zprj_file`
+            - The Zemax Project Archive file which is being restored.
+          * - :py:attr:`~output_folder`
+            - The folder where the restored files are placed.
+          * - :py:attr:`~files_in_use`
+            - The list of files in the project archive that are currently in use along with their overwrite status.
+          * - :py:attr:`~additional_files`
+            - The list of additional files in the project archive along with their overwrite status.
+          * - :py:attr:`~all_to`
+            - The destination folder for all restored files.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.zprj import RestoreProjectArchiveExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: zprj_file
+   :type:  pathlib.Path
+
+   
+   The Zemax Project Archive file which is being restored.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: output_folder
+   :type:  pathlib.Path
+
+   
+   The folder where the restored files are placed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: files_in_use
+   :type:  list[ansys.zemax.opticstudio.results.outputs.tools.file_manager.FileWithOverwrite]
+
+   
+   The list of files in the project archive that are currently in use along with their overwrite status.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: additional_files
+   :type:  list[ansys.zemax.opticstudio.results.outputs.tools.file_manager.FileWithOverwrite]
+
+   
+   The list of additional files in the project archive along with their overwrite status.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: all_to
+   :type:  str
+
+   
+   The destination folder for all restored files.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

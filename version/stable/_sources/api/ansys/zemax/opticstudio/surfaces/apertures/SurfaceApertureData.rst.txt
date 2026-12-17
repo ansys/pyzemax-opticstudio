@@ -1,0 +1,129 @@
+
+
+
+
+
+
+:class:`SurfaceApertureData`
+============================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.apertures.SurfaceApertureData
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.model_dep_base.OpticalModelDependentData`
+
+
+   
+   Data class representing the frozen aperture data for a surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SurfaceApertureData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~aperture_type`
+            - Type of aperture.
+          * - :py:attr:`~description`
+            - A brief, one-liner description of the aperture data.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.apertures import SurfaceApertureData
+
+Property detail
+---------------
+
+.. py:property:: aperture_type
+   :type: ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType
+
+
+   
+   Type of aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief, one-liner description of the aperture data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

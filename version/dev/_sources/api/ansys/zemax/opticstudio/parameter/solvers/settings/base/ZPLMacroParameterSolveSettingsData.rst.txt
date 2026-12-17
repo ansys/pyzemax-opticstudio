@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`ZPLMacroParameterSolveSettingsData`
+===========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.base.ZPLMacroParameterSolveSettingsData(filepath: pathlib.Path | str)
+
+   Bases: :py:obj:`BaseParameterSolveSettingsData`
+
+
+   
+   Frozen solve settings for a ZPL macro solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ZPLMacroParameterSolveSettingsData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~filepath`
+            - The file path to the ZPL macro for this solve.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.base import ZPLMacroParameterSolveSettingsData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: filepath
+   :type:  pathlib.Path
+
+   
+   The file path to the ZPL macro for this solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

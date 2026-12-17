@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`MaterialModelIndexNdSolveParameter`
+===========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.material.MaterialModelIndexNdSolveParameter(*args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base._SolverParameterMixin`, :py:obj:`ansys.zemax.opticstudio.parameter.base.DimensionlessFloatParameter`
+
+
+   
+   A parameter representing the refractive index to solve for when solving for a material model.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.material import MaterialModelIndexNdSolveParameter
+
+
+
+
+

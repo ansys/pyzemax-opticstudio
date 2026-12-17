@@ -1,0 +1,225 @@
+
+
+
+
+
+
+:class:`NscObjectPickupParameterSolveSettings`
+==============================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.base.NscObjectPickupParameterSolveSettings(owner, NewSolveData=None)
+
+   Bases: :py:obj:`BaseParameterSolveSettings`\ [\ :py:obj:`NscObjectPickupParameterSolveSettingsData`\ ]
+
+
+   
+   Solve settings for a NSC object pickup solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscObjectPickupParameterSolveSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~supports_scale`
+            - Whether this NSC object pickup solve supports a scale factor.
+          * - :py:attr:`~supports_offset`
+            - Whether this NSC object pickup solve supports an offset.
+          * - :py:attr:`~pickup_param`
+            - The parameter from which to pick up the value for this NSC object pickup solve.
+          * - :py:attr:`~scale_factor`
+            - The scale factor for this NSC object pickup solve.
+          * - :py:attr:`~offset`
+            - The offset for this NSC object pickup solve.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.base import NscObjectPickupParameterSolveSettings
+
+Property detail
+---------------
+
+.. py:property:: supports_scale
+   :type: bool
+
+
+   
+   Whether this NSC object pickup solve supports a scale factor.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: supports_offset
+   :type: bool
+
+
+   
+   Whether this NSC object pickup solve supports an offset.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pickup_param
+   :type: ansys.zemax.opticstudio.parameter.base.Parameter
+
+
+   
+   The parameter from which to pick up the value for this NSC object pickup solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: scale_factor
+   :type: float
+
+
+   
+   The scale factor for this NSC object pickup solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: offset
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The offset for this NSC object pickup solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

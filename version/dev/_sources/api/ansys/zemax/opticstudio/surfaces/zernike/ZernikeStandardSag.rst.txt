@@ -1,0 +1,406 @@
+
+
+
+
+
+
+:class:`ZernikeStandardSag`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.zernike.ZernikeStandardSag(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.asphere.EvenAsphere`
+
+
+   
+   A sequential Zernike Standard Sag surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ZernikeStandardSag
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_zernike_coeff_values`
+            - Make a :class:`numpy.ndarray` of the current Zernike coefficient values.
+          * - :py:attr:`~zernike`
+            - Get or set the coefficient parameter for the ``n``-th Zernike term.
+          * - :py:attr:`~zero_zcoeffs`
+            - Set all Zernike coefficients to zero.
+          * - :py:attr:`~sag_mask`
+            - Boolean mask indicating valid sag points within the surface aperture.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~extrapolate`
+            - Whether to extrapolate Zernike terms beyond the normalization radius.
+          * - :py:attr:`~zernike_decenter_x`
+            - Zernike decenter in x.
+          * - :py:attr:`~zernike_decenter_y`
+            - Zernike decenter in y.
+          * - :py:attr:`~norm_radius`
+            - Zernike normalization radius.
+          * - :py:attr:`~num_zernike_terms`
+            - Number of active Zernike coefficients.
+          * - :py:attr:`~zcoeffs`
+            - A :class:`numpy.ndarray` of the Zernike coefficient parameters.
+          * - :py:attr:`~has_nonzero_terms`
+            - Whether any aspheric or Zernike coefficient is non-zero.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.zernike import ZernikeStandardSag
+
+Property detail
+---------------
+
+.. py:property:: extrapolate
+   :type: bool
+
+
+   
+   Whether to extrapolate Zernike terms beyond the normalization radius.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: zernike_decenter_x
+   :type: ansys.zemax.opticstudio.parameter.coord.DecenterParameter
+
+
+   
+   Zernike decenter in x.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: zernike_decenter_y
+   :type: ansys.zemax.opticstudio.parameter.coord.DecenterParameter
+
+
+   
+   Zernike decenter in y.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: norm_radius
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.NormalizationRadiusParameter
+
+
+   
+   Zernike normalization radius.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_zernike_terms
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.NumPolynomialTermsParameter
+
+
+   
+   Number of active Zernike coefficients.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: zcoeffs
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy
+
+
+   
+   A :class:`numpy.ndarray` of the Zernike coefficient parameters.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_nonzero_terms
+   :type: numpy.bool_
+
+
+   
+   Whether any aspheric or Zernike coefficient is non-zero.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: get_zernike_coeff_values() -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+   
+   Make a :class:`numpy.ndarray` of the current Zernike coefficient values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: zernike(n: int, value: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None) -> ansys.zemax.opticstudio.parameter.asphere_coeff.ZernikeStandardCoefficientParameter
+
+   
+   Get or set the coefficient parameter for the ``n``-th Zernike term.
+
+
+   :Parameters:
+
+       **n** : :class:`python:int`
+           The index of the Zernike term (1-based).
+
+       **value** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str` | :data:`python:None`
+           The value to set for the ``n``-th Zernike coefficient. If ``None``, the current value is not changed.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the :attr:`.ZOS.primary_system`.
+           
+           Default: None.
+
+
+
+   :Returns:
+
+       :class:`.ZernikeStandardCoefficientParameter`
+           The coefficient parameter for the ``n``-th Zernike term.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: zero_zcoeffs()
+
+   
+   Set all Zernike coefficients to zero.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: sag_mask(nx: int, ny: int) -> ansys.zemax.opticstudio.utilities._type_aliases.BooleanArrayTy
+
+   
+   Boolean mask indicating valid sag points within the surface aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

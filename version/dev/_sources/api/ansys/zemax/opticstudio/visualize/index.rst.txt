@@ -1,0 +1,257 @@
+
+
+
+
+
+
+The ``visualize.py`` module
+===========================
+
+.. py:module:: ansys.zemax.opticstudio.visualize
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: visualize
+.. tab-set::
+
+
+
+
+
+
+
+    .. tab-item:: Functions
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~draw_design_files`
+            - Draw a sequence of OpticStudio design files, loaded from a specified directory, in a grid layout.
+
+
+          * - :py:obj:`~static_draw_design_files`
+            - Draw a sequence of OpticStudio design file images, loaded from a specified directory, in a grid layout.
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Visualization utilities for OpticStudio systems.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:function:: draw_design_files(directory: pathlib.Path | str, *, file_pattern: str = '*.zmx', max_designs: int | None = None, nrows: int = 2, titler: collections.abc.Callable[[int, ansys.zemax.opticstudio.opsys.OpticalSystem], str] | None = _default_titler, on_load_callback: collections.abc.Callable[[int, ansys.zemax.opticstudio.opsys.OpticalSystem], None] | None = None, link_views: bool = True, show: bool = True, show_progress: bool = True, **kwargs) -> pyvista.Plotter
+
+   
+   Draw a sequence of OpticStudio design files, loaded from a specified directory, in a grid layout.
+
+   .. note::
+
+       This function is typically much slower than :func:`static_draw_design_files`, as it renders
+       the full 3D layout of each design using PyVista - providing fully interactive 3D visualizations at the
+       cost of performance. If you only need quick static images of the designs, consider using
+       :func:`static_draw_design_files` instead.
+
+   :Parameters:
+
+       **directory** : :obj:`pathlib.Path` | :class:`python:str`
+           The directory containing the design files.
+
+       **file_pattern** : :class:`python:str`
+           The glob pattern to match design files, by default "*.zmx".
+           
+           Default: "*.zmx"
+
+       **max_designs** : :class:`python:int` | :data:`python:None`
+           The maximum number of designs to draw. If None, all matching designs are drawn.
+           
+           If this argument is not provided, or is set to a large number, and the directory contains a large number of
+           design files, then this function may take a long time to complete, and may consume a large amount of memory.
+           
+           Default: None
+
+       **nrows** : :class:`python:int`
+           The number of rows in the grid layout.
+           
+           Default: 2
+
+       **titler** : :obj:`Callable`\[[:class:`python:int`, :class:`.OpticalSystem`], :class:`python:str`] | :data:`python:None`
+           A function that takes the index of the design and the system object, and returns a title
+           string for the subplot.
+           
+           Default: a function that returns the design number and its merit function value.
+
+       **on_load_callback** : :obj:`Callable`\[[:class:`python:int`, :class:`.OpticalSystem`], :data:`python:None`] | :data:`python:None`
+           A callback function that is called after each design is loaded, with the index of the design
+           and the system object as arguments.
+           
+           Default: None
+
+       **link_views** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to link the views of the subplots, so that they rotate and zoom together.
+           
+           Default: True
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to show the plotter after drawing the designs.
+           
+           Default: True
+
+       **\*\*kwargs**
+           Additional keyword arguments to pass to the :meth:`.SeqSystem.draw` or
+           :meth:`.NscSystem.draw` method calls.
+
+
+
+   :Returns:
+
+       :obj:`pyvista.Plotter`
+           The PyVista plotter object containing the drawn designs.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: static_draw_design_files(directory: pathlib.Path | str, mode: Literal['cross-section', '3d layout', 'shaded model'], *, file_pattern: str = '*.zmx', max_designs: int | None = None, nrows: int = 2, titler: collections.abc.Callable[[int, ansys.zemax.opticstudio.opsys.OpticalSystem], str] | None = _default_titler, on_load_callback: collections.abc.Callable[[int, ansys.zemax.opticstudio.opsys.OpticalSystem], None] | None = None, header: str | bool = True, show: bool = True, show_progress: bool = True, **kwargs) -> matplotlib.figure.Figure
+
+   
+   Draw a sequence of OpticStudio design file images, loaded from a specified directory, in a grid layout.
+
+   .. note::
+
+       This function is typically much faster than :func:`draw_design_files`, as it renders static images
+       of each design using Matplotlib - providing quick visualizations at the cost of interactivity. If you need
+       fully interactive 3D visualizations of the designs, consider using :func:`draw_design_files` instead.
+
+   :Parameters:
+
+       **directory** : :obj:`pathlib.Path` | :class:`python:str`
+           The directory containing the design files.
+
+       **mode** : {"cross-section", "3d layout", "shaded model"}
+           The mode in which to export the design file images.
+           
+           Note that if "cross-section" is specified, and any design files are non-sequential, the function
+           automatically switches to "3d layout" mode for those designs, as cross-section images are not supported for
+           non-sequential systems.
+
+       **file_pattern** : :class:`python:str`
+           The glob pattern to match design files.
+           
+           Default: "*.zmx"
+
+       **max_designs** : :class:`python:int` | :data:`python:None`
+           The maximum number of designs to draw. If None, all matching designs are drawn.
+           
+           Default: None
+
+       **nrows** : :class:`python:int`
+           The number of rows in the grid layout.
+           
+           Default: 2
+
+       **titler** : :obj:`Callable`\[[:class:`python:int`, :class:`.OpticalSystem`], :class:`python:str`] | :data:`python:None`
+           A function that takes the index of the design and the system object, and returns a title
+           string for the subplot.
+           
+           Default: a function that returns the design number and its merit function value.
+
+       **on_load_callback** : :obj:`Callable`\[[:class:`python:int`, :class:`.OpticalSystem`], :data:`python:None`] | :data:`python:None`
+           A callback function that is called after each design is loaded, with the index of the design
+           and the system object as arguments.
+           
+           Default: None
+
+       **header** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A string to use as the header for the figure, or True to use a default header.
+           
+           Default: True
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to show the plotter after drawing the designs.
+           
+           Default: True
+
+       **\*\*kwargs**
+           Additional keyword arguments to pass to the :meth:`.SeqSystem.static_draw` or
+           :meth:`.NscSystem.static_draw` method calls.
+
+
+
+   :Returns:
+
+       :obj:`matplotlib.figure.Figure`
+           The matplotlib figure object containing the drawn designs.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:data:: logger
+
+
+

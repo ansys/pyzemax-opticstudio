@@ -1,0 +1,445 @@
+
+
+
+
+
+
+:class:`DistortionResults`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.fieldcur.DistortionResults(owner: FieldCurvatureAndDistortionOutput, y_dist: ansys.zemax.opticstudio.utilities._type_aliases.StructArrayQuantityTy)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base._StateBasedSerializationMixin`
+
+
+   
+   Structured distortion results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+.. py:currentmodule:: DistortionResults
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~keys`
+            - Retrieve the entry names of the structured array :attr:`.DistortionResults.y`.
+          * - :py:attr:`~get`
+            - Get distortion data for a specific wavelength, returning None if not found.
+          * - :py:attr:`~plot`
+            - Plot the distortion results.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~header`
+            - A header describing the distortion data.
+          * - :py:attr:`~title`
+            - A title describing the distortion data.
+          * - :py:attr:`~labels`
+            - The labels for the distortion data.
+          * - :py:attr:`~x`
+            - The x data, which is the field height.
+          * - :py:attr:`~y`
+            - The y data, which contains the distortion values for each wavelength.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__eq__`
+            - Check equality of distortion results, ignoring the owner reference.
+          * - :py:attr:`~__getstate__`
+            - Copy object state with owner reference removed.
+          * - :py:attr:`~__getitem__`
+            - Allow direct indexing of distortion results by wavelength.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.fieldcur import DistortionResults
+
+Property detail
+---------------
+
+.. py:property:: header
+   :type: str
+
+
+   
+   A header describing the distortion data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: title
+   :type: str
+
+
+   
+   A title describing the distortion data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: labels
+   :type: list[str]
+
+
+   
+   The labels for the distortion data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The x data, which is the field height.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.StructArrayQuantityTy
+
+
+   
+   The y data, which contains the distortion values for each wavelength.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __eq__(other) -> bool
+
+   
+   Check equality of distortion results, ignoring the owner reference.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getstate__()
+
+   
+   Copy object state with owner reference removed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getitem__(key: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   Allow direct indexing of distortion results by wavelength.
+
+
+   :Parameters:
+
+       **key** : :class:`.Wavelength` | :class:`python:str`
+           The wavelength for which to retrieve distortion data. This can be specified either as a
+           :class:`.Wavelength` object or as a string matching the wavelength name.
+
+
+
+   :Returns:
+
+       **data** : :obj:`pint.Quantity`
+           The distortion data for the specified wavelength.
+
+
+
+
+   :Raises:
+
+       :obj:`KeyError`
+           If distortion data for the specified wavelength is not found in the results.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: keys() -> tuple[str, ...]
+
+   
+   Retrieve the entry names of the structured array :attr:`.DistortionResults.y`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get(key: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str) -> Optional[ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy]
+
+   
+   Get distortion data for a specific wavelength, returning None if not found.
+
+
+   :Parameters:
+
+       **key** : :class:`.Wavelength` | :class:`python:str`
+           The wavelength for which to retrieve distortion data. This can be specified either as a
+           :class:`.Wavelength` object or as a string matching the wavelength name.
+
+
+
+   :Returns:
+
+       **data** : :obj:`pint.Quantity`
+           The distortion data for the specified wavelength. If distortion data for the specified wavelength
+           is not found, returns None.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: plot(fig: Optional[matplotlib.figure.Figure] = None, header: str | bool = True, title: str | bool = True, show: bool = True, cmap: Optional[Union[str, matplotlib.colors.Colormap]] = None, tight_autoscale: bool = False, **_) -> tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]
+
+   
+   Plot the distortion results.
+
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure` | :data:`python:None`
+           A pre-existing figure to plot the results onto. The current axis of this figure is used.
+           
+           Default: None, such that a new figure is created.
+
+       **header** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Figure super-title, or flag indicating whether to use default header.
+           
+           Default: True, such that the default header is used.
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Axes title string, or flag indicating whether to use default title.
+           
+           Default: True, such that the default title is used.
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the resulting figure. This argument is effectively ignored when
+           in an IPython environment such as a Jupyter Notebook, as plots are automatically
+           shown anyway after the execution of a cell.
+           
+           Default: True
+
+       **cmap** : :class:`python:str` | :class:`matplotlib.colors.Colormap` | :data:`python:None`
+           Name of a colormap, or a colormap object itself. This is sampled from
+           to plot the individual wavelength data traces.
+           
+           Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+       **tight_autoscale** : :ref:`bool <python:bltin-boolean-values>`
+           See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
+           
+           Default: True
+
+
+
+   :Returns:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           The figure object.
+
+       **ax** : :class:`matplotlib.axes.Axes`
+           The corresponding axes object(s).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

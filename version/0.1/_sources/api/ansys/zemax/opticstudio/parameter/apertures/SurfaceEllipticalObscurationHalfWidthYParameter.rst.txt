@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SurfaceEllipticalObscurationHalfWidthYParameter`
+========================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.apertures.SurfaceEllipticalObscurationHalfWidthYParameter(*args, **kwargs)
+
+   Bases: :py:obj:`_ApertureParameterMixin`, :py:obj:`ansys.zemax.opticstudio.parameter.base.LensQuantityParameter`
+
+
+   
+   A parameter representing the half-width in y of a elliptical obscuration.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.apertures import SurfaceEllipticalObscurationHalfWidthYParameter
+
+
+
+
+

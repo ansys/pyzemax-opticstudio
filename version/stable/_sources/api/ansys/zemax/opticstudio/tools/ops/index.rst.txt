@@ -1,0 +1,107 @@
+
+
+
+
+
+
+The ``ops`` package
+=======================
+
+.. py:module:: ansys.zemax.opticstudio.tools.ops
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: ops
+.. tab-set::
+
+
+    .. tab-item:: Submodules
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.ops.base`
+            - Generic tools launchers and executors.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.ops.interface`
+            - Generic interface for accessing any tool.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.ops.nsc`
+            - Non-sequential tool launchers and executors.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.ops.seq`
+            - Sequential tool launchers and executors.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-fa-file"></span> base</api/ansys/zemax/opticstudio/tools/ops/base/index>
+    <span class="nf nf-fa-file"></span> interface</api/ansys/zemax/opticstudio/tools/ops/interface/index>
+    <span class="nf nf-fa-file"></span> nsc</api/ansys/zemax/opticstudio/tools/ops/nsc/index>
+    <span class="nf nf-fa-file"></span> seq</api/ansys/zemax/opticstudio/tools/ops/seq/index>
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+
+Operations (launching and executing) on tools.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+

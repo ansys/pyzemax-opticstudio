@@ -1,0 +1,278 @@
+
+
+
+
+
+
+:class:`MaterialParameterSolver`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.material.MaterialParameterSolver(owner: Parameter[T_ParValueType, Self])
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.BaseParameterSolver`\ [\ :py:obj:`str`\ ]
+
+
+   
+   A parameter solver for material parameters.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: MaterialParameterSolver
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~solve`
+            - Solve the material parameter.
+          * - :py:attr:`~make_fixed`
+            - Make the parameter fixed.
+          * - :py:attr:`~pickup_from`
+            - Pickup the material parameter value from another material parameter.
+          * - :py:attr:`~model`
+            - Solve the material parameter with a model glass.
+          * - :py:attr:`~substitute`
+            - Solve the material parameter by substituting a different catalog material.
+          * - :py:attr:`~offset`
+            - Solve the material parameter by applying an offset to the current nd and vd.
+
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.material import MaterialParameterSolver
+
+
+
+Method detail
+-------------
+
+.. py:method:: solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Fixed, 'Fixed']) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[str]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.MaterialModel, 'MaterialModel'], *, nd: float | None = ..., vd: float | None = ..., dpgf: float | None = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[str]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.MaterialSubstitute, 'MaterialSubstitute'], *, catalog: Optional[Union[ansys.zemax.opticstudio.sysdata.materials.MaterialCatalog, str]] = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[str]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.SurfacePickup, ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.ObjectPickup, 'Pickup', 'pickup', 'SurfacePickup', 'ObjectPickup'], *, pickup_param: ansys.zemax.opticstudio.parameter.material.MaterialParameter = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[str]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.MaterialOffset, 'MaterialOffset'], *, nd_offset: float | None = ..., vd_offset: float | None = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[str]
+
+   
+   Solve the material parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make_fixed() -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[str]
+
+   
+   Make the parameter fixed.
+
+
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of making the parameter fixed.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: pickup_from(from_param: ansys.zemax.opticstudio.parameter.material.MaterialParameter) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[str]
+
+   
+   Pickup the material parameter value from another material parameter.
+
+
+   :Parameters:
+
+       **from_param** : :class:`.MaterialParameter`
+           The material parameter to pickup the value from.
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of picking up the material parameter value from the specified parameter.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: model(nd: float | None = None, vd: float | None = None, dpgf: float | None = None) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[str]
+
+   
+   Solve the material parameter with a model glass.
+
+
+   :Parameters:
+
+       **nd** : :class:`python:float` | :data:`python:None`
+           The desired refractive index at the d-line for the model glass.
+
+       **vd** : :class:`python:float` | :data:`python:None`
+           The desired Abbe number at the d-line for the model glass.
+
+       **dpgf** : :class:`python:float` | :data:`python:None`
+           The desired partial dispersion for the model glass.
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of solving for the model glass with the specified parameters.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: substitute(catalog: Optional[Union[ansys.zemax.opticstudio.sysdata.materials.MaterialCatalog, str]] = None) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[str]
+
+   
+   Solve the material parameter by substituting a different catalog material.
+
+
+   :Parameters:
+
+       **catalog** : :class:`.MaterialCatalog` | :class:`python:str` | :data:`python:None`
+           The catalog, or name of the catalog, to use for the substitution.
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of solving for the substituted catalog material.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: offset(nd_offset: float = 0.0, vd_offset: float = 0.0) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[str]
+
+   
+   Solve the material parameter by applying an offset to the current nd and vd.
+
+
+   :Parameters:
+
+       **nd_offset** : :class:`python:float`
+           The offset to apply to the current refractive index at the d-line.
+           
+           Default: 0.0
+
+       **vd_offset** : :class:`python:float`
+           The offset to apply to the current Abbe number at the d-line.
+           
+           Default: 0.0
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of solving for the material parameter with the specified offsets.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

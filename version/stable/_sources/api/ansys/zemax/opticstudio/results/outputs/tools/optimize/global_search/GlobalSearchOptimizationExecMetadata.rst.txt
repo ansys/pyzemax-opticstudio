@@ -1,0 +1,283 @@
+
+
+
+
+
+
+:class:`GlobalSearchOptimizationExecMetadata`
+=============================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.optimize.global_search.GlobalSearchOptimizationExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Global search optimization execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: GlobalSearchOptimizationExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~num_designs_saved`
+            - Number of designs saved during the global search optimization.
+          * - :py:attr:`~designs_path`
+            - Path to the folder containing the saved designs.
+          * - :py:attr:`~filtering_level`
+            - Filtering level applied during the global search optimization.
+          * - :py:attr:`~initial_merit_function`
+            - Initial merit function value before the global search optimization.
+          * - :py:attr:`~local_algorithm`
+            - Local optimization algorithm used during the global search optimization.
+          * - :py:attr:`~num_targets`
+            - Number of targets considered during the global search optimization.
+          * - :py:attr:`~num_variables`
+            - Number of variables considered during the global search optimization.
+          * - :py:attr:`~num_systems_evaluated`
+            - Number of optical systems evaluated during the global search optimization.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.optimize.global_search import GlobalSearchOptimizationExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: num_designs_saved
+   :type:  int
+
+   
+   Number of designs saved during the global search optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: designs_path
+   :type:  pathlib.Path
+
+   
+   Path to the folder containing the saved designs.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: filtering_level
+   :type:  _TY_FILTERING_LEVEL | None
+
+   
+   Filtering level applied during the global search optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: initial_merit_function
+   :type:  float
+
+   
+   Initial merit function value before the global search optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: local_algorithm
+   :type:  str
+
+   
+   Local optimization algorithm used during the global search optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: num_targets
+   :type:  int
+
+   
+   Number of targets considered during the global search optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: num_variables
+   :type:  int
+
+   
+   Number of variables considered during the global search optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: num_systems_evaluated
+   :type:  int
+
+   
+   Number of optical systems evaluated during the global search optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

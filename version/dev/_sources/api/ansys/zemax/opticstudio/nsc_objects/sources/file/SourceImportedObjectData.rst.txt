@@ -1,0 +1,131 @@
+
+
+
+
+
+
+:class:`SourceImportedObjectData`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.file.SourceImportedObjectData(*, num_analysis_rays: int = 1000, num_layout_rays: int = 11, power: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0, wave_number: int = 0, filepath: pathlib.Path | str | None = None, scale: float = 1.0, cos_factor: float = 1.0, x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, z: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tx: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, ty: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tz: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`_FileBackedSourceObjectData`
+
+
+   
+   Data associated with a non-sequential imported source object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SourceImportedObjectData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~scale`
+            - Dimensionless scale factor for the full imported source geometry.
+          * - :py:attr:`~cos_factor`
+            - Cosine factor for the imported source distribution.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.file import SourceImportedObjectData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: scale
+   :type:  float
+   :value: 1.0
+
+
+   
+   Dimensionless scale factor for the full imported source geometry.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: cos_factor
+   :type:  float
+   :value: 1.0
+
+
+   
+   Cosine factor for the imported source distribution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

@@ -1,0 +1,103 @@
+
+
+
+
+
+
+:class:`NscRayTraceExplicitRaysOutput`
+======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace.NscRayTraceExplicitRaysOutput(metadata: NscRayTraceExplicitRaysExecMetadata, opsys, tmp_zrd: pathlib.Path, *args, **kwargs)
+
+   Bases: :py:obj:`NscRayTraceOutput`\ [\ :py:obj:`NscRayTraceExplicitRaysExecMetadata`\ ]
+
+
+   
+   Specialization of :class:`.NscRayTraceOutput` when the ray trace used explicit rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscRayTraceExplicitRaysOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~rays`
+            - The rays which were traced, as a :class:`.StructuredZRDFullRayData` object.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace import NscRayTraceExplicitRaysOutput
+
+Property detail
+---------------
+
+.. py:property:: rays
+   :type: ansys.zemax.opticstudio.results.outputs.tools.zrd.StructuredZRDFullRayData
+
+
+   
+   The rays which were traced, as a :class:`.StructuredZRDFullRayData` object.
+
+   This is lazily loaded from the temporary ZRD file generated during the ray trace execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

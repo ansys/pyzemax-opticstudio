@@ -1,0 +1,439 @@
+
+
+
+
+
+
+:class:`ZRDResultsReader`
+=========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.zrd.ZRDResultsReader(TheResults, metadata: ZRDReaderExecMetadata, owner, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.generic.ToolOutput`\ [\ :py:obj:`ZRDReaderExecMetadata`\ ]
+
+
+   
+   A results object from execution of :meth:`.RayDatabaseReaderTool.run`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ZRDResultsReader
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~combine_gathered`
+            - Concatenate the gathered ZRD data in ``group`` into a single structured data container.
+          * - :py:attr:`~gather`
+            - Append the structured ZRD data block ``arr`` to an internal list of the given ``group``.
+          * - :py:attr:`~read`
+            - Read at most ``block_size`` rays / bytes from the ZRD file.
+          * - :py:attr:`~read_all`
+            - Read all the rays from the ZRD file into a :class:`.StructuredMultiRayCollection` instance.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Brief description of the output.
+          * - :py:attr:`~num_rays_read`
+            - Number of rays read from the ZRD file so far.
+          * - :py:attr:`~owner`
+            - The :class:`.RayDatabaseReaderTool` which owns this ray.
+          * - :py:attr:`~TheResults`
+            - The underlying ZRD reader results object.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.zrd import ZRDResultsReader
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Brief description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_rays_read
+   :type: int
+
+
+   
+   Number of rays read from the ZRD file so far.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: owner
+   :type: ansys.zemax.opticstudio.tools.zrd_reader.RayDatabaseReaderTool
+
+
+   
+   The :class:`.RayDatabaseReaderTool` which owns this ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheResults
+
+   
+   The underlying ZRD reader results object.
+
+   Type: ``ZOSAPI.Tools.RayTrace.IZRDReaderResults``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: combine_gathered(group: str = '*')
+
+   
+   Concatenate the gathered ZRD data in ``group`` into a single structured data container.
+
+   .. note::
+
+       The group list is cleared after the data are concatenated.
+
+   :Parameters:
+
+       **group** : :class:`python:str`
+           Name of the group to concatenate.
+           
+           Default: "*"
+
+
+
+   :Returns:
+
+       **out** : :class:`.StructuredZRDSegmentBasicData` | :class:`.StructuredZRDSegmentData`
+           The combined data.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: gather(arr: _ZRDSegmentDataBasic | _ZRDSegmentDataCompressed | _ZRDSegmentDataFull, group: str = '*', copy: bool = True) -> int
+
+   
+   Append the structured ZRD data block ``arr`` to an internal list of the given ``group``.
+
+   This should be used to collect segment data that you are interested in, for example after
+   filtering and processing it, whilst reading a large ZRD file via the pattern described
+   in :meth:`.ZRDResultsReader.read`. You can then concatenate these data into single
+   structured container via :meth:`.ZRDResultsReader.retrieve_gathered` once done reading.
+
+   :Parameters:
+
+       **arr** : :class:`.StructuredZRDSegmentBasicData` | :class:`.StructuredZRDSegmentData`
+           A structured ZRD data object.
+
+       **group** : :class:`python:str`
+           Name of the group to append these data to.
+           
+           Default: "*"
+
+       **copy** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to append a copy of ``arr``. It is recommended to keep this set to ``True`` for
+           technical reasons associated with the way Python handles garbage collection and the
+           implications of this for ZRD reading loops.
+           
+           Default: True
+
+
+
+   :Returns:
+
+       **num** : :class:`python:int`
+           The number of gathered data blocks added so far to the group (including ``arr``).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: read(block_size: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy, show_progress: bool = True) -> _Ty_StructuredZRDRayData
+
+   
+   Read at most ``block_size`` rays / bytes from the ZRD file.
+
+   There are two possible modes of this method:
+
+   1. Maximum rays: when ``block_size`` is specified as an integer, this
+      method reads at most ``block_size`` rays from the file. If there
+      are less than ``block_size`` rays remaining then only those rays are
+      read, and a log message notifies of this.
+
+   2. Approx. maximum bytes: when ``block_size`` is a :class:`pint.Quantity`
+      with units of memory size, this method reads approximately at
+      most ``block_size`` bytes from the file. This is approximate as there
+      is currently no way of telling how many segments a ray has until it is
+      read, so there may be a slight overflow of this limit.
+
+   .. hint::
+
+       This method can be extremely useful for reading and processing very
+       large ZRD files in chunks, where :meth:`.ZRDResultsReader.read_all`
+       would otherwise require too much memory.
+
+       A typical example of this follows:
+
+       .. code:: python
+
+           # Run a NSC Ray Trace, producing a ZRD file with default name
+           with opsys.tools.run_nsc_ray_trace(rayfile=True).open_zrd() as zrd_handler:
+               # Read the ZRD file 1E4 rays at a time
+               while ray_block := zrd_handler.read(block_size=10000):
+                   segs = ray_block.data # get segment data for all 1E4 rays as one block
+
+                   # Create a filtered block of segment data using conditional indexing, e.g.:
+                   filtered_segs = segs[
+                       (segs["intensity"] > 1e-8) &
+                       (np.angle(seg["ex"], deg=True) > 90.0) &
+                       (np.angle(segs["ey"], deg=True) > 90.0) &
+                   ]
+
+                   # Append this filtered block to an internal list...
+                   zrd_handler.gather(filtered_segs)
+
+               # ... and combine these into one block with:
+               data = zrd_handler.combine_gathered()
+
+       This is then exactly equivalent (in terms of the resulting data) to:
+
+       .. code:: python
+
+           segs = opsys.tools.run_nsc_ray_trace(rayfile=True).read_all_rays().data
+
+           data = segs[
+               (segs["intensity"] > 1e-8) &
+               (np.angle(segs["ex"], deg=True) > 90.0) &
+               (np.angle(segs["ey"], deg=True) > 90.0) &
+           ]
+
+       But much more suitable for very large files as the latter requires loading all the
+       ray data into memory at once, whilst the former only loads, in this case, 1E4 rays
+       into memory at a time.
+
+   :Parameters:
+
+       **block_size** : :class:`python:int` | :class:`pint.Quantity` | :class:`python:str`
+           Either the number of rays (specified as an integer) to read, or
+           a :class:`pint.Quantity` (or str that converts to a quantity)
+           with units of memory size (kB, MB, bits, etc.).
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to show a progress bar during reading.
+           
+           Default: True
+
+
+
+   :Returns:
+
+       **data** : :class:`.StructuredMultiRayCollection`
+           An object containing the ray data read in from this call.
+
+
+
+
+
+
+
+
+
+
+   .. rubric:: Examples
+
+   Read a ZRD file in blocks of 1E5 rays:
+
+   .. code:: python
+
+       with opsys.tools.open_zrd_reader() as zrd_reader:
+           zrd_reader.zrd_file = "big_file.ZRD"
+
+           zrd = zrd_reader.run()
+           while ray_data := zrd.read(block_size=int(1e5)):
+               # process ray_data
+
+   Run a NSC Ray Trace then read the resulting ZRD file in blocks of 10 MB:
+
+   .. code:: python
+
+       with opsys.tools.run_nsc_ray_trace(rayfile=True).open_zrd() as zrd:
+           while ray_data := zrd.read(block_size="10 MB"):
+               # process ray_data
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: read_all(show_progress: bool = True) -> _Ty_StructuredZRDRayData
+
+   
+   Read all the rays from the ZRD file into a :class:`.StructuredMultiRayCollection` instance.
+
+   .. warning::
+
+       This attempts to read *all* the rays into memory at once. If the ZRD file is very
+       large then this may fail or result in a degradation in system performance.
+
+       Consider using :meth:`.ZRDResultsReader.read` instead for very large files, where you
+       can specify the number of rays or amount of memory to read per call to this method.
+
+   :Parameters:
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to show a progress bar during reading.
+           
+           Default: True
+
+
+
+   :Returns:
+
+       **data** : :class:`.StructuredMultiRayCollection`
+           An object containing all the ray data.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

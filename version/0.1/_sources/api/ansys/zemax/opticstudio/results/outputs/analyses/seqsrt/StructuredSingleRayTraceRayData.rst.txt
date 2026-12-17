@@ -1,0 +1,759 @@
+
+
+
+
+
+
+:class:`StructuredSingleRayTraceRayData`
+========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.seqsrt.StructuredSingleRayTraceRayData(shape, dtype=float, buffer=None, offset=0, strides=None, order=None)
+
+   Bases: :py:obj:`Generic`\ [\ :py:obj:`T_Segment`\ ], :py:obj:`numpy.ndarray`
+
+
+   
+   Structured array class for real ray data in a single ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+.. py:currentmodule:: StructuredSingleRayTraceRayData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_units`
+            - Get the units for a given field, if it is a physical quantity.
+          * - :py:attr:`~tabulate`
+            - Create a rich table from the ray data.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~surf`
+            - The surface number for each ray segment.
+          * - :py:attr:`~x`
+            - The x-coordinate of the ray at each surface.
+          * - :py:attr:`~y`
+            - The y-coordinate of the ray at each surface.
+          * - :py:attr:`~z`
+            - The z-coordinate of the ray at each surface.
+          * - :py:attr:`~l`
+            - The direction cosine of the ray in the x-direction at each surface.
+          * - :py:attr:`~m`
+            - The direction cosine of the ray in the y-direction at each surface.
+          * - :py:attr:`~n`
+            - The direction cosine of the ray in the z-direction at each surface.
+          * - :py:attr:`~tan_x`
+            - The tangent of the angle of the ray in the x-direction at each surface.
+          * - :py:attr:`~tan_y`
+            - The tangent of the angle of the ray in the y-direction at each surface.
+          * - :py:attr:`~xnorm`
+            - The normalized x-coordinate of the ray at each surface.
+          * - :py:attr:`~ynorm`
+            - The normalized y-coordinate of the ray at each surface.
+          * - :py:attr:`~znorm`
+            - The normalized z-coordinate of the ray at each surface.
+          * - :py:attr:`~angle`
+            - The angle of the ray with respect to the surface normal at each surface.
+          * - :py:attr:`~path_length`
+            - The path length of the ray from the object to each surface.
+          * - :py:attr:`~Ym`
+            - The Ym coordinate of the ray at each surface.
+          * - :py:attr:`~Um`
+            - The Um coordinate of the ray at each surface.
+          * - :py:attr:`~Yc`
+            - The Yc coordinate of the ray at each surface.
+          * - :py:attr:`~Uc`
+            - The Uc coordinate of the ray at each surface.
+          * - :py:attr:`~num_segments`
+            - The number of ray segments (i.e. surfaces intersected) in the ray trace.
+          * - :py:attr:`~segment_type`
+            - The dataclass type representing each segment.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__array_finalize__`
+            - Finalize array creation.
+          * - :py:attr:`~__getitem__`
+            - Get an item from the structured ray data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.seqsrt import StructuredSingleRayTraceRayData
+
+Property detail
+---------------
+
+.. py:property:: surf
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+
+
+   
+   The surface number for each ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The x-coordinate of the ray at each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The y-coordinate of the ray at each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: z
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The z-coordinate of the ray at each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: l
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The direction cosine of the ray in the x-direction at each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: m
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The direction cosine of the ray in the y-direction at each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: n
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The direction cosine of the ray in the z-direction at each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: tan_x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The tangent of the angle of the ray in the x-direction at each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: tan_y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The tangent of the angle of the ray in the y-direction at each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xnorm
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The normalized x-coordinate of the ray at each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ynorm
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The normalized y-coordinate of the ray at each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: znorm
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The normalized z-coordinate of the ray at each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: angle
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The angle of the ray with respect to the surface normal at each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: path_length
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The path length of the ray from the object to each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: Ym
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The Ym coordinate of the ray at each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: Um
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The Um coordinate of the ray at each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: Yc
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The Yc coordinate of the ray at each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: Uc
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The Uc coordinate of the ray at each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_segments
+   :type: int
+
+
+   
+   The number of ray segments (i.e. surfaces intersected) in the ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: segment_type
+   :type: type[T_Segment]
+
+
+   
+   The dataclass type representing each segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __array_finalize__(obj)
+
+   
+   Finalize array creation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getitem__(key: int) -> T_Segment
+               __getitem__(key: slice) -> StructuredSingleRayTraceRayData
+               __getitem__(key: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy) -> StructuredSingleRayTraceRayData
+               __getitem__(key: Literal['surf']) -> ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+               __getitem__(key: Literal['x', 'y', 'z', 'angle', 'path_length', 'Ym', 'Yc']) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+               __getitem__(key: Literal['l', 'm', 'n', 'xnorm', 'ynorm', 'znorm', 'tan_x', 'tan_y', 'Um', 'Uc']) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+   
+   Get an item from the structured ray data.
+
+
+   :Parameters:
+
+       **key** : :class:`python:int` | :obj:`slice` | :term:`numpy:array_like` | {"surf", "x", "y", "z", "angle", "path_length", "Ym", "Yc",
+           "l", "m", "n", "xnorm", "ynorm", "znorm", "tan_x", "tan_y", "Um", "Uc"}
+           The index, slice, or field name to retrieve from the structured ray data.
+
+
+
+   :Returns:
+
+       :class:`.BaseSingleRayTraceRaySegment` | :class:`.StructuredSingleRayTraceRayData`
+           | pint.Quantity | :class:`numpy.ndarray`
+           The ray segment or array corresponding to the specified key.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_units(key: Literal['x', 'y', 'z', 'angle', 'path_length', 'Ym', 'Yc']) -> pint.facets.plain.PlainUnit | None
+
+   
+   Get the units for a given field, if it is a physical quantity.
+
+
+   :Parameters:
+
+       **key** : :class:`python:str`
+           The name of the field to retrieve units for.
+
+
+
+   :Returns:
+
+       **out** : :class:`pint.Unit` | :data:`python:None`
+           The units of the specified field, or ``None`` if the field is not a physical quantity.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: tabulate(title: str | None = None, show: bool = True, double_fmt: str = '.5g', **kwargs) -> rich.table.Table
+
+   
+   Create a rich table from the ray data.
+
+   See :func:`.rich_tabulate_array` for details on parameters and return value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

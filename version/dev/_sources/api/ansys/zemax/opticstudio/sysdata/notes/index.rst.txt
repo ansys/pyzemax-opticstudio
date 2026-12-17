@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``notes.py`` module
+=======================
+
+.. py:module:: ansys.zemax.opticstudio.sysdata.notes
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: notes
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.notes.SystemNotes`
+            - Wrapper for system explorer notes data.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SystemNotes</api/ansys/zemax/opticstudio/sysdata/notes/SystemNotes>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+System explorer notes data wrapper.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

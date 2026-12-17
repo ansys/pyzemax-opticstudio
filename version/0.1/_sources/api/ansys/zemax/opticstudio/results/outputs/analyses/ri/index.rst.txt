@@ -1,0 +1,104 @@
+
+
+
+
+
+
+The ``ri.py`` module
+====================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.analyses.ri
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: ri
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.ri.RelativeIlluminationExecMetadata`
+            - Relative illumination analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.ri.RelativeIlluminationOutput`
+            - Relative Illumination output results.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~T_RelativeIlluminationMetadata`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> RelativeIlluminationExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/ri/RelativeIlluminationExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> RelativeIlluminationOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/ri/RelativeIlluminationOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Relative Illumination output classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: T_RelativeIlluminationMetadata
+
+
+

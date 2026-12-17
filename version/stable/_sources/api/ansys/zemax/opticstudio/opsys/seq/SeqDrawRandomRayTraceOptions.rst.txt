@@ -1,0 +1,143 @@
+
+
+
+
+
+
+:class:`SeqDrawRandomRayTraceOptions`
+=====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.opsys.seq.SeqDrawRandomRayTraceOptions
+
+   Bases: :py:obj:`SeqDrawRayTraceOptionsBase`
+
+
+   
+   Options for the random ray trace visualization in :meth:`.SeqSystem.draw`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SeqDrawRandomRayTraceOptions
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~generate_pupil_arrays`
+            - Generate the pupil coordinate arrays for the random ray trace pattern.
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~num_rays`
+            - The number of random rays to generate for the ray trace pattern.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.opsys.seq import SeqDrawRandomRayTraceOptions
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: num_rays
+   :type:  int
+   :value: 100
+
+
+   
+   The number of random rays to generate for the ray trace pattern.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Method detail
+-------------
+
+.. py:method:: generate_pupil_arrays() -> tuple[ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy, ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy]
+
+   
+   Generate the pupil coordinate arrays for the random ray trace pattern.
+
+
+
+
+
+   :Returns:
+
+       :class:`python:tuple`\[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
+           The x and y coordinates of the pupil for the random ray trace pattern.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,150 @@
+
+
+
+
+
+
+The ``seidel.py`` module
+========================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.analyses.seidel
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: seidel
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.seidel.BaseSeidelCoefficients`
+            - Base class for Seidel coefficients data.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.seidel.SeidelAberrationCoefficients`
+            - Seidel aberration coefficients for a single surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.seidel.SeidelAberrationWavesCoefficients`
+            - Seidel aberration coefficients in waves for a single surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.seidel.TransverseAberrationCoefficients`
+            - Transverse aberration coefficients for a single surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.seidel.LongitudinalAberrationCoefficients`
+            - Longitudinal aberration coefficients for a single surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.seidel.StructuredSeidelAberrationCoefficientsData`
+            - Structured array of Seidel aberration coefficients for multiple surfaces.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.seidel.StructuredSeidelAberrationWavesCoefficientsData`
+            - Structured array of Seidel aberration coefficients, in waves, for multiple surfaces.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.seidel.StructuredTransverseAberrationCoefficientsData`
+            - Structured array of transverse aberration coefficients for multiple surfaces.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.seidel.StructuredLongitudinalAberrationCoefficientsData`
+            - Structured array of longitudinal aberration coefficients for multiple surfaces.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.seidel.SeidelCoefficientsExecMetadata`
+            - Execution metadata for a Seidel coefficients analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.seidel.SeidelCoefficientsOutput`
+            - Output from a Seidel coefficients analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BaseSeidelCoefficients</api/ansys/zemax/opticstudio/results/outputs/analyses/seidel/BaseSeidelCoefficients>
+    <span class="nf nf-cod-symbol_class"></span> SeidelAberrationCoefficients</api/ansys/zemax/opticstudio/results/outputs/analyses/seidel/SeidelAberrationCoefficients>
+    <span class="nf nf-cod-symbol_class"></span> SeidelAberrationWavesCoefficients</api/ansys/zemax/opticstudio/results/outputs/analyses/seidel/SeidelAberrationWavesCoefficients>
+    <span class="nf nf-cod-symbol_class"></span> TransverseAberrationCoefficients</api/ansys/zemax/opticstudio/results/outputs/analyses/seidel/TransverseAberrationCoefficients>
+    <span class="nf nf-cod-symbol_class"></span> LongitudinalAberrationCoefficients</api/ansys/zemax/opticstudio/results/outputs/analyses/seidel/LongitudinalAberrationCoefficients>
+    <span class="nf nf-cod-symbol_class"></span> StructuredSeidelAberrationCoefficientsData</api/ansys/zemax/opticstudio/results/outputs/analyses/seidel/StructuredSeidelAberrationCoefficientsData>
+    <span class="nf nf-cod-symbol_class"></span> StructuredSeidelAberrationWavesCoefficientsData</api/ansys/zemax/opticstudio/results/outputs/analyses/seidel/StructuredSeidelAberrationWavesCoefficientsData>
+    <span class="nf nf-cod-symbol_class"></span> StructuredTransverseAberrationCoefficientsData</api/ansys/zemax/opticstudio/results/outputs/analyses/seidel/StructuredTransverseAberrationCoefficientsData>
+    <span class="nf nf-cod-symbol_class"></span> StructuredLongitudinalAberrationCoefficientsData</api/ansys/zemax/opticstudio/results/outputs/analyses/seidel/StructuredLongitudinalAberrationCoefficientsData>
+    <span class="nf nf-cod-symbol_class"></span> SeidelCoefficientsExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/seidel/SeidelCoefficientsExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> SeidelCoefficientsOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/seidel/SeidelCoefficientsOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Seidel coefficients analysis results.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

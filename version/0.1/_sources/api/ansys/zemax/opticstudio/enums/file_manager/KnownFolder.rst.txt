@@ -1,0 +1,308 @@
+
+
+
+
+
+
+:class:`KnownFolder`
+====================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.file_manager.KnownFolder
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   
+   Known folder locations within an OpticStudio installation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: KnownFolder
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~Unknown`
+            - 
+          * - :py:attr:`~Project`
+            - 
+          * - :py:attr:`~ABgData`
+            - 
+          * - :py:attr:`~BlackBoxes`
+            - 
+          * - :py:attr:`~Coatings`
+            - 
+          * - :py:attr:`~Configs`
+            - 
+          * - :py:attr:`~DllBulkScatter`
+            - 
+          * - :py:attr:`~DllDiffractive`
+            - 
+          * - :py:attr:`~DllGradientIndex`
+            - 
+          * - :py:attr:`~DllObjects`
+            - 
+          * - :py:attr:`~DllPhysicalOptics`
+            - 
+          * - :py:attr:`~DllSources`
+            - 
+          * - :py:attr:`~DllSurfaceScatter`
+            - 
+          * - :py:attr:`~DllSurfaces`
+            - 
+          * - :py:attr:`~Extend`
+            - 
+          * - :py:attr:`~GlassCat`
+            - 
+          * - :py:attr:`~ImaFiles`
+            - 
+          * - :py:attr:`~Macros`
+            - 
+          * - :py:attr:`~MeritFunction`
+            - 
+          * - :py:attr:`~Miscellaneous`
+            - 
+          * - :py:attr:`~ObjectsApertures`
+            - 
+          * - :py:attr:`~ObjectsCadFiles`
+            - 
+          * - :py:attr:`~ObjectsCreoParametricFiles`
+            - 
+          * - :py:attr:`~ObjectsGridFiles`
+            - 
+          * - :py:attr:`~ObjectsInventorFiles`
+            - 
+          * - :py:attr:`~ObjectsPartDesignerObjects`
+            - 
+          * - :py:attr:`~ObjectsPhosphorsAndFluorescenceFiles`
+            - 
+          * - :py:attr:`~ObjectsPolygonObjects`
+            - 
+          * - :py:attr:`~ObjectsStopFiles`
+            - 
+          * - :py:attr:`~ObjectsSolidWorksFiles`
+            - 
+          * - :py:attr:`~ObjectsSourcesEulumdat`
+            - 
+          * - :py:attr:`~ObjectsSourcesIesna`
+            - 
+          * - :py:attr:`~ObjectsSourcesRadiantSourceModelFiles`
+            - 
+          * - :py:attr:`~ObjectsSourcesSourceFiles`
+            - 
+          * - :py:attr:`~ObjectsSourcesSpectrumFiles`
+            - 
+          * - :py:attr:`~ObjectsTabulatedObjects`
+            - 
+          * - :py:attr:`~PopBeamFiles`
+            - 
+          * - :py:attr:`~Profiles`
+            - 
+          * - :py:attr:`~ScatterData`
+            - 
+          * - :py:attr:`~Tolerance`
+            - 
+          * - :py:attr:`~Udo`
+            - 
+          * - :py:attr:`~ZosApiExtensions`
+            - 
+          * - :py:attr:`~ZosApiOperands`
+            - 
+          * - :py:attr:`~ZosApiUserAnalysis`
+            - 
+          * - :py:attr:`~DllBirefringence`
+            - 
+
+
+   .. tab-item:: Static methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~to_path`
+            - Convert a :class:`.KnownFolder` value to its corresponding filesystem path.
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.file_manager import KnownFolder
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: Unknown
+   :value: -1
+
+
+.. py:attribute:: Project
+
+.. py:attribute:: ABgData
+
+.. py:attribute:: BlackBoxes
+
+.. py:attribute:: Coatings
+
+.. py:attribute:: Configs
+
+.. py:attribute:: DllBulkScatter
+
+.. py:attribute:: DllDiffractive
+
+.. py:attribute:: DllGradientIndex
+
+.. py:attribute:: DllObjects
+
+.. py:attribute:: DllPhysicalOptics
+
+.. py:attribute:: DllSources
+
+.. py:attribute:: DllSurfaceScatter
+
+.. py:attribute:: DllSurfaces
+
+.. py:attribute:: Extend
+
+.. py:attribute:: GlassCat
+
+.. py:attribute:: ImaFiles
+
+.. py:attribute:: Macros
+
+.. py:attribute:: MeritFunction
+
+.. py:attribute:: Miscellaneous
+
+.. py:attribute:: ObjectsApertures
+
+.. py:attribute:: ObjectsCadFiles
+
+.. py:attribute:: ObjectsCreoParametricFiles
+
+.. py:attribute:: ObjectsGridFiles
+
+.. py:attribute:: ObjectsInventorFiles
+
+.. py:attribute:: ObjectsPartDesignerObjects
+
+.. py:attribute:: ObjectsPhosphorsAndFluorescenceFiles
+
+.. py:attribute:: ObjectsPolygonObjects
+
+.. py:attribute:: ObjectsStopFiles
+
+.. py:attribute:: ObjectsSolidWorksFiles
+
+.. py:attribute:: ObjectsSourcesEulumdat
+
+.. py:attribute:: ObjectsSourcesIesna
+
+.. py:attribute:: ObjectsSourcesRadiantSourceModelFiles
+
+.. py:attribute:: ObjectsSourcesSourceFiles
+
+.. py:attribute:: ObjectsSourcesSpectrumFiles
+
+.. py:attribute:: ObjectsTabulatedObjects
+
+.. py:attribute:: PopBeamFiles
+
+.. py:attribute:: Profiles
+
+.. py:attribute:: ScatterData
+
+.. py:attribute:: Tolerance
+
+.. py:attribute:: Udo
+
+.. py:attribute:: ZosApiExtensions
+
+.. py:attribute:: ZosApiOperands
+
+.. py:attribute:: ZosApiUserAnalysis
+
+.. py:attribute:: DllBirefringence
+
+
+
+Method detail
+-------------
+
+.. py:method:: to_path(val) -> str
+   :staticmethod:
+
+
+   
+   Convert a :class:`.KnownFolder` value to its corresponding filesystem path.
+
+
+   :Parameters:
+
+       **val** : :class:`.KnownFolder`
+           The known folder member to convert.
+
+
+
+   :Returns:
+
+       **path** : :class:`python:str`
+           The relative path string corresponding to the known folder.
+
+
+
+
+   :Raises:
+
+       :obj:`ValueError`
+           If ``val`` is not a recognised :class:`.KnownFolder` member.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

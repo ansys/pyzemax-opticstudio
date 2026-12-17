@@ -1,0 +1,195 @@
+
+
+
+
+
+
+The ``mtf.py`` module
+=====================
+
+.. py:module:: ansys.zemax.opticstudio.analyses.mtf
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: mtf
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.mtf.BaseMtfAnalysis`
+            - Base class for MTF versus spatial frequency analysis types.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.mtf.BaseThroughFocusMtfAnalysis`
+            - Base class for Through Focus MTF analysis types.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.mtf.BaseMtfVsFieldAnalysis`
+            - Base class for Through Focus MTF analysis types.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.mtf.BaseFftAnalysis`
+            - Base interface of the FFT settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.mtf.FftMtfAnalysis`
+            - A sequential mode FFT-MTF analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.mtf.FftThroughFocusMtfAnalysis`
+            - A sequential mode FFT Through Focus MTF analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.mtf.FftMtfVsFieldAnalysis`
+            - A sequential mode FFT-MTF vs Field analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.mtf.BaseHuygensAnalysis`
+            - A base class of the Huygens settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.mtf.HuygensMtfAnalysis`
+            - A sequential mode Huygens MTF analysis base class.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.mtf.HuygensThroughFocusAnalysis`
+            - A sequential mode Huygens MTF analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.mtf.HuygensMtfVsFieldAnalysis`
+            - A sequential mode Huygens MTF vs Field analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.mtf.BaseGeometricAnalysis`
+            - A sequential mode Geometric MTF analysis base class.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.mtf.GeometricMtfAnalysis`
+            - A sequential mode Geometric MTF analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.mtf.GeometricMtfVsFieldAnalysis`
+            - A sequential mode Geometric MTF vs Field analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.mtf.GeometricThroughFocusMtfAnalysis`
+            - A sequential mode Geometric Through Focus MTF analysis.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BaseMtfAnalysis</api/ansys/zemax/opticstudio/analyses/mtf/BaseMtfAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> BaseThroughFocusMtfAnalysis</api/ansys/zemax/opticstudio/analyses/mtf/BaseThroughFocusMtfAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> BaseMtfVsFieldAnalysis</api/ansys/zemax/opticstudio/analyses/mtf/BaseMtfVsFieldAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> BaseFftAnalysis</api/ansys/zemax/opticstudio/analyses/mtf/BaseFftAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> FftMtfAnalysis</api/ansys/zemax/opticstudio/analyses/mtf/FftMtfAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> FftThroughFocusMtfAnalysis</api/ansys/zemax/opticstudio/analyses/mtf/FftThroughFocusMtfAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> FftMtfVsFieldAnalysis</api/ansys/zemax/opticstudio/analyses/mtf/FftMtfVsFieldAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> BaseHuygensAnalysis</api/ansys/zemax/opticstudio/analyses/mtf/BaseHuygensAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> HuygensMtfAnalysis</api/ansys/zemax/opticstudio/analyses/mtf/HuygensMtfAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> HuygensThroughFocusAnalysis</api/ansys/zemax/opticstudio/analyses/mtf/HuygensThroughFocusAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> HuygensMtfVsFieldAnalysis</api/ansys/zemax/opticstudio/analyses/mtf/HuygensMtfVsFieldAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> BaseGeometricAnalysis</api/ansys/zemax/opticstudio/analyses/mtf/BaseGeometricAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> GeometricMtfAnalysis</api/ansys/zemax/opticstudio/analyses/mtf/GeometricMtfAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> GeometricMtfVsFieldAnalysis</api/ansys/zemax/opticstudio/analyses/mtf/GeometricMtfVsFieldAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> GeometricThroughFocusMtfAnalysis</api/ansys/zemax/opticstudio/analyses/mtf/GeometricThroughFocusMtfAnalysis>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+MTF analysis classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

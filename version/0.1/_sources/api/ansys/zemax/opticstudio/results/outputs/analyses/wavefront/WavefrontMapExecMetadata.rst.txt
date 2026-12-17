@@ -1,0 +1,283 @@
+
+
+
+
+
+
+:class:`WavefrontMapExecMetadata`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.wavefront.WavefrontMapExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Wavefront map analysis execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: WavefrontMapExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~surf_info`
+            - Information about the surface at which the wavefront was evaluated.
+          * - :py:attr:`~field`
+            - The field used in the analysis.
+          * - :py:attr:`~wave`
+            - The wavelength used in the analysis.
+          * - :py:attr:`~polarization`
+            - The polarization type used in the analysis.
+          * - :py:attr:`~ref_wave`
+            - The reference wavelength used in the analysis.
+          * - :py:attr:`~used_exit_pupil`
+            - Whether the exit pupil was used in the analysis.
+          * - :py:attr:`~removed_tilt`
+            - Whether tilt was removed from the wavefront.
+          * - :py:attr:`~subaper_xyr`
+            - The sub-aperture parameters (Sx, Sy, Sr) used in the analysis.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.wavefront import WavefrontMapExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: surf_info
+   :type:  ansys.zemax.opticstudio.editor_row_base.BasicEditorRowInfo
+
+   
+   Information about the surface at which the wavefront was evaluated.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: field
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.field.FieldData]
+
+   
+   The field used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: wave
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData]
+
+   
+   The wavelength used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: polarization
+   :type:  Literal['ex', 'ey', 'ez']
+
+   
+   The polarization type used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: ref_wave
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData]
+
+   
+   The reference wavelength used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: used_exit_pupil
+   :type:  bool
+
+   
+   Whether the exit pupil was used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: removed_tilt
+   :type:  bool
+
+   
+   Whether tilt was removed from the wavefront.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: subaper_xyr
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+   
+   The sub-aperture parameters (Sx, Sy, Sr) used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

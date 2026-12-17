@@ -1,0 +1,127 @@
+
+
+
+
+
+
+:class:`SeqLayoutExportExecMetadata`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.seq_layout_export.SeqLayoutExportExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.layout_export.LayoutExportExecMetadata`
+
+
+   
+   Execution metadata for sequential layout export tool executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SeqLayoutExportExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~fields`
+            - The fields used in the sequential layout export.
+          * - :py:attr:`~waves`
+            - The wavelengths used in the sequential layout export.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.seq_layout_export import SeqLayoutExportExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: fields
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.field.FieldData]
+
+   
+   The fields used in the sequential layout export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: waves
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData]
+
+   
+   The wavelengths used in the sequential layout export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

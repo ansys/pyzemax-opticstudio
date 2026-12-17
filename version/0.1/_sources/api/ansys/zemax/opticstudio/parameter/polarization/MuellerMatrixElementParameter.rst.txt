@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`MuellerMatrixElementParameter`
+======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.polarization.MuellerMatrixElementParameter(row: Literal[0, 1, 2, 3], col: Literal[0, 1, 2, 3], *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.DimensionlessFloatParameter`
+
+
+   
+   A scalar element of a Mueller matrix surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.polarization import MuellerMatrixElementParameter
+
+
+
+
+

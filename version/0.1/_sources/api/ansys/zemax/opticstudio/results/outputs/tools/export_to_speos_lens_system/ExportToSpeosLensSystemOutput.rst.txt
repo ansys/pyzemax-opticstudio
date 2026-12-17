@@ -1,0 +1,142 @@
+
+
+
+
+
+
+:class:`ExportToSpeosLensSystemOutput`
+======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.export_to_speos_lens_system.ExportToSpeosLensSystemOutput(metadata: ExportToSpeosLensSystemExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.generic.ToolOutput`\ [\ :py:obj:`ExportToSpeosLensSystemExecMetadata`\ ]
+
+
+   
+   Output for Export to Speos Lens System tool executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ExportToSpeosLensSystemOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~delete_output_file`
+            - Delete the exported .OPTDistortion file.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Description of the output.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.export_to_speos_lens_system import ExportToSpeosLensSystemOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: delete_output_file() -> bool
+
+   
+   Delete the exported .OPTDistortion file.
+
+
+
+
+
+   :Returns:
+
+       **success** : :ref:`bool <python:bltin-boolean-values>`
+           True if the file existed and was deleted, False otherwise.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

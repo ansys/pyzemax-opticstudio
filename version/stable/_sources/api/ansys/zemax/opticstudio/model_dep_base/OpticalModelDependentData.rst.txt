@@ -1,0 +1,170 @@
+
+
+
+
+
+
+:class:`OpticalModelDependentData`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.model_dep_base.OpticalModelDependentData
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.data.BaseFrozenData`, :py:obj:`abc.ABC`
+
+
+   
+   Base frozen data for optical model dependent objects.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: OpticalModelDependentData
+
+Overview
+--------
+
+.. tab-set::
+
+
+   .. tab-item:: Constructors
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~active_nonaux_fields`
+            - Get a tuple of dataclass fields that are active and not auxiliary for this data class.
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief, one-liner description of the data.
+          * - :py:attr:`~inactive_properties`
+            - Get a tuple of field names that are inactive for this data class.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.model_dep_base import OpticalModelDependentData
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+   :abstractmethod:
+
+
+   
+   A brief, one-liner description of the data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: inactive_properties
+   :type: tuple[str, ...]
+
+
+   
+   Get a tuple of field names that are inactive for this data class.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: active_nonaux_fields() -> tuple[dataclasses.Field, ...]
+   :classmethod:
+
+
+   
+   Get a tuple of dataclass fields that are active and not auxiliary for this data class.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

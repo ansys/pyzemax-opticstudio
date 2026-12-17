@@ -1,0 +1,859 @@
+
+
+
+
+
+
+:class:`StructuredZRDSegmentData`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.zrd.StructuredZRDSegmentData(shape, dtype=float, buffer=None, offset=0, strides=None, order=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.tracing.StructuredRaySegmentArray`\ [\ :py:obj:`T_Segment`\ , :py:obj:`T_ArrayQuantity`\ , :py:obj:`T_Array`\ , :py:obj:`T_ComplexArray`\ ]
+
+
+   
+   A sub-class of a structured :class:`numpy.ndarray` representing ZRD basic segment data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: StructuredZRDSegmentData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~level`
+            - The segments' level data.
+          * - :py:attr:`~parent`
+            - The segments' parent data.
+          * - :py:attr:`~hit_obj`
+            - The segments' hit object number data.
+          * - :py:attr:`~status`
+            - The segments' ray status data.
+          * - :py:attr:`~x`
+            - The segments' x coordinate data.
+          * - :py:attr:`~y`
+            - The segments' y coordinate data.
+          * - :py:attr:`~z`
+            - The segments' z coordinate data.
+          * - :py:attr:`~intensity`
+            - The segments' intensity data.
+          * - :py:attr:`~xy_bin`
+            - The segments' x,y bin data.
+          * - :py:attr:`~lm_bin`
+            - The segments' l,m bin data.
+          * - :py:attr:`~hit_face`
+            - The segments' hit face number data.
+          * - :py:attr:`~inside_of`
+            - The segments' inside of object number data.
+          * - :py:attr:`~l`
+            - The segments' l direction cosine data.
+          * - :py:attr:`~m`
+            - The segments' m direction cosine data.
+          * - :py:attr:`~n`
+            - The segments' n direction cosine data.
+          * - :py:attr:`~ex`
+            - The segments' electric field data in x-direction.
+          * - :py:attr:`~ey`
+            - The segments' electric field data in y-direction.
+          * - :py:attr:`~ez`
+            - The segments' electric field data in z-direction.
+          * - :py:attr:`~path_length`
+            - The segments' path length length data.
+          * - :py:attr:`~xnorm`
+            - The segments' x-norm data.
+          * - :py:attr:`~ynorm`
+            - The segments' y-norm data.
+          * - :py:attr:`~znorm`
+            - The segments' z-norm data.
+          * - :py:attr:`~nr`
+            - The segments refractive index data.
+          * - :py:attr:`~phase_init`
+            - The segments' initial phase data.
+          * - :py:attr:`~phase_of`
+            - The segments' phase of data.
+          * - :py:attr:`~phase_at`
+            - The segments' phase at data.
+          * - :py:attr:`~only_basic`
+            - Whether this segment data only holds basic segment data.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__getitem__`
+            - Get the specific data in a named column, or all segment data at a given row / slice.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.zrd import StructuredZRDSegmentData
+
+Property detail
+---------------
+
+.. py:property:: level
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+
+
+   
+   The segments' level data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: parent
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+
+
+   
+   The segments' parent data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: hit_obj
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+
+
+   
+   The segments' hit object number data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: status
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy
+
+
+   
+   The segments' ray status data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x
+   :type: T_ArrayQuantity
+
+
+   
+   The segments' x coordinate data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y
+   :type: T_ArrayQuantity
+
+
+   
+   The segments' y coordinate data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: z
+   :type: T_ArrayQuantity
+
+
+   
+   The segments' z coordinate data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: intensity
+   :type: T_ArrayQuantity
+
+
+   
+   The segments' intensity data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xy_bin
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+
+
+   
+   The segments' x,y bin data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: lm_bin
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+
+
+   
+   The segments' l,m bin data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: hit_face
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+
+
+   
+   The segments' hit face number data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: inside_of
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+
+
+   
+   The segments' inside of object number data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: l
+   :type: T_Array
+
+
+   
+   The segments' l direction cosine data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: m
+   :type: T_Array
+
+
+   
+   The segments' m direction cosine data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: n
+   :type: T_Array
+
+
+   
+   The segments' n direction cosine data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ex
+   :type: T_ComplexArray
+
+
+   
+   The segments' electric field data in x-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ey
+   :type: T_ComplexArray
+
+
+   
+   The segments' electric field data in y-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ez
+   :type: T_ComplexArray
+
+
+   
+   The segments' electric field data in z-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: path_length
+   :type: T_ArrayQuantity
+
+
+   
+   The segments' path length length data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xnorm
+   :type: T_Array
+
+
+   
+   The segments' x-norm data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ynorm
+   :type: T_Array
+
+
+   
+   The segments' y-norm data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: znorm
+   :type: T_Array
+
+
+   
+   The segments' z-norm data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: nr
+   :type: T_Array
+
+
+   
+   The segments refractive index data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: phase_init
+   :type: T_ArrayQuantity
+
+
+   
+   The segments' initial phase data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: phase_of
+   :type: T_ArrayQuantity
+
+
+   
+   The segments' phase of data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: phase_at
+   :type: T_ArrayQuantity
+
+
+   
+   The segments' phase at data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: only_basic
+   :type: bool
+
+
+   
+   Whether this segment data only holds basic segment data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __getitem__(key: int) -> numpy.void
+               __getitem__(key: slice) -> StructuredZRDSegmentData[T_Segment, T_ArrayQuantity, T_Array, T_ComplexArray]
+               __getitem__(key: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy) -> StructuredZRDSegmentData[T_Segment, T_ArrayQuantity, T_Array, T_ComplexArray]
+               __getitem__(key: Literal['level', 'parent', 'hit_obj', 'xy_bin', 'lm_bin']) -> ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+               __getitem__(key: Literal['x', 'y', 'z', 'intensity', 'path_length', 'phase_init', 'phase_of', 'phase_at']) -> T_ArrayQuantity
+               __getitem__(key: Literal['status']) -> ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy
+               __getitem__(key: Literal['hit_face', 'inside_of']) -> ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+               __getitem__(key: Literal['l', 'm', 'n', 'xnorm', 'ynorm', 'znorm', 'nr']) -> T_Array
+               __getitem__(key: Literal['ex', 'ey', 'ez']) -> T_ComplexArray
+
+   
+   Get the specific data in a named column, or all segment data at a given row / slice.
+
+
+   :Parameters:
+
+       **key** : :class:`python:int` | :obj:`slice` | :term:`numpy:array_like` | {"level", "parent", "hit_obj", "status", "x", "y", "z",
+           "intensity", "xy_bin", "lm_bin", "hit_face", "inside_of", "l", "m", "n",
+           "xnorm", "ynorm", "znorm", "nr", "ex", "ey", "ez"}
+           The index, slice, array of indices, or column name to access.
+
+
+
+   :Returns:
+
+       :class:`.StructuredZRDSegmentData` | :obj:`pint.Quantity` | :class:`numpy.ndarray`
+           The data corresponding to the specified key.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

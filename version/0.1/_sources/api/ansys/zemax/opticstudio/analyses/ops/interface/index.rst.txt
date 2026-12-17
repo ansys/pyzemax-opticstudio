@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``interface.py`` module
+===========================
+
+.. py:module:: ansys.zemax.opticstudio.analyses.ops.interface
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: interface
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.ops.interface.AnalysesInterface`
+            - An interface through which to run both sequential and non-sequential analyses.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> AnalysesInterface</api/ansys/zemax/opticstudio/analyses/ops/interface/AnalysesInterface>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Generic interface for accessing any analysis.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

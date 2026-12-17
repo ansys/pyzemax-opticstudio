@@ -1,0 +1,97 @@
+
+
+
+
+
+
+The ``nsc_quick_focus.py`` module
+=================================
+
+.. py:module:: ansys.zemax.opticstudio.tools.nsc_quick_focus
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: nsc_quick_focus
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.nsc_quick_focus.NscQuickFocusTool`
+            - A non-sequential quick focus optimizer tool.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> NscQuickFocusTool</api/ansys/zemax/opticstudio/tools/nsc_quick_focus/NscQuickFocusTool>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Non-sequential mode quick focus optimization tool related classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

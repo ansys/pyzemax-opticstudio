@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``base.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.sysdata.base
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: base
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.base.SystemData`
+            - Base class for wrapped system explorer data.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SystemData</api/ansys/zemax/opticstudio/sysdata/base/SystemData>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Common system explorer data wrappers.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

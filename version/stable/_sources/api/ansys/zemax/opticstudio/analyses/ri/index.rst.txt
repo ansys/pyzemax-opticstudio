@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``ri.py`` module
+====================
+
+.. py:module:: ansys.zemax.opticstudio.analyses.ri
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: ri
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.ri.RelativeIlluminationAnalysis`
+            - Relative Illumination analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> RelativeIlluminationAnalysis</api/ansys/zemax/opticstudio/analyses/ri/RelativeIlluminationAnalysis>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Relative Illumination analysis classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

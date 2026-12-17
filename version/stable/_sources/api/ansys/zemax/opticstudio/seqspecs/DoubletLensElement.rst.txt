@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`DoubletLensElement`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.seqspecs.DoubletLensElement(front: ansys.zemax.opticstudio.surfaces.SurfaceData, middle: ansys.zemax.opticstudio.surfaces.SurfaceData, back: ansys.zemax.opticstudio.surfaces.SurfaceData, materials: tuple[str, str] | str, thicknesses: tuple[ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy, ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy] | ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy, stop_surface: Literal['front', 'middle', 'back'] | None = None, front_key: str | None = None, middle_key: str | None = None, back_key: str | None = None)
+
+   Bases: :py:obj:`BaseCementedLensElementSpec`
+
+
+   
+   Three-surface cemented doublet lens element specification for sequential construction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.seqspecs import DoubletLensElement
+
+
+
+
+

@@ -1,0 +1,327 @@
+
+
+
+
+
+
+:class:`SystemAperture`
+=======================
+
+
+.. py:class:: ansys.zemax.opticstudio.sysdata.aperture.SystemAperture(TheAperture, owner: ansys.zemax.opticstudio.sysdata.seqsd.SeqSystemData)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   A wrapper around the system explorer aperture data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: SystemAperture
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~aper_type`
+            - Get and set the system aperture type definition.
+          * - :py:attr:`~apodization_factor`
+            - Get and set the system apodization factor value.
+          * - :py:attr:`~apodization_type`
+            - Get and set the system apodization type.
+          * - :py:attr:`~owner`
+            - The :class:`.SeqSystemData` which owns this aperture data object.
+          * - :py:attr:`~sdia_margin`
+            - Get and set the semi-diameter margin value.
+          * - :py:attr:`~sdia_margin_pct`
+            - Get and set the semi-diameter margin percent value.
+          * - :py:attr:`~value`
+            - Get and set the system aperture value.
+          * - :py:attr:`~TheAperture`
+            - A reference to the underlying aperture data object.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the system aperture data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.sysdata.aperture import SystemAperture
+
+Property detail
+---------------
+
+.. py:property:: aper_type
+   :type: ansys.zemax.opticstudio.enums.apertures.SystemApertureType
+
+
+   
+   Get and set the system aperture type definition.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: apodization_factor
+   :type: float
+
+
+   
+   Get and set the system apodization factor value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: apodization_type
+   :type: ansys.zemax.opticstudio.enums.apertures.ApodizationType
+
+
+   
+   Get and set the system apodization type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: owner
+   :type: ansys.zemax.opticstudio.sysdata.seqsd.SeqSystemData
+
+
+   
+   The :class:`.SeqSystemData` which owns this aperture data object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sdia_margin
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Get and set the semi-diameter margin value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sdia_margin_pct
+   :type: float
+
+
+   
+   Get and set the semi-diameter margin percent value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: value
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Get and set the system aperture value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheAperture
+
+   
+   A reference to the underlying aperture data object.
+
+   Type: ``ZOSAPI.SystemData.ISDApertureData``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the system aperture data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

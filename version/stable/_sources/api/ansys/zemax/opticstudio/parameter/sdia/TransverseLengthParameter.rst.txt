@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`TransverseLengthParameter`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.sdia.TransverseLengthParameter(axis: Literal['x', 'y'] | None = None, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.LensQuantityParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.base.T_SolverType`\ ]
+
+
+   
+   Base class for half-width, semi-diameter, and aperture type parameters.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: TransverseLengthParameter
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~axis`
+            - The axis, either 'x' or 'y', or ``None``.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.sdia import TransverseLengthParameter
+
+Property detail
+---------------
+
+.. py:property:: axis
+   :type: Literal['x', 'y'] | None
+
+
+   
+   The axis, either 'x' or 'y', or ``None``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

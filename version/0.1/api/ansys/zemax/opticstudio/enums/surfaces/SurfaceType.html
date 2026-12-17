@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>SurfaceType &#8212; pyzemax-opticstudio</title>
+  
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../../../../_static/styles/theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+<link href="../../../../../../_static/styles/pydata-sphinx-theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/styles/ansys-sphinx-theme.css?v=e717c1d8" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/jupyter-sphinx.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/thebelab.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/styles\ansys-sphinx-theme.css?v=e717c1d8" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://www.nerdfonts.com/assets/css/webfont.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/pyzos.css?v=fd943ce0" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../../../../_static/scripts/fontawesome.js?digest=18bd87630a240e9c25be"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
+<link rel="preload" as="script" href="../../../../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
+
+
+  <!-- Include desired assets -->
+  <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+  
+
+  
+    <link href="../../../../../../_static/css/breadcrumbs.css" rel="stylesheet" />
+  
+    <script src="../../../../../../_static/documentation_options.js?v=38b66d78"></script>
+    <script src="../../../../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../../../../_static/thebelab-helper.js"></script>
+    <script src="../../../../../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="https://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@jupyter-widgets/html-manager@^1.0.1/dist/embed-amd.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api/ansys/zemax/opticstudio/enums/surfaces/SurfaceType';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://opticstudio.zemax.docs.pyansys.com/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../../../../../../_static/ansys-favicon.png"/>
+    <link rel="index" title="Index" href="../../../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../../../search.html" />
+    <link rel="next" title="ParaxialSurfaceOPDMode" href="ParaxialSurfaceOPDMode.html" />
+    <link rel="prev" title="The surfaces.py module" href="index.html" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../../../../../../_static/searchtools.js"></script>
+    <script src="../../../../../../_static/language_data.js"></script>
+    <script src="../../../../../../searchindex.js"></script>
+  
+  
+  <link rel="canonical" href="https://opticstudio.zemax.docs.pyansys.com/version/stable/api/ansys/zemax/opticstudio/enums/surfaces/SurfaceType.html" />
+  <meta name="robots" content="noindex, follow" />
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+
+<a class="navbar-brand logo" href="https://docs.pyansys.com/">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../../../../_static/pyansys_logo_transparent_black.png" class="logo__image only-light" alt="pyzemax-opticstudio - Home"/>
+    <img src="../../../../../../_static/pyansys_logo_transparent_white.png" class="logo__image only-dark pst-js-only" alt="pyzemax-opticstudio - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../index.html" title="pyzemax-opticstudio home">Home</a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../quickref.html">
+    Quick reference
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="../../../../../index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../../../../contributing/index.html">
+    Contribute
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../../../../changelog.html">
+    Release notes
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav>
+</div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+      
+        <div class="navbar-item">
+<div class="search-bar pst-js-only" id="search-bar">
+  <form class="bd-search d-flex align-items-center" action="../../../../../../search.html" method="get">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" class="form-control" name="q" placeholder="Search the docs ..."
+      aria-label="Search the docs ..." autocomplete="off" autocorrect="off"
+      autocapitalize="off" spellcheck="false" />
+    <span class="search-button__kbd-shortcut">
+      <kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd>
+    </span>
+  </form>
+  
+  <div id="static-search-results" class="static-search-results" style="display:none;" tabindex="0"></div>
+  
+</div></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ansys/pyzemax-opticstudio" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+  
+
+  
+
+
+
+
+
+
+
+
+
+<div class="ast-announcement-wrap" role="region" aria-label="Announcement" hidden>
+    <div class="ast-announcement info">
+        <span class="ast-announcement-icon" aria-hidden="true"></span>
+        <span class="ast-announcement-text" id="ast-announcement-text"></span>
+        <!-- djlint:off H021-->
+        <!-- for inline styles -->
+        <a class="ast-announcement-details-btn" id="ast-announcement-details-btn"
+           href=""
+           data-ast-url=""
+           aria-label="View notifications"
+           style="display:none">View</a>
+        <!-- djlint:on -->
+        <!-- djlint:off H023-->
+        <!-- use entity reference for &times; -->
+        <button type="button" class="ast-announcement-close" id="ast-announcement-close" aria-label="Close announcement">&times;</button>
+        <!-- djlint:on -->
+    </div>
+</div>
+
+<!-- Modal overlay -->
+<!-- djlint:off H023-->
+<!-- use entity reference for &times; -->
+<div class="ast-announcement-overlay" id="ast-announcement-overlay" role="dialog" aria-modal="true" aria-label="Announcement details">
+    <div class="ast-announcement-modal info">
+        <div class="ast-announcement-modal-body"
+             data-ast-items='[]'>
+        </div>
+        <button type="button" class="ast-announcement-modal-close" id="ast-announcement-modal-close" aria-label="Close">&times;</button>
+    </div>
+</div>
+<!-- djlint:on -->
+
+<script src="../../../../../../_static/js/announcement_banner.js"
+        data-base-url="../../../../../../"></script>
+
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../index.html" title="pyzemax-opticstudio home">Home</a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../quickref.html">
+    Quick reference
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../../../../../index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../contributing/index.html">
+    Contribute
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../changelog.html">
+    Release notes
+  </a>
+</li>
+
+  </ul>
+</nav>
+</div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="search-bar pst-js-only" id="search-bar">
+  <form class="bd-search d-flex align-items-center" action="../../../../../../search.html" method="get">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" class="form-control" name="q" placeholder="Search the docs ..."
+      aria-label="Search the docs ..." autocomplete="off" autocorrect="off"
+      autocapitalize="off" spellcheck="false" />
+    <span class="search-button__kbd-shortcut">
+      <kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd>
+    </span>
+  </form>
+  
+  <div id="static-search-results" class="static-search-results" style="display:none;" tabindex="0"></div>
+  
+</div></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ansys/pyzemax-opticstudio" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="API reference">
+  <p class="bd-links__title" role="heading" aria-level="1">API reference</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="../../index.html"><span class="nf nf-md-package"></span> ansys.zemax.opticstudio</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../analyses/index.html"> <span class="nf nf-md-package"></span> analyses</a></li>
+<li class="toctree-l2 current active has-children"><a class="reference internal" href="../index.html"> <span class="nf nf-md-package"></span> enums</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../analyses/index.html"> <span class="nf nf-fa-file"></span> analyses</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apertures/index.html"> <span class="nf nf-fa-file"></span> apertures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../base/index.html"> <span class="nf nf-fa-file"></span> base</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../conn/index.html"> <span class="nf nf-fa-file"></span> conn</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../detectors/index.html"> <span class="nf nf-fa-file"></span> detectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../fields/index.html"> <span class="nf nf-fa-file"></span> fields</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../file_manager/index.html"> <span class="nf nf-fa-file"></span> file_manager</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../files/index.html"> <span class="nf nf-fa-file"></span> files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../logs/index.html"> <span class="nf nf-fa-file"></span> logs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../nscobjects/index.html"> <span class="nf nf-fa-file"></span> nscobjects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parameters/index.html"> <span class="nf nf-fa-file"></span> parameters</a></li>
+<li class="toctree-l3 current active has-children"><a class="reference internal" href="index.html"> <span class="nf nf-fa-file"></span> surfaces</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l4 current active"><a aria-current="page" class="current reference internal" href="#"> <span class="nf nf-cod-symbol_class"></span> SurfaceType</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ParaxialSurfaceOPDMode.html"> <span class="nf nf-cod-symbol_enum"></span> ParaxialSurfaceOPDMode</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../tools/index.html"> <span class="nf nf-fa-file"></span> tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tracing/index.html"> <span class="nf nf-fa-file"></span> tracing</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../../nsc_objects/index.html"> <span class="nf nf-md-package"></span> nsc_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../opsys/index.html"> <span class="nf nf-md-package"></span> opsys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../parameter/index.html"> <span class="nf nf-md-package"></span> parameter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../results/index.html"> <span class="nf nf-md-package"></span> results</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../surfaces/index.html"> <span class="nf nf-md-package"></span> surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../sysdata/index.html"> <span class="nf nf-md-package"></span> sysdata</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tools/index.html"> <span class="nf nf-md-package"></span> tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../utilities/index.html"> <span class="nf nf-md-package"></span> utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../__version__/index.html"> <span class="nf nf-fa-file"></span> __version__</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../component/index.html"> <span class="nf nf-fa-file"></span> component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../editor_row_base/index.html"> <span class="nf nf-fa-file"></span> editor_row_base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../env/index.html"> <span class="nf nf-fa-file"></span> env</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../exceptions/index.html"> <span class="nf nf-fa-file"></span> exceptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../launcher/index.html"> <span class="nf nf-fa-file"></span> launcher</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../model_dep_base/index.html"> <span class="nf nf-fa-file"></span> model_dep_base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../seqspecs/index.html"> <span class="nf nf-fa-file"></span> seqspecs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../session/index.html"> <span class="nf nf-fa-file"></span> session</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../task/index.html"> <span class="nf nf-fa-file"></span> task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../typing/index.html"> <span class="nf nf-fa-file"></span> typing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../versioning/index.html"> <span class="nf nf-fa-file"></span> versioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../visualize/index.html"> <span class="nf nf-fa-file"></span> visualize</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../zos/index.html"> <span class="nf nf-fa-file"></span> zos</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+<nav aria-label="Breadcrumb">
+  <ul class="bd-breadcrumbs">
+         
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="https://docs.pyansys.com/" class="nav-link">PyAnsys</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a
+        href="../../../../../../index.html"
+        class="nav-link"
+        aria-label="Home"
+      >
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="../../../../../index.html" class="nav-link">API reference</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="../../index.html" class="nav-link">The <code class="docutils literal notranslate"><span class="pre">ansys.zemax.opticstudio</span></code> library</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="../index.html" class="nav-link">The <code class="docutils literal notranslate"><span class="pre">enums</span></code> package</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="index.html" class="nav-link">The <code class="docutils literal notranslate"><span class="pre">surfaces.py</span></code> module</a>
+    </li>
+      
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis"><code class="xref py py-class docutils literal notranslate"><span class="pre">SurfaceType</span></code></span></li>
+    
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+  
+
+  
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="surfacetype">
+<h1><code class="xref py py-class docutils literal notranslate"><span class="pre">SurfaceType</span></code><a class="headerlink" href="#surfacetype" title="Link to this heading">#</a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="ansys.zemax.opticstudio.enums.surfaces.SurfaceType">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ansys.zemax.opticstudio.enums.surfaces.</span></span><span class="sig-name descname"><span class="pre">SurfaceType</span></span><a class="headerlink" href="#ansys.zemax.opticstudio.enums.surfaces.SurfaceType" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="../base/VersionedEnum.html#ansys.zemax.opticstudio.enums.base.VersionedEnum" title="ansys.zemax.opticstudio.enums.base.VersionedEnum"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ansys.zemax.opticstudio.enums.base.VersionedEnum</span></code></a></p>
+<p>Available sequential surface types.</p>
+</dd></dl>
+
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">#</a></h2>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-0-content" class="sd-tab-label" for="sd-tab-item-0">
+Attributes</label><div class="sd-tab-content docutils" id="sd-tab-item-0-content">
+<div class="pst-scrollable-table-container"><table class="table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.ABCD" title="SurfaceType.ABCD"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ABCD</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.AlternateEven" title="SurfaceType.AlternateEven"><code class="xref py py-attr docutils literal notranslate"><span class="pre">AlternateEven</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.AlternateOdd" title="SurfaceType.AlternateOdd"><code class="xref py py-attr docutils literal notranslate"><span class="pre">AlternateOdd</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.AnnularZernikeSag" title="SurfaceType.AnnularZernikeSag"><code class="xref py py-attr docutils literal notranslate"><span class="pre">AnnularZernikeSag</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.Atmospheric" title="SurfaceType.Atmospheric"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Atmospheric</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.Biconic" title="SurfaceType.Biconic"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Biconic</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.BiconicZernike" title="SurfaceType.BiconicZernike"><code class="xref py py-attr docutils literal notranslate"><span class="pre">BiconicZernike</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.Binary1" title="SurfaceType.Binary1"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Binary1</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.Binary2" title="SurfaceType.Binary2"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Binary2</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.Binary3" title="SurfaceType.Binary3"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Binary3</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.Binary4" title="SurfaceType.Binary4"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Binary4</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.BirefringentIn" title="SurfaceType.BirefringentIn"><code class="xref py py-attr docutils literal notranslate"><span class="pre">BirefringentIn</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.BirefringentOut" title="SurfaceType.BirefringentOut"><code class="xref py py-attr docutils literal notranslate"><span class="pre">BirefringentOut</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.BlackBoxLens" title="SurfaceType.BlackBoxLens"><code class="xref py py-attr docutils literal notranslate"><span class="pre">BlackBoxLens</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.ChebyShv" title="SurfaceType.ChebyShv"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ChebyShv</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.Conjugate" title="SurfaceType.Conjugate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Conjugate</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.CoordinateBreak" title="SurfaceType.CoordinateBreak"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CoordinateBreak</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.CubicSpline" title="SurfaceType.CubicSpline"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CubicSpline</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.CylinderFresnel" title="SurfaceType.CylinderFresnel"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CylinderFresnel</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.Data" title="SurfaceType.Data"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Data</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.DiffractionGrating" title="SurfaceType.DiffractionGrating"><code class="xref py py-attr docutils literal notranslate"><span class="pre">DiffractionGrating</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.EllipticalGrating1" title="SurfaceType.EllipticalGrating1"><code class="xref py py-attr docutils literal notranslate"><span class="pre">EllipticalGrating1</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.EllipticalGrating2" title="SurfaceType.EllipticalGrating2"><code class="xref py py-attr docutils literal notranslate"><span class="pre">EllipticalGrating2</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.EvenAspheric" title="SurfaceType.EvenAspheric"><code class="xref py py-attr docutils literal notranslate"><span class="pre">EvenAspheric</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.ExtendedToroidalGrating" title="SurfaceType.ExtendedToroidalGrating"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ExtendedToroidalGrating</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.ExtendedAsphere" title="SurfaceType.ExtendedAsphere"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ExtendedAsphere</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.ExtendedCubicSpline" title="SurfaceType.ExtendedCubicSpline"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ExtendedCubicSpline</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.ExtendedFresnel" title="SurfaceType.ExtendedFresnel"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ExtendedFresnel</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.ExtendedOddAsphere" title="SurfaceType.ExtendedOddAsphere"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ExtendedOddAsphere</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.ExtendedPolynomial" title="SurfaceType.ExtendedPolynomial"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ExtendedPolynomial</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.Fresnel" title="SurfaceType.Fresnel"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Fresnel</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.GeneralizedFresnel" title="SurfaceType.GeneralizedFresnel"><code class="xref py py-attr docutils literal notranslate"><span class="pre">GeneralizedFresnel</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.Gradient1" title="SurfaceType.Gradient1"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Gradient1</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.Gradient2" title="SurfaceType.Gradient2"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Gradient2</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.Gradient3" title="SurfaceType.Gradient3"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Gradient3</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.Gradient4" title="SurfaceType.Gradient4"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Gradient4</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.Gradient5" title="SurfaceType.Gradient5"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Gradient5</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.Gradient6" title="SurfaceType.Gradient6"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Gradient6</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.Gradient7" title="SurfaceType.Gradient7"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Gradient7</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.Gradient9" title="SurfaceType.Gradient9"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Gradient9</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.Gradient10" title="SurfaceType.Gradient10"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Gradient10</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.Gradient12" title="SurfaceType.Gradient12"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Gradient12</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.Gradium" title="SurfaceType.Gradium"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Gradium</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.GridGradient" title="SurfaceType.GridGradient"><code class="xref py py-attr docutils literal notranslate"><span class="pre">GridGradient</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.GridPhase" title="SurfaceType.GridPhase"><code class="xref py py-attr docutils literal notranslate"><span class="pre">GridPhase</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.GridSag" title="SurfaceType.GridSag"><code class="xref py py-attr docutils literal notranslate"><span class="pre">GridSag</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.Hologram1" title="SurfaceType.Hologram1"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Hologram1</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.Hologram2" title="SurfaceType.Hologram2"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Hologram2</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.Irregular" title="SurfaceType.Irregular"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Irregular</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.JonesMatrix" title="SurfaceType.JonesMatrix"><code class="xref py py-attr docutils literal notranslate"><span class="pre">JonesMatrix</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.NonSequential" title="SurfaceType.NonSequential"><code class="xref py py-attr docutils literal notranslate"><span class="pre">NonSequential</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.OddAsphere" title="SurfaceType.OddAsphere"><code class="xref py py-attr docutils literal notranslate"><span class="pre">OddAsphere</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.OddCosine" title="SurfaceType.OddCosine"><code class="xref py py-attr docutils literal notranslate"><span class="pre">OddCosine</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.OffAxisConicFreeform" title="SurfaceType.OffAxisConicFreeform"><code class="xref py py-attr docutils literal notranslate"><span class="pre">OffAxisConicFreeform</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.OpticallyFabricatedHologram" title="SurfaceType.OpticallyFabricatedHologram"><code class="xref py py-attr docutils literal notranslate"><span class="pre">OpticallyFabricatedHologram</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.Paraxial" title="SurfaceType.Paraxial"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Paraxial</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.ParaxialXY" title="SurfaceType.ParaxialXY"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ParaxialXY</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.Periodic" title="SurfaceType.Periodic"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Periodic</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.Polynomial" title="SurfaceType.Polynomial"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Polynomial</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.QTypeAsphere" title="SurfaceType.QTypeAsphere"><code class="xref py py-attr docutils literal notranslate"><span class="pre">QTypeAsphere</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.QTypeFreeform" title="SurfaceType.QTypeFreeform"><code class="xref py py-attr docutils literal notranslate"><span class="pre">QTypeFreeform</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.RadialGrating" title="SurfaceType.RadialGrating"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RadialGrating</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.RadialNurbs" title="SurfaceType.RadialNurbs"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RadialNurbs</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.RetroReflect" title="SurfaceType.RetroReflect"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RetroReflect</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.SlideSurface" title="SurfaceType.SlideSurface"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SlideSurface</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.Standard" title="SurfaceType.Standard"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Standard</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.Superconic" title="SurfaceType.Superconic"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Superconic</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.Tilted" title="SurfaceType.Tilted"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Tilted</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.Toroidal" title="SurfaceType.Toroidal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Toroidal</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.ToroidalGrat" title="SurfaceType.ToroidalGrat"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ToroidalGrat</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.ToroidalHologram" title="SurfaceType.ToroidalHologram"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ToroidalHologram</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.ToroidalNurbs" title="SurfaceType.ToroidalNurbs"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ToroidalNurbs</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.UserDefined" title="SurfaceType.UserDefined"><code class="xref py py-attr docutils literal notranslate"><span class="pre">UserDefined</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.VariableLineSpaceGrating" title="SurfaceType.VariableLineSpaceGrating"><code class="xref py py-attr docutils literal notranslate"><span class="pre">VariableLineSpaceGrating</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.ZernikeAnnularPhase" title="SurfaceType.ZernikeAnnularPhase"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ZernikeAnnularPhase</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.ZernikeFringePhase" title="SurfaceType.ZernikeFringePhase"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ZernikeFringePhase</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.ZernikeFringeSag" title="SurfaceType.ZernikeFringeSag"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ZernikeFringeSag</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.ZernikeStandardPhase" title="SurfaceType.ZernikeStandardPhase"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ZernikeStandardPhase</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.ZernikeStandardSag" title="SurfaceType.ZernikeStandardSag"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ZernikeStandardSag</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.ZonePlate" title="SurfaceType.ZonePlate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ZonePlate</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.Freeform" title="SurfaceType.Freeform"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Freeform</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#SurfaceType.MuellerMatrix" title="SurfaceType.MuellerMatrix"><code class="xref py py-attr docutils literal notranslate"><span class="pre">MuellerMatrix</span></code></a></p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<input id="sd-tab-item-1" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-1-content" class="sd-tab-label" for="sd-tab-item-1">
+Static methods</label><div class="sd-tab-content docutils" id="sd-tab-item-1-content">
+<div class="pst-scrollable-table-container"><table class="table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#SurfaceType.get_version_constraints" title="SurfaceType.get_version_constraints"><code class="xref py py-attr docutils literal notranslate"><span class="pre">get_version_constraints</span></code></a></p></td>
+<td><p>Retrieve a map of enum member names to their minimum required AZOS versions.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="import-detail">
+<h2>Import detail<a class="headerlink" href="#import-detail" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ansys.zemax.opticstudio.enums.surfaces</span><span class="w"> </span><span class="kn">import</span> <span class="n">SurfaceType</span>
+</pre></div>
+</div>
+</section>
+<section id="attribute-detail">
+<h2>Attribute detail<a class="headerlink" href="#attribute-detail" title="Link to this heading">#</a></h2>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.ABCD">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">ABCD</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#SurfaceType.ABCD" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.AlternateEven">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">AlternateEven</span></span><a class="headerlink" href="#SurfaceType.AlternateEven" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.AlternateOdd">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">AlternateOdd</span></span><a class="headerlink" href="#SurfaceType.AlternateOdd" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.AnnularZernikeSag">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">AnnularZernikeSag</span></span><a class="headerlink" href="#SurfaceType.AnnularZernikeSag" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Atmospheric">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Atmospheric</span></span><a class="headerlink" href="#SurfaceType.Atmospheric" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Biconic">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Biconic</span></span><a class="headerlink" href="#SurfaceType.Biconic" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.BiconicZernike">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">BiconicZernike</span></span><a class="headerlink" href="#SurfaceType.BiconicZernike" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Binary1">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Binary1</span></span><a class="headerlink" href="#SurfaceType.Binary1" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Binary2">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Binary2</span></span><a class="headerlink" href="#SurfaceType.Binary2" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Binary3">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Binary3</span></span><a class="headerlink" href="#SurfaceType.Binary3" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Binary4">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Binary4</span></span><a class="headerlink" href="#SurfaceType.Binary4" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.BirefringentIn">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">BirefringentIn</span></span><a class="headerlink" href="#SurfaceType.BirefringentIn" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.BirefringentOut">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">BirefringentOut</span></span><a class="headerlink" href="#SurfaceType.BirefringentOut" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.BlackBoxLens">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">BlackBoxLens</span></span><a class="headerlink" href="#SurfaceType.BlackBoxLens" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.ChebyShv">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">ChebyShv</span></span><a class="headerlink" href="#SurfaceType.ChebyShv" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Conjugate">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Conjugate</span></span><a class="headerlink" href="#SurfaceType.Conjugate" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.CoordinateBreak">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">CoordinateBreak</span></span><a class="headerlink" href="#SurfaceType.CoordinateBreak" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.CubicSpline">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">CubicSpline</span></span><a class="headerlink" href="#SurfaceType.CubicSpline" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.CylinderFresnel">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">CylinderFresnel</span></span><a class="headerlink" href="#SurfaceType.CylinderFresnel" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Data">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Data</span></span><a class="headerlink" href="#SurfaceType.Data" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.DiffractionGrating">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">DiffractionGrating</span></span><a class="headerlink" href="#SurfaceType.DiffractionGrating" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.EllipticalGrating1">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">EllipticalGrating1</span></span><a class="headerlink" href="#SurfaceType.EllipticalGrating1" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.EllipticalGrating2">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">EllipticalGrating2</span></span><a class="headerlink" href="#SurfaceType.EllipticalGrating2" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.EvenAspheric">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">EvenAspheric</span></span><a class="headerlink" href="#SurfaceType.EvenAspheric" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.ExtendedToroidalGrating">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">ExtendedToroidalGrating</span></span><a class="headerlink" href="#SurfaceType.ExtendedToroidalGrating" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.ExtendedAsphere">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">ExtendedAsphere</span></span><a class="headerlink" href="#SurfaceType.ExtendedAsphere" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.ExtendedCubicSpline">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">ExtendedCubicSpline</span></span><a class="headerlink" href="#SurfaceType.ExtendedCubicSpline" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.ExtendedFresnel">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">ExtendedFresnel</span></span><a class="headerlink" href="#SurfaceType.ExtendedFresnel" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.ExtendedOddAsphere">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">ExtendedOddAsphere</span></span><a class="headerlink" href="#SurfaceType.ExtendedOddAsphere" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.ExtendedPolynomial">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">ExtendedPolynomial</span></span><a class="headerlink" href="#SurfaceType.ExtendedPolynomial" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Fresnel">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Fresnel</span></span><a class="headerlink" href="#SurfaceType.Fresnel" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.GeneralizedFresnel">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">GeneralizedFresnel</span></span><a class="headerlink" href="#SurfaceType.GeneralizedFresnel" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Gradient1">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Gradient1</span></span><a class="headerlink" href="#SurfaceType.Gradient1" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Gradient2">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Gradient2</span></span><a class="headerlink" href="#SurfaceType.Gradient2" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Gradient3">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Gradient3</span></span><a class="headerlink" href="#SurfaceType.Gradient3" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Gradient4">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Gradient4</span></span><a class="headerlink" href="#SurfaceType.Gradient4" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Gradient5">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Gradient5</span></span><a class="headerlink" href="#SurfaceType.Gradient5" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Gradient6">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Gradient6</span></span><a class="headerlink" href="#SurfaceType.Gradient6" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Gradient7">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Gradient7</span></span><a class="headerlink" href="#SurfaceType.Gradient7" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Gradient9">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Gradient9</span></span><a class="headerlink" href="#SurfaceType.Gradient9" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Gradient10">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Gradient10</span></span><a class="headerlink" href="#SurfaceType.Gradient10" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Gradient12">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Gradient12</span></span><a class="headerlink" href="#SurfaceType.Gradient12" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Gradium">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Gradium</span></span><a class="headerlink" href="#SurfaceType.Gradium" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.GridGradient">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">GridGradient</span></span><a class="headerlink" href="#SurfaceType.GridGradient" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.GridPhase">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">GridPhase</span></span><a class="headerlink" href="#SurfaceType.GridPhase" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.GridSag">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">GridSag</span></span><a class="headerlink" href="#SurfaceType.GridSag" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Hologram1">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Hologram1</span></span><a class="headerlink" href="#SurfaceType.Hologram1" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Hologram2">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Hologram2</span></span><a class="headerlink" href="#SurfaceType.Hologram2" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Irregular">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Irregular</span></span><a class="headerlink" href="#SurfaceType.Irregular" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.JonesMatrix">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">JonesMatrix</span></span><a class="headerlink" href="#SurfaceType.JonesMatrix" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.NonSequential">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">NonSequential</span></span><a class="headerlink" href="#SurfaceType.NonSequential" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.OddAsphere">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">OddAsphere</span></span><a class="headerlink" href="#SurfaceType.OddAsphere" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.OddCosine">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">OddCosine</span></span><a class="headerlink" href="#SurfaceType.OddCosine" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.OffAxisConicFreeform">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">OffAxisConicFreeform</span></span><a class="headerlink" href="#SurfaceType.OffAxisConicFreeform" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.OpticallyFabricatedHologram">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">OpticallyFabricatedHologram</span></span><a class="headerlink" href="#SurfaceType.OpticallyFabricatedHologram" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Paraxial">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Paraxial</span></span><a class="headerlink" href="#SurfaceType.Paraxial" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.ParaxialXY">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">ParaxialXY</span></span><a class="headerlink" href="#SurfaceType.ParaxialXY" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Periodic">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Periodic</span></span><a class="headerlink" href="#SurfaceType.Periodic" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Polynomial">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Polynomial</span></span><a class="headerlink" href="#SurfaceType.Polynomial" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.QTypeAsphere">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">QTypeAsphere</span></span><a class="headerlink" href="#SurfaceType.QTypeAsphere" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.QTypeFreeform">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">QTypeFreeform</span></span><a class="headerlink" href="#SurfaceType.QTypeFreeform" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.RadialGrating">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">RadialGrating</span></span><a class="headerlink" href="#SurfaceType.RadialGrating" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.RadialNurbs">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">RadialNurbs</span></span><a class="headerlink" href="#SurfaceType.RadialNurbs" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.RetroReflect">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">RetroReflect</span></span><a class="headerlink" href="#SurfaceType.RetroReflect" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.SlideSurface">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">SlideSurface</span></span><a class="headerlink" href="#SurfaceType.SlideSurface" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Standard">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Standard</span></span><a class="headerlink" href="#SurfaceType.Standard" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Superconic">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Superconic</span></span><a class="headerlink" href="#SurfaceType.Superconic" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Tilted">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Tilted</span></span><a class="headerlink" href="#SurfaceType.Tilted" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Toroidal">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Toroidal</span></span><a class="headerlink" href="#SurfaceType.Toroidal" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.ToroidalGrat">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">ToroidalGrat</span></span><a class="headerlink" href="#SurfaceType.ToroidalGrat" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.ToroidalHologram">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">ToroidalHologram</span></span><a class="headerlink" href="#SurfaceType.ToroidalHologram" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.ToroidalNurbs">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">ToroidalNurbs</span></span><a class="headerlink" href="#SurfaceType.ToroidalNurbs" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.UserDefined">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">UserDefined</span></span><a class="headerlink" href="#SurfaceType.UserDefined" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.VariableLineSpaceGrating">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">VariableLineSpaceGrating</span></span><a class="headerlink" href="#SurfaceType.VariableLineSpaceGrating" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.ZernikeAnnularPhase">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">ZernikeAnnularPhase</span></span><a class="headerlink" href="#SurfaceType.ZernikeAnnularPhase" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.ZernikeFringePhase">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">ZernikeFringePhase</span></span><a class="headerlink" href="#SurfaceType.ZernikeFringePhase" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.ZernikeFringeSag">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">ZernikeFringeSag</span></span><a class="headerlink" href="#SurfaceType.ZernikeFringeSag" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.ZernikeStandardPhase">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">ZernikeStandardPhase</span></span><a class="headerlink" href="#SurfaceType.ZernikeStandardPhase" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.ZernikeStandardSag">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">ZernikeStandardSag</span></span><a class="headerlink" href="#SurfaceType.ZernikeStandardSag" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.ZonePlate">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">ZonePlate</span></span><a class="headerlink" href="#SurfaceType.ZonePlate" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.Freeform">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">Freeform</span></span><a class="headerlink" href="#SurfaceType.Freeform" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SurfaceType.MuellerMatrix">
+<span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">MuellerMatrix</span></span><a class="headerlink" href="#SurfaceType.MuellerMatrix" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+</section>
+<section id="method-detail">
+<h2>Method detail<a class="headerlink" href="#method-detail" title="Link to this heading">#</a></h2>
+<dl class="py method">
+<dt class="sig sig-object py" id="SurfaceType.get_version_constraints">
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">SurfaceType.</span></span><span class="sig-name descname"><span class="pre">get_version_constraints</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#SurfaceType.get_version_constraints" title="Link to this definition">#</a></dt>
+<dd><p>Retrieve a map of enum member names to their minimum required AZOS versions.</p>
+</dd></dl>
+
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ansys.zemax.opticstudio.enums.surfaces.SurfaceType"><code class="docutils literal notranslate"><span class="pre">ansys.zemax.opticstudio.enums.surfaces.SurfaceType</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#overview">Overview</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#import-detail">Import detail</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#attribute-detail">Attribute detail</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.ABCD"><code class="docutils literal notranslate"><span class="pre">ABCD</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.AlternateEven"><code class="docutils literal notranslate"><span class="pre">AlternateEven</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.AlternateOdd"><code class="docutils literal notranslate"><span class="pre">AlternateOdd</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.AnnularZernikeSag"><code class="docutils literal notranslate"><span class="pre">AnnularZernikeSag</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Atmospheric"><code class="docutils literal notranslate"><span class="pre">Atmospheric</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Biconic"><code class="docutils literal notranslate"><span class="pre">Biconic</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.BiconicZernike"><code class="docutils literal notranslate"><span class="pre">BiconicZernike</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Binary1"><code class="docutils literal notranslate"><span class="pre">Binary1</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Binary2"><code class="docutils literal notranslate"><span class="pre">Binary2</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Binary3"><code class="docutils literal notranslate"><span class="pre">Binary3</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Binary4"><code class="docutils literal notranslate"><span class="pre">Binary4</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.BirefringentIn"><code class="docutils literal notranslate"><span class="pre">BirefringentIn</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.BirefringentOut"><code class="docutils literal notranslate"><span class="pre">BirefringentOut</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.BlackBoxLens"><code class="docutils literal notranslate"><span class="pre">BlackBoxLens</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.ChebyShv"><code class="docutils literal notranslate"><span class="pre">ChebyShv</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Conjugate"><code class="docutils literal notranslate"><span class="pre">Conjugate</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.CoordinateBreak"><code class="docutils literal notranslate"><span class="pre">CoordinateBreak</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.CubicSpline"><code class="docutils literal notranslate"><span class="pre">CubicSpline</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.CylinderFresnel"><code class="docutils literal notranslate"><span class="pre">CylinderFresnel</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Data"><code class="docutils literal notranslate"><span class="pre">Data</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.DiffractionGrating"><code class="docutils literal notranslate"><span class="pre">DiffractionGrating</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.EllipticalGrating1"><code class="docutils literal notranslate"><span class="pre">EllipticalGrating1</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.EllipticalGrating2"><code class="docutils literal notranslate"><span class="pre">EllipticalGrating2</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.EvenAspheric"><code class="docutils literal notranslate"><span class="pre">EvenAspheric</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.ExtendedToroidalGrating"><code class="docutils literal notranslate"><span class="pre">ExtendedToroidalGrating</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.ExtendedAsphere"><code class="docutils literal notranslate"><span class="pre">ExtendedAsphere</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.ExtendedCubicSpline"><code class="docutils literal notranslate"><span class="pre">ExtendedCubicSpline</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.ExtendedFresnel"><code class="docutils literal notranslate"><span class="pre">ExtendedFresnel</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.ExtendedOddAsphere"><code class="docutils literal notranslate"><span class="pre">ExtendedOddAsphere</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.ExtendedPolynomial"><code class="docutils literal notranslate"><span class="pre">ExtendedPolynomial</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Fresnel"><code class="docutils literal notranslate"><span class="pre">Fresnel</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.GeneralizedFresnel"><code class="docutils literal notranslate"><span class="pre">GeneralizedFresnel</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Gradient1"><code class="docutils literal notranslate"><span class="pre">Gradient1</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Gradient2"><code class="docutils literal notranslate"><span class="pre">Gradient2</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Gradient3"><code class="docutils literal notranslate"><span class="pre">Gradient3</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Gradient4"><code class="docutils literal notranslate"><span class="pre">Gradient4</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Gradient5"><code class="docutils literal notranslate"><span class="pre">Gradient5</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Gradient6"><code class="docutils literal notranslate"><span class="pre">Gradient6</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Gradient7"><code class="docutils literal notranslate"><span class="pre">Gradient7</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Gradient9"><code class="docutils literal notranslate"><span class="pre">Gradient9</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Gradient10"><code class="docutils literal notranslate"><span class="pre">Gradient10</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Gradient12"><code class="docutils literal notranslate"><span class="pre">Gradient12</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Gradium"><code class="docutils literal notranslate"><span class="pre">Gradium</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.GridGradient"><code class="docutils literal notranslate"><span class="pre">GridGradient</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.GridPhase"><code class="docutils literal notranslate"><span class="pre">GridPhase</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.GridSag"><code class="docutils literal notranslate"><span class="pre">GridSag</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Hologram1"><code class="docutils literal notranslate"><span class="pre">Hologram1</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Hologram2"><code class="docutils literal notranslate"><span class="pre">Hologram2</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Irregular"><code class="docutils literal notranslate"><span class="pre">Irregular</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.JonesMatrix"><code class="docutils literal notranslate"><span class="pre">JonesMatrix</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.NonSequential"><code class="docutils literal notranslate"><span class="pre">NonSequential</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.OddAsphere"><code class="docutils literal notranslate"><span class="pre">OddAsphere</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.OddCosine"><code class="docutils literal notranslate"><span class="pre">OddCosine</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.OffAxisConicFreeform"><code class="docutils literal notranslate"><span class="pre">OffAxisConicFreeform</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.OpticallyFabricatedHologram"><code class="docutils literal notranslate"><span class="pre">OpticallyFabricatedHologram</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Paraxial"><code class="docutils literal notranslate"><span class="pre">Paraxial</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.ParaxialXY"><code class="docutils literal notranslate"><span class="pre">ParaxialXY</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Periodic"><code class="docutils literal notranslate"><span class="pre">Periodic</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Polynomial"><code class="docutils literal notranslate"><span class="pre">Polynomial</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.QTypeAsphere"><code class="docutils literal notranslate"><span class="pre">QTypeAsphere</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.QTypeFreeform"><code class="docutils literal notranslate"><span class="pre">QTypeFreeform</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.RadialGrating"><code class="docutils literal notranslate"><span class="pre">RadialGrating</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.RadialNurbs"><code class="docutils literal notranslate"><span class="pre">RadialNurbs</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.RetroReflect"><code class="docutils literal notranslate"><span class="pre">RetroReflect</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.SlideSurface"><code class="docutils literal notranslate"><span class="pre">SlideSurface</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Standard"><code class="docutils literal notranslate"><span class="pre">Standard</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Superconic"><code class="docutils literal notranslate"><span class="pre">Superconic</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Tilted"><code class="docutils literal notranslate"><span class="pre">Tilted</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Toroidal"><code class="docutils literal notranslate"><span class="pre">Toroidal</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.ToroidalGrat"><code class="docutils literal notranslate"><span class="pre">ToroidalGrat</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.ToroidalHologram"><code class="docutils literal notranslate"><span class="pre">ToroidalHologram</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.ToroidalNurbs"><code class="docutils literal notranslate"><span class="pre">ToroidalNurbs</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.UserDefined"><code class="docutils literal notranslate"><span class="pre">UserDefined</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.VariableLineSpaceGrating"><code class="docutils literal notranslate"><span class="pre">VariableLineSpaceGrating</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.ZernikeAnnularPhase"><code class="docutils literal notranslate"><span class="pre">ZernikeAnnularPhase</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.ZernikeFringePhase"><code class="docutils literal notranslate"><span class="pre">ZernikeFringePhase</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.ZernikeFringeSag"><code class="docutils literal notranslate"><span class="pre">ZernikeFringeSag</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.ZernikeStandardPhase"><code class="docutils literal notranslate"><span class="pre">ZernikeStandardPhase</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.ZernikeStandardSag"><code class="docutils literal notranslate"><span class="pre">ZernikeStandardSag</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.ZonePlate"><code class="docutils literal notranslate"><span class="pre">ZonePlate</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.Freeform"><code class="docutils literal notranslate"><span class="pre">Freeform</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.MuellerMatrix"><code class="docutils literal notranslate"><span class="pre">MuellerMatrix</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#method-detail">Method detail</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#SurfaceType.get_version_constraints"><code class="docutils literal notranslate"><span class="pre">get_version_constraints()</span></code></a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <ul class="this-page-menu">
+      <li><a href="../../../../../../_sources/api/ansys/zemax/opticstudio/enums/surfaces/SurfaceType.rst.txt"
+            rel="nofollow">Show Source</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be"></script>
+<script defer src="../../../../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be"></script>
+
+
+  <!-- Include desired assets -->
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.7/require.min.js"></script>
+
+<script>
+// Passing the search options to the search.js file
+const SEARCH_OPTIONS = JSON.parse('{"includeMatches": true, "includeScore": true, "keys": [{"name": "section", "weight": 3}, {"name": "title", "weight": 3}, {"name": "text", "weight": 1}, {"name": "objectID", "weight": 0.5}], "limit": 10, "threshold": 0.2}');
+const SEARCH_FILE = "../../../../../../_static/search.json";
+const ADVANCE_SEARCH_PATH = "../../../../../../search.html";
+const EXTRA_SOURCES = JSON.parse('""');
+</script>
+
+
+<script src="../../../../../../_static/js/search.js"></script>
+
+  
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<!--
+  Theme Version Footer
+  Displays the Sphinx theme version and the last updated date.
+  Accessibility and semantic improvements included.
+-->
+<footer class="theme-version" aria-label="Theme version and last update">
+  <span>
+    
+      Built with the
+      <a href="https://sphinxdocs.ansys.com/version/stable/index.html" target="_blank" rel="noopener noreferrer">
+        Ansys Sphinx Theme
+      </a>
+      1.12.1.
+    
+  </span>
+  <br />
+  <span>Last updated on <time id="ast_build_date"></time></span>
+</footer>
+<script>
+  // Set the last updated date in a readable format
+  (function() {
+    var options = { day: "numeric", month: "long", year: "numeric" };
+    var ast_lastModifiedDate = new Date(document.lastModified);
+    var ast_build_date = ast_lastModifiedDate.toLocaleDateString("en-US", options);
+    var dateElem = document.getElementById("ast_build_date");
+    if (dateElem) {
+      dateElem.textContent = ast_build_date;
+    }
+  })();
+</script></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

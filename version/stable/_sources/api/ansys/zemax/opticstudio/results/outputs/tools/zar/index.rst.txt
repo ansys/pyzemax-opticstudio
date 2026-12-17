@@ -1,0 +1,125 @@
+
+
+
+
+
+
+The ``zar.py`` module
+=====================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.tools.zar
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: zar
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.zar.CreateArchiveExecMetadata`
+            - Create Zemax Archive execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.zar.CreateArchiveOutput`
+            - Results from the execution of :meth:`.CreateZARTool.run`.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.zar.ArchivedFileOverwriteStatus`
+            - Status of a file in a Zemax Archive regarding overwriting.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.zar.RestoreArchiveExecMetadata`
+            - Restore Zemax Archive execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.zar.RestoreArchiveOutput`
+            - Results from the execution of :meth:`.RestoreZARTool.run`.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> CreateArchiveExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/zar/CreateArchiveExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> CreateArchiveOutput</api/ansys/zemax/opticstudio/results/outputs/tools/zar/CreateArchiveOutput>
+    <span class="nf nf-cod-symbol_class"></span> ArchivedFileOverwriteStatus</api/ansys/zemax/opticstudio/results/outputs/tools/zar/ArchivedFileOverwriteStatus>
+    <span class="nf nf-cod-symbol_class"></span> RestoreArchiveExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/zar/RestoreArchiveExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> RestoreArchiveOutput</api/ansys/zemax/opticstudio/results/outputs/tools/zar/RestoreArchiveOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Result classes for Zemax Archive tool executions.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

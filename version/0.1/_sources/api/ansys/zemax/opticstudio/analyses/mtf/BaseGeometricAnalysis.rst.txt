@@ -1,0 +1,156 @@
+
+
+
+
+
+
+:class:`BaseGeometricAnalysis`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.mtf.BaseGeometricAnalysis(analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, opsys: Optional[Union[ansys.zemax.opticstudio.opsys.SeqSystem, ansys.zemax.opticstudio.opsys.NscSystem, str]] = None, defer_sview_init=False, existing_analysis_handle=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.analyses.analysis.T_Out`\ ]
+
+
+   
+   A sequential mode Geometric MTF analysis base class.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseGeometricAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~sampling`
+            - Resolution of ray grid used to sample the pupil.
+          * - :py:attr:`~multiply_by_diff_lim`
+            - Whether MTF data is scaled by diffraction-limited MTF.
+          * - :py:attr:`~scatter_rays`
+            - Whether rays is statistically scattered where appropriate.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.mtf import BaseGeometricAnalysis
+
+Property detail
+---------------
+
+.. py:property:: sampling
+   :type: _TY_SAMPLING
+
+
+   
+   Resolution of ray grid used to sample the pupil.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: multiply_by_diff_lim
+   :type: bool
+
+
+   
+   Whether MTF data is scaled by diffraction-limited MTF.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: scatter_rays
+   :type: bool
+
+
+   
+   Whether rays is statistically scattered where appropriate.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

@@ -1,0 +1,130 @@
+
+
+
+
+
+
+:class:`Operation`
+==================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.file_manager.Operation
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   
+   Operations available for the File Manager tool.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: Operation
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~GetFilesInUse`
+            - 
+          * - :py:attr:`~GetAdditionalFiles`
+            - 
+
+
+   .. tab-item:: Static methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~from_str`
+            - Convert a string name to the corresponding :class:`.Operation` member.
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.file_manager import Operation
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: GetFilesInUse
+
+.. py:attribute:: GetAdditionalFiles
+
+
+
+Method detail
+-------------
+
+.. py:method:: from_str(name: str) -> Operation
+   :staticmethod:
+
+
+   
+   Convert a string name to the corresponding :class:`.Operation` member.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           The name of the operation. Use ``"None"`` to retrieve the null operation.
+
+
+
+   :Returns:
+
+       **operation** : :class:`.Operation`
+           The corresponding operation enum member.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

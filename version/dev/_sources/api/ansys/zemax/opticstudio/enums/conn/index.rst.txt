@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``conn.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.enums.conn
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: conn
+.. tab-set::
+
+
+
+
+
+    .. tab-item:: Enums
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.conn.ZOSConnectionType`
+            - Mode of connection to OpticStudio.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.conn.LicenseType`
+            - Type or status of OpticStudio license.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_enum"></span> ZOSConnectionType</api/ansys/zemax/opticstudio/enums/conn/ZOSConnectionType>
+    <span class="nf nf-cod-symbol_enum"></span> LicenseType</api/ansys/zemax/opticstudio/enums/conn/LicenseType>
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Enums for PyZemax session status.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

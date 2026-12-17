@@ -1,0 +1,252 @@
+
+
+
+
+
+
+:class:`StopEllipticalObject`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.stops.StopEllipticalObject(Row, owner: ansys.zemax.opticstudio.model_dep_base.T_Owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.nscobj.NscObject`\ [\ :py:obj:`StopEllipticalObjectData`\ ]
+
+
+   
+   Non-sequential elliptical stop object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: StopEllipticalObject
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~clear_face`
+            - The clear aperture face of the stop.
+          * - :py:attr:`~mech_face`
+            - The mechanical face of the stop.
+          * - :py:attr:`~clear_sdia_x`
+            - Clear semi-diameter in X direction.
+          * - :py:attr:`~clear_sdia_y`
+            - Clear semi-diameter in Y direction.
+          * - :py:attr:`~mech_sdia_x`
+            - Mechanical semi-diameter in X direction.
+          * - :py:attr:`~mech_sdia_y`
+            - Mechanical semi-diameter in Y direction.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.stops import StopEllipticalObject
+
+Property detail
+---------------
+
+.. py:property:: clear_face
+   :type: ansys.zemax.opticstudio.nsc_objects.faces.NscObjectFace
+
+
+   
+   The clear aperture face of the stop.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: mech_face
+   :type: ansys.zemax.opticstudio.nsc_objects.faces.NscObjectFace
+
+
+   
+   The mechanical face of the stop.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: clear_sdia_x
+   :type: ansys.zemax.opticstudio.parameter.sdia.ClearSDIAParameter
+
+
+   
+   Clear semi-diameter in X direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: clear_sdia_y
+   :type: ansys.zemax.opticstudio.parameter.sdia.ClearSDIAParameter
+
+
+   
+   Clear semi-diameter in Y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: mech_sdia_x
+   :type: ansys.zemax.opticstudio.parameter.sdia.MechSDIAParameter
+
+
+   
+   Mechanical semi-diameter in X direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: mech_sdia_y
+   :type: ansys.zemax.opticstudio.parameter.sdia.MechSDIAParameter
+
+
+   
+   Mechanical semi-diameter in Y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

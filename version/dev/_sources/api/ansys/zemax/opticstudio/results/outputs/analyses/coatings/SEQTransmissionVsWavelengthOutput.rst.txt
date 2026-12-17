@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SEQTransmissionVsWavelengthOutput`
+==========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.coatings.SEQTransmissionVsWavelengthOutput(TheResults, metadata, *args, **kwargs)
+
+   Bases: :py:obj:`TransmissionVsWavelengthOutput`\ [\ :py:obj:`SEQRTAWavelengthExecMetadata`\ ]
+
+
+   
+   Output class for SEQ Transmission vs Wavelength analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.coatings import SEQTransmissionVsWavelengthOutput
+
+
+
+
+

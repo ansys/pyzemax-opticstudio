@@ -1,0 +1,179 @@
+
+
+
+
+
+
+:class:`BatchRayTraceExecMetadata`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.BatchRayTraceExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Execution metadata for sequential batch ray trace tool runs.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BatchRayTraceExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~mode`
+            - The mode of the batch ray trace tool run.
+          * - :py:attr:`~num_rays`
+            - The number of rays traced in the batch ray trace tool run.
+          * - :py:attr:`~waves`
+            - The wavelengths used in the batch ray trace tool run.
+          * - :py:attr:`~lens_units`
+            - The lens units of the underlying system that the ray trace was executed on.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace import BatchRayTraceExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: mode
+   :type:  ansys.zemax.opticstudio.enums.tracing.BatchRayTraceMode
+
+   
+   The mode of the batch ray trace tool run.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: num_rays
+   :type:  int
+
+   
+   The number of rays traced in the batch ray trace tool run.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: waves
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData]
+
+   
+   The wavelengths used in the batch ray trace tool run.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: lens_units
+   :type:  pint.facets.plain.PlainUnit
+
+   
+   The lens units of the underlying system that the ray trace was executed on.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

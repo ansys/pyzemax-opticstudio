@@ -1,0 +1,129 @@
+
+
+
+
+
+
+:class:`SurfacePolynomialCoeffParameter`
+========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfacePolynomialCoeffParameter(axis: Literal['x', 'y'], order: int, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.QuantityParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]\ ]
+
+
+   
+   A polynomial term coefficient parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SurfacePolynomialCoeffParameter
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~axis`
+            - The axis associated with this term, either 'x' or 'y'.
+          * - :py:attr:`~order`
+            - The order associated with this term.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.asphere_coeff import SurfacePolynomialCoeffParameter
+
+Property detail
+---------------
+
+.. py:property:: axis
+   :type: Literal['x', 'y']
+
+
+   
+   The axis associated with this term, either 'x' or 'y'.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: order
+   :type: int
+
+
+   
+   The order associated with this term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

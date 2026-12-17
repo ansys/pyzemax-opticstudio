@@ -1,0 +1,104 @@
+
+
+
+
+
+
+The ``nsc.py`` module
+=====================
+
+.. py:module:: ansys.zemax.opticstudio.tools.ops.nsc
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: nsc
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.ops.nsc.NscTools`
+            - An interface through which to open and run non-sequential mode tools on any open system.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.ops.nsc.NscSystemTools`
+            - An interface through which to open and run non-sequential mode tools on a specific system.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> NscTools</api/ansys/zemax/opticstudio/tools/ops/nsc/NscTools>
+    <span class="nf nf-cod-symbol_class"></span> NscSystemTools</api/ansys/zemax/opticstudio/tools/ops/nsc/NscSystemTools>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Non-sequential tool launchers and executors.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

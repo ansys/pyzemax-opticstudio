@@ -1,0 +1,97 @@
+
+
+
+
+
+
+The ``environment.py`` module
+=============================
+
+.. py:module:: ansys.zemax.opticstudio.sysdata.environment
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: environment
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.environment.SystemEnvironment`
+            - Wrapper for system explorer environment data.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SystemEnvironment</api/ansys/zemax/opticstudio/sysdata/environment/SystemEnvironment>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+System explorer environment data wrapper.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

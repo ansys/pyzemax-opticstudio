@@ -1,0 +1,320 @@
+
+
+
+
+
+
+:class:`SeidelCoefficientsOutput`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.seidel.SeidelCoefficientsOutput(TheResults, metadata: SeidelCoefficientsExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.generic.AnalysisOutput`\ [\ :py:obj:`SeidelCoefficientsExecMetadata`\ ]
+
+
+   
+   Output from a Seidel coefficients analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: SeidelCoefficientsOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~plot`
+            - Plot the selected Seidel coefficient data as grouped bars by surface.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Description of the analysis output.
+          * - :py:attr:`~seidel_coefficients`
+            - Structured array of Seidel aberration coefficients for each surface.
+          * - :py:attr:`~seidel_coefficients_waves`
+            - Structured array of Seidel aberration coefficients in waves for each surface.
+          * - :py:attr:`~transverse_coefficients`
+            - Structured array of transverse aberration coefficients for each surface.
+          * - :py:attr:`~longitudinal_coefficients`
+            - Structured array of longitudinal aberration coefficients for each surface.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__setstate__`
+            - Restore the state of the object from a pickled state.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.seidel import SeidelCoefficientsOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Description of the analysis output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: seidel_coefficients
+   :type: StructuredSeidelAberrationCoefficientsData
+
+
+   
+   Structured array of Seidel aberration coefficients for each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: seidel_coefficients_waves
+   :type: StructuredSeidelAberrationWavesCoefficientsData
+
+
+   
+   Structured array of Seidel aberration coefficients in waves for each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: transverse_coefficients
+   :type: StructuredTransverseAberrationCoefficientsData
+
+
+   
+   Structured array of transverse aberration coefficients for each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: longitudinal_coefficients
+   :type: StructuredLongitudinalAberrationCoefficientsData
+
+
+   
+   Structured array of longitudinal aberration coefficients for each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __setstate__(state)
+
+   
+   Restore the state of the object from a pickled state.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: plot(fig: Optional[matplotlib.figure.Figure] = None, header: str | bool = True, title: str | bool = True, show: bool = True, cmap: Optional[Union[str, matplotlib.colors.Colormap]] = None, plot_type: Literal['seidel', 'seidel-waves', 'transverse', 'longitudinal'] = 'seidel', **_) -> tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]
+
+   
+   Plot the selected Seidel coefficient data as grouped bars by surface.
+
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure` | :data:`python:None`
+           A pre-existing figure to plot the results onto. The current axis of this figure is used.
+           
+           Default: None, such that a new figure is created.
+
+       **header** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Figure super-title, or flag indicating whether to use default header.
+           
+           Default: True, such that the default header is used.
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Axes title string, or flag indicating whether to use default title.
+           
+           Default: True, such that the default title is used.
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the resulting figure. This argument is effectively ignored when
+           in an IPython environment such as a Jupyter Notebook, as plots are automatically
+           shown anyway after the execution of a cell.
+           
+           Default: True
+
+       **cmap** : :class:`python:str` | :class:`matplotlib.colors.Colormap` | :data:`python:None`
+           Name of a colormap, or a colormap object itself. This is sampled from
+           to plot the individual wavelength data traces.
+           
+           Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+       **plot_type** : {"seidel", "seidel-waves", "transverse", "longitudinal"}
+           The type of Seidel coefficient data to plot.
+           
+           Default: "seidel", such that the unconverted Seidel aberration coefficients are plotted.
+
+
+
+   :Returns:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           The figure object.
+
+       **ax** : :class:`matplotlib.axes.Axes`
+           The corresponding axes object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

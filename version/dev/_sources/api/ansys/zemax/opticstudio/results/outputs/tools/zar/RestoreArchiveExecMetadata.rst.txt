@@ -1,0 +1,179 @@
+
+
+
+
+
+
+:class:`RestoreArchiveExecMetadata`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.zar.RestoreArchiveExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Restore Zemax Archive execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RestoreArchiveExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~zar_file`
+            - The Zemax Archive file which is being restored.
+          * - :py:attr:`~output_folder`
+            - The folder where the restored files are placed.
+          * - :py:attr:`~file_status`
+            - The list of files in the archive along with their overwrite status.
+          * - :py:attr:`~to_project_directory`
+            - Whether the files are being restored to the project directory.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.zar import RestoreArchiveExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: zar_file
+   :type:  pathlib.Path
+
+   
+   The Zemax Archive file which is being restored.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: output_folder
+   :type:  pathlib.Path
+
+   
+   The folder where the restored files are placed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: file_status
+   :type:  list[ArchivedFileOverwriteStatus]
+
+   
+   The list of files in the archive along with their overwrite status.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: to_project_directory
+   :type:  bool
+
+   
+   Whether the files are being restored to the project directory.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

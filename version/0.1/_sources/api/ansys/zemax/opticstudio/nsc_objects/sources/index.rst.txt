@@ -1,0 +1,162 @@
+
+
+
+
+
+
+The ``sources`` package
+===========================
+
+.. py:module:: ansys.zemax.opticstudio.nsc_objects.sources
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: sources
+.. tab-set::
+
+
+    .. tab-item:: Submodules
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.base`
+            - Base NSC source object type and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.diffractive`
+            - Diffractive source type and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.diode`
+            - Diode source type and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.ellipse`
+            - Point source type and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.filament`
+            - Filament source type and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.file`
+            - Source file object type and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.gauss`
+            - Gaussian source type and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.point`
+            - Point source type and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.radial`
+            - Radial source type and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.ray`
+            - Ray source type and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.rectangle`
+            - Rectangle source type and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.reference`
+            - Reference object source type and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.tube`
+            - Tube source type and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.two_angle`
+            - Two angle source type and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.volume`
+            - Volumetric source object types and associated logic.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-fa-file"></span> base</api/ansys/zemax/opticstudio/nsc_objects/sources/base/index>
+    <span class="nf nf-fa-file"></span> diffractive</api/ansys/zemax/opticstudio/nsc_objects/sources/diffractive/index>
+    <span class="nf nf-fa-file"></span> diode</api/ansys/zemax/opticstudio/nsc_objects/sources/diode/index>
+    <span class="nf nf-fa-file"></span> ellipse</api/ansys/zemax/opticstudio/nsc_objects/sources/ellipse/index>
+    <span class="nf nf-fa-file"></span> filament</api/ansys/zemax/opticstudio/nsc_objects/sources/filament/index>
+    <span class="nf nf-fa-file"></span> file</api/ansys/zemax/opticstudio/nsc_objects/sources/file/index>
+    <span class="nf nf-fa-file"></span> gauss</api/ansys/zemax/opticstudio/nsc_objects/sources/gauss/index>
+    <span class="nf nf-fa-file"></span> point</api/ansys/zemax/opticstudio/nsc_objects/sources/point/index>
+    <span class="nf nf-fa-file"></span> radial</api/ansys/zemax/opticstudio/nsc_objects/sources/radial/index>
+    <span class="nf nf-fa-file"></span> ray</api/ansys/zemax/opticstudio/nsc_objects/sources/ray/index>
+    <span class="nf nf-fa-file"></span> rectangle</api/ansys/zemax/opticstudio/nsc_objects/sources/rectangle/index>
+    <span class="nf nf-fa-file"></span> reference</api/ansys/zemax/opticstudio/nsc_objects/sources/reference/index>
+    <span class="nf nf-fa-file"></span> tube</api/ansys/zemax/opticstudio/nsc_objects/sources/tube/index>
+    <span class="nf nf-fa-file"></span> two_angle</api/ansys/zemax/opticstudio/nsc_objects/sources/two_angle/index>
+    <span class="nf nf-fa-file"></span> volume</api/ansys/zemax/opticstudio/nsc_objects/sources/volume/index>
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+
+Non-sequential source object wrappers and tools.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+

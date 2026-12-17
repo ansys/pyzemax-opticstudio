@@ -1,0 +1,153 @@
+
+
+
+
+
+
+:class:`SEQRTAAngleExecMetadata`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.coatings.SEQRTAAngleExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Metadata for RTAAngle analysis in SEQ mode.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SEQRTAAngleExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~coating`
+            - Name of the coating evaluated.
+          * - :py:attr:`~surf_info`
+            - Information about the surface at which the coating data was evaluated.
+          * - :py:attr:`~wave`
+            - Wavelength used in the analysis.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.coatings import SEQRTAAngleExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: coating
+   :type:  str
+
+   
+   Name of the coating evaluated.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: surf_info
+   :type:  ansys.zemax.opticstudio.editor_row_base.BasicEditorRowInfo
+
+   
+   Information about the surface at which the coating data was evaluated.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: wave
+   :type:  ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData
+
+   
+   Wavelength used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

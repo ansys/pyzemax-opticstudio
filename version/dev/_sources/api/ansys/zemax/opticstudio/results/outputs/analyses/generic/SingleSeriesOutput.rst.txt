@@ -1,0 +1,138 @@
+
+
+
+
+
+
+:class:`SingleSeriesOutput`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.generic.SingleSeriesOutput(TheResults, analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, *args, **kwargs)
+
+   Bases: :py:obj:`MultiSeriesOutput`
+
+
+   
+   Output specialization for analysis results holding a single :class:`.DataSeries`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SingleSeriesOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get`
+            - Get the :class:`.DataSeries`.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~series`
+            - The :class:`.DataSeries` object produced from the results.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.generic import SingleSeriesOutput
+
+Property detail
+---------------
+
+.. py:property:: series
+   :type: ansys.zemax.opticstudio.results.outputs.analyses.containers.DataSeries
+
+
+   
+   The :class:`.DataSeries` object produced from the results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: get(*_) -> ansys.zemax.opticstudio.results.outputs.analyses.containers.DataSeries
+
+   
+   Get the :class:`.DataSeries`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

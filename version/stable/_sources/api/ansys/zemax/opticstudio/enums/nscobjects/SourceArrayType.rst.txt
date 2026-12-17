@@ -1,0 +1,99 @@
+
+
+
+
+
+
+:class:`SourceArrayType`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.nscobjects.SourceArrayType
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.enums.base.VersionedEnum`
+
+
+   
+   Array types available for a source object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SourceArrayType
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~Rectangular`
+            - 
+          * - :py:attr:`~Circular`
+            - 
+          * - :py:attr:`~Hexapolar`
+            - 
+          * - :py:attr:`~Hexagonal`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.nscobjects import SourceArrayType
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: Rectangular
+   :value: 1
+
+
+.. py:attribute:: Circular
+   :value: 2
+
+
+.. py:attribute:: Hexapolar
+   :value: 3
+
+
+.. py:attribute:: Hexagonal
+   :value: 4
+
+
+
+
+
+

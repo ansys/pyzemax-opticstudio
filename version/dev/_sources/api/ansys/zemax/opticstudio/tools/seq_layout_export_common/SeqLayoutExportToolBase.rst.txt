@@ -1,0 +1,264 @@
+
+
+
+
+
+
+:class:`SeqLayoutExportToolBase`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.seq_layout_export_common.SeqLayoutExportToolBase(tool_type: Literal[ansys.zemax.opticstudio.enums.tools.ToolType.CrossSectionExport, ansys.zemax.opticstudio.enums.tools.ToolType.Seq3DViewerExport, ansys.zemax.opticstudio.enums.tools.ToolType.SeqShadedModelExport, ansys.zemax.opticstudio.enums.tools.ToolType.Nsc3DViewerExport, ansys.zemax.opticstudio.enums.tools.ToolType.NscShadedModelExport], opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.layout_export_common.LayoutExportToolBase`
+
+
+   
+   A sequential layout export tool base class.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SeqLayoutExportToolBase
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~start_surf`
+            - The starting surface for the layout export.
+          * - :py:attr:`~end_surf`
+            - The ending surface for the layout export.
+          * - :py:attr:`~num_rays`
+            - The number of rays to use for the layout export.
+          * - :py:attr:`~wave`
+            - The wavelength for the layout export.
+          * - :py:attr:`~field`
+            - The field for the layout export.
+          * - :py:attr:`~delete_vignetted`
+            - Whether to delete vignetted rays in the layout export.
+          * - :py:attr:`~color_rays_by`
+            - The setting for coloring rays by fields or wavelength in the layout export.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.seq_layout_export_common import SeqLayoutExportToolBase
+
+Property detail
+---------------
+
+.. py:property:: start_surf
+   :type: ansys.zemax.opticstudio.surfaces.Surface
+
+
+   
+   The starting surface for the layout export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: end_surf
+   :type: ansys.zemax.opticstudio.surfaces.Surface
+
+
+   
+   The ending surface for the layout export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_rays
+   :type: int
+
+
+   
+   The number of rays to use for the layout export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wave
+   :type: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | Literal['all']
+
+
+   
+   The wavelength for the layout export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: field
+   :type: ansys.zemax.opticstudio.sysdata.field.Field | Literal['all']
+
+
+   
+   The field for the layout export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: delete_vignetted
+   :type: bool
+
+
+   
+   Whether to delete vignetted rays in the layout export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: color_rays_by
+   :type: _TY_RAYS_COLOR_BY
+
+
+   
+   The setting for coloring rays by fields or wavelength in the layout export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

@@ -1,0 +1,127 @@
+
+
+
+
+
+
+:class:`NscSequenceGenerationExecMetadata`
+==========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.nsc_sequence_selector.NscSequenceGenerationExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Non-sequential sequence generation execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscSequenceGenerationExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~num_sequences`
+            - Number of sequences generated.
+          * - :py:attr:`~groups`
+            - List of names of groups generated.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.nsc_sequence_selector import NscSequenceGenerationExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: num_sequences
+   :type:  int
+
+   
+   Number of sequences generated.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: groups
+   :type:  list[str]
+
+   
+   List of names of groups generated.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`GaussianBeamSizeParameter`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.sources.GaussianBeamSizeParameter(*args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.LensQuantityParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]\ ]
+
+
+   
+   A parameter representing the Gaussian beam radius at the 1/e^2 intensity point.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.sources import GaussianBeamSizeParameter
+
+
+
+
+

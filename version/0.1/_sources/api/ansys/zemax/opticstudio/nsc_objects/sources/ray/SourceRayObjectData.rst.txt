@@ -1,0 +1,187 @@
+
+
+
+
+
+
+:class:`SourceRayObjectData`
+============================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.ray.SourceRayObjectData(*, num_analysis_rays: int = 1, num_layout_rays: int = 1, power: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0, wave_number: int = 0, x_cosine: float = 0.0, y_cosine: float = 0.0, z_cosine: float = 0.0, random_seed: bool = False, x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, z: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tx: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, ty: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tz: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.sources.base.SourceObjectData`
+
+
+   
+   Data associated with a non-sequential source ray object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SourceRayObjectData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~x_cosine`
+            - Direction cosine along the x-axis.
+          * - :py:attr:`~y_cosine`
+            - Direction cosine along the y-axis.
+          * - :py:attr:`~z_cosine`
+            - Direction cosine along the z-axis.
+          * - :py:attr:`~random_seed`
+            - Whether random ray positions are generated for the source.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.ray import SourceRayObjectData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: x_cosine
+   :type:  float
+   :value: 0.0
+
+
+   
+   Direction cosine along the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: y_cosine
+   :type:  float
+   :value: 0.0
+
+
+   
+   Direction cosine along the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: z_cosine
+   :type:  float
+   :value: 0.0
+
+
+   
+   Direction cosine along the z-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: random_seed
+   :type:  bool
+   :value: False
+
+
+   
+   Whether random ray positions are generated for the source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

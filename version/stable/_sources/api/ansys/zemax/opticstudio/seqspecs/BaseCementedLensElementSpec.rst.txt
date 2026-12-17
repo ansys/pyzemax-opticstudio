@@ -1,0 +1,127 @@
+
+
+
+
+
+
+:class:`BaseCementedLensElementSpec`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.seqspecs.BaseCementedLensElementSpec(surfaces: tuple[ansys.zemax.opticstudio.surfaces.SurfaceData | tuple[str | None, ansys.zemax.opticstudio.surfaces.SurfaceData], ...], inner_materials: tuple[str, ...] | str, inner_thicknesses: tuple[ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy, ...] | ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy, stop_surface: int | None = None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.data.BaseFrozenData`
+
+
+   
+   Base class for cemented lens element specifications for sequential construction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseCementedLensElementSpec
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~surfaces`
+            - Mapping of surface identifiers to their corresponding surface data.
+          * - :py:attr:`~stop_surface`
+            - Identifier of the stop surface, if any.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.seqspecs import BaseCementedLensElementSpec
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: surfaces
+   :type:  dict[str, ansys.zemax.opticstudio.surfaces.SurfaceData]
+
+   
+   Mapping of surface identifiers to their corresponding surface data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: stop_surface
+   :type:  str | None
+
+   
+   Identifier of the stop surface, if any.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

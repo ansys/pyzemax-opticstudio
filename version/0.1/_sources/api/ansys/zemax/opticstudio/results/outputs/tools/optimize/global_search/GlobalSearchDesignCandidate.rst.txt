@@ -1,0 +1,280 @@
+
+
+
+
+
+
+:class:`GlobalSearchDesignCandidate`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.optimize.global_search.GlobalSearchDesignCandidate
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.data.BaseFrozenData`
+
+
+   
+   A design candidate saved during a global search optimization execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: GlobalSearchDesignCandidate
+
+Overview
+--------
+
+.. tab-set::
+
+
+   .. tab-item:: Constructors
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_dtype`
+            - Get the structured array dtype for the design candidate data.
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~design_number`
+            - The design number of the candidate (starting from 1).
+          * - :py:attr:`~merit`
+            - The merit function value of the design candidate.
+          * - :py:attr:`~efl`
+            - The effective focal length of the design candidate.
+          * - :py:attr:`~real_wfnum`
+            - The real working f/# of the design candidate.
+          * - :py:attr:`~parax_im_height`
+            - The paraxial image height of the design candidate.
+          * - :py:attr:`~weighted_rms_spot`
+            - The weighted RMS spot size of the design candidate.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.optimize.global_search import GlobalSearchDesignCandidate
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: design_number
+   :type:  numpy.int32
+
+   
+   The design number of the candidate (starting from 1).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: merit
+   :type:  numpy.float64
+
+   
+   The merit function value of the design candidate.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: efl
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The effective focal length of the design candidate.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: real_wfnum
+   :type:  numpy.float64
+
+   
+   The real working f/# of the design candidate.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: parax_im_height
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The paraxial image height of the design candidate.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: weighted_rms_spot
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The weighted RMS spot size of the design candidate.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Method detail
+-------------
+
+.. py:method:: get_dtype(quantity_as_float: bool = False) -> numpy.dtype
+   :classmethod:
+
+
+   
+   Get the structured array dtype for the design candidate data.
+
+
+   :Parameters:
+
+       **quantity_as_float** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to represent quantities as floats instead of Quantity objects.
+           
+           Default: False
+
+
+
+   :Returns:
+
+       **dtype** : :obj:`np.dtype`
+           The structured array dtype for the design candidate data.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

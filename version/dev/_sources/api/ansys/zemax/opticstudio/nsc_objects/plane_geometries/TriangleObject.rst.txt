@@ -1,0 +1,353 @@
+
+
+
+
+
+
+:class:`TriangleObject`
+=======================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.plane_geometries.TriangleObject(Row, owner: ansys.zemax.opticstudio.model_dep_base.T_Owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.nscobj.NscObject`\ [\ :py:obj:`TriangleObjectData`\ ]
+
+
+   
+   Non-sequential triangle geometry object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: TriangleObject
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~length_between_vertices`
+            - Calculate the length between two vertices.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~is_equilateral`
+            - Whether the triangle is equilateral.
+          * - :py:attr:`~is_right_angled`
+            - Whether the triangle is right-angled.
+          * - :py:attr:`~x1`
+            - The x coordinate of vertex 1.
+          * - :py:attr:`~y1`
+            - The y coordinate of vertex 1.
+          * - :py:attr:`~x2`
+            - The x coordinate of vertex 2.
+          * - :py:attr:`~y2`
+            - The y coordinate of vertex 2.
+          * - :py:attr:`~x3`
+            - The x coordinate of vertex 3.
+          * - :py:attr:`~y3`
+            - The y coordinate of vertex 3.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.plane_geometries import TriangleObject
+
+Property detail
+---------------
+
+.. py:property:: is_equilateral
+   :type: bool
+
+
+   
+   Whether the triangle is equilateral.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_right_angled
+   :type: bool
+
+
+   
+   Whether the triangle is right-angled.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x1
+   :type: ansys.zemax.opticstudio.parameter.coord.PositionParameter
+
+
+   
+   The x coordinate of vertex 1.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y1
+   :type: ansys.zemax.opticstudio.parameter.coord.PositionParameter
+
+
+   
+   The y coordinate of vertex 1.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x2
+   :type: ansys.zemax.opticstudio.parameter.coord.PositionParameter
+
+
+   
+   The x coordinate of vertex 2.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y2
+   :type: ansys.zemax.opticstudio.parameter.coord.PositionParameter
+
+
+   
+   The y coordinate of vertex 2.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x3
+   :type: ansys.zemax.opticstudio.parameter.coord.PositionParameter
+
+
+   
+   The x coordinate of vertex 3.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y3
+   :type: ansys.zemax.opticstudio.parameter.coord.PositionParameter
+
+
+   
+   The y coordinate of vertex 3.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: length_between_vertices(vertex_a: int, vertex_b: int) -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Calculate the length between two vertices.
+
+
+   :Parameters:
+
+       **vertex_a** : :class:`python:int`
+           The first vertex (1, 2, or 3).
+
+       **vertex_b** : :class:`python:int`
+           The second vertex (1, 2, or 3).
+
+
+
+   :Returns:
+
+       **length** : :class:`pint.Quantity`
+           The length between the two vertices.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

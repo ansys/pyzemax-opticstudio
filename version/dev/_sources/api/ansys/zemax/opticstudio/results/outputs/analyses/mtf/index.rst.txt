@@ -1,0 +1,290 @@
+
+
+
+
+
+
+The ``mtf.py`` module
+=====================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.analyses.mtf
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: mtf
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.BaseMtfExecMetadata`
+            - Base metadata for MTF analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.BaseMtfOutput`
+            - Base class for MTF versus spatial frequency output analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.BaseThroughFocusMtfExecMetadata`
+            - Base metadata for MTF analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.BaseThroughFocusMtfOutput`
+            - Base class for MTF versus focus shift output analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.BaseMtfVsFieldExecMetadata`
+            - Base metadata for MTF versus field analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.BaseMtfVsFieldOutput`
+            - Base class for MTF versus field output analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.FftMtfExecMetadata`
+            - FFT-MTF analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.FftMtfOutput`
+            - Analysis results class for FFT-MTF analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.FftThroughFocusMtfExecMetadata`
+            - FFT Through Focus MTF analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.FftThroughFocusMtfOutput`
+            - Analysis results class for FFT Through Focus MTF analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.FftMtfVsFieldExecMetadata`
+            - FFT MTF versus field analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.FftMtfVsFieldOutput`
+            - Analysis results class for FFT MTF versus field analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.HuygensMtfExecMetadata`
+            - Huygens MTF analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.HuygensMtfOutput`
+            - Analysis results class for Huygens MTF analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.HuygensThroughFocusMtfExecMetadata`
+            - Huygens Through Focus MTF analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.HuygensThroughFocusMtfOutput`
+            - Analysis results class for Huygens Through Focus MTF analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.HuygensMtfVsFieldExecMetadata`
+            - Huygens MTF versus field analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.HuygensMtfVsFieldOutput`
+            - Analysis results class for Huygens MTF versus field analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.GeometricMtfExecMetadata`
+            - Geometric MTF analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.GeometricMtfOutput`
+            - Analysis results class for Geometric MTF analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.NscGeometricMtfExecMetadata`
+            - NSC Geometric MTF analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.NscGeometricMtfOutput`
+            - Analysis results class for NSC Geometric MTF analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.GeometricThroughFocusMtfExecMetadata`
+            - Geometric Through Focus MTF analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.GeometricThroughFocusMtfOutput`
+            - Analysis results class for Geometric Through Focus MTF analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.GeometricMtfVsFieldExecMetadata`
+            - Metadata for Geometric MTF vs Field analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.mtf.GeometricMtfVsFieldOutput`
+            - Analysis results class for Geometric MTF vs Field analysis executions.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_MtfExecMetaData`
+            - 
+
+
+          * - :py:obj:`~T_TfmExecMetaData`
+            - 
+
+
+          * - :py:obj:`~T_MtfVsFieldExecMetaData`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BaseMtfExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/BaseMtfExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> BaseMtfOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/BaseMtfOutput>
+    <span class="nf nf-cod-symbol_class"></span> BaseThroughFocusMtfExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/BaseThroughFocusMtfExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> BaseThroughFocusMtfOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/BaseThroughFocusMtfOutput>
+    <span class="nf nf-cod-symbol_class"></span> BaseMtfVsFieldExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/BaseMtfVsFieldExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> BaseMtfVsFieldOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/BaseMtfVsFieldOutput>
+    <span class="nf nf-cod-symbol_class"></span> FftMtfExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/FftMtfExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> FftMtfOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/FftMtfOutput>
+    <span class="nf nf-cod-symbol_class"></span> FftThroughFocusMtfExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/FftThroughFocusMtfExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> FftThroughFocusMtfOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/FftThroughFocusMtfOutput>
+    <span class="nf nf-cod-symbol_class"></span> FftMtfVsFieldExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/FftMtfVsFieldExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> FftMtfVsFieldOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/FftMtfVsFieldOutput>
+    <span class="nf nf-cod-symbol_class"></span> HuygensMtfExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/HuygensMtfExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> HuygensMtfOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/HuygensMtfOutput>
+    <span class="nf nf-cod-symbol_class"></span> HuygensThroughFocusMtfExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/HuygensThroughFocusMtfExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> HuygensThroughFocusMtfOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/HuygensThroughFocusMtfOutput>
+    <span class="nf nf-cod-symbol_class"></span> HuygensMtfVsFieldExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/HuygensMtfVsFieldExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> HuygensMtfVsFieldOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/HuygensMtfVsFieldOutput>
+    <span class="nf nf-cod-symbol_class"></span> GeometricMtfExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/GeometricMtfExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> GeometricMtfOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/GeometricMtfOutput>
+    <span class="nf nf-cod-symbol_class"></span> NscGeometricMtfExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/NscGeometricMtfExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> NscGeometricMtfOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/NscGeometricMtfOutput>
+    <span class="nf nf-cod-symbol_class"></span> GeometricThroughFocusMtfExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/GeometricThroughFocusMtfExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> GeometricThroughFocusMtfOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/GeometricThroughFocusMtfOutput>
+    <span class="nf nf-cod-symbol_class"></span> GeometricMtfVsFieldExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/GeometricMtfVsFieldExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> GeometricMtfVsFieldOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/mtf/GeometricMtfVsFieldOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+MTF output classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_MtfExecMetaData
+
+.. py:data:: T_TfmExecMetaData
+
+.. py:data:: T_MtfVsFieldExecMetaData
+
+
+

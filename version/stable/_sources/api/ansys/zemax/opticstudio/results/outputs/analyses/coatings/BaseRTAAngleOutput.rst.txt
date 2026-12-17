@@ -1,0 +1,129 @@
+
+
+
+
+
+
+:class:`BaseRTAAngleOutput`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.coatings.BaseRTAAngleOutput(TheResults, analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, metadata: T_BaseExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseRTAOutput`\ [\ :py:obj:`T_RTAAngleExecMetadata`\ ]
+
+
+   
+   The base output class for RTAAngle analyses.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseRTAAngleOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~xlabel`
+            - Label for the x-axis.
+          * - :py:attr:`~units_x`
+            - The units of the x-axis data.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.coatings import BaseRTAAngleOutput
+
+Property detail
+---------------
+
+.. py:property:: xlabel
+   :type: str
+
+
+   
+   Label for the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_x
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   The units of the x-axis data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

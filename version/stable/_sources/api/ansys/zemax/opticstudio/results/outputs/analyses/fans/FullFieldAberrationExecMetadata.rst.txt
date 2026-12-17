@@ -1,0 +1,257 @@
+
+
+
+
+
+
+:class:`FullFieldAberrationExecMetadata`
+========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.fans.FullFieldAberrationExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Full Field Aberration analysis execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FullFieldAberrationExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~field`
+            - The fields used in the full field aberration analysis.
+          * - :py:attr:`~wave`
+            - The wavelengths used in the full field aberration analysis.
+          * - :py:attr:`~field_shape`
+            - The shape of the field used in the full field aberration analysis.
+          * - :py:attr:`~display`
+            - The display mode for the full field aberration analysis.
+          * - :py:attr:`~aberration_type`
+            - The type of aberration analyzed, if applicable.
+          * - :py:attr:`~aberration_number`
+            - The number of the aberration analyzed, if applicable.
+          * - :py:attr:`~field_units`
+            - The units of the field used in the full field aberration analysis.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.fans import FullFieldAberrationExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: field
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.field.FieldData]
+
+   
+   The fields used in the full field aberration analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: wave
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData]
+
+   
+   The wavelengths used in the full field aberration analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: field_shape
+   :type:  str
+
+   
+   The shape of the field used in the full field aberration analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: display
+   :type:  str
+
+   
+   The display mode for the full field aberration analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: aberration_type
+   :type:  str | None
+
+   
+   The type of aberration analyzed, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: aberration_number
+   :type:  int | None
+
+   
+   The number of the aberration analyzed, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: field_units
+   :type:  pint.facets.plain.PlainUnit
+
+   
+   The units of the field used in the full field aberration analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

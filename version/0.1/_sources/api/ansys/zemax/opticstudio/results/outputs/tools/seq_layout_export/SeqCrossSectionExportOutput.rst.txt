@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`SeqCrossSectionExportOutput`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.seq_layout_export.SeqCrossSectionExportOutput(metadata: SeqCrossSectionExportExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.layout_export.LayoutExportOutput`\ [\ :py:obj:`SeqCrossSectionExportExecMetadata`\ ]
+
+
+   
+   Output for sequential cross-section export tool executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SeqCrossSectionExportOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Description of the output.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.seq_layout_export import SeqCrossSectionExportOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

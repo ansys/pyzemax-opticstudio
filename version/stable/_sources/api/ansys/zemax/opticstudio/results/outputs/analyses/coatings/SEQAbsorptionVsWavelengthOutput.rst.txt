@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SEQAbsorptionVsWavelengthOutput`
+========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.coatings.SEQAbsorptionVsWavelengthOutput(TheResults, metadata, *args, **kwargs)
+
+   Bases: :py:obj:`AbsorptionVsWavelengthOutput`\ [\ :py:obj:`SEQRTAWavelengthExecMetadata`\ ]
+
+
+   
+   Output class for SEQ Absorption vs Wavelength analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.coatings import SEQAbsorptionVsWavelengthOutput
+
+
+
+
+

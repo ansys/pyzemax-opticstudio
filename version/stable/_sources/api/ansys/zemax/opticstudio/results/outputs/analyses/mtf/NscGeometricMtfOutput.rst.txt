@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`NscGeometricMtfOutput`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.mtf.NscGeometricMtfOutput(TheResults, metadata: NscGeometricMtfExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseMtfOutput`\ [\ :py:obj:`NscGeometricMtfExecMetadata`\ ]
+
+
+   
+   Analysis results class for NSC Geometric MTF analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscGeometricMtfOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of what this NSC Geometric MTF output represents.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.mtf import NscGeometricMtfOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of what this NSC Geometric MTF output represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+
