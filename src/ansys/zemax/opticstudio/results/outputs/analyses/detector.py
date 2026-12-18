@@ -589,6 +589,12 @@ class DetectorPolarViewerOutput(BaseDetectorViewerOutput):
             raise ValueError("A supplied figure must have polar axes to plot a Polar detector map.")
         return fig, ax
 
+    def _animate_scan_hook(self, fig: "Figure", **plot_kwargs) -> None:
+        """Animation hook method used by :func:`.animate_analysis_scan`."""
+        if self._directivity is None:  # maps need polar axes, which plot does not create for a given figure
+            fig.add_subplot(projection="polar")
+        super()._animate_scan_hook(fig, **plot_kwargs)
+
     def _plot_data(
         self,
         ax: "Axes",

@@ -16,11 +16,17 @@
 
 """Plotting utility functions."""
 
+from collections.abc import Callable
+from contextlib import contextmanager
 from functools import wraps
 import importlib.resources as pkg_resources
+from io import BytesIO
 import logging
+import math
+import numbers
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, Optional, Sequence, Union
+import warnings
 
 import numpy as np
 
@@ -30,15 +36,21 @@ from ..utilities._type_aliases import AnyArrayTy
 from .reqs import requires_package
 
 if TYPE_CHECKING:
+    from PIL.Image import Image as PILImage
     from matplotlib.axes import Axes
     from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
     from matplotlib.image import FigureImage
+    from matplotlib.text import Text
     from mpl_toolkits.mplot3d import Axes3D
     from pyvista import Plotter
     from pyvista.jupyter import JupyterBackendOptions
 
 logger = logging.getLogger(__name__)
+
+_GIF_DEFAULT_FRAME_TIME = 0.1
+_GIF_MAX_FRAME_PIXELS = 1280  # longest side of a frame, unless this would render it at less than the minimum dpi
+_GIF_MIN_DPI = 48
 
 
 def add_logo_to_figure(fig: "Figure", **kwargs: Any) -> Optional["FigureImage"]:
@@ -79,6 +91,26 @@ def add_logo_to_figure(fig: "Figure", **kwargs: Any) -> Optional["FigureImage"]:
     return img
 
 
+def add_header_to_figure(fig: "Figure", header: str) -> "Text":
+    """Set ``header`` as the super-title of the matplotlib figure ``fig``, using the current theme color.
+
+    Parameters
+    ----------
+    fig : :class:`matplotlib.figure.Figure`
+        A handle to a figure object.
+
+    header : str
+        The header text.
+
+    Returns
+    -------
+    text : :class:`matplotlib.text.Text`
+        The super-title text object.
+    """
+    color = "#FFB71B" if get_current_theme() == "dark" else "#573885"
+    return fig.suptitle(header, color=color)
+
+
 def auto_process_figure(show: bool = True, add_header: bool = True, add_logo: bool = True):
     """Decorate automated plotting functions."""
 
@@ -97,8 +129,7 @@ def auto_process_figure(show: bool = True, add_header: bool = True, add_logo: bo
             if header_ == True:
                 header_ = getattr(self, "header", None) or default_header_text()
             if header_:
-                color = "#FFB71B" if get_current_theme() == "dark" else "#573885"
-                fig.suptitle(header_, color=color)
+                add_header_to_figure(fig, header_)
 
             show_ = kwargs.pop("show", show)
             if show_ and not is_jupyter():
@@ -1093,6 +1124,326 @@ def get_fig_ax3d(fig: Optional["Figure"] = None) -> tuple["Figure", "Axes3D"]:
         ax = replace_with_3d_ax(fig.gca())
 
     return fig, ax
+
+
+def _check_gif_frame_time(frame_time: float) -> float:
+    """Validate the time, in seconds, that each frame of an animated GIF is shown for."""
+    if isinstance(frame_time, bool) or not isinstance(frame_time, numbers.Real):
+        raise TypeError("gif_frame_time must be a number of seconds")
+    if not math.isfinite(frame_time) or frame_time <= 0:
+        raise ValueError(f"gif_frame_time must be a positive, finite, number of seconds, but got {frame_time}")
+    return float(frame_time)
+
+
+class _GifRecorder:
+    """Collects frames of a matplotlib figure, to be saved as a looping animated GIF."""
+
+    def __init__(self, filepath: Path, frame_time: float = _GIF_DEFAULT_FRAME_TIME):
+        self.filepath = filepath
+        self._frame_time = _check_gif_frame_time(frame_time)
+        self._frames: list["PILImage"] = []
+
+    @property
+    def num_frames(self) -> int:
+        """The number of frames recorded so far."""
+        return len(self._frames)
+
+    def grab_frame(self, fig: "Figure"):
+        """Record the current state of ``fig`` as the next frame."""
+        from PIL import Image
+
+        # Large frames add up to a lot of memory, and to very large files, over a long animation
+        dpi = min(fig.dpi, max(_GIF_MIN_DPI, _GIF_MAX_FRAME_PIXELS / max(fig.get_size_inches())))
+
+        buf = BytesIO()
+        fig.savefig(buf, format="png", dpi=dpi)  # renders independently of the backend, even if the window is closed
+        buf.seek(0)
+        with Image.open(buf) as img:
+            frame = img.convert("RGB")
+
+        if self._frames and frame.size != self._frames[0].size:  # e.g. the user resized the window mid-scan
+            frame = frame.resize(self._frames[0].size)
+
+        # A palette image needs a quarter of the memory of an RGBA one, which adds up over many frames
+        self._frames.append(frame.quantize(colors=256))
+
+    def save(self):
+        """Write the recorded frames to :attr:`.filepath`, then discard them."""
+        if not self._frames:
+            logger.warning("No frames were recorded, so the animation GIF '%s' will not be saved.", self.filepath)
+            return
+
+        if self.filepath.is_file():
+            logger.warning("The file '%s' already exists, and will be overwritten.", self.filepath)
+
+        first, *others = self._frames
+        first.save(
+            self.filepath,
+            save_all=True,
+            append_images=others,
+            duration=self.frame_duration_ms,
+            loop=0,
+        )
+        self._frames.clear()
+        logger.info("Saved animation GIF to: '%s'", self.filepath)
+
+    @property
+    def frame_duration_ms(self) -> int:
+        """The time each frame is shown for, in milliseconds, at the 10 ms resolution that GIF files support."""
+        return max(1, round(self._frame_time * 100)) * 10
+
+
+class LiveFigure:
+    """A matplotlib figure which is redrawn in place, frame by frame, from within a running loop.
+
+    Each call to :meth:`.LiveFigure.draw_frame` removes the axes of the previous frame, calls a user
+    supplied function to draw the new frame, updates a label shown in the top-left corner of the
+    figure, and then refreshes the display. Figure-level decorations, such as the header and logo,
+    persist between frames.
+
+    The display method adapts to the environment: in a Jupyter notebook with an inline backend the
+    figure is displayed once then updated in place, otherwise the figure window is shown and its GUI
+    event loop is serviced between frames. If the figure window is closed by the user, then the
+    figure is no longer updated (:attr:`.LiveFigure.is_active` becomes False) but no error is raised.
+    Any frames recorded up until that point are still saved to the GIF.
+
+    Parameters
+    ----------
+    fig : :class:`matplotlib.figure.Figure` | None
+        A pre-existing figure to draw the frames onto.
+
+        Default: None, such that a new figure is created.
+
+    pause : float
+        Time, in seconds, to allow the GUI event loop to run after each frame is drawn.
+
+        Default: 0.001
+
+    gif : pathlib.Path | None
+        File to save an animated GIF of all the frames to, when :meth:`.LiveFigure.finish` is called.
+
+        Default: None, such that the frames are not recorded.
+
+    gif_frame_time : float
+        Time, in seconds, that each frame is shown for in the animated GIF. This is rounded to the nearest
+        0.01 s, which is the resolution of the GIF format. Ignored if ``gif`` is not given.
+
+        Default: 0.1
+    """
+
+    def __init__(
+        self,
+        fig: Optional["Figure"] = None,
+        pause: float = 0.001,
+        gif: Path | None = None,
+        gif_frame_time: float = _GIF_DEFAULT_FRAME_TIME,
+    ):
+        """Initialize the live figure and display it."""
+        import matplotlib as mpl
+        from matplotlib.figure import Figure
+        import matplotlib.pyplot as plt
+
+        # Created first, as it validates its arguments, so that no figure is left open if these are invalid
+        self._recorder = _GifRecorder(Path(gif), gif_frame_time) if gif else None
+
+        if fig is None:
+            width, height = mpl.rcParams["figure.figsize"]
+            fig = plt.figure(figsize=(1.3 * width, height), layout="constrained")
+            self._owns_fig = True
+        elif not isinstance(fig, Figure):
+            raise TypeError("Expected fig to be a matplotlib Figure object")
+        else:
+            self._owns_fig = False
+
+        self._fig = fig
+        self._pause = max(float(pause), 0.0)
+        self._label: Optional["Text"] = None
+        self._header: Optional["Text"] = None
+        self._num_frames = 0
+        self._display_handle = None
+        self._active = True
+        self._inline = is_jupyter() and "inline" in mpl.get_backend().lower()
+
+        # Adding the logo up-front (rather than in each frame) means the logo-adding step of
+        # automated plotting methods sees it as already present, so it persists between frames.
+        add_logo_to_figure(fig)
+
+        if not self._inline and getattr(fig.canvas, "manager", None) is not None:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", UserWarning)  # non-interactive backends can't show figures
+                fig.show()
+
+    @property
+    def fig(self) -> "Figure":
+        """The figure being updated."""
+        return self._fig
+
+    @property
+    def is_active(self) -> bool:
+        """Whether the figure is still being updated, i.e. it has not been closed."""
+        return self._active and self._is_window_open()
+
+    def close(self):
+        """Stop updating the figure and close it."""
+        import matplotlib.pyplot as plt
+
+        self._active = False
+        plt.close(self._fig)
+
+    def draw_frame(
+        self,
+        draw: Callable[["Figure"], Any],
+        label: str | None = None,
+        header: str | None = None,
+    ):
+        """Replace the contents of the figure with a new frame.
+
+        Parameters
+        ----------
+        draw : Callable[[:class:`matplotlib.figure.Figure`], Any]
+            A function which draws the frame onto the figure it is given. This figure has
+            no axes when ``draw`` is called.
+
+        label : str | None
+            Text to show in the top-left corner of the figure.
+
+            Default: None, such that any existing label is left unchanged.
+
+        header : str | None
+            Text to show as the super-title of the figure.
+
+            Default: None, such that any existing header is left unchanged.
+        """
+        if not self.is_active:
+            return
+
+        fig = self._fig
+        self._clear_frame()
+        with self._figure_size_locked():
+            draw(fig)
+        self._num_frames += 1
+
+        if header is not None:
+            self._header = add_header_to_figure(fig, header)
+
+        if label is not None:
+            if self._label is None:
+                self._label = fig.text(
+                    0.01,
+                    0.99,
+                    label,
+                    ha="left",
+                    va="top",
+                    fontweight="bold",
+                    bbox={"boxstyle": "round", "facecolor": fig.get_facecolor(), "edgecolor": "0.5", "alpha": 0.9},
+                )
+            else:
+                self._label.set_text(label)
+
+        self._keep_header_clear_of_label()
+        if self._recorder is not None:
+            self._recorder.grab_frame(fig)
+        self._refresh()
+
+    def finish(self, block: bool = False):
+        """Finish the live updating of the figure.
+
+        If the frames were recorded, then they are saved as an animated GIF. This is done before any
+        waiting for the window to be closed, so that the file is available as soon as the animation ends.
+
+        In a Jupyter notebook with an inline backend, the final frame remains displayed and the figure
+        is closed so that it is not shown a second time when the cell completes. A figure created by
+        this object, on which no frame was ever drawn, is also closed.
+
+        Parameters
+        ----------
+        block : bool
+            Whether to wait, outside of a Jupyter notebook, for the figure window to be closed by
+            the user. This is ignored if the figure is no longer being updated.
+
+            Default: False
+        """
+        import matplotlib.pyplot as plt
+
+        try:
+            if self._recorder is not None:
+                self._recorder.save()
+        except BaseException:
+            block = False  # don't wait for the user to close the window if the GIF could not be saved
+            raise
+        finally:
+            if self._inline or (self._owns_fig and self._num_frames == 0):
+                self.close()
+            elif block and self.is_active and not is_jupyter():
+                plt.show(block=True)
+
+    def _clear_frame(self):
+        """Remove everything the previous frame drew, except for the persistent header, label and logo."""
+        fig = self._fig
+        persistent = (self._header, self._label)
+        for artist in (*fig.axes, *fig.legends, *fig.texts, *fig.lines, *fig.patches, *fig.artists):
+            if all(artist is not other for other in persistent):
+                artist.remove()
+
+    @contextmanager
+    def _figure_size_locked(self):
+        """Prevent the size of the figure being changed after the first frame.
+
+        Plotting methods may scale the current figure size according to how many subplots they draw. Doing
+        that on every frame would make the figure grow, and would override any resizing done by the user.
+        """
+        if self._num_frames == 0:
+            yield
+            return
+
+        fig = self._fig
+        fig.set_size_inches = lambda *args, **kwargs: None  # pyright: ignore[reportAttributeAccessIssue]
+        try:
+            yield
+        finally:
+            del fig.set_size_inches
+
+    def _keep_header_clear_of_label(self):
+        """Shift the header to the right, if necessary, so that it does not overlap the label."""
+        header, label = self._header, self._label
+        if header is None or label is None:
+            return
+
+        header.set_x(0.5)
+        fig_width = self._fig.bbox.width
+        label_right = label.get_window_extent().x1 / fig_width + 0.015
+        header_box = header.get_window_extent()
+        if header_box.x0 / fig_width < label_right:
+            half_width = header_box.width / fig_width / 2
+            header.set_x(min(max(label_right + half_width, 0.5), 1 - half_width))
+
+    def _is_window_open(self) -> bool:
+        import matplotlib.pyplot as plt
+
+        if self._inline:
+            return True
+        number = getattr(self._fig, "number", None)  # only exists for figures managed by pyplot
+        return number is None or plt.fignum_exists(number)
+
+    def _refresh(self):
+        canvas = self._fig.canvas
+        try:
+            if self._inline:
+                from IPython.display import display
+
+                if self._display_handle is None:
+                    self._display_handle = display(self._fig, display_id=True)
+                else:
+                    self._display_handle.update(self._fig)
+                return
+
+            canvas.draw_idle()
+            canvas.flush_events()
+            if self._pause:
+                canvas.start_event_loop(self._pause)
+        except Exception as ex:
+            logger.warning("Could not update the live figure, so it will no longer be updated: %s", ex)
+            self._active = False
 
 
 def has_dark_background(color: tuple[float, float, float] | str | None = None, lum_thresh: float = 0.5) -> bool:

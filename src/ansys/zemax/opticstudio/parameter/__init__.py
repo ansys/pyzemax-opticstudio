@@ -17,6 +17,8 @@
 """Parameters of a system."""
 
 from .actions import (
+    animate_analysis_scan,
+    animate_analysis_scan_delta,
     cycle_param,
     scan_param,
     scan_param_analysis,

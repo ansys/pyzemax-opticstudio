@@ -185,6 +185,36 @@ class AnalysisOutput(Output[T_ExecMetaData]):
 
         return file
 
+    def _animate_scan_hook(self, fig: "Figure", **plot_kwargs) -> None:
+        """Draw this output as a single frame of a live animation of a parameter scan.
+
+        This is called by :func:`.animate_analysis_scan` for the output generated at each step of the
+        scan. By the time this is called, ``fig`` has no axes, and the figure header, logo and
+        scan parameter label are managed by the caller, so this should only draw the results.
+
+        The default implementation calls :meth:`.Output.plot`. Sub-classes should override this
+        method if their results need drawing differently for an animation, e.g. if the
+        automated plot does not draw onto a given figure.
+
+        Parameters
+        ----------
+        fig : :class:`matplotlib.figure.Figure`
+            The figure to draw the results onto.
+
+        plot_kwargs : Keyword Arguments
+            Additional arguments to forward to the plotting method.
+
+        Raises
+        ------
+        NotImplementedError
+            If the output has no plotting functionality to draw a frame with.
+        """
+        if type(self).plot is Output.plot:
+            raise NotImplementedError(
+                f"Output class {type(self).__name__} has no plotting functionality defined, so cannot be animated."
+            )
+        self.plot(fig=fig, header=False, show=False, **plot_kwargs)
+
 
 class MultiSeriesOutput(AnalysisOutput):
     """Output specialization for analysis results holding multiple :class:`.DataSeries`."""
@@ -370,7 +400,7 @@ class MultiGridOutput(AnalysisOutput):
         cols = math.ceil(math.sqrt(N))
         rows = math.ceil(N / cols)
 
-        fig, axes = get_fig_ax(nrows=rows, ncols=cols, squeeze=False)
+        fig, axes = get_fig_ax(fig, nrows=rows, ncols=cols, squeeze=False)
         assert isinstance(fig, Figure)
         assert isinstance(axes, np.ndarray) and isinstance(axes[0, 0], Axes)
 

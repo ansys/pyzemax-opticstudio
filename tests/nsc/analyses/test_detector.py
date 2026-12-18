@@ -16,13 +16,17 @@
 
 """Regression tests for detector-family settings, results, and static dispatch."""
 
+from functools import wraps
+import inspect
 import json
 import logging
 from pathlib import Path
 import subprocess
 import sys
 from types import SimpleNamespace
+from typing import get_overloads
 
+from PIL import Image
 import numpy as np
 from numpy.testing import assert_allclose, assert_array_equal
 import pytest
@@ -38,10 +42,12 @@ from ansys.zemax.opticstudio.analyses.detector import (
 )
 from ansys.zemax.opticstudio.analyses.ops.nsc import NscAnalyses
 from ansys.zemax.opticstudio.results.outputs.analyses.detector import (
+    BaseDetectorViewerOutput,
     DetectorColorViewerOutput,
     DetectorPolarViewerOutput,
     DetectorRectangleViewerOutput,
 )
+from ansys.zemax.opticstudio.tools import NscSystemTools
 from ansys.zemax.opticstudio.utilities.net import get_zosapi_symbol
 
 from ...utils import assert_export_import_task_settings_json, assert_max_log_level, assert_no_nan_or_inf
@@ -228,7 +234,7 @@ def test_polar_round_trips_and_restores_settings(polar_system, tmp_path):
 
 
 @pytest.mark.parametrize(("mode", "normalize"), (("directivity full", False), ("directivity half", True)))
-def test_polar_directivity(polar_system, mode, normalize, tmp_path):
+def test_polar_directivity(polar_system, mode, normalize, tmp_path, agg_plt):
     out = polar_system.analyses.run_detector_viewer(
         detector=polar_system[3].infer_as("DetectorPolar"),
         show_as=mode,
@@ -249,6 +255,361 @@ def test_polar_directivity(polar_system, mode, normalize, tmp_path):
         _ = out.z
     out.save_plot(tmp_path / "directivity.png")
     assert (tmp_path / "directivity.png").is_file()
+
+
+@pytest.mark.parametrize(("show_as", "projection"), (("false color", "polar"), ("directivity full", "rectilinear")))
+def test_polar_scan_animation_frame(polar_system, show_as, projection):
+    pytest.importorskip("matplotlib")
+    from matplotlib.figure import Figure
+
+    out = polar_system.analyses.run_detector_viewer(
+        detector=polar_system[3].infer_as("DetectorPolar"),
+        show_as=show_as,
+    )
+
+    fig = Figure()
+    out._animate_scan_hook(fig)
+
+    assert [ax.name for ax in fig.axes if ax.get_label() != "<colorbar>"] == [projection]
+
+
+@pytest.fixture
+def agg_plt():
+    """Provide pyplot, using the non-interactive Agg backend for the duration of a test."""
+    matplotlib = pytest.importorskip("matplotlib")
+    import matplotlib.pyplot as plt
+
+    original_backend = matplotlib.get_backend()
+    plt.switch_backend("agg")
+    yield plt
+    plt.close("all")
+    plt.switch_backend(original_backend)
+
+
+class _AnimationEvents(list):
+    """Ordered record of the NSC ray traces, and drawn detector viewer results, of an animated scan."""
+
+    probe = staticmethod(lambda: None)  # called at each ray trace, to record the state of the system at that time
+
+    @property
+    def kinds(self):
+        return [event[0] for event in self]
+
+    def of_kind(self, kind):
+        return [event for event in self if event[0] == kind]
+
+
+@pytest.fixture
+def animation_events(monkeypatch):
+    """Record, in order, the NSC ray traces and the peak value of each detector viewer result drawn."""
+    events = _AnimationEvents()
+    original_trace = NscSystemTools.run_nsc_ray_trace
+    original_hook = BaseDetectorViewerOutput._animate_scan_hook
+
+    @wraps(original_trace)  # keeps the signature, which is used to validate the arguments given to the trace
+    def _trace(self, *args, **kwargs):
+        events.append(("trace", kwargs, events.probe()))
+        return original_trace(self, *args, **kwargs)
+
+    def _hook(self, fig, **plot_kwargs):
+        events.append(("draw", float(np.max(self.z.m))))
+        return original_hook(self, fig, **plot_kwargs)
+
+    monkeypatch.setattr(NscSystemTools, "run_nsc_ray_trace", _trace)
+    monkeypatch.setattr(BaseDetectorViewerOutput, "_animate_scan_hook", _hook)
+    return events
+
+
+def _count_figure_updates(fig):
+    updates = []
+    flush_events = fig.canvas.flush_events
+
+    def _flush_events():
+        updates.append(1)
+        flush_events()
+
+    fig.canvas.flush_events = _flush_events
+    return updates
+
+
+@pytest.mark.parametrize("delta", (False, True))
+def test_animate_analysis_scan_runs_ray_trace_for_detector_viewer(
+    nsc_sys_for_analyses, agg_plt, animation_events, delta, caplog
+):
+    opsys = nsc_sys_for_analyses
+    detector = opsys[14].infer_as("DetectorRectangle")
+    param = detector.z
+    initial_value = param.value
+    animation_events.probe = lambda: param.value.m
+
+    N = 5
+    expected_values = [(initial_value + zmx.Quantity(dz, "mm")).m for dz in np.linspace(-1, 1, N)]
+    ray_trace_kwargs = {"num_rays_per_source": 2000, "rayfile": False}
+    fig = agg_plt.figure(layout="constrained")
+    updates = _count_figure_updates(fig)
+    with opsys.analyses.open_detector_viewer(detector=detector) as viewer:
+        if delta:
+            out = zmx.parameter.animate_analysis_scan_delta(
+                viewer, param, "1 mm", num=N, fig=fig, pause=0, block=False, ray_trace_kwargs=ray_trace_kwargs
+            )
+        else:
+            out = zmx.parameter.animate_analysis_scan(
+                viewer,
+                param,
+                initial_value - zmx.Quantity(1, "mm"),
+                initial_value + zmx.Quantity(1, "mm"),
+                num=N,
+                fig=fig,
+                pause=0,
+                block=False,
+                ray_trace_kwargs=ray_trace_kwargs,
+            )
+
+    assert out is None
+    assert pytest.approx(param.value.m, abs=1e-9) == initial_value.m
+    assert len(updates) == N
+
+    # A ray trace, with the arguments given, runs before each analysis, once the parameter has been set
+    assert animation_events.kinds == ["trace", "draw"] * N
+    traces = animation_events.of_kind("trace")
+    assert all(kwargs == {"show_progress": False, **ray_trace_kwargs} for _, kwargs, _ in traces)
+    assert [value for _, _, value in traces] == pytest.approx(expected_values)
+
+    # The detector data comes from the ray trace of its own step: the irradiance is peaked in focus (the middle
+    # step), whereas the data of a single, earlier, ray trace would be the same at every step
+    peaks = [peak for _, peak in animation_events.of_kind("draw")]
+    assert peaks[N // 2] > 3 * max(peaks[0], peaks[-1])
+
+    assert_max_log_level(caplog.records, logging.INFO)  # in particular, no warning of stale detector data
+
+
+@pytest.mark.parametrize(
+    "ray_trace_kwargs",
+    (
+        None,
+        {},
+        {"show_progress": True},  # explicitly given arguments take priority over the defaults
+    ),
+)
+def test_animate_analysis_scan_ray_trace_defaults(nsc_sys_for_analyses, agg_plt, monkeypatch, ray_trace_kwargs):
+    opsys = nsc_sys_for_analyses
+    detector = opsys[14].infer_as("DetectorRectangle")
+
+    calls = []
+
+    @wraps(NscSystemTools.run_nsc_ray_trace)
+    def _stub(self, *args, **kwargs):
+        calls.append(kwargs)
+
+    monkeypatch.setattr(NscSystemTools, "run_nsc_ray_trace", _stub)
+
+    with opsys.analyses.open_detector_viewer(detector=detector) as viewer:
+        zmx.parameter.animate_analysis_scan_delta(
+            viewer, detector.z, "1 mm", num=2, pause=0, block=False, ray_trace_kwargs=ray_trace_kwargs
+        )
+
+    # A ray trace is always run for a detector viewer, and does not show its own progress bar unless it is asked to
+    assert calls == [{"show_progress": False, **(ray_trace_kwargs or {})}] * 2
+
+
+def test_animate_analysis_scan_invalid_ray_trace_kwargs(nsc_sys_for_analyses, agg_plt, animation_events):
+    opsys = nsc_sys_for_analyses
+    detector = opsys[14].infer_as("DetectorRectangle")
+    initial_value = detector.z.value
+
+    with opsys.analyses.open_detector_viewer(detector=detector) as viewer:
+        with pytest.raises(TypeError, match="ray_trace_kwargs.*num_rays"):
+            zmx.parameter.animate_analysis_scan_delta(
+                viewer, detector.z, "1 mm", num=3, block=False, ray_trace_kwargs={"num_rays": 100}
+            )
+
+    assert animation_events == []  # rejected before anything was run
+    assert agg_plt.get_fignums() == []
+    assert detector.z.value == initial_value
+
+
+def test_animate_analysis_scan_continues_if_ray_trace_fails(
+    nsc_sys_for_analyses, agg_plt, animation_events, monkeypatch, caplog
+):
+    opsys = nsc_sys_for_analyses
+    detector = opsys[14].infer_as("DetectorRectangle")
+    original_trace = NscSystemTools.run_nsc_ray_trace
+    calls = []
+
+    @wraps(original_trace)
+    def _flaky_trace(self, *args, **kwargs):
+        calls.append(1)
+        if len(calls) == 2:
+            raise RuntimeError("the ray trace failed")
+        return original_trace(self, *args, **kwargs)
+
+    monkeypatch.setattr(NscSystemTools, "run_nsc_ray_trace", _flaky_trace)
+
+    fig = agg_plt.figure(layout="constrained")
+    updates = _count_figure_updates(fig)
+    with opsys.analyses.open_detector_viewer(detector=detector) as viewer:
+        zmx.parameter.animate_analysis_scan_delta(
+            viewer,
+            detector.z,
+            "1 mm",
+            num=3,
+            fig=fig,
+            pause=0,
+            block=False,
+            ray_trace_kwargs={"num_rays_per_source": 500, "rayfile": False},
+        )
+
+    assert len(calls) == 3
+    assert animation_events.kinds == ["trace", "draw", "trace", "draw"]  # nothing is analyzed or drawn after a failure
+    assert len(updates) == 2
+    errors = [r for r in caplog.records if r.levelno == logging.ERROR and "the ray trace failed" in r.getMessage()]
+    assert len(errors) == 1
+
+
+@pytest.mark.parametrize("function", ("animate_analysis_scan", "animate_analysis_scan_delta"))
+@pytest.mark.parametrize("ray_trace_kwargs", ({}, {"num_rays_per_source": 100}))
+def test_animate_analysis_scan_rejects_ray_trace_kwargs_for_other_analyses(
+    nsc_sys_for_analyses, agg_plt, animation_events, function, ray_trace_kwargs
+):
+    opsys = nsc_sys_for_analyses
+    detector = opsys[14].infer_as("DetectorRectangle")
+    initial_value = detector.z.value
+
+    with opsys.analyses.open_nsc_surface_sag() as analysis:
+        with pytest.raises(TypeError, match="ray_trace_kwargs.*detector viewer.*NscSurfaceSagAnalysis"):
+            getattr(zmx.parameter, function)(
+                analysis, detector.z, "1 mm", "2 mm", num=2, block=False, ray_trace_kwargs=ray_trace_kwargs
+            )
+
+    assert animation_events == []  # rejected before anything was run
+    assert agg_plt.get_fignums() == []
+    assert detector.z.value == initial_value
+
+
+def test_animate_analysis_scan_does_not_run_ray_trace_for_other_analyses(
+    nsc_sys_for_analyses, agg_plt, animation_events
+):
+    opsys = nsc_sys_for_analyses
+    detector = opsys[14].infer_as("DetectorRectangle")
+    animation_events.clear()
+
+    N = 3
+    fig = agg_plt.figure(layout="constrained")
+    updates = _count_figure_updates(fig)
+    with opsys.analyses.open_nsc_surface_sag() as analysis:
+        zmx.parameter.animate_analysis_scan_delta(analysis, detector.z, "1 mm", num=N, fig=fig, pause=0, block=False)
+
+    assert len(updates) == N
+    assert animation_events == []  # no ray trace, as only detector viewers use the data of one
+
+
+def test_animate_analysis_scan_overloads():
+    for function in (zmx.parameter.animate_analysis_scan, zmx.parameter.animate_analysis_scan_delta):
+        viewer_overload, generic_overload = get_overloads(function)
+        viewer_params = inspect.signature(viewer_overload).parameters
+        generic_params = inspect.signature(generic_overload).parameters
+
+        # The overload selecting detector viewers takes the ray trace arguments, and is otherwise the same as the other
+        assert viewer_params["analysis"].annotation == "BaseDetectorViewerAnalysis"
+        assert generic_params["analysis"].annotation == "Analysis[T_Out]"
+        assert "ray_trace_kwargs" in viewer_params
+        assert "ray_trace_kwargs" not in generic_params
+        shared = [name for name in viewer_params if name not in ("analysis", "ray_trace_kwargs")]
+        assert shared == [name for name in generic_params if name != "analysis"]
+        assert all(viewer_params[name] == generic_params[name] for name in shared)
+
+        # and the implementation accepts both
+        assert "ray_trace_kwargs" in inspect.signature(function).parameters
+
+
+def test_animate_analysis_scan_reads_detector_data_from_saved_rays(color_system, agg_plt, animation_events, tmp_path):
+    color_system.save(tmp_path / "detector.zmx")  # a ray database must be beside the system file
+    detector = color_system[5].infer_as("DetectorColor")
+    animation_events.clear()
+
+    N = 3
+    fig = agg_plt.figure(layout="constrained")
+    updates = _count_figure_updates(fig)
+    with color_system.analyses.open_detector_viewer(detector=detector) as viewer:
+        zmx.parameter.animate_analysis_scan_delta(
+            viewer,
+            detector.z,
+            "0.1 mm",
+            num=N,
+            fig=fig,
+            pause=0,
+            block=False,
+            ray_trace_kwargs={"num_rays_per_source": 200, "rayfile": True},
+            ray_filter="H5",  # can only be used when reading from the ray database of the ray trace
+        )
+        # The settings of the viewer are not left changed (checked before the with block closes the viewer, after
+        # which its settings can no longer be read)
+        assert viewer.zrd_file is None
+
+    assert animation_events.kinds == ["trace", "draw"] * N
+    assert len(updates) == N
+    assert all(peak > 0 for _, peak in animation_events.of_kind("draw"))
+
+
+def test_animate_analysis_scan_detector_viewer_saves_gif(nsc_sys_for_analyses, agg_plt, tmp_path):
+    opsys = nsc_sys_for_analyses
+    detector = opsys[14].infer_as("DetectorRectangle")
+
+    gif = tmp_path / "detector.gif"
+    with opsys.analyses.open_detector_viewer(detector=detector) as viewer:
+        zmx.parameter.animate_analysis_scan_delta(
+            viewer,
+            detector.z,
+            "1 mm",
+            num=3,
+            pause=0,
+            block=False,
+            save_gif=gif,
+            gif_frame_time=0.2,
+            ray_trace_kwargs={"num_rays_per_source": 500, "rayfile": False},
+        )
+
+    with Image.open(gif) as img:
+        assert getattr(img, "n_frames", 1) == 3
+        durations = []
+        for i in range(3):
+            img.seek(i)
+            durations.append(img.info["duration"])
+    assert durations == [200] * 3
+
+
+@pytest.mark.parametrize(
+    ("system_fixture", "object_number", "detector_family", "projection"),
+    (
+        ("color_system", 5, "DetectorColor", "rectilinear"),
+        ("polar_system", 3, "DetectorPolar", "polar"),
+    ),
+)
+def test_animate_analysis_scan_detector_families(
+    request, agg_plt, animation_events, system_fixture, object_number, detector_family, projection
+):
+    opsys = request.getfixturevalue(system_fixture)
+    detector = opsys[object_number].infer_as(detector_family)
+    animation_events.clear()  # discard the ray trace of the system fixture's own set-up
+
+    N = 3
+    fig = agg_plt.figure(layout="constrained")
+    updates = _count_figure_updates(fig)
+    with opsys.analyses.open_detector_viewer(detector=detector) as viewer:
+        zmx.parameter.animate_analysis_scan_delta(
+            viewer,
+            detector.z,
+            "0.1 mm",
+            num=N,
+            fig=fig,
+            pause=0,
+            block=False,
+            ray_trace_kwargs={"num_rays_per_source": 100, "rayfile": False},
+        )
+
+    assert animation_events.kinds == ["trace", "draw"] * N
+    assert len(updates) == N
+    assert fig.axes[0].name == projection
 
 
 def test_run_resets_native_log_scale(nsc_sys_for_analyses, monkeypatch, caplog):
@@ -314,7 +675,7 @@ def test_polar_normalization_rejects_maps(polar_system, mode):
 
 
 @pytest.mark.parametrize("mode", ("false color", "true color"))
-def test_polar_maps(polar_system, mode, tmp_path):
+def test_polar_maps(polar_system, mode, tmp_path, agg_plt):
     out = polar_system.analyses.run_detector_viewer(
         detector=polar_system[3].infer_as("DetectorPolar"),
         show_as=mode,
@@ -332,7 +693,7 @@ def test_polar_maps(polar_system, mode, tmp_path):
     assert (tmp_path / "polar.png").is_file()
 
 
-def test_color_rgb_export_and_serialization(color_system, tmp_path):
+def test_color_rgb_export_and_serialization(color_system, tmp_path, agg_plt):
     detector = color_system[5].infer_as("DetectorColor")
     with color_system.analyses.open_detector_viewer(detector=detector) as viewer:
         image = tmp_path / "native.png"
@@ -358,7 +719,7 @@ def test_color_rgb_export_and_serialization(color_system, tmp_path):
         _ = out.z
 
 
-def test_color_spectrum_prerequisite_and_flux(color_system, tmp_path):
+def test_color_spectrum_prerequisite_and_flux(color_system, tmp_path, agg_plt):
     detector = color_system[5].infer_as("DetectorColor")
     with color_system.analyses.open_detector_viewer(detector=detector) as viewer:
         with pytest.raises(ValueError, match="RecordSpectralData"):

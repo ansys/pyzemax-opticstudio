@@ -2666,6 +2666,240 @@ Wavefront error map versus field angle
 
         display(IFrame(src="../_static/pyvista/wavefront_map_anim_dark.gif", width="100%", height=800))
 
+Live animation of a parameter scan
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The :func:`.animate_analysis_scan` function is an on-demand view of how analysis results change over a
+scan of a parameter. It scans the parameter in the same way as :func:`.scan_param_analysis`, but draws the
+results of the analysis on a figure, as soon as they are available at each step. The figure is therefore
+animated while the scan runs, and the current value of the scanned parameter is shown in its top-left corner.
+This works for any analysis results that you can plot with their ``plot`` method, including spot diagrams
+and Seidel coefficients.
+
+.. code:: python
+
+    with opsys.analyses.open_standard_spot() as an:
+        an.settings(
+            field=opsys.fields[1],
+            ray_density=24,
+        )
+        zmx.parameter.actions.animate_analysis_scan(
+            an,
+            opsys.fields[1].y,
+            0.0, 14.0,
+            num=70,
+            plot_kwargs={"cmap": "cet_CET_R2"},
+        )
+
+.. container:: only-light
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        from pathlib import Path
+
+        out_gif = Path("source/_static/animations/spot_diagram_light.gif")
+        out_gif.parent.mkdir(parents=True, exist_ok=True)
+
+        with opsys.analyses.open_standard_spot() as an:
+            an.settings(
+                field=opsys.fields[1],
+                ray_density=24,
+            )
+            zmx.parameter.actions.animate_analysis_scan(
+                an,
+                opsys.fields[1].y,
+                0.0, 14.0,
+                num=70,
+                save_gif=out_gif,
+                plot_kwargs={"cmap": "cet_CET_R2"},
+            )
+
+    .. jupyter-execute::
+        :hide-code:
+
+        from IPython.display import display, IFrame
+
+        display(IFrame(src="../_static/animations/spot_diagram_light.gif", width=832, height=480))
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        from pathlib import Path
+
+        out_gif = Path("source/_static/animations/spot_diagram_dark.gif")
+        out_gif.parent.mkdir(parents=True, exist_ok=True)
+
+        with opsys.analyses.open_standard_spot() as an:
+            an.settings(
+                field=opsys.fields[1],
+                ray_density=24,
+            )
+            zmx.parameter.actions.animate_analysis_scan(
+                an,
+                opsys.fields[1].y,
+                0.0, 14.0,
+                num=70,
+                save_gif=out_gif,
+                plot_kwargs={"cmap": "cet_CET_R2"},
+            )
+
+    .. jupyter-execute::
+        :hide-code:
+
+        from IPython.display import display, IFrame
+
+        display(IFrame(src="../_static/animations/spot_diagram_dark.gif", width=832, height=480))
+
+Unlike the other scan functions, this function stores nothing and returns ``None``. The results of
+each step are discarded once they are drawn, so the memory use does not grow with the number of steps.
+If you need the results of the scan, then use :func:`.scan_param_analysis` instead.
+
+As with the other scan functions, there is also a delta variant, :func:`.animate_analysis_scan_delta`, which
+scans the parameter relative to its current value:
+
+.. code:: python
+
+    with opsys.analyses.open_wavefront_map() as an:
+        zmx.parameter.actions.animate_analysis_scan_delta(
+            an,
+            opsys.last_surface.thickness,
+            "600 um",
+        )
+
+.. container:: only-light
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        from pathlib import Path
+
+        out_gif = Path("source/_static/animations/wavefront_map_light.gif")
+        out_gif.parent.mkdir(parents=True, exist_ok=True)
+
+        with opsys.analyses.open_wavefront_map() as an:
+            zmx.parameter.actions.animate_analysis_scan_delta(
+                an,
+                opsys.last_surface.thickness,
+                "600 um",
+                save_gif=out_gif,
+            )
+
+    .. jupyter-execute::
+        :hide-code:
+
+        from IPython.display import display, IFrame
+
+        display(IFrame(src="../_static/animations/wavefront_map_light.gif", width=832, height=480))
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        from pathlib import Path
+
+        out_gif = Path("source/_static/animations/wavefront_map_dark.gif")
+        out_gif.parent.mkdir(parents=True, exist_ok=True)
+
+        with opsys.analyses.open_wavefront_map() as an:
+            zmx.parameter.actions.animate_analysis_scan_delta(
+                an,
+                opsys.last_surface.thickness,
+                "600 um",
+                save_gif=out_gif,
+            )
+
+    .. jupyter-execute::
+        :hide-code:
+
+        from IPython.display import display, IFrame
+
+        display(IFrame(src="../_static/animations/wavefront_map_dark.gif", width=832, height=480))
+
+You can customize the animation with the following arguments:
+
+- ``save_gif`` saves the animation as a GIF when the scan finishes. Give it the path of the file to save to,
+  or ``True`` to automatically generate the file name in the current working directory. It is made from the
+  ``name`` of the results (which you can set by passing ``name`` for the analysis' ``run`` method), or the name of
+  the analysis if they have none, followed by "across" and the name of the scanned parameter.
+- ``gif_frame_time`` sets the time, in seconds, that each frame of the saved GIF is shown for (default 0.1).
+  Use a smaller value for a faster animation, for example ``gif_frame_time=0.05``.
+- ``plot_kwargs`` forwards arguments to the ``plot`` method of the results at each step. For example, use
+  ``plot_kwargs={"plot_type": "transverse"}`` to animate the transverse coefficients of a Seidel coefficients
+  analysis.
+- ``fig`` animates the results on an existing matplotlib figure, instead of a new one.
+- ``block`` controls whether the function waits for you to close the figure window once the scan finishes.
+  The window is closed automatically when you run in a Jupyter notebook with an inline plotting backend, where
+  the final frame stays in the output of the cell instead.
+
+If you close the figure window while the scan is running, then the scan ends early, and any GIF contains the
+frames up until that point.
+
+Live animation of a detector viewer scan
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The data that a detector viewer shows comes from the last non-sequential ray trace that was executed, so the
+ray trace must run again at each step of a scan, for the results to reflect the new parameter value. The
+animation functions do this for you when you give them a detector viewer: they run the ray trace before the
+analysis at each step. For these analyses only, they accept one more argument, ``ray_trace_kwargs``. This is a
+dictionary of the arguments to forward to :meth:`.NscSystemTools.run_nsc_ray_trace`. Everything else, including
+the delta variant, ``save_gif`` and ``gif_frame_time``, works as described above.
+
+.. code:: python
+
+    detector = opsys[14].infer_as("DetectorRectangle")
+
+    with opsys.analyses.open_detector_viewer(detector=detector) as viewer:
+        # Move the detector +/- 2 mm through focus, tracing 100,000 rays per source at each step
+        zmx.parameter.actions.animate_analysis_scan_delta(
+            viewer,
+            detector.z,
+            "2 mm",
+            ray_trace_kwargs={"num_rays_per_source": 100_000},
+        )
+
+If you leave out ``ray_trace_kwargs``, the ray trace still runs at each step, with its default arguments. It
+does not show its own progress bar unless you set ``show_progress`` in ``ray_trace_kwargs``. Keep the default
+``clear_detectors=True`` so that the data from each step is not added to that of the previous step. If the ray
+trace, or analysis, fails at a step then an error is logged and that step is skipped.
+
+If the ray trace saves its rays to a ZRD file, using its ``rayfile`` argument, then the viewer reads the data from
+that file at each step, instead of from the detectors. You can then filter the rays by passing ``ray_filter``
+as an additional keyword argument, which is forwarded to the viewer's ``run`` method.
+
+Passing ``ray_trace_kwargs`` with any other kind of analysis raises a ``TypeError``.
+
 Cycle through discrete parameter values
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

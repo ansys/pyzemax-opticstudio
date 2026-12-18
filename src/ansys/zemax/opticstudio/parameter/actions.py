@@ -17,9 +17,11 @@
 """Actions to perform on parameters of a system."""
 
 from collections.abc import Callable
+import inspect
 import logging
 import numbers
-from typing import TYPE_CHECKING, Any, Iterable, Optional, cast
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Iterable, Optional, cast, overload
 
 import numpy as np
 from pint.facets.plain import PlainQuantity
@@ -31,10 +33,15 @@ from ..env import _TY_LOG_LEVELS, temp_log_level
 from ..parameter.base import NumericParameter, Parameter, T_NumericValueType
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import is_iterable, timed_op
+from ..utilities.plotting import _GIF_DEFAULT_FRAME_TIME, _check_gif_frame_time
+from ..utilities.reqs import requires_package
 from ..utilities.units import to_quantity
 
 if TYPE_CHECKING:
+    from matplotlib.figure import Figure
+
     from ..analyses.analysis import Analysis, T_Out
+    from ..analyses.detector import BaseDetectorViewerAnalysis
     from ..results.solution import (
         AnalysisParamCycleSolution,
         AnalysisParamScanSolution,
@@ -742,6 +749,650 @@ def scan_param_delta_analysis(
         show_progress=show_progress,
         temp_log_lvl=temp_log_lvl,
         use_unsafe_param_setter=use_unsafe_param_setter,
+        **kwargs,
+    )
+
+
+def _resolve_gif_target(save_gif: Path | str | bool | None) -> Path | bool:
+    """Validate the ``save_gif`` argument, returning the GIF file path, or True if it is to be auto-generated."""
+    if save_gif is None or save_gif is False:
+        return False
+    if save_gif is True:
+        return True
+    if not isinstance(save_gif, (str, Path)):
+        raise TypeError("save_gif must be a path, a string, or a boolean")
+
+    filepath = Path(save_gif).expanduser().resolve()
+    if filepath.is_dir():
+        raise ValueError(f"save_gif must be the path of a file, but '{filepath}' is a directory")
+    if not filepath.suffix:
+        filepath = filepath.with_suffix(".gif")
+    elif filepath.suffix.casefold() != ".gif":
+        raise ValueError(f"save_gif must have the extension '.gif', but got '{filepath.suffix}'")
+    if not filepath.parent.is_dir():
+        raise FileNotFoundError(f"The directory '{filepath.parent}' to save the animation GIF to does not exist")
+    return filepath
+
+
+def _check_ray_trace_kwargs(opsys, ray_trace_kwargs: dict[str, Any]) -> dict[str, Any]:
+    """Validate the arguments to forward to the NSC ray trace of each step of an animated scan."""
+    # The progress bar of the ray trace would otherwise conflict with that of the scan, and with the animation
+    kwargs = {"show_progress": False, **ray_trace_kwargs}
+    try:
+        inspect.signature(opsys.tools.run_nsc_ray_trace).bind(**kwargs)
+    except TypeError as ex:
+        raise TypeError(f"Invalid ray_trace_kwargs for the NSC ray trace: {ex}") from ex
+    return kwargs
+
+
+def _animate_analysis_scan_delegate(
+    analysis: "Analysis[T_Out]",
+    param: NumericParameter[T_NumericValueType],
+    a: ConvertableToRealScalarQuantityTy,
+    b: ConvertableToRealScalarQuantityTy,
+    num: int = 50,
+    show_progress: bool = False,
+    temp_log_lvl: _TY_LOG_LEVELS | int | None = None,
+    use_unsafe_param_setter: bool = False,
+    fig: Optional["Figure"] = None,
+    pause: float = 0.001,
+    block: bool = True,
+    save_gif: Path | str | bool | None = False,
+    gif_frame_time: float = _GIF_DEFAULT_FRAME_TIME,
+    delta_mode: bool = False,
+    ray_trace_kwargs: dict[str, Any] | None = None,
+    plot_kwargs: dict[str, Any] | None = None,
+    **kwargs,
+) -> None:
+    from ..analyses.analysis import Analysis
+    from ..analyses.detector import BaseDetectorViewerAnalysis
+    from ..utilities.plotting import LiveFigure
+
+    if not isinstance(analysis, Analysis) or not analysis.is_open:
+        raise TypeError("analysis must be an open Analysis object")
+    if not isinstance(num, numbers.Integral) or num < 1:
+        raise ValueError("num must be a positive integer")
+    if not isinstance(param, NumericParameter):
+        raise TypeError("param must be a NumericParameter object")
+    gif_target = _resolve_gif_target(save_gif)
+    gif_frame_time = _check_gif_frame_time(gif_frame_time)
+
+    # Not None means that an NSC ray trace, with these arguments, is run before the analysis at each step
+    trace_kwargs: dict[str, Any] | None = None
+    nsc_opsys = None
+    if isinstance(analysis, BaseDetectorViewerAnalysis):
+        # The data of a detector viewer comes from the last ray trace, so one is needed at each step
+        nsc_opsys = analysis.opsys.infer_as("nsc")
+        trace_kwargs = _check_ray_trace_kwargs(nsc_opsys, ray_trace_kwargs or {})
+    elif ray_trace_kwargs is not None:
+        raise TypeError(
+            f"ray_trace_kwargs is only supported for detector viewer analyses, not for {type(analysis).__name__}."
+        )
+
+    units = param._get_units()
+    a = to_quantity(a, units)
+    b = to_quantity(b, units)
+    logger.info(
+        f"Parameter '{param.name}' to be scanned across range [{a:~P}, {b:~P}] in {num} steps "
+        f"(step size = {(b - a) / (num - 1):.3g~#P}), animating the results of analysis '{analysis.name}' at each step",
+    )
+    x_arr = Quantity(np.linspace(a.m, b.m, num), units)
+
+    live: LiveFigure | None = None
+    draw_kwargs = dict(plot_kwargs or {})
+
+    initial_pvalue = param.value
+
+    # The results of each step are only referenced within this function, so are freed as soon as it returns.
+    def _run_step(x: Quantity):
+        nonlocal live
+
+        if trace_kwargs is not None:
+            try:
+                from ..results.outputs.tools.nsc_ray_trace import NscRayTraceZRDOutput
+
+                trace_out = nsc_opsys.tools.run_nsc_ray_trace(**trace_kwargs)  # type: ignore
+                if isinstance(trace_out, NscRayTraceZRDOutput):
+                    kwargs["zrd_file"] = trace_out.zrd_file
+
+            except Exception as ex:
+                logger.error("Error occurred while running the NSC ray trace at '%s' = %s: %s", param.name, x, ex)
+                return
+
+        try:
+            out = analysis.run(**kwargs)
+        except Exception as ex:
+            logger.error(
+                "Error occurred while running analysis '%s' at '%s' = %s: %s",
+                analysis.name,
+                param.name,
+                x,
+                ex,
+            )
+            return
+
+        if live is None:
+            gif = gif_target
+            if gif is True:
+                gif = _make_gif_filepath(out.name or analysis.name, param.name)
+            live = LiveFigure(
+                fig,
+                pause=pause,
+                gif=gif if isinstance(gif, Path) else None,
+                gif_frame_time=gif_frame_time,
+            )
+
+        delta_label = f"\nΔ{param.name} = {(x - initial_pvalue):.5g~#P}" if delta_mode else ""
+        live.draw_frame(
+            lambda f: out._animate_scan_hook(f, **draw_kwargs),
+            label=f"{param.name} = {x:.5g~P}" + delta_label,
+            header=out.header,
+        )
+
+    ended_early = False
+
+    def _run_scanning_loop(pbar: Progress | None = None) -> None:
+        nonlocal ended_early
+
+        if pbar:
+            ptask = pbar.add_task(f"Scanning {param.name}", total=num)
+
+        for x in x_arr:
+            if live is not None and not live.is_active:
+                logger.info("The figure was closed, so the scan of parameter '%s' is ended early.", param.name)
+                ended_early = True
+                break
+
+            if use_unsafe_param_setter:
+                param.unsafe_set_value(x)
+            else:
+                param.value = x
+            _run_step(x)
+
+            if pbar:
+                pbar.advance(ptask)  # pyright: ignore[reportPossiblyUnboundVariable]
+
+    try:
+        dur, _ = timed_op(
+            _exec_scanning_block,
+            param=param,
+            scan_loop_func=_run_scanning_loop,
+            show_progress=show_progress,
+            temp_log_lvl=temp_log_lvl,
+        )
+    except BaseException:
+        if live is not None:
+            try:
+                live.finish(block=False)
+            except Exception as ex:
+                logger.error("Could not finish the animation of parameter '%s': %s", param.name, ex)
+        raise
+
+    logger.info(f"{'Ended' if ended_early else 'Completed'} animated scan of parameter '{param.name}' in {dur:.3f~#P}")
+    if live is not None:
+        live.finish(block=block)
+
+
+def _make_gif_filepath(description: str, param_name: str) -> Path:
+    """Auto-generate the path of a GIF, in the working directory, animating the results with ``description``."""
+    name = "".join(c if c.isalnum() or c in " _-" else "_" for c in f"{description} across {param_name}").rstrip()
+    return Path(f"{name}.gif").resolve()
+
+
+@overload
+def animate_analysis_scan(
+    analysis: "BaseDetectorViewerAnalysis",
+    param: NumericParameter[T_NumericValueType],
+    a: ConvertableToRealScalarQuantityTy,
+    b: ConvertableToRealScalarQuantityTy,
+    num: int = 50,
+    show_progress: bool = False,
+    temp_log_lvl: _TY_LOG_LEVELS | int | None = "WARNING",
+    use_unsafe_param_setter: bool = False,
+    fig: Optional["Figure"] = None,
+    pause: float = 0.001,
+    block: bool = True,
+    save_gif: Path | str | bool = False,
+    gif_frame_time: float = _GIF_DEFAULT_FRAME_TIME,
+    plot_kwargs: dict[str, Any] | None = None,
+    ray_trace_kwargs: dict[str, Any] | None = None,
+    **kwargs,
+) -> None: ...
+
+
+@overload
+def animate_analysis_scan(
+    analysis: "Analysis[T_Out]",
+    param: NumericParameter[T_NumericValueType],
+    a: ConvertableToRealScalarQuantityTy,
+    b: ConvertableToRealScalarQuantityTy,
+    num: int = 50,
+    show_progress: bool = False,
+    temp_log_lvl: _TY_LOG_LEVELS | int | None = "WARNING",
+    use_unsafe_param_setter: bool = False,
+    fig: Optional["Figure"] = None,
+    pause: float = 0.001,
+    block: bool = True,
+    save_gif: Path | str | bool = False,
+    gif_frame_time: float = _GIF_DEFAULT_FRAME_TIME,
+    plot_kwargs: dict[str, Any] | None = None,
+    **kwargs,
+) -> None: ...
+
+
+@requires_package("matplotlib", opt_group="graphics", feature_name="live scan animation")
+def animate_analysis_scan(
+    analysis: "Analysis[T_Out]",
+    param: NumericParameter[T_NumericValueType],
+    a: ConvertableToRealScalarQuantityTy,
+    b: ConvertableToRealScalarQuantityTy,
+    num: int = 50,
+    show_progress: bool = False,
+    temp_log_lvl: _TY_LOG_LEVELS | int | None = "WARNING",
+    use_unsafe_param_setter: bool = False,
+    fig: Optional["Figure"] = None,
+    pause: float = 0.001,
+    block: bool = True,
+    save_gif: Path | str | bool = False,
+    gif_frame_time: float = _GIF_DEFAULT_FRAME_TIME,
+    plot_kwargs: dict[str, Any] | None = None,
+    ray_trace_kwargs: dict[str, Any] | None = None,
+    **kwargs,
+) -> None:
+    """Scan the specified parameter, showing a live animation of the results of ``analysis`` at each step.
+
+    This is an on-demand view of how the results of ``analysis`` vary over a scan of ``param``. The
+    given ``param`` is varied from ``[a, b]``, in ``num`` steps, with :meth:`.Analysis.run` called on
+    ``analysis`` at each step. The results of each run are drawn on a figure as soon as they are
+    available, such that the figure is animated during the scan. The current value of ``param`` is
+    shown in the top-left corner of the figure.
+
+    Unlike :func:`.scan_param_analysis`, the results are not stored, and nothing is returned. At each
+    step, the results from the previous step are discarded, so that the memory used does not grow with
+    the number of steps. If you need the results of the scan, then use :func:`.scan_param_analysis`
+    instead. You can also record the animation as a GIF, using the ``save_gif`` argument.
+
+    The initial value for ``param`` is restored on completion, including if an exception is thrown
+    during the scan.
+
+    .. note::
+
+        The animation is drawn using the same functionality as the :meth:`.Output.plot` method
+        of the results. An analysis whose results have no plotting functionality cannot be animated.
+        If drawing the results of a step fails, then the error is raised, ending the scan. Closing
+        the figure window also ends the scan, early, and is not an error.
+
+    .. note::
+
+        The data that a detector viewer analysis displays comes from the last NSC ray trace executed. So, if
+        ``analysis`` is a detector viewer, then an NSC ray trace is run at each step, after setting the value of
+        ``param`` and before running ``analysis``. The arguments of this ray trace are given by
+        ``ray_trace_kwargs``, which is accepted only for detector viewer analyses. If the ray trace, or the analysis,
+        fails at a step, then an error is logged and nothing is drawn for that step, but the scan continues. The
+        ray trace is not re-run once the scan completes, so the detectors keep the data from its final step.
+
+    Parameters
+    ----------
+    analysis : :class:`.Analysis`
+        An open analysis object to run at each step of the parameter scan.
+
+    param : :class:`.NumericParameter`
+        A parameter of the system to vary.
+
+    a : :class:`pint.Quantity` | float | int | str
+        Start value for ``param``.
+
+    b : :class:`pint.Quantity` | float | int | str
+        Final value for ``param`` (inclusive).
+
+    num : int
+        Number of steps.
+
+        Default: 50
+
+    show_progress : bool
+        Whether to show a progress bar during the scan.
+
+        Default: False
+
+    temp_log_lvl : int | {"TRACE", "DEBUG", "DETAIL", "INFO", "WARNING", "ERROR", "CRITICAL", "FATAL"}
+        Temporary log level to set during the scan.
+
+        Default: "WARNING", to reduce log noise of analysis executions during the scan.
+
+    use_unsafe_param_setter : bool
+        Whether to use the unsafe parameter setter method (:meth:`.Parameter.unsafe_set_value`) when setting
+        the parameter value at each step, instead of the normal :attr:`.Parameter.value` setter.
+
+        This can provide a performance boost for large scans, at the cost of bypassing validation and other
+        logic in the normal setter. It should only be used if the caller can guarantee that the values being
+        set are valid for the parameter.
+
+        Default: False
+
+    fig : :class:`matplotlib.figure.Figure` | None
+        A pre-existing figure to animate the results on. All the axes already present in this figure are
+        removed at each step of the scan. In a Jupyter notebook with an inline plotting backend, this
+        figure is closed on completion of the scan, to avoid it being displayed a second time.
+
+        Default: None, such that a new figure is created.
+
+    pause : float
+        Time, in seconds, to allow the figure window to process events after each frame is drawn.
+        This is ignored when using an inline plotting backend in a Jupyter notebook.
+
+        Default: 0.001
+
+    block : bool
+        Whether to keep the final frame displayed, and wait for the figure window to be closed by the user,
+        on completion of the scan. This is ignored when in a Jupyter notebook.
+
+        Default: True
+
+    save_gif : pathlib.Path | str | bool
+        Whether to save the animation as a looping GIF, written on completion of the scan. If a path, then
+        this is the file to save to; a missing extension is replaced with ".gif", and any existing file is
+        overwritten. If True, then the file is saved to the current working directory with an automatically
+        generated name. This is the ``name`` of the results (which you can set through the keyword arguments
+        forwarded to the ``run`` method of ``analysis``), or if they have none, the name of ``analysis``; followed
+        by "across" and the name of ``param``. Characters other than letters, digits, spaces, hyphens and
+        underscores are replaced with underscores.
+
+        If you close the figure window during the scan, then the scan ends early and the frames recorded
+        up until then are saved. The frames are rendered with the dpi of the figure, but at lower resolution
+        if they would otherwise be more than 1280 pixels along their longest side, to keep the file size
+        and memory use reasonable.
+
+        Default: False, such that no GIF is saved.
+
+    gif_frame_time : float
+        Time, in seconds, that each frame is shown for in the saved GIF, so smaller values give a faster
+        animation. This is rounded to the nearest 0.01 s, the resolution of the GIF format, and many GIF
+        viewers play frames shorter than 0.02 s at a slower speed than requested. Ignored if ``save_gif``
+        is not given.
+
+        Default: 0.1
+
+    plot_kwargs : dict[str, Any] | None
+        Additional keyword arguments to forward to the function which draws the results at each step,
+        e.g. the arguments of the :meth:`.Output.plot` method of the results.
+
+        Default: None
+
+    ray_trace_kwargs : dict[str, Any] | None
+        Only applicable if ``analysis`` is a detector viewer. Keyword arguments to forward to
+        :meth:`.NscSystemTools.run_nsc_ray_trace`, which is called at each step of the scan, for example
+        ``{"num_rays_per_source": 100000}``. Unless this specifies otherwise, the ray trace is run with
+        ``show_progress=False``, so that its progress bar does not clash with the progress bar of the scan.
+
+        The ray trace should clear the detectors, as it does by default, so that the data from the previous
+        step of the scan is not included in the results of the next.
+
+        If the ray trace saves its rays to a ZRD file (via its ``rayfile`` argument), then ``analysis`` is run at
+        each step with this file as its ``zrd_file``, so that it reads the data from the ray database, rather than
+        from the detectors. This makes it possible to pass a ``ray_filter`` keyword argument.
+
+        Default: None, such that the ray trace uses its default arguments.
+
+    kwargs : Keyword Arguments
+        Additional keyword arguments to forward to the ``run`` method of ``analysis``.
+
+    Raises
+    ------
+    NotImplementedError
+        If the results of ``analysis`` have no functionality for being drawn.
+
+    TypeError
+        If ``ray_trace_kwargs`` is given but ``analysis`` is not a detector viewer, or if it contains an
+        argument which the NSC ray trace does not accept.
+
+    ValueError
+        If ``gif_frame_time`` is not positive.
+    """
+    _animate_analysis_scan_delegate(
+        analysis,
+        param,
+        a,
+        b,
+        num=num,
+        show_progress=show_progress,
+        temp_log_lvl=temp_log_lvl,
+        use_unsafe_param_setter=use_unsafe_param_setter,
+        fig=fig,
+        pause=pause,
+        block=block,
+        save_gif=save_gif,
+        gif_frame_time=gif_frame_time,
+        delta_mode=False,
+        plot_kwargs=plot_kwargs,
+        ray_trace_kwargs=ray_trace_kwargs,
+        **kwargs,
+    )
+
+
+@overload
+def animate_analysis_scan_delta(
+    analysis: "BaseDetectorViewerAnalysis",
+    param: NumericParameter[T_NumericValueType],
+    a: ConvertableToRealScalarQuantityTy,
+    b: ConvertableToRealScalarQuantityTy | None = None,
+    num: int = 51,
+    show_progress: bool = False,
+    temp_log_lvl: _TY_LOG_LEVELS | int | None = "WARNING",
+    use_unsafe_param_setter: bool = False,
+    fig: Optional["Figure"] = None,
+    pause: float = 0.001,
+    block: bool = True,
+    save_gif: Path | str | bool = False,
+    gif_frame_time: float = _GIF_DEFAULT_FRAME_TIME,
+    plot_kwargs: dict[str, Any] | None = None,
+    ray_trace_kwargs: dict[str, Any] | None = None,
+    **kwargs,
+) -> None: ...
+
+
+@overload
+def animate_analysis_scan_delta(
+    analysis: "Analysis[T_Out]",
+    param: NumericParameter[T_NumericValueType],
+    a: ConvertableToRealScalarQuantityTy,
+    b: ConvertableToRealScalarQuantityTy | None = None,
+    num: int = 51,
+    show_progress: bool = False,
+    temp_log_lvl: _TY_LOG_LEVELS | int | None = "WARNING",
+    use_unsafe_param_setter: bool = False,
+    fig: Optional["Figure"] = None,
+    pause: float = 0.001,
+    block: bool = True,
+    save_gif: Path | str | bool = False,
+    gif_frame_time: float = _GIF_DEFAULT_FRAME_TIME,
+    plot_kwargs: dict[str, Any] | None = None,
+    **kwargs,
+) -> None: ...
+
+
+@requires_package("matplotlib", opt_group="graphics", feature_name="live scan animation")
+def animate_analysis_scan_delta(
+    analysis: "Analysis[T_Out]",
+    param: NumericParameter[T_NumericValueType],
+    a: ConvertableToRealScalarQuantityTy,
+    b: ConvertableToRealScalarQuantityTy | None = None,
+    num: int = 51,
+    show_progress: bool = False,
+    temp_log_lvl: _TY_LOG_LEVELS | int | None = "WARNING",
+    use_unsafe_param_setter: bool = False,
+    fig: Optional["Figure"] = None,
+    pause: float = 0.001,
+    block: bool = True,
+    save_gif: Path | str | bool = False,
+    gif_frame_time: float = _GIF_DEFAULT_FRAME_TIME,
+    plot_kwargs: dict[str, Any] | None = None,
+    ray_trace_kwargs: dict[str, Any] | None = None,
+    **kwargs,
+) -> None:
+    """Scan the specified parameter, deviated from its current value, showing a live animation of the results.
+
+    This is the same as :func:`.animate_analysis_scan`, except that the range of the scan is specified
+    relative to the current value of ``param``. The given ``param`` is varied from ``[x - a, x + b]``,
+    in ``num`` steps, where ``x`` is the current value of ``param``. If ``b`` is not specified this is
+    automatically set to ``a``, such that a symmetric scan around ``x`` is performed. The absolute value
+    of ``param`` at each step, and its offset from ``x``, are shown in the top-left corner of the figure.
+
+    Like :func:`.animate_analysis_scan`, the results are not stored and nothing is returned. Also like that
+    function, if ``analysis`` is a detector viewer then an NSC ray trace is run at each step, before running
+    ``analysis``, with the arguments given by ``ray_trace_kwargs``.
+
+    The initial value for ``param`` is restored on completion, including if an exception is thrown
+    during the scan.
+
+    Parameters
+    ----------
+    analysis : :class:`.Analysis`
+        An open analysis object to run at each step of the parameter scan.
+
+    param : :class:`.NumericParameter`
+        A parameter of the system to vary.
+
+    a : :class:`pint.Quantity` | float | int | str
+        Value subtracted from the initial ``param`` value to give the minimum scan value.
+
+    b : :class:`pint.Quantity` | float | int | str | None
+        Optional value added to the initial ``param`` value to give the maximum scan value. If not
+        given this defaults to ``a``, such that a symmetric scan is performed.
+
+        Default: None, such that a symmetric scan (``[x - a, x + a]``) is performed.
+
+    num : int
+        Number of steps.
+
+        Default: 51; an odd number such that the mid-point of the parameter scan
+        array equals the current parameter value.
+
+    show_progress : bool
+        Whether to show a progress bar during the scan.
+
+        Default: False
+
+    temp_log_lvl : int | {"TRACE", "DEBUG", "DETAIL", "INFO", "WARNING", "ERROR", "CRITICAL", "FATAL"}
+        Temporary log level to set during the scan.
+
+        Default: "WARNING", to reduce log noise of analysis executions during the scan.
+
+    use_unsafe_param_setter : bool
+        Whether to use the unsafe parameter setter method (:meth:`.Parameter.unsafe_set_value`) when setting
+        the parameter value at each step, instead of the normal :attr:`.Parameter.value` setter.
+
+        This can provide a performance boost for large scans, at the cost of bypassing validation and other
+        logic in the normal setter. It should only be used if the caller can guarantee that the values being
+        set are valid for the parameter.
+
+        Default: False
+
+    fig : :class:`matplotlib.figure.Figure` | None
+        A pre-existing figure to animate the results on. All the axes already present in this figure are
+        removed at each step of the scan. In a Jupyter notebook with an inline plotting backend, this
+        figure is closed on completion of the scan, to avoid it being displayed a second time.
+
+        Default: None, such that a new figure is created.
+
+    pause : float
+        Time, in seconds, to allow the figure window to process events after each frame is drawn.
+        This is ignored when using an inline plotting backend in a Jupyter notebook.
+
+        Default: 0.001
+
+    block : bool
+        Whether to keep the final frame displayed, and wait for the figure window to be closed by the user,
+        on completion of the scan. This is ignored when in a Jupyter notebook.
+
+        Default: True
+
+    save_gif : pathlib.Path | str | bool
+        Whether to save the animation as a looping GIF, written on completion of the scan. If a path, then
+        this is the file to save to; a missing extension is replaced with ".gif", and any existing file is
+        overwritten. If True, then the file is saved to the current working directory with an automatically
+        generated name. This is the ``name`` of the results (which you can set through the keyword arguments
+        forwarded to the ``run`` method of ``analysis``), or if they have none, the name of ``analysis``; followed
+        by "across" and the name of ``param``. Characters other than letters, digits, spaces, hyphens and
+        underscores are replaced with underscores.
+
+        If you close the figure window during the scan, then the scan ends early and the frames recorded
+        up until then are saved. The frames are rendered with the dpi of the figure, but at lower resolution
+        if they would otherwise be more than 1280 pixels along their longest side, to keep the file size
+        and memory use reasonable.
+
+        Default: False, such that no GIF is saved.
+
+    gif_frame_time : float
+        Time, in seconds, that each frame is shown for in the saved GIF, so smaller values give a faster
+        animation. This is rounded to the nearest 0.01 s, the resolution of the GIF format, and many GIF
+        viewers play frames shorter than 0.02 s at a slower speed than requested. Ignored if ``save_gif``
+        is not given.
+
+        Default: 0.1
+
+    plot_kwargs : dict[str, Any] | None
+        Additional keyword arguments to forward to the function which draws the results at each step,
+        e.g. the arguments of the :meth:`.Output.plot` method of the results.
+
+        Default: None
+
+    ray_trace_kwargs : dict[str, Any] | None
+        Only applicable if ``analysis`` is a detector viewer. Keyword arguments to forward to
+        :meth:`.NscSystemTools.run_nsc_ray_trace`, which is called at each step of the scan, for example
+        ``{"num_rays_per_source": 100000}``. Unless this specifies otherwise, the ray trace is run with
+        ``show_progress=False``, so that its progress bar does not clash with the progress bar of the scan.
+
+        The ray trace should clear the detectors, as it does by default, so that the data from the previous
+        step of the scan is not included in the results of the next.
+
+        If the ray trace saves its rays to a ZRD file (via its ``rayfile`` argument), then ``analysis`` is run at
+        each step with this file as its ``zrd_file``, so that it reads the data from the ray database, rather than
+        from the detectors. This makes it possible to pass a ``ray_filter`` keyword argument.
+
+        Default: None, such that the ray trace uses its default arguments.
+
+    kwargs : Keyword Arguments
+        Additional keyword arguments to forward to the ``run`` method of ``analysis``.
+
+    Raises
+    ------
+    NotImplementedError
+        If the results of ``analysis`` have no functionality for being drawn.
+
+    TypeError
+        If ``ray_trace_kwargs`` is given but ``analysis`` is not a detector viewer, or if it contains an
+        argument which the NSC ray trace does not accept.
+
+    ValueError
+        If ``gif_frame_time`` is not positive.
+    """
+    if not isinstance(param, NumericParameter):
+        raise TypeError("param must be a NumericParameter object")
+
+    if b is None:  # do a symmetric scan
+        b = a
+
+    units = param._get_units()
+    a = to_quantity(a, units)
+    b = to_quantity(b, units)
+    _animate_analysis_scan_delegate(
+        analysis,
+        param,
+        cast(RealQuantityTy, param.value - a),
+        cast(RealQuantityTy, param.value + b),
+        num=num,
+        show_progress=show_progress,
+        temp_log_lvl=temp_log_lvl,
+        use_unsafe_param_setter=use_unsafe_param_setter,
+        fig=fig,
+        pause=pause,
+        block=block,
+        save_gif=save_gif,
+        gif_frame_time=gif_frame_time,
+        delta_mode=True,
+        plot_kwargs=plot_kwargs,
+        ray_trace_kwargs=ray_trace_kwargs,
         **kwargs,
     )
 

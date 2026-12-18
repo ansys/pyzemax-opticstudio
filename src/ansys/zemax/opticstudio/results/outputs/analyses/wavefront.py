@@ -122,7 +122,8 @@ class WavefrontMapOutput(AnalysisOutput[WavefrontMapExecMetadata]):
         rt = ""
         if self.metadata.removed_tilt:
             rt = ", with tilt removed, "
-        return f"Wavefront error function{rt} at Surface: {self.metadata.surf_info.label}"
+        ptv = self.compute_peak_to_valley()
+        return f"Wavefront error function{rt} at Surface: {self.metadata.surf_info.label}\nPTV: {ptv:.3f} waves"
 
     @property
     def dx(self) -> float:
@@ -236,6 +237,17 @@ class WavefrontMapOutput(AnalysisOutput[WavefrontMapExecMetadata]):
     def units_z(self) -> PlainUnit:
         """Units of the computed wavefront error data (dimensionless)."""
         return Unit("")  # dimensionless
+
+    def compute_peak_to_valley(self) -> float:
+        """Compute the peak-to-valley (PTV) wavefront error.
+
+        Returns
+        -------
+        float
+            The peak-to-valley wavefront error.
+        """
+        z_ma = self.z_masked
+        return float(z_ma.max() - z_ma.min())
 
     @requires_package("scipy", opt_group="scientific")
     def make_grid_interp(self, **kwargs):

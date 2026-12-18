@@ -601,6 +601,11 @@ class FieldCurvatureAndDistortionOutput(AnalysisOutput[FieldCurvatureAndDistorti
         """Plot hook method used by :class:`AnalysisParamScanSolution` for automated plotting."""
         self.__cycle_or_scan_plot_hook_base(fig, color)
 
+    def _animate_scan_hook(self, fig: "Figure", **plot_kwargs) -> None:
+        """Animation hook method used by :func:`.animate_analysis_scan`."""
+        fig.subplots(nrows=1, ncols=2, sharey=True)  # plot only shares the y-axis if it creates the axes itself
+        super()._animate_scan_hook(fig, **plot_kwargs)
+
     @auto_process_figure()
     def plot(
         self,
@@ -660,7 +665,8 @@ class FieldCurvatureAndDistortionOutput(AnalysisOutput[FieldCurvatureAndDistorti
         from matplotlib.axes import Axes
 
         fig, axes = get_fig_ax(fig, nrows=1, ncols=2, sharey=True)
-        assert isinstance(axes, np.ndarray) and axes.shape == (2,)
+        axes = np.asarray(axes).reshape(-1)  # an existing figure gives axes in a (1, 2) array, rather than (2,)
+        assert axes.shape == (2,)
         assert all(isinstance(ax, Axes) for ax in axes)
 
         fig.sca(axes[1])  # switch to the second subplot for distortion
