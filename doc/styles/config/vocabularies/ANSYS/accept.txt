@@ -1,5 +1,4 @@
 [Aa]gentic
-Ansys
 ansys
 Ansys
 aspheric
@@ -10,6 +9,7 @@ cmap
 declaratively
 [Ee]num
 [Ee]nums
+FaceIs
 FFT-MTF
 hexapolar
 Huygens PSF
@@ -22,18 +22,28 @@ lookups
 [Mm]ultimode
 namespace
 namespaces
+nce
+nd
 param
 paraxial
 plot_type
+PRES
 pytest
 Pythonic
 PyZemax
+REAY
+reay
 [Rr]esampling
 Seidel
 subclassing
 subnamespaces
+Synopsys
+synopsys
+TAST
 tolerancing
+udo
 Whitebox
+zar
 Zemax
 Zernike
 ZOS
