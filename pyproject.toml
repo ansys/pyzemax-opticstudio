@@ -117,7 +117,7 @@ show_missing = true
 
 [tool.codespell]
 skip = "./requirements,./examples,*.lock,*.toml,*.txt"
-ignore-words = "ignore_words.txt"
+ignore-words = "doc/styles/config/vocabularies/ANSYS/accept.txt"
 
 [tool.pydocstyle]
 ignore-decorators = "overload"

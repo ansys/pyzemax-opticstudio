@@ -6,6 +6,16 @@
    </picture>
 </p>
 
+<p align="center">
+   <a href="https://docs.pyansys.com/"><img alt="PyAnsys" src="https://img.shields.io/badge/Py-Ansys-ffc107.svg"></a>
+   <a href="https://pypi.org/project/ansys-zemax-opticstudio/"><img alt="PyPI version" src="https://img.shields.io/pypi/v/ansys-zemax-opticstudio.svg?logo=python&amp;logoColor=white"></a>
+   <a href="https://pypi.org/project/ansys-zemax-opticstudio/"><img alt="Supported Python versions" src="https://img.shields.io/pypi/pyversions/ansys-zemax-opticstudio?logo=pypi"></a>
+   <a href="https://github.com/ansys/pyzemax-opticstudio/actions/workflows/ci_cd.yml"><img alt="GitHub CI" src="https://github.com/ansys/pyzemax-opticstudio/actions/workflows/ci_cd.yml/badge.svg?branch=main"></a>
+   <a href="https://github.com/ansys/pyzemax-opticstudio/blob/main/LICENSE"><img alt="Apache 2.0 license" src="https://img.shields.io/badge/License-Apache_2.0-yellow.svg"></a>
+   <a href="https://github.com/psf/black"><img alt="Code style: Black" src="https://img.shields.io/badge/code%20style-black-000000.svg"></a>
+   <a href="https://pre-commit.com/"><img alt="pre-commit enabled" src="https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&amp;logoColor=white"></a>
+</p>
+
 ## What is PyZemax?
 
 PyZemax is a Python library that wraps the underlying ZOS-API provided by Ansys Zemax OpticStudio, making scripting and automation of optical design tasks more
