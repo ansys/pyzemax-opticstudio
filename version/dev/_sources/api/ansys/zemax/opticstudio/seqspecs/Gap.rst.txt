@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`Gap`
+============
+
+
+.. py:class:: ansys.zemax.opticstudio.seqspecs.Gap(thickness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.data.BaseFrozenData`
+
+
+   
+   Explicit inter-surface spacing specification for sequential construction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: Gap
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~thickness`
+            - Thickness of the gap.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.seqspecs import Gap
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: thickness
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Thickness of the gap.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

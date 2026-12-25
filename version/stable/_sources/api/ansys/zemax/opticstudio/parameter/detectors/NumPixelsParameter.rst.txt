@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`NumPixelsParameter`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.detectors.NumPixelsParameter(axis: Literal['x', 'y', 'a', 'p'], *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.IntegerParameter`
+
+
+   
+   A number of pixels type parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NumPixelsParameter
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~axis`
+            - Get the axis associated with the number of pixels parameter.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.detectors import NumPixelsParameter
+
+Property detail
+---------------
+
+.. py:property:: axis
+   :type: Literal['x', 'y', 'a', 'p']
+
+
+   
+   Get the axis associated with the number of pixels parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

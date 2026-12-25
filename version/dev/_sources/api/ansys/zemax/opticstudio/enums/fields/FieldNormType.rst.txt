@@ -1,0 +1,85 @@
+
+
+
+
+
+
+:class:`FieldNormType`
+======================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.fields.FieldNormType
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   
+   Sequential mode field normalization types.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FieldNormType
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~Radial`
+            - 
+          * - :py:attr:`~Rectangular`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.fields import FieldNormType
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: Radial
+   :value: 0
+
+
+.. py:attribute:: Rectangular
+
+
+
+
+

@@ -1,0 +1,666 @@
+
+
+
+
+
+
+:class:`MuellerMatrixSurface`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.polarizers.MuellerMatrixSurface(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.Surface`\ [\ :py:obj:`MuellerMatrixSurfaceData`\ ]
+
+
+   
+   A Mueller matrix surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: MuellerMatrixSurface
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~sag`
+            - Sag of the Mueller matrix surface.
+          * - :py:attr:`~sag_mask`
+            - Boolean mask indicating valid sag points within the surface aperture.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~depolarize`
+            - Whether the surface is set to depolarize rays.
+          * - :py:attr:`~m00`
+            - Mueller matrix element M00.
+          * - :py:attr:`~m01`
+            - Mueller matrix element M01.
+          * - :py:attr:`~m02`
+            - Mueller matrix element M02.
+          * - :py:attr:`~m03`
+            - Mueller matrix element M03.
+          * - :py:attr:`~m10`
+            - Mueller matrix element M10.
+          * - :py:attr:`~m11`
+            - Mueller matrix element M11.
+          * - :py:attr:`~m12`
+            - Mueller matrix element M12.
+          * - :py:attr:`~m13`
+            - Mueller matrix element M13.
+          * - :py:attr:`~m20`
+            - Mueller matrix element M20.
+          * - :py:attr:`~m21`
+            - Mueller matrix element M21.
+          * - :py:attr:`~m22`
+            - Mueller matrix element M22.
+          * - :py:attr:`~m23`
+            - Mueller matrix element M23.
+          * - :py:attr:`~m30`
+            - Mueller matrix element M30.
+          * - :py:attr:`~m31`
+            - Mueller matrix element M31.
+          * - :py:attr:`~m32`
+            - Mueller matrix element M32.
+          * - :py:attr:`~m33`
+            - Mueller matrix element M33.
+          * - :py:attr:`~mueller_matrix`
+            - Full Mueller matrix as a 4x4 real array.
+          * - :py:attr:`~matrix`
+            - Alias for :attr:`.mueller_matrix`.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.polarizers import MuellerMatrixSurface
+
+Property detail
+---------------
+
+.. py:property:: depolarize
+   :type: bool
+
+
+   
+   Whether the surface is set to depolarize rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: m00
+   :type: ansys.zemax.opticstudio.parameter.polarization.MuellerMatrixElementParameter
+
+
+   
+   Mueller matrix element M00.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: m01
+   :type: ansys.zemax.opticstudio.parameter.polarization.MuellerMatrixElementParameter
+
+
+   
+   Mueller matrix element M01.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: m02
+   :type: ansys.zemax.opticstudio.parameter.polarization.MuellerMatrixElementParameter
+
+
+   
+   Mueller matrix element M02.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: m03
+   :type: ansys.zemax.opticstudio.parameter.polarization.MuellerMatrixElementParameter
+
+
+   
+   Mueller matrix element M03.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: m10
+   :type: ansys.zemax.opticstudio.parameter.polarization.MuellerMatrixElementParameter
+
+
+   
+   Mueller matrix element M10.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: m11
+   :type: ansys.zemax.opticstudio.parameter.polarization.MuellerMatrixElementParameter
+
+
+   
+   Mueller matrix element M11.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: m12
+   :type: ansys.zemax.opticstudio.parameter.polarization.MuellerMatrixElementParameter
+
+
+   
+   Mueller matrix element M12.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: m13
+   :type: ansys.zemax.opticstudio.parameter.polarization.MuellerMatrixElementParameter
+
+
+   
+   Mueller matrix element M13.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: m20
+   :type: ansys.zemax.opticstudio.parameter.polarization.MuellerMatrixElementParameter
+
+
+   
+   Mueller matrix element M20.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: m21
+   :type: ansys.zemax.opticstudio.parameter.polarization.MuellerMatrixElementParameter
+
+
+   
+   Mueller matrix element M21.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: m22
+   :type: ansys.zemax.opticstudio.parameter.polarization.MuellerMatrixElementParameter
+
+
+   
+   Mueller matrix element M22.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: m23
+   :type: ansys.zemax.opticstudio.parameter.polarization.MuellerMatrixElementParameter
+
+
+   
+   Mueller matrix element M23.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: m30
+   :type: ansys.zemax.opticstudio.parameter.polarization.MuellerMatrixElementParameter
+
+
+   
+   Mueller matrix element M30.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: m31
+   :type: ansys.zemax.opticstudio.parameter.polarization.MuellerMatrixElementParameter
+
+
+   
+   Mueller matrix element M31.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: m32
+   :type: ansys.zemax.opticstudio.parameter.polarization.MuellerMatrixElementParameter
+
+
+   
+   Mueller matrix element M32.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: m33
+   :type: ansys.zemax.opticstudio.parameter.polarization.MuellerMatrixElementParameter
+
+
+   
+   Mueller matrix element M33.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: mueller_matrix
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   Full Mueller matrix as a 4x4 real array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: matrix
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   Alias for :attr:`.mueller_matrix`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: sag(x: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str, y: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str) -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityMaybeArrayTy
+
+   
+   Sag of the Mueller matrix surface.
+
+   Mueller matrix surfaces act as flat polarization elements in the LDE, so the
+   wrapped surface presents a zero-sag profile for plotting and sampling.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: sag_mask(nx: int, ny: int) -> ansys.zemax.opticstudio.surfaces.surface.BooleanArrayTy
+
+   
+   Boolean mask indicating valid sag points within the surface aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

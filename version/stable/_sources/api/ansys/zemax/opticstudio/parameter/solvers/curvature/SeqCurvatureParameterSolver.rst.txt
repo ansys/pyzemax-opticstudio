@@ -1,0 +1,424 @@
+
+
+
+
+
+
+:class:`SeqCurvatureParameterSolver`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.curvature.SeqCurvatureParameterSolver(owner: Parameter[T_ParValueType, Self])
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]
+
+
+   
+   A parameter solver for curvature parameters on sequential surfaces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SeqCurvatureParameterSolver
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~solve`
+            - Solve the curvature parameter.
+          * - :py:attr:`~marginal_ray_angle`
+            - Solve the curvature parameter to achieve a specified marginal ray angle.
+          * - :py:attr:`~chief_ray_angle`
+            - Solve the curvature parameter to achieve a specified chief ray angle.
+          * - :py:attr:`~marginal_ray_normal`
+            - Solve the curvature parameter to make the marginal ray normal to the surface.
+          * - :py:attr:`~chief_ray_normal`
+            - Solve the curvature parameter to make the chief ray normal to the surface.
+          * - :py:attr:`~aplanatic`
+            - Solve the curvature parameter to make the surface aplanatic.
+          * - :py:attr:`~conserve_power`
+            - Solve the curvature parameter to achieve a specified element power.
+          * - :py:attr:`~concentric_to_surface`
+            - Solve the curvature parameter to make the surface concentric with another surface.
+          * - :py:attr:`~concentric_with_radius`
+            - Solve the curvature parameter to make the surface concentric with another surface at a specified radius.
+          * - :py:attr:`~f_number`
+            - Solve the curvature parameter to achieve a specified f/#.
+
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.curvature import SeqCurvatureParameterSolver
+
+
+
+Method detail
+-------------
+
+.. py:method:: solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Fixed, 'Fixed']) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Variable, 'Variable']) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.SurfacePickup, 'Pickup', 'pickup', 'SurfacePickup'], *, pickup_param: ansys.zemax.opticstudio.parameter.base.NumericParameter = ..., scale_factor: float | None = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.ZPLMacro, 'ZPLMacro', 'ZPL', 'Macro', 'zpl', 'macro'], *, filename: pathlib.Path | str = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.MarginalRayAngle, 'MarginalRayAngle'], *, angle: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.ChiefRayAngle, 'ChiefRayAngle'], *, angle: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.MarginalRayNormal, 'MarginalRayNormal']) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.ChiefRayNormal, 'ChiefRayNormal']) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Aplanatic, 'Aplanatic']) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.ElementPower, 'ElementPower'], *, power: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.ConcentricSurface, 'ConcentricSurface'], *, surf: Union[ansys.zemax.opticstudio.surfaces.surface.Surface, str, int] = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.ConcentricRadius, 'ConcentricRadius'], *, surf: Union[ansys.zemax.opticstudio.surfaces.surface.Surface, str, int] = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.FNumber, 'F/#', 'f/#', 'FNumber'], *, f_number: float = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the curvature parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: marginal_ray_angle(angle: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the curvature parameter to achieve a specified marginal ray angle.
+
+
+   :Parameters:
+
+       **angle** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The desired marginal ray angle.
+           
+           If a value is specified without units, it is assumed to be in degrees.
+           
+           Default: 0.0.
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of solving for the specified marginal ray angle.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: chief_ray_angle(angle: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the curvature parameter to achieve a specified chief ray angle.
+
+
+   :Parameters:
+
+       **angle** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The desired chief ray angle.
+           
+           If a value is specified without units, it is assumed to be in degrees.
+           
+           Default: 0.0.
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of solving for the specified chief ray angle.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: marginal_ray_normal() -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the curvature parameter to make the marginal ray normal to the surface.
+
+
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of solving for the marginal ray normal condition.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: chief_ray_normal() -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the curvature parameter to make the chief ray normal to the surface.
+
+
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of solving for the chief ray normal condition.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: aplanatic() -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the curvature parameter to make the surface aplanatic.
+
+
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of solving for the aplanatic condition.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: conserve_power(power: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the curvature parameter to achieve a specified element power.
+
+
+   :Parameters:
+
+       **power** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The desired element power.
+           
+           If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+           of the optical system associated with this parameter.
+           
+           Default: 0.0.
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of solving for the specified element power.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: concentric_to_surface(surf: Union[ansys.zemax.opticstudio.surfaces.surface.Surface, str, int]) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the curvature parameter to make the surface concentric with another surface.
+
+
+   :Parameters:
+
+       **surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The reference surface to make concentric with.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of solving for the concentric condition with the specified surface.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: concentric_with_radius(surf: Union[ansys.zemax.opticstudio.surfaces.surface.Surface, str, int]) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the curvature parameter to make the surface concentric with another surface at a specified radius.
+
+
+   :Parameters:
+
+       **surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The reference surface to make concentric with at the specified radius.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of solving for the concentric condition with the specified surface at the specified radius.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: f_number(f_number: float = 1.0) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the curvature parameter to achieve a specified f/#.
+
+
+   :Parameters:
+
+       **f_number** : :class:`python:float`
+           The desired f/#.
+           
+           Default: 1.0.
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of solving for the specified f/#.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,347 @@
+
+
+
+
+
+
+:class:`FieldData`
+==================
+
+
+.. py:class:: ansys.zemax.opticstudio.sysdata.field.FieldData
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.editor_row_base.EditorRowData`
+
+
+   
+   Frozen data associated with a system :class:`.Field` object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FieldData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of the field data.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~x`
+            - The x-coordinate of the field.
+          * - :py:attr:`~y`
+            - The y-coordinate of the field.
+          * - :py:attr:`~weight`
+            - The weight of the field.
+          * - :py:attr:`~vdx`
+            - The vignetting factor VDX of the field.
+          * - :py:attr:`~vdy`
+            - The vignetting factor VDY of the field.
+          * - :py:attr:`~vcx`
+            - The vignetting factor VCX of the field.
+          * - :py:attr:`~vcy`
+            - The vignetting factor VCY of the field.
+          * - :py:attr:`~van`
+            - The vignetting factor VAN of the field.
+          * - :py:attr:`~tan`
+            - The vignetting factor TAN of the field.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.sysdata.field import FieldData
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of the field data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: x
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The x-coordinate of the field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: y
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The y-coordinate of the field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: weight
+   :type:  float
+
+   
+   The weight of the field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: vdx
+   :type:  float
+
+   
+   The vignetting factor VDX of the field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: vdy
+   :type:  float
+
+   
+   The vignetting factor VDY of the field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: vcx
+   :type:  float
+
+   
+   The vignetting factor VCX of the field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: vcy
+   :type:  float
+
+   
+   The vignetting factor VCY of the field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: van
+   :type:  float
+
+   
+   The vignetting factor VAN of the field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: tan
+   :type:  float
+
+   
+   The vignetting factor TAN of the field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

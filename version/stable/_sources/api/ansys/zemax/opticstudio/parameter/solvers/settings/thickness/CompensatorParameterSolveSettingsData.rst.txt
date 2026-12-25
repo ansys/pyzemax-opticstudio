@@ -1,0 +1,127 @@
+
+
+
+
+
+
+:class:`CompensatorParameterSolveSettingsData`
+==============================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.thickness.CompensatorParameterSolveSettingsData(ref_surf: ansys.zemax.opticstudio.surfaces.surface.Surface, distance_sum: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettingsData`
+
+
+   
+   Frozen data class for compensator solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: CompensatorParameterSolveSettingsData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~ref_surf`
+            - The reference surface from which the compensator distance is measured.
+          * - :py:attr:`~distance_sum`
+            - The total compensator distance.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.thickness import CompensatorParameterSolveSettingsData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: ref_surf
+   :type:  ansys.zemax.opticstudio.surfaces.surface.Surface
+
+   
+   The reference surface from which the compensator distance is measured.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: distance_sum
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The total compensator distance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

@@ -1,0 +1,303 @@
+
+
+
+
+
+
+:class:`SeqQuickFocusTool`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.seq_quick_focus.SeqQuickFocusTool(opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.tool.Tool`
+
+
+   
+   A sequential quick focus optimizer tool.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SeqQuickFocusTool
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the Quick Focus with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Quick Focus settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~criterion`
+            - The optimization criterion.
+          * - :py:attr:`~use_centroid`
+            - Whether to use centroid in spot size calculation.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.seq_quick_focus import SeqQuickFocusTool
+
+Property detail
+---------------
+
+.. py:property:: criterion
+   :type: _TY_CRITERION_TYPE
+
+
+   
+   The optimization criterion.
+
+   Options are:
+
+   - "spot": Spot size radial (default)
+   - "xspot": Spot size X only
+   - "yspot": Spot size Y only
+   - "wavefront": RMS wavefront
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_centroid
+   :type: bool
+
+
+   
+   Whether to use centroid in spot size calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, criterion: _TY_CRITERION_TYPE | None = None, use_centroid: bool | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.tools.seq_quick_focus.SeqQuickFocusOutput
+
+   
+   Execute the Quick Focus with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the progress.
+           
+           Default: False
+
+       **criterion** : {'spot', 'xspot', 'yspot', 'wavefront'}
+           The optimization criterion.
+           
+           Options are:
+           
+           - "spot": Spot size radial (default)
+           - "xspot": Spot size X only
+           - "yspot": Spot size Y only
+           - "wavefront": RMS wavefront
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_centroid** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use centroid in spot size calculation.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.SeqQuickFocusOutput`
+           The output object containing information about the optimization.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, criterion: _TY_CRITERION_TYPE | None = None, use_centroid: bool | None = None, **_) -> ansys.zemax.opticstudio.task.SettingsView
+
+   
+   Specify / retrieve values for the Quick Focus settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **criterion** : {'spot', 'xspot', 'yspot', 'wavefront'}
+           The optimization criterion.
+           
+           Options are:
+           
+           - "spot": Spot size radial (default)
+           - "xspot": Spot size X only
+           - "yspot": Spot size Y only
+           - "wavefront": RMS wavefront
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_centroid** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use centroid in spot size calculation.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, criterion: _TY_CRITERION_TYPE | None = None, use_centroid: bool | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.SettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **criterion** : {'spot', 'xspot', 'yspot', 'wavefront'}
+           The optimization criterion.
+           
+           Options are:
+           
+           - "spot": Spot size radial (default)
+           - "xspot": Spot size X only
+           - "yspot": Spot size Y only
+           - "wavefront": RMS wavefront
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_centroid** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use centroid in spot size calculation.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,512 @@
+
+
+
+
+
+
+:class:`BaseFanOutput`
+======================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.fans.BaseFanOutput(TheResults, analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, metadata: T_FanExecMetaData, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.generic.AnalysisOutput`\ [\ :py:obj:`T_FanExecMetaData`\ ]
+
+
+   
+   Base class for aberration fan analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: BaseFanOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get`
+            - Retrieve the fan data for a given field, wavelength combination, or other identifier.
+          * - :py:attr:`~has_field_data`
+            - Check whether the output holds aberration data for the specified field / field-name.
+          * - :py:attr:`~has_wave_data`
+            - Check whether the output holds aberration data for the specified wavelength / wave-name.
+          * - :py:attr:`~keys`
+            - Retrieve the entry names of the structured array :attr:`BaseFanOutput.y`.
+          * - :py:attr:`~make_spline`
+            - Construct an interpolating B-spline for the results corresponding to ``key``.
+          * - :py:attr:`~plot`
+            - Plot the OPD fan output results on a single figure.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~labels`
+            - A list of labels for each wavelength.
+          * - :py:attr:`~header`
+            - Header text for the fan output.
+          * - :py:attr:`~xlabel`
+            - Label for the x-axis.
+          * - :py:attr:`~x`
+            - The normalized pupil coordinate values.
+          * - :py:attr:`~y`
+            - The aberration data as a structured :class:`numpy.ndarray`.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__getitem__`
+            - Get fan data array(s) by field, wavelength, or name.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.fans import BaseFanOutput
+
+Property detail
+---------------
+
+.. py:property:: labels
+   :type: list[str]
+
+
+   
+   A list of labels for each wavelength.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: header
+   :type: str
+
+
+   
+   Header text for the fan output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xlabel
+   :type: str
+
+
+   
+   Label for the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The normalized pupil coordinate values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.StructArrayQuantityTy
+
+
+   
+   The aberration data as a structured :class:`numpy.ndarray`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __getitem__(key: tuple[ansys.zemax.opticstudio.sysdata.field.Field | str, ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str]) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+               __getitem__(key: ansys.zemax.opticstudio.sysdata.field.Field | ansys.zemax.opticstudio.sysdata.wavelength.Wavelength) -> ansys.zemax.opticstudio.utilities._type_aliases.StructArrayQuantityTy
+               __getitem__(key: str) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   Get fan data array(s) by field, wavelength, or name.
+
+
+   :Parameters:
+
+       **key** : :class:`python:tuple`\[:class:`.Field` | :class:`python:str`, :class:`.Wavelength` | :class:`python:str`] | :class:`.Field` | :class:`.Wavelength` | :class:`python:str`
+           The key to access the fan data array(s). This can be a tuple of (field, wavelength),
+           a single field, a single wavelength, or an identifying name.
+
+
+
+   :Returns:
+
+       **data** : :obj:`pint.Quantity`
+           The requested data array(s) with appropriate units. If the key is a :class:`.Field` or :class:`.Wavelength`
+           object then then returned array is a structured array containing all data columns for the given field
+           or wavelength, respectively.
+
+
+
+
+   :Raises:
+
+       :obj:`KeyError`
+           If the specified key does not correspond to any existing data array(s) in the output.
+
+       :obj:`TypeError`
+           If the key is not of an expected type or format.
+
+       :obj:`ValueError`
+           If the key is a tuple but contains None for either the field or wavelength, which likely indicates that
+           one of the 'get_field' or 'get_wavelength' methods was used with no valid input.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get(key: tuple[ansys.zemax.opticstudio.sysdata.field.Field | str | None, ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | None]) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy | None
+               get(key: ansys.zemax.opticstudio.sysdata.field.Field | ansys.zemax.opticstudio.sysdata.wavelength.Wavelength) -> ansys.zemax.opticstudio.utilities._type_aliases.StructArrayQuantityTy | None
+               get(key: str) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy | None
+
+   
+   Retrieve the fan data for a given field, wavelength combination, or other identifier.
+
+
+   :Parameters:
+
+       **key** : :class:`python:tuple`\[:class:`.Field` | :class:`python:str`, :class:`.Wavelength` | :class:`python:str`] | :class:`.Field` | :class:`.Wavelength` | :class:`python:str`
+           The key to access the fan data array(s). This can be a tuple of (field, wavelength),
+           a single field, a single wavelength, or an identifying name.
+
+
+
+   :Returns:
+
+       **data** : :obj:`pint.Quantity` | :data:`python:None`
+           The requested data array(s) with appropriate units. If the key is a :class:`.Field` or :class:`.Wavelength`
+           object then then returned array is a structured array containing all data columns for the given field
+           or wavelength, respectively.
+           
+           If the specified key does not correspond to any existing data in the output, then None is returned.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: has_field_data(field: ansys.zemax.opticstudio.sysdata.field.Field | str) -> bool
+
+   
+   Check whether the output holds aberration data for the specified field / field-name.
+
+
+   :Parameters:
+
+       **field** : :class:`.Field` | :class:`python:str`
+           The field object, or name of the field, to query this object for.
+
+
+
+   :Returns:
+
+       **flag** : :ref:`bool <python:bltin-boolean-values>`
+           True if the output holds data for the given field, False otherwise.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: has_wave_data(wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str) -> bool
+
+   
+   Check whether the output holds aberration data for the specified wavelength / wave-name.
+
+
+   :Parameters:
+
+       **wave** : :class:`.Wavelength` | :class:`python:str`
+           The wave object, or name of the wave, to query this object for.
+
+
+
+   :Returns:
+
+       **flag** : :ref:`bool <python:bltin-boolean-values>`
+           True if the output holds data for the given wave, False otherwise.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: keys() -> tuple[str, ...]
+
+   
+   Retrieve the entry names of the structured array :attr:`BaseFanOutput.y`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make_spline(key: tuple[ansys.zemax.opticstudio.sysdata.field.Field | str, ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str] | str, **kwargs)
+
+   
+   Construct an interpolating B-spline for the results corresponding to ``key``.
+
+
+   :Parameters:
+
+       **key** : :class:`python:tuple`\[:class:`.Field` | :class:`python:str`, :class:`.Wavelength` | :class:`python:str`] | :class:`python:str`
+           This can be: a tuple of the field (or field name) and wavelength (or wavelength
+           name), or a string identifying the array column.
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Optional arguments to forward to :func:`scipy.interpolate.make_interp_spline`.
+
+
+
+   :Returns:
+
+       **bspline** : :class:`scipy.interpolate.BSpline`
+           A BSpline object constructed from the specified data.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: plot(fig: Optional[matplotlib.figure.Figure] = None, header: str | bool = True, title: str | bool = True, show: bool = True, cmap: Optional[Union[str, matplotlib.colors.Colormap]] = None, tight_autoscale: bool = True, **_) -> tuple[matplotlib.figure.Figure, Union[matplotlib.axes.Axes, Sequence[matplotlib.axes.Axes]]]
+
+   
+   Plot the OPD fan output results on a single figure.
+
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure` | :data:`python:None`
+           A pre-existing figure to plot the results onto. The current axis of this figure is used.
+           
+           Default: None, such that a new figure is created.
+
+       **header** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Figure super-title, or flag indicating whether to use default header.
+           
+           Default: True, such that the default header is used.
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Axes title string, or flag indicating whether to use default title.
+           
+           Default: True, such that the default title is used.
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the resulting figure. This argument is effectively ignored when
+           in an IPython environment such as a Jupyter Notebook, as plots are automatically
+           shown anyway after the execution of a cell.
+           
+           Default: True
+
+       **cmap** : :class:`python:str` | :class:`matplotlib.colors.Colormap` | :data:`python:None`
+           Name of a colormap, or a colormap object itself. This is sampled from
+           to plot the individual wavelength data traces.
+           
+           Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+       **tight_autoscale** : :ref:`bool <python:bltin-boolean-values>`
+           See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
+           
+           Default: True
+
+
+
+   :Returns:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           The figure object.
+
+       **axes** : :class:`matplotlib.axes.Axes` | :obj:`Sequence`\[:class:`matplotlib.axes.Axes`]
+           The corresponding axes object(s).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

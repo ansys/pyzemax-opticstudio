@@ -1,0 +1,94 @@
+
+
+
+
+
+
+The ``file_manager.py`` module
+==============================
+
+.. py:module:: ansys.zemax.opticstudio.enums.file_manager
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: file_manager
+.. tab-set::
+
+
+
+
+
+    .. tab-item:: Enums
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.file_manager.FileSource`
+            - The source location of a file managed by the File Manager.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.file_manager.KnownFolder`
+            - Known folder locations within an OpticStudio installation.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.file_manager.Operation`
+            - Operations available for the File Manager tool.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_enum"></span> FileSource</api/ansys/zemax/opticstudio/enums/file_manager/FileSource>
+    <span class="nf nf-cod-symbol_enum"></span> KnownFolder</api/ansys/zemax/opticstudio/enums/file_manager/KnownFolder>
+    <span class="nf nf-cod-symbol_enum"></span> Operation</api/ansys/zemax/opticstudio/enums/file_manager/Operation>
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Enums for File Manager.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

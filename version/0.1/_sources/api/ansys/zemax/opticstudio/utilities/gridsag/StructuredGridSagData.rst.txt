@@ -1,0 +1,526 @@
+
+
+
+
+
+
+:class:`StructuredGridSagData`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.utilities.gridsag.StructuredGridSagData(shape, dtype=float, buffer=None, offset=0, strides=None, order=None)
+
+   Bases: :py:obj:`numpy.ndarray`
+
+
+   
+   Structured grid sag data with file-header metadata and unit-aware field access.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+.. py:currentmodule:: StructuredGridSagData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_units`
+            - Get the units for a given dimensional field.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~nx`
+            - Number of grid points in the x-direction.
+          * - :py:attr:`~ny`
+            - Number of grid points in the y-direction.
+          * - :py:attr:`~unitflag`
+            - Unit flag stored in the file header.
+          * - :py:attr:`~data_unit`
+            - Physical unit used for dimensional grid values in the file.
+          * - :py:attr:`~delta_x`
+            - Grid spacing in the x-direction.
+          * - :py:attr:`~delta_y`
+            - Grid spacing in the y-direction.
+          * - :py:attr:`~xdec`
+            - Grid decenter in the x-direction.
+          * - :py:attr:`~ydec`
+            - Grid decenter in the y-direction.
+          * - :py:attr:`~z`
+            - Sag values.
+          * - :py:attr:`~dzdx`
+            - First derivative in x.
+          * - :py:attr:`~dzdy`
+            - First derivative in y.
+          * - :py:attr:`~d2zdxdy`
+            - Cross derivative values.
+          * - :py:attr:`~nodata`
+            - Nodata flags.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__array_finalize__`
+            - Finalize array creation.
+          * - :py:attr:`~__getitem__`
+            - Get the specific data in a named column, or all data at a given row / slice.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.utilities.gridsag import StructuredGridSagData
+
+Property detail
+---------------
+
+.. py:property:: nx
+   :type: int
+
+
+   
+   Number of grid points in the x-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ny
+   :type: int
+
+
+   
+   Number of grid points in the y-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: unitflag
+   :type: int
+
+
+   
+   Unit flag stored in the file header.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: data_unit
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Physical unit used for dimensional grid values in the file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: delta_x
+
+   
+   Grid spacing in the x-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: delta_y
+
+   
+   Grid spacing in the y-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xdec
+
+   
+   Grid decenter in the x-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ydec
+
+   
+   Grid decenter in the y-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: z
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   Sag values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: dzdx
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   First derivative in x.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: dzdy
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   First derivative in y.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: d2zdxdy
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   Cross derivative values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: nodata
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.Int64ArrayTy
+
+
+   
+   Nodata flags.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __array_finalize__(obj)
+
+   
+   Finalize array creation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getitem__(key: int) -> numpy.void
+               __getitem__(key: slice) -> StructuredGridSagData
+               __getitem__(key: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy) -> StructuredGridSagData
+               __getitem__(key: Literal['z', 'd2zdxdy']) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+               __getitem__(key: Literal['dzdx', 'dzdy']) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+               __getitem__(key: Literal['nodata']) -> ansys.zemax.opticstudio.utilities._type_aliases.Int64ArrayTy
+
+   
+   Get the specific data in a named column, or all data at a given row / slice.
+
+
+   :Parameters:
+
+       **key** : :class:`python:int` | :obj:`slice` | :term:`numpy:array_like` | {"z", "dzdx", "dzdy", "d2zdxdy", "nodata"}
+           The index, slice, array of indices, or column name to access.
+
+
+
+   :Returns:
+
+       :class:`.StructuredGridSagData` | :obj:`pint.Quantity` | :class:`numpy.ndarray`
+           The data corresponding to the specified key.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_units(key: Literal['z', 'd2zdxdy']) -> Optional[pint.facets.plain.PlainUnit]
+
+   
+   Get the units for a given dimensional field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

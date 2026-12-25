@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`FftPsfExecMetadata`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.psf.FftPsfExecMetadata
+
+   Bases: :py:obj:`BasePsfExecMetadata`
+
+
+   
+   FFT-PSF analysis execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FftPsfExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~surf_info`
+            - Information about the surface at which the PSF was evaluated.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.psf import FftPsfExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: surf_info
+   :type:  ansys.zemax.opticstudio.editor_row_base.BasicEditorRowInfo
+
+   
+   Information about the surface at which the PSF was evaluated.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

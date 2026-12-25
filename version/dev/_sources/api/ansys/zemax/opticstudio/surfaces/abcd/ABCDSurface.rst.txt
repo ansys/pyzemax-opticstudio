@@ -1,0 +1,421 @@
+
+
+
+
+
+
+:class:`ABCDSurface`
+====================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.abcd.ABCDSurface(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.Surface`\ [\ :py:obj:`ABCDData`\ ]
+
+
+   
+   An ABCD surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ABCDSurface
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~sag`
+            - Sag of the ABCD surface.
+          * - :py:attr:`~sag_mask`
+            - Boolean mask indicating valid sag points within the surface aperture.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~ax`
+            - X-direction A matrix coefficient.
+          * - :py:attr:`~bx`
+            - X-direction B matrix coefficient.
+          * - :py:attr:`~cx`
+            - X-direction C matrix coefficient.
+          * - :py:attr:`~dx`
+            - X-direction D matrix coefficient.
+          * - :py:attr:`~ay`
+            - Y-direction A matrix coefficient.
+          * - :py:attr:`~by`
+            - Y-direction B matrix coefficient.
+          * - :py:attr:`~cy`
+            - Y-direction C matrix coefficient.
+          * - :py:attr:`~dy`
+            - Y-direction D matrix coefficient.
+          * - :py:attr:`~xmatrix`
+            - Get or set the x-direction ABCD matrix as a 2x2 real array.
+          * - :py:attr:`~ymatrix`
+            - Get or set the y-direction ABCD matrix as a 2x2 real array.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.abcd import ABCDSurface
+
+Property detail
+---------------
+
+.. py:property:: ax
+   :type: ansys.zemax.opticstudio.parameter.polarization.ABCDMatrixElementParameter
+
+
+   
+   X-direction A matrix coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: bx
+   :type: ansys.zemax.opticstudio.parameter.polarization.ABCDMatrixElementParameter
+
+
+   
+   X-direction B matrix coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: cx
+   :type: ansys.zemax.opticstudio.parameter.polarization.ABCDMatrixElementParameter
+
+
+   
+   X-direction C matrix coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: dx
+   :type: ansys.zemax.opticstudio.parameter.polarization.ABCDMatrixElementParameter
+
+
+   
+   X-direction D matrix coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ay
+   :type: ansys.zemax.opticstudio.parameter.polarization.ABCDMatrixElementParameter
+
+
+   
+   Y-direction A matrix coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: by
+   :type: ansys.zemax.opticstudio.parameter.polarization.ABCDMatrixElementParameter
+
+
+   
+   Y-direction B matrix coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: cy
+   :type: ansys.zemax.opticstudio.parameter.polarization.ABCDMatrixElementParameter
+
+
+   
+   Y-direction C matrix coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: dy
+   :type: ansys.zemax.opticstudio.parameter.polarization.ABCDMatrixElementParameter
+
+
+   
+   Y-direction D matrix coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xmatrix
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   Get or set the x-direction ABCD matrix as a 2x2 real array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ymatrix
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   Get or set the y-direction ABCD matrix as a 2x2 real array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: sag(x: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str, y: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str) -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityMaybeArrayTy
+
+   
+   Sag of the ABCD surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: sag_mask(nx: int, ny: int) -> ansys.zemax.opticstudio.utilities._type_aliases.BooleanArrayTy
+
+   
+   Boolean mask indicating valid sag points within the surface aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

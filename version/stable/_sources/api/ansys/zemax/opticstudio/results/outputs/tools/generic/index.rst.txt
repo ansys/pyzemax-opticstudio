@@ -1,0 +1,97 @@
+
+
+
+
+
+
+The ``generic.py`` module
+=========================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.tools.generic
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: generic
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.generic.ToolOutput`
+            - Base class for storing tool results.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> ToolOutput</api/ansys/zemax/opticstudio/results/outputs/tools/generic/ToolOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Generic tool output classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

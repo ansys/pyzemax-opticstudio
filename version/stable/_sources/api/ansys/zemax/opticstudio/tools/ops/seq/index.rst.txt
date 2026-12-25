@@ -1,0 +1,104 @@
+
+
+
+
+
+
+The ``seq.py`` module
+=====================
+
+.. py:module:: ansys.zemax.opticstudio.tools.ops.seq
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: seq
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.ops.seq.SeqTools`
+            - An interface through which to open and run sequential mode tools on any open system.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.ops.seq.SeqSystemTools`
+            - An interface through which to open and run sequential mode tools on a specific system.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SeqTools</api/ansys/zemax/opticstudio/tools/ops/seq/SeqTools>
+    <span class="nf nf-cod-symbol_class"></span> SeqSystemTools</api/ansys/zemax/opticstudio/tools/ops/seq/SeqSystemTools>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Sequential tool launchers and executors.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

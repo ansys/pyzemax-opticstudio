@@ -1,0 +1,115 @@
+
+
+
+
+
+
+The ``results`` package
+===========================
+
+.. py:module:: ansys.zemax.opticstudio.results
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: results
+.. tab-set::
+
+    .. tab-item:: Subpackages
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs`
+            - Classes which store results from a task execution.
+
+
+
+    .. tab-item:: Submodules
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.solution`
+            - Logic associated with holding and performing convenient actions on multiple outputs.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.utils`
+            - Utility functions for handling and viewing results.
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-md-package"></span> outputs</api/ansys/zemax/opticstudio/results/outputs/index>
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-fa-file"></span> solution</api/ansys/zemax/opticstudio/results/solution/index>
+    <span class="nf nf-fa-file"></span> utils</api/ansys/zemax/opticstudio/results/utils/index>
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+
+Classes and functions representing results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+

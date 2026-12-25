@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``material.py`` module
+==========================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.material
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: material
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.material.GlassData`
+            - Data associated with a glass material.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.material.MaterialParameter`
+            - A material type parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> GlassData</api/ansys/zemax/opticstudio/parameter/material/GlassData>
+    <span class="nf nf-cod-symbol_class"></span> MaterialParameter</api/ansys/zemax/opticstudio/parameter/material/MaterialParameter>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Material parameter classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

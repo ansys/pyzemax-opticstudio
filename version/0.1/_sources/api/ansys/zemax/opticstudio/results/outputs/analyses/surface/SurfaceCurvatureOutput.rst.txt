@@ -1,0 +1,156 @@
+
+
+
+
+
+
+:class:`SurfaceCurvatureOutput`
+===============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfaceCurvatureOutput(TheResults, metadata: SurfaceCurvatureExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseSurfaceOutput`\ [\ :py:obj:`SurfaceCurvatureExecMetadata`\ ]
+
+
+   
+   Surface curvature analysis output class.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SurfaceCurvatureOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of what this surface curvature output represents.
+          * - :py:attr:`~zlabel`
+            - Label for the z-axis.
+          * - :py:attr:`~units_z`
+            - Units of the surface curvature data.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.surface import SurfaceCurvatureOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of what this surface curvature output represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: zlabel
+   :type: str
+
+
+   
+   Label for the z-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_z
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units of the surface curvature data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

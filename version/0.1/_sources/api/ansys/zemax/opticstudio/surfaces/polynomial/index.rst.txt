@@ -1,0 +1,118 @@
+
+
+
+
+
+
+The ``polynomial.py`` module
+============================
+
+.. py:module:: ansys.zemax.opticstudio.surfaces.polynomial
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: polynomial
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.polynomial.PolynomialSurfaceData`
+            - Data associated with a polynomial surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.polynomial.PolynomialSurface`
+            - A sequential polynomial surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.polynomial.ExtendedPolynomialSurfaceData`
+            - Data associated with an Extended Polynomial lens surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.polynomial.ExtendedPolynomialSurface`
+            - A sequential extended polynomial surface.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~Ty_Coeffs`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> PolynomialSurfaceData</api/ansys/zemax/opticstudio/surfaces/polynomial/PolynomialSurfaceData>
+    <span class="nf nf-cod-symbol_class"></span> PolynomialSurface</api/ansys/zemax/opticstudio/surfaces/polynomial/PolynomialSurface>
+    <span class="nf nf-cod-symbol_class"></span> ExtendedPolynomialSurfaceData</api/ansys/zemax/opticstudio/surfaces/polynomial/ExtendedPolynomialSurfaceData>
+    <span class="nf nf-cod-symbol_class"></span> ExtendedPolynomialSurface</api/ansys/zemax/opticstudio/surfaces/polynomial/ExtendedPolynomialSurface>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Polynomial surface types and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: Ty_Coeffs
+
+
+

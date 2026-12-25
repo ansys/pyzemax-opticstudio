@@ -1,0 +1,146 @@
+
+
+
+
+
+
+The ``seqsrt.py`` module
+========================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.analyses.seqsrt
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: seqsrt
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.seqsrt.BaseSingleRayTraceRaySegment`
+            - Base class for ray segment data in a single ray trace.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.seqsrt.SingleRayTraceCosinesRealRaySegment`
+            - Data for a single ray segment in a real ray trace.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.seqsrt.SingleRayTraceCosinesParaxialRaySegment`
+            - Data for a single ray segment in a paraxial ray trace.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.seqsrt.SingleRayTraceTangentsRaySegment`
+            - Data for a single ray segment in a tangent angle ray trace.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.seqsrt.SingleRayTraceYmUmYcUcRaySegment`
+            - Data for a single ray segment in a YmUmYcUc ray trace.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.seqsrt.StructuredSingleRayTraceRayData`
+            - Structured array class for real ray data in a single ray trace.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.seqsrt.SingleRayTraceExecMetadata`
+            - Execution metadata for a single ray trace analysis execution.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.seqsrt.SingleRayTraceOutput`
+            - Analysis results class for sequential single ray trace executions.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~T_Segment`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BaseSingleRayTraceRaySegment</api/ansys/zemax/opticstudio/results/outputs/analyses/seqsrt/BaseSingleRayTraceRaySegment>
+    <span class="nf nf-cod-symbol_class"></span> SingleRayTraceCosinesRealRaySegment</api/ansys/zemax/opticstudio/results/outputs/analyses/seqsrt/SingleRayTraceCosinesRealRaySegment>
+    <span class="nf nf-cod-symbol_class"></span> SingleRayTraceCosinesParaxialRaySegment</api/ansys/zemax/opticstudio/results/outputs/analyses/seqsrt/SingleRayTraceCosinesParaxialRaySegment>
+    <span class="nf nf-cod-symbol_class"></span> SingleRayTraceTangentsRaySegment</api/ansys/zemax/opticstudio/results/outputs/analyses/seqsrt/SingleRayTraceTangentsRaySegment>
+    <span class="nf nf-cod-symbol_class"></span> SingleRayTraceYmUmYcUcRaySegment</api/ansys/zemax/opticstudio/results/outputs/analyses/seqsrt/SingleRayTraceYmUmYcUcRaySegment>
+    <span class="nf nf-cod-symbol_class"></span> StructuredSingleRayTraceRayData</api/ansys/zemax/opticstudio/results/outputs/analyses/seqsrt/StructuredSingleRayTraceRayData>
+    <span class="nf nf-cod-symbol_class"></span> SingleRayTraceExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/seqsrt/SingleRayTraceExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> SingleRayTraceOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/seqsrt/SingleRayTraceOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Sequential single ray trace results.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: T_Segment
+
+
+

@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`NscRayTraceGenSourceExecMetadata`
+=========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace.NscRayTraceGenSourceExecMetadata
+
+   Bases: :py:obj:`NscRayTraceExecMetadata`
+
+
+   
+   Non-sequential ray trace, with source file generation, execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscRayTraceGenSourceExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~source_file`
+            - Path to the generated source file.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace import NscRayTraceGenSourceExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: source_file
+   :type:  pathlib.Path
+
+   
+   Path to the generated source file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

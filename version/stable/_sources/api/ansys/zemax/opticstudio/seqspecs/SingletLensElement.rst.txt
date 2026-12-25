@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SingletLensElement`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.seqspecs.SingletLensElement(front: ansys.zemax.opticstudio.surfaces.SurfaceData, back: ansys.zemax.opticstudio.surfaces.SurfaceData, material: str, center_thickness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy, stop_surface: Literal['front', 'back'] | None = None, front_key: str | None = None, back_key: str | None = None)
+
+   Bases: :py:obj:`BaseCementedLensElementSpec`
+
+
+   
+   Two-surface lens element specification for sequential construction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.seqspecs import SingletLensElement
+
+
+
+
+

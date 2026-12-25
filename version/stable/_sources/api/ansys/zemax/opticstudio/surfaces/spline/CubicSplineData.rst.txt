@@ -1,0 +1,283 @@
+
+
+
+
+
+
+:class:`CubicSplineData`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.spline.CubicSplineData(*, sag_1_8: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, sag_2_8: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, sag_3_8: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, sag_4_8: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, sag_5_8: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, sag_6_8: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, sag_7_8: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, sag_8_8: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, thickness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, material: str = '', coating: str = '', clear_sdia: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tce: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.SurfaceData`
+
+
+   
+   Data associated with a cubic spline surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: CubicSplineData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~sag_1_8`
+            - Sag at 1/8 of the clear semi-diameter.
+          * - :py:attr:`~sag_2_8`
+            - Sag at 2/8 of the clear semi-diameter.
+          * - :py:attr:`~sag_3_8`
+            - Sag at 3/8 of the clear semi-diameter.
+          * - :py:attr:`~sag_4_8`
+            - Sag at 4/8 of the clear semi-diameter.
+          * - :py:attr:`~sag_5_8`
+            - Sag at 5/8 of the clear semi-diameter.
+          * - :py:attr:`~sag_6_8`
+            - Sag at 6/8 of the clear semi-diameter.
+          * - :py:attr:`~sag_7_8`
+            - Sag at 7/8 of the clear semi-diameter.
+          * - :py:attr:`~sag_8_8`
+            - Sag at 8/8 of the clear semi-diameter.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.spline import CubicSplineData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: sag_1_8
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Sag at 1/8 of the clear semi-diameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: sag_2_8
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Sag at 2/8 of the clear semi-diameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: sag_3_8
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Sag at 3/8 of the clear semi-diameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: sag_4_8
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Sag at 4/8 of the clear semi-diameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: sag_5_8
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Sag at 5/8 of the clear semi-diameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: sag_6_8
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Sag at 6/8 of the clear semi-diameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: sag_7_8
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Sag at 7/8 of the clear semi-diameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: sag_8_8
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Sag at 8/8 of the clear semi-diameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

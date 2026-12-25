@@ -1,0 +1,383 @@
+
+
+
+
+
+
+:class:`SurfaceSagCrossAnalysis`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.surface.SurfaceSagCrossAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`BaseSurfaceCrossAnalysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfaceSagCrossOutput`\ ], :py:obj:`BaseSurfaceSagAnalysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfaceSagCrossOutput`\ ]
+
+
+   
+   A sequential mode surface sag map analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SurfaceSagCrossAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the Surface Sag Cross analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Surface Sag analysis settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.surface import SurfaceSagCrossAnalysis
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, sampling: _TY_CROSS_SAMPLING | None = None, angle: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, remove_option: Literal['none', 'radius', 'bfs', 'base_sag', 'composite_sag'] | None = None, criterion: Literal['minimum_volume', 'minimum_rms', 'minimum_rms_with_offset'] | None = None, consider_off_axis_aperture: bool | None = None, reversed: bool | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfaceSagCrossOutput
+
+   
+   Execute the Surface Sag Cross analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface at which the surface sag is to be evaluated.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+               - a string representing the surface name (for example, "Front Surface")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **sampling** : {"33", "65", "129","257", "513", "1025", "2049", "4097", "8193", "16385"}
+           Size of the ray grid used to sample the pupil.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **angle** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Choose the orientation angle in degrees relative to the local x axis for the cross section.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **remove_option** : {"none", "radius", "bfs", "base_sag", "composite_sag"}
+           The remove selection gives the option to remove specific components of the surface sag.
+           
+           If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+           current sag, and the difference is reported.
+           
+           If "bfs" is selected, then the ``criterion`` argument applies.
+           
+           If "Base Sag" is selected, the analysis displays:
+           
+               - in case STAR data is applied to the surface, the sag difference between the surface with
+               STAR effects applied and the original surface. This is useful to visualize small changes in
+               sag due to the FEA data.
+           
+               - in case the surface is a Composite Base or Add-on, the sum of sag profiles of any composite
+               Add-on surfaces up to and including the surface above the one considered. This is useful to
+               visualize Composite Add-on profiles that are added to the Composite Base.
+           
+           If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
+           ignoring any Composite Add-on surfaces added to it.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **criterion** : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+           The criterion selection applies when removing the best-fit sphere from the surface sag.
+           
+           When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
+           radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+           sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+           subtracted from the surface.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **consider_off_axis_aperture** : :ref:`bool <python:bltin-boolean-values>`
+           If ``True``, the analysis considers any apertures associated with the surface.
+           
+           The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+           
+           Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+           User Aperture, and Floating Aperture.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **reversed** : :ref:`bool <python:bltin-boolean-values>`
+           This is only used when the criterion is "minimum_volume".
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.SurfaceSagCrossOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, sampling: _TY_CROSS_SAMPLING | None = None, angle: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, remove_option: Literal['none', 'radius', 'bfs', 'base_sag', 'composite_sag'] | None = None, criterion: Literal['minimum_volume', 'minimum_rms', 'minimum_rms_with_offset'] | None = None, consider_off_axis_aperture: bool | None = None, reversed: bool | None = None, **_) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Specify / retrieve values for the Surface Sag analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface at which the surface sag is to be evaluated.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+               - a string representing the surface name (for example, "Front Surface")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **sampling** : {"33", "65", "129","257", "513", "1025", "2049", "4097", "8193", "16385"}
+           Size of the ray grid used to sample the pupil.
+           
+           Default: None, meaning this setting is not updated.
+
+       **angle** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Choose the orientation angle in degrees relative to the local x axis for the cross section.
+           
+           Default: None, meaning this setting is not updated.
+
+       **remove_option** : {"none", "radius", "bfs", "base_sag", "composite_sag"}
+           The remove selection gives the option to remove specific components of the surface sag.
+           
+           If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+           current sag, and the difference is reported.
+           
+           If "bfs" is selected, then the ``criterion`` argument applies.
+           
+           If "Base Sag" is selected, the analysis displays:
+           
+               - in case STAR data is applied to the surface, the sag difference between the surface with
+               STAR effects applied and the original surface. This is useful to visualize small changes in
+               sag due to the FEA data.
+           
+               - in case the surface is a Composite Base or Add-on, the sum of sag profiles of any composite
+               Add-on surfaces up to and including the surface above the one considered. This is useful to
+               visualize Composite Add-on profiles that are added to the Composite Base.
+           
+           If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
+           ignoring any Composite Add-on surfaces added to it.
+           
+           Default: None, meaning this setting is not updated.
+
+       **criterion** : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+           The criterion selection applies when removing the best-fit sphere from the surface sag.
+           
+           When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
+           radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+           sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+           subtracted from the surface.
+           
+           Default: None, meaning this setting is not updated.
+
+       **consider_off_axis_aperture** : :ref:`bool <python:bltin-boolean-values>`
+           If ``True``, the analysis considers any apertures associated with the surface.
+           
+           The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+           
+           Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+           User Aperture, and Floating Aperture.
+           
+           Default: None, meaning this setting is not updated.
+
+       **reversed** : :ref:`bool <python:bltin-boolean-values>`
+           This is only used when the criterion is "minimum_volume".
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, sampling: _TY_CROSS_SAMPLING | None = None, angle: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, remove_option: Literal['none', 'radius', 'bfs', 'base_sag', 'composite_sag'] | None = None, criterion: Literal['minimum_volume', 'minimum_rms', 'minimum_rms_with_offset'] | None = None, consider_off_axis_aperture: bool | None = None, reversed: bool | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface at which the surface sag is to be evaluated.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+               - a string representing the surface name (for example, "Front Surface")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **sampling** : {"33", "65", "129","257", "513", "1025", "2049", "4097", "8193", "16385"}
+           Size of the ray grid used to sample the pupil.
+           
+           Default: None, meaning this setting is not updated.
+
+       **angle** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Choose the orientation angle in degrees relative to the local x axis for the cross section.
+           
+           Default: None, meaning this setting is not updated.
+
+       **remove_option** : {"none", "radius", "bfs", "base_sag", "composite_sag"}
+           The remove selection gives the option to remove specific components of the surface sag.
+           
+           If "radius" is selected, the base radius of curvature of the surface is subtracted from the
+           current sag, and the difference is reported.
+           
+           If "bfs" is selected, then the ``criterion`` argument applies.
+           
+           If "Base Sag" is selected, the analysis displays:
+           
+               - in case STAR data is applied to the surface, the sag difference between the surface with
+               STAR effects applied and the original surface. This is useful to visualize small changes in
+               sag due to the FEA data.
+           
+               - in case the surface is a Composite Base or Add-on, the sum of sag profiles of any composite
+               Add-on surfaces up to and including the surface above the one considered. This is useful to
+               visualize Composite Add-on profiles that are added to the Composite Base.
+           
+           If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
+           ignoring any Composite Add-on surfaces added to it.
+           
+           Default: None, meaning this setting is not updated.
+
+       **criterion** : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+           The criterion selection applies when removing the best-fit sphere from the surface sag.
+           
+           When "minimum_volume" is selected, a new option "reversed" is used. It changes the sign on the
+           radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+           sphere instead of a convex best fit sphere. These selections indicate where the best fit sphere is
+           subtracted from the surface.
+           
+           Default: None, meaning this setting is not updated.
+
+       **consider_off_axis_aperture** : :ref:`bool <python:bltin-boolean-values>`
+           If ``True``, the analysis considers any apertures associated with the surface.
+           
+           The origin of the coordinate system for the sag computation lies at the vertex of the off-axis part.
+           
+           Valid apertures for this option are: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+           User Aperture, and Floating Aperture.
+           
+           Default: None, meaning this setting is not updated.
+
+       **reversed** : :ref:`bool <python:bltin-boolean-values>`
+           This is only used when the criterion is "minimum_volume".
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

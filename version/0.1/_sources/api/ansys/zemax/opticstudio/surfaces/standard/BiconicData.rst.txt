@@ -1,0 +1,231 @@
+
+
+
+
+
+
+:class:`BiconicData`
+====================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.standard.BiconicData(*, radius_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = math.inf, curv_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, radius_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = math.inf, curv_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, conic_x: ansys.zemax.opticstudio.utilities._type_aliases.RealValueOrQuantityTy = 0.0, conic_y: ansys.zemax.opticstudio.utilities._type_aliases.RealValueOrQuantityTy = 0.0, thickness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, material: str = '', coating: str = '', clear_sdia: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tce: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.SurfaceData`
+
+
+   
+   Data associated with a sequential biconic lens surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BiconicData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~radius_x`
+            - The radius of curvature along the x-axis.
+          * - :py:attr:`~radius_y`
+            - The radius of curvature along the y-axis.
+          * - :py:attr:`~curv_x`
+            - The curvature (reciprocal of the radius of curvature) along the x-axis.
+          * - :py:attr:`~curv_y`
+            - The curvature (reciprocal of the radius of curvature) along the y-axis.
+          * - :py:attr:`~conic_x`
+            - The conic constant along the x-axis.
+          * - :py:attr:`~conic_y`
+            - The conic constant along the y-axis.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.standard import BiconicData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: radius_x
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The radius of curvature along the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: radius_y
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The radius of curvature along the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: curv_x
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The curvature (reciprocal of the radius of curvature) along the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: curv_y
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The curvature (reciprocal of the radius of curvature) along the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: conic_x
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The conic constant along the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: conic_y
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The conic constant along the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

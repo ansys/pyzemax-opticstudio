@@ -1,0 +1,79 @@
+
+
+
+
+
+
+:class:`UserDefinedObscurationSettings`
+=======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.apertures.UserDefinedObscurationSettings(owner: T_Owner)
+
+   Bases: :py:obj:`BaseUserDefinedApertureSettings`\ [\ :py:obj:`UserDefinedObscurationData`\ ]
+
+
+   
+   Aperture settings for a user-defined obscuration.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: UserDefinedObscurationSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.apertures import UserDefinedObscurationSettings
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

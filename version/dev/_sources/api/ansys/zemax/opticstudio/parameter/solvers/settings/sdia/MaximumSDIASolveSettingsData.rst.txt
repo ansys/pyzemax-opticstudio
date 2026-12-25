@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`MaximumSDIASolveSettingsData`
+=====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.sdia.MaximumSDIASolveSettingsData
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettingsData`
+
+
+   
+   Data class for maximum SDIA solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.sdia import MaximumSDIASolveSettingsData
+
+
+
+
+

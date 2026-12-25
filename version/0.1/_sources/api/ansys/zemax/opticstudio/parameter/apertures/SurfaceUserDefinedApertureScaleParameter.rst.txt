@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SurfaceUserDefinedApertureScaleParameter`
+=================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.apertures.SurfaceUserDefinedApertureScaleParameter(*args, **kwargs)
+
+   Bases: :py:obj:`_ApertureParameterMixin`, :py:obj:`ansys.zemax.opticstudio.parameter.base.DimensionlessFloatParameter`
+
+
+   
+   A parameter representing the scale of a user-defined aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.apertures import SurfaceUserDefinedApertureScaleParameter
+
+
+
+
+

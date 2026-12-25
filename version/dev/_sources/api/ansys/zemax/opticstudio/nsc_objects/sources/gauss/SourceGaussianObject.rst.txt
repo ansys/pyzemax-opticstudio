@@ -1,0 +1,144 @@
+
+
+
+
+
+
+:class:`SourceGaussianObject`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.gauss.SourceGaussianObject(Row, owner: ansys.zemax.opticstudio.opsys.nsc.NscSystem)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.sources.base.SourceObject`\ [\ :py:obj:`SourceGaussianObjectData`\ ]
+
+
+   
+   A Gaussian source non-sequential object type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SourceGaussianObject
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~beam_size`
+            - Beam radius at the :math:`1/e^2` intensity point.
+          * - :py:attr:`~beam_position`
+            - Distance from the apparent point of divergence to the source plane location.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.gauss import SourceGaussianObject
+
+Property detail
+---------------
+
+.. py:property:: beam_size
+   :type: ansys.zemax.opticstudio.parameter.sources.GaussianBeamSizeParameter
+
+
+   
+   Beam radius at the :math:`1/e^2` intensity point.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: beam_position
+   :type: ansys.zemax.opticstudio.parameter.sources.GaussianBeamPositionParameter
+
+
+   
+   Distance from the apparent point of divergence to the source plane location.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

@@ -1,0 +1,102 @@
+
+
+
+
+
+
+The ``opsys`` package
+=========================
+
+.. py:module:: ansys.zemax.opticstudio.opsys
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: opsys
+.. tab-set::
+
+
+    .. tab-item:: Submodules
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.base`
+            - Common optical system wrapper logic for both sequential and non-sequential systems.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.nsc`
+            - Non-sequential optical system wrapper class and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.seq`
+            - Sequential optical system wrapper class and associated logic.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-fa-file"></span> base</api/ansys/zemax/opticstudio/opsys/base/index>
+    <span class="nf nf-fa-file"></span> nsc</api/ansys/zemax/opticstudio/opsys/nsc/index>
+    <span class="nf nf-fa-file"></span> seq</api/ansys/zemax/opticstudio/opsys/seq/index>
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+
+Optical system wrapper classes.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+

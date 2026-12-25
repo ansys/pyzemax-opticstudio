@@ -1,0 +1,2657 @@
+
+
+
+
+
+
+:class:`PhysicalOpticsPropagationAnalysis`
+==========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.pop.PhysicalOpticsPropagationAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.pop.PhysicalOpticsPropagationOutput`\ ]
+
+
+   
+   Sequential physical optics propagation, including automatic high sampling.
+
+   ``x_sampling`` and ``y_sampling`` use the normal analysis up to 16,384.
+   Larger values transparently use ``RunHighSamplingPOP``. Extended sampling
+   survives JSON export/import, but cannot be represented by an ordinary CFG.
+   Power uses system source units; irradiance uses source units per square lens unit.
+   fiber tilts use degrees. Omitted settings retain their current values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: PhysicalOpticsPropagationAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~auto_calculate_beam_sampling`
+            - Calculate initial array widths using the native automatic calculation.
+          * - :py:attr:`~read_power_from_file`
+            - Read total power and peak irradiance from the selected input beam file.
+          * - :py:attr:`~get_beam_files`
+            - Return files available for the given input beam type.
+          * - :py:attr:`~get_fiber_files`
+            - Return files available for the given receiving fiber type.
+          * - :py:attr:`~run`
+            - Execute the Physical Optics Propagation analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Physical Optics Propagation analysis settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary Physical Optics Propagation settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~x_sampling`
+            - Number of samples along X, including high-sampling sizes.
+          * - :py:attr:`~y_sampling`
+            - Number of samples along Y, including high-sampling sizes.
+          * - :py:attr:`~beam_parameters`
+            - Initial beam parameters by normalized name, in API-defined units.
+          * - :py:attr:`~fiber_parameters`
+            - Fiber mode parameters by normalized name, in API-defined units.
+          * - :py:attr:`~start_surf`
+            - Starting surface, or ``"entrance_pupil"``.
+          * - :py:attr:`~end_surf`
+            - Surface just after which propagation terminates.
+          * - :py:attr:`~field`
+            - Field defining the chief ray and initial beam alignment.
+          * - :py:attr:`~wave`
+            - Single wavelength used for propagation.
+          * - :py:attr:`~beam_type`
+            - Type of the initial beam; changing it changes available parameters.
+          * - :py:attr:`~fiber_type`
+            - Type of the receiving fiber mode.
+          * - :py:attr:`~data_type`
+            - Irradiance, phase, or final-surface transfer data.
+          * - :py:attr:`~x_width`
+            - Initial X extent of the beam array, in lens units.
+          * - :py:attr:`~y_width`
+            - Initial Y extent of the beam array, in lens units.
+          * - :py:attr:`~surface_to_beam`
+            - Distance from the starting surface to the initial beam, in lens units.
+          * - :py:attr:`~use_pol`
+            - Whether to propagate polarization components.
+          * - :py:attr:`~separate_xy`
+            - Whether to propagate X and Y independently for astigmatic beams.
+          * - :py:attr:`~compute_fiber_coupling`
+            - Whether to compute the overlap with the receiving fiber mode.
+          * - :py:attr:`~use_disk_storage`
+            - Whether to trade execution speed for reduced memory usage.
+          * - :py:attr:`~beam_file`
+            - Filename defining an input beam; setters validate names or paths in POP input folders.
+          * - :py:attr:`~fiber_file`
+            - Filename defining a receiving mode; setters validate names or paths in POP input folders.
+          * - :py:attr:`~total_power`
+            - Initial beam power in system source units.
+          * - :py:attr:`~peak_irradiance`
+            - Initial peak irradiance in source-power units per square lens unit.
+          * - :py:attr:`~use_total_power`
+            - Whether initial beam normalization uses total power.
+          * - :py:attr:`~use_peak_irradiance`
+            - Whether initial beam normalization uses peak irradiance.
+          * - :py:attr:`~projection`
+            - Projection of the output plane; ZBF files always use the beam plane.
+          * - :py:attr:`~zoom`
+            - Native display zoom factor.
+          * - :py:attr:`~zero_phase_level`
+            - Relative irradiance below which phase is reported as zero.
+          * - :py:attr:`~save_output_beam`
+            - Whether to write the complex beam to a ZBF file.
+          * - :py:attr:`~output_beam_file`
+            - Output beam filename, stored by OpticStudio in its POP beamfiles folder.
+          * - :py:attr:`~save_beam_at_all_surfaces`
+            - Whether to save a separately suffixed beam file at each propagated surface.
+          * - :py:attr:`~ignore_fiber_pol`
+            - Whether to treat the receiving fiber mode as unpolarized.
+          * - :py:attr:`~fiber_position`
+            - Reference position of the receiving fiber mode.
+          * - :py:attr:`~fiber_tilt_about_x`
+            - Fiber mode tilt about X, in degrees.
+          * - :py:attr:`~fiber_tilt_about_y`
+            - Fiber mode tilt about Y, in degrees.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.pop import PhysicalOpticsPropagationAnalysis
+
+Property detail
+---------------
+
+.. py:property:: x_sampling
+   :type: int
+
+
+   
+   Number of samples along X, including high-sampling sizes.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y_sampling
+   :type: int
+
+
+   
+   Number of samples along Y, including high-sampling sizes.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: beam_parameters
+   :type: dict[str, float]
+
+
+   
+   Initial beam parameters by normalized name, in API-defined units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: fiber_parameters
+   :type: dict[str, float]
+
+
+   
+   Fiber mode parameters by normalized name, in API-defined units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: start_surf
+   :type: ansys.zemax.opticstudio.surfaces.Surface | Literal['entrance_pupil']
+
+
+   
+   Starting surface, or ``"entrance_pupil"``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: end_surf
+   :type: ansys.zemax.opticstudio.surfaces.Surface
+
+
+   
+   Surface just after which propagation terminates.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: field
+   :type: ansys.zemax.opticstudio.sysdata.field.Field
+
+
+   
+   Field defining the chief ray and initial beam alignment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wave
+   :type: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength
+
+
+   
+   Single wavelength used for propagation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: beam_type
+   :type: _TY_BEAM
+
+
+   
+   Type of the initial beam; changing it changes available parameters.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: fiber_type
+   :type: _TY_FIBER
+
+
+   
+   Type of the receiving fiber mode.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: data_type
+   :type: _TY_DATA
+
+
+   
+   Irradiance, phase, or final-surface transfer data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x_width
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Initial X extent of the beam array, in lens units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y_width
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Initial Y extent of the beam array, in lens units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: surface_to_beam
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Distance from the starting surface to the initial beam, in lens units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_pol
+   :type: bool
+
+
+   
+   Whether to propagate polarization components.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: separate_xy
+   :type: bool
+
+
+   
+   Whether to propagate X and Y independently for astigmatic beams.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: compute_fiber_coupling
+   :type: bool
+
+
+   
+   Whether to compute the overlap with the receiving fiber mode.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_disk_storage
+   :type: bool
+
+
+   
+   Whether to trade execution speed for reduced memory usage.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: beam_file
+   :type: str
+
+
+   
+   Filename defining an input beam; setters validate names or paths in POP input folders.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: fiber_file
+   :type: str
+
+
+   
+   Filename defining a receiving mode; setters validate names or paths in POP input folders.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: total_power
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Initial beam power in system source units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: peak_irradiance
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Initial peak irradiance in source-power units per square lens unit.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_total_power
+   :type: bool
+
+
+   
+   Whether initial beam normalization uses total power.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_peak_irradiance
+   :type: bool
+
+
+   
+   Whether initial beam normalization uses peak irradiance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: projection
+   :type: _TY_PROJECTION
+
+
+   
+   Projection of the output plane; ZBF files always use the beam plane.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: zoom
+   :type: Literal[1, 2, 4, 8, 16]
+
+
+   
+   Native display zoom factor.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: zero_phase_level
+   :type: float
+
+
+   
+   Relative irradiance below which phase is reported as zero.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: save_output_beam
+   :type: bool
+
+
+   
+   Whether to write the complex beam to a ZBF file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: output_beam_file
+   :type: str
+
+
+   
+   Output beam filename, stored by OpticStudio in its POP beamfiles folder.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: save_beam_at_all_surfaces
+   :type: bool
+
+
+   
+   Whether to save a separately suffixed beam file at each propagated surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ignore_fiber_pol
+   :type: bool
+
+
+   
+   Whether to treat the receiving fiber mode as unpolarized.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: fiber_position
+   :type: Literal['chief_ray', 'surface_vertex']
+
+
+   
+   Reference position of the receiving fiber mode.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: fiber_tilt_about_x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Fiber mode tilt about X, in degrees.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: fiber_tilt_about_y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Fiber mode tilt about Y, in degrees.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: auto_calculate_beam_sampling()
+
+   
+   Calculate initial array widths using the native automatic calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: read_power_from_file() -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Read total power and peak irradiance from the selected input beam file.
+
+
+
+
+
+   :Returns:
+
+       :obj:`pint.Quantity`
+           The total power if :attr:`.PhysicalOpticsPropagationAnalysis.use_total_power` is True,
+           otherwise the peak irradiance.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_beam_files(beam_type: Literal['file', 'dll', 'multimode'] | None = None) -> tuple[str, ...]
+
+   
+   Return files available for the given input beam type.
+
+
+   :Parameters:
+
+       **beam_type** : {"file", "dll", "multimode"} | :data:`python:None`
+           The type of input beam to query.
+           
+           Default: None, which uses the current beam type.
+
+
+
+   :Returns:
+
+       :class:`python:tuple`\[:class:`python:str`, ...]
+           A tuple of available beam file names for the specified beam type.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_fiber_files(fiber_type: Literal['file', 'dll'] | None = None) -> tuple[str, ...]
+
+   
+   Return files available for the given receiving fiber type.
+
+
+   :Parameters:
+
+       **fiber_type** : {"file", "dll"} | :data:`python:None`
+           The type of receiving fiber to query.
+           
+           Default: None, which uses the current fiber type.
+
+
+
+   :Returns:
+
+       :class:`python:tuple`\[:class:`python:str`, ...]
+           A tuple of available fiber file names for the specified fiber type.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, start_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, end_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, surface_to_beam: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, use_pol: bool | None = None, separate_xy: bool | None = None, use_disk_storage: bool | None = None, beam_type: _TY_BEAM | None = None, beam_file: str | pathlib.Path | None = None, beam_parameters: _TY_PARAMETERS | None = None, x_sampling: int | str | None = None, y_sampling: int | str | None = None, x_width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, y_width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, use_total_power: bool | None = None, total_power: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, use_peak_irradiance: bool | None = None, peak_irradiance: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, data_type: _TY_DATA | None = None, projection: _TY_PROJECTION | None = None, zoom: Literal[1, 2, 4, 8, 16] | None = None, zero_phase_level: float | None = None, save_output_beam: bool | None = None, output_beam_file: str | pathlib.Path | None = None, save_beam_at_all_surfaces: bool | None = None, compute_fiber_coupling: bool | None = None, ignore_fiber_pol: bool | None = None, fiber_type: _TY_FIBER | None = None, fiber_file: str | pathlib.Path | None = None, fiber_parameters: _TY_PARAMETERS | None = None, fiber_position: Literal['chief_ray', 'surface_vertex'] | None = None, fiber_tilt_about_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_tilt_about_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_waist_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_waist_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_decenter_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_decenter_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_aperture_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_aperture_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_order_x: int | None = None, fiber_order_y: int | None = None, fiber_angle_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_angle_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_size_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_size_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_waist_position_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_waist_position_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, waist_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, waist_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, decenter_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, decenter_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, aperture_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, aperture_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, order_x: int | None = None, order_y: int | None = None, angle_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, angle_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, size_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, size_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, seed: int | None = None, scale: float | None = None, waist_position_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, waist_position_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.pop.PhysicalOpticsPropagationOutput
+
+   
+   Execute the Physical Optics Propagation analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to request progress reporting. ZOS-API does not support
+           active progress reporting for POP; enabling this logs a warning.
+           
+           Default: False
+
+       **start_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface at which propagation starts.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.front_surface``)
+               - a string representing the surface name (for example, "front")
+               - an integer surface number (0-based indexing)
+               - the string ``"entrance_pupil"`` to start at the entrance pupil
+           
+           Default: None, such that the current value of this setting is used.
+
+       **end_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface just after which propagation terminates.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int`
+           Field whose chief ray aligns the initial beam.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int`
+           Propagation wavelength of the beam.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **surface_to_beam** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Distance from the starting surface to the initial beam position.
+           
+           Negative distances place the beam to the left of the starting surface.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to propagate X and Y polarization components. An input
+           beam file can also determine the polarization state. Unpolarized
+           input can produce zero phase even when this option is enabled.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **separate_xy** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to propagate X and Y independently, for example for
+           astigmatic beams or cylindrical optics.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_disk_storage** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use disk storage to reduce memory requirements, at
+           the cost of slower propagation.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **beam_type** : {"gaussian_waist", "gaussian_angle", "gaussian_size_angle", "top_hat", "file", "dll", "multimode", "astigmatic_gaussian"}
+           Initial beam distribution. The selected type determines the
+           available beam parameters.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **beam_file** : :class:`python:str` | :obj:`pathlib.Path`
+           Beam, DLL, or multimode filename for the selected beam type.
+           See :meth:`.PhysicalOpticsPropagationAnalysis.get_beam_files`.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **beam_parameters** : :obj:`Mapping`\[:class:`python:str` | :class:`python:int`, :class:`python:float`]
+           Dynamic DLL beam parameters only. Keys are DLL-defined names or
+           zero-based indices, and values use the DLL's native units. Built-in
+           beam types use the individual named beam arguments instead.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **x_sampling** : :class:`python:int` | :class:`python:str`
+           Number of X samples, as a power of two from 32 through
+           1,073,741,824. Accepts integers or strings such as ``"256"``. If either axis
+           exceeds 16,384, execution automatically uses ``RunHighSamplingPOP``.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **y_sampling** : :class:`python:int` | :class:`python:str`
+           Number of Y samples, as a power of two from 32 through
+           1,073,741,824. Accepts integers or strings such as ``"256"``. If either axis
+           exceeds 16,384, execution automatically uses ``RunHighSamplingPOP``.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **x_width** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Positive initial X extent of the beam array, not the beam waist.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **y_width** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Positive initial Y extent of the beam array, not the beam waist.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_total_power** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to normalize the initial beam by total power rather
+           than peak irradiance.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **total_power** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial beam power in system source units, used when ``use_total_power`` is enabled.
+           
+           Quantities are converted to system source units; bare numbers use those units.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_peak_irradiance** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to normalize the initial beam by peak irradiance
+           rather than total power.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **peak_irradiance** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial peak irradiance in source-power units per square lens
+           unit, used when ``use_peak_irradiance`` is enabled. The detector-analysis
+           area-unit setting does not change POP irradiance units.
+           
+           Quantities are converted to source-power units per square lens unit;
+           bare numbers use those units.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **data_type** : {"irradiance", "ex_irradiance", "ey_irradiance", "phase", "ex_phase", "ey_phase", "transfer_magnitude", "transfer_phase"}
+           Data to calculate. Phase is in radians relative to the pilot-beam
+           reference plane or sphere, not absolute optical path. Transfer
+           magnitude and phase describe the final surface only.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **projection** : {"along_beam", "along_normal", "along_local_z"}
+           Viewing direction for the output plane. Saved ZBF beam files
+           always use the plane normal to the beam.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **zoom** : {1, 2, 4, 8, 16}
+           Native display magnification. Use 1 for no zoom.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **zero_phase_level** : :class:`python:float`
+           Relative irradiance threshold below which phase is set to zero
+           to suppress meaningless phase values in low-irradiance regions.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **save_output_beam** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to save the complex beam at the end surface. A nonempty
+           ``output_beam_file`` is required when enabled.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **output_beam_file** : :class:`python:str` | :obj:`pathlib.Path`
+           Output beam filename, not a directory or full path. OpticStudio
+           writes user-requested files in its POP beamfiles folder. These
+           files remain after the run and are not removed by the wrapper.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **save_beam_at_all_surfaces** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to save surface-suffixed beam files at each propagated
+           surface. Requires ``save_output_beam`` and ``output_beam_file``.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **compute_fiber_coupling** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to calculate the overlap integral with the receiving mode
+           and report system, receiver, and combined coupling efficiencies.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ignore_fiber_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to treat the receiving mode as unpolarized, even if the
+           propagated beam is polarized.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **fiber_type** : {"gaussian_waist", "gaussian_angle", "gaussian_size_angle", "top_hat", "file", "dll", "astigmatic_gaussian"}
+           Receiving mode distribution, which determines the available parameters.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **fiber_file** : :class:`python:str` | :obj:`pathlib.Path`
+           Data or DLL filename defining the receiving mode for the selected
+           fiber type. See :meth:`.PhysicalOpticsPropagationAnalysis.get_fiber_files`.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **fiber_parameters** : :obj:`Mapping`\[:class:`python:str` | :class:`python:int`, :class:`python:float`]
+           Receiving mode parameters in the selected type's API-defined
+           units. Keys accept normalized names, native names, or zero-based
+           indices. Only supplied values are changed, after applying the
+           fiber type and file.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **fiber_position** : {"chief_ray", "surface_vertex"}
+           Reference position of the receiving fiber mode.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **fiber_tilt_about_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Receiving mode tilt about X relative to the beam, in degrees.
+           
+           If a value is specified without units, it is assumed to be in degrees.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **fiber_tilt_about_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Receiving mode tilt about Y relative to the beam, in degrees.
+           
+           If a value is specified without units, it is assumed to be in degrees.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **fiber_waist_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           X waist radius for Gaussian-waist or astigmatic receiving fibers, or X half-width for top-hat receiving fibers.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_waist_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Y waist radius for Gaussian-waist or astigmatic receiving fibers, or Y half-width for top-hat receiving fibers.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_decenter_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial receiving fiber decenter along X.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_decenter_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial receiving fiber decenter along Y.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_aperture_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Gaussian-waist truncation aperture along X. Zero disables truncation.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_aperture_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Gaussian-waist truncation aperture along Y. Zero disables truncation.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_order_x** : :class:`python:int`
+           Gaussian-waist Hermite mode order along X. The fundamental mode has order zero.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_order_y** : :class:`python:int`
+           Gaussian-waist Hermite mode order along Y. The fundamental mode has order zero.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_angle_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Far-field divergence half-angle in air along X for Gaussian-angle and Gaussian-size-angle receiving fibers.
+           
+           If a value is specified without units, it is assumed to be in degrees.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_angle_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Far-field divergence half-angle in air along Y for Gaussian-angle and Gaussian-size-angle receiving fibers.
+           
+           If a value is specified without units, it is assumed to be in degrees.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_size_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial Gaussian-size-angle receiving fiber radius along X, not its waist radius.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_size_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial Gaussian-size-angle receiving fiber radius along Y, not its waist radius.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_waist_position_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Astigmatic X-waist position relative to the initial receiving fiber. Negative positions place the waist to the left.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_waist_position_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Astigmatic Y-waist position relative to the initial receiving fiber. Negative positions place the waist to the left.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **waist_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           X waist radius for Gaussian-waist or astigmatic beams, or X half-width for top-hat beams.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **waist_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Y waist radius for Gaussian-waist or astigmatic beams, or Y half-width for top-hat beams.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **decenter_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial beam decenter along X.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **decenter_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial beam decenter along Y.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **aperture_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Gaussian-waist truncation aperture along X. Zero disables truncation.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **aperture_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Gaussian-waist truncation aperture along Y. Zero disables truncation.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **order_x** : :class:`python:int`
+           Gaussian-waist Hermite mode order along X. The fundamental mode has order zero.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **order_y** : :class:`python:int`
+           Gaussian-waist Hermite mode order along Y. The fundamental mode has order zero.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **angle_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Far-field divergence half-angle in air along X for Gaussian-angle and Gaussian-size-angle beams.
+           
+           If a value is specified without units, it is assumed to be in degrees.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **angle_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Far-field divergence half-angle in air along Y for Gaussian-angle and Gaussian-size-angle beams.
+           
+           If a value is specified without units, it is assumed to be in degrees.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **size_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial Gaussian-size-angle beam radius along X, not its waist radius.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **size_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial Gaussian-size-angle beam radius along Y, not its waist radius.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **seed** : :class:`python:int`
+           Integer seed for the multimode beam's random-number generator.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **scale** : :class:`python:float`
+           Dimensionless multimode transverse scale factor. Zero leaves the beam file's transverse dimensions
+           unchanged.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **waist_position_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Astigmatic X-waist position relative to the initial beam. Negative positions place the waist to the left.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **waist_position_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Astigmatic Y-waist position relative to the initial beam. Negative positions place the waist to the left.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.PhysicalOpticsPropagationOutput`
+           Owned grid, cached text, and available beam, fiber-coupling, and
+           pilot-beam data. Parsed results remain usable after closing the analysis.
+
+
+
+
+
+
+
+
+   .. rubric:: Notes
+
+   High-sampling output has the precision of the native text export and
+   does not have a ``TheResults`` handle. Large grids can require substantial
+   memory, execution time, and temporary disk space. Extended sampling
+   settings can be exported as JSON, but not as an ordinary CFG file.
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | collections.abc.Iterable[str] = False, *, start_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, end_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, surface_to_beam: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, use_pol: bool | None = None, separate_xy: bool | None = None, use_disk_storage: bool | None = None, beam_type: _TY_BEAM | None = None, beam_file: str | pathlib.Path | None = None, beam_parameters: _TY_PARAMETERS | None = None, x_sampling: int | str | None = None, y_sampling: int | str | None = None, x_width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, y_width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, use_total_power: bool | None = None, total_power: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, use_peak_irradiance: bool | None = None, peak_irradiance: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, data_type: _TY_DATA | None = None, projection: _TY_PROJECTION | None = None, zoom: Literal[1, 2, 4, 8, 16] | None = None, zero_phase_level: float | None = None, save_output_beam: bool | None = None, output_beam_file: str | pathlib.Path | None = None, save_beam_at_all_surfaces: bool | None = None, compute_fiber_coupling: bool | None = None, ignore_fiber_pol: bool | None = None, fiber_type: _TY_FIBER | None = None, fiber_file: str | pathlib.Path | None = None, fiber_parameters: _TY_PARAMETERS | None = None, fiber_position: Literal['chief_ray', 'surface_vertex'] | None = None, fiber_tilt_about_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_tilt_about_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_waist_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_waist_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_decenter_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_decenter_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_aperture_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_aperture_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_order_x: int | None = None, fiber_order_y: int | None = None, fiber_angle_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_angle_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_size_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_size_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_waist_position_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_waist_position_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, waist_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, waist_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, decenter_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, decenter_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, aperture_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, aperture_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, order_x: int | None = None, order_y: int | None = None, angle_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, angle_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, size_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, size_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, seed: int | None = None, scale: float | None = None, waist_position_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, waist_position_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, **_) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Specify / retrieve values for the Physical Optics Propagation analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           Flag, setting name, or sequence of setting names to lock. If True,
+           all settings supplied in this call are locked. See :meth:`.Task.settings`.
+           
+           Default: False
+
+       **start_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface at which propagation starts.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.front_surface``)
+               - a string representing the surface name (for example, "front")
+               - an integer surface number (0-based indexing)
+               - the string ``"entrance_pupil"`` to start at the entrance pupil
+           
+           Default: None, meaning this setting is not updated.
+
+       **end_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface just after which propagation terminates.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int`
+           Field whose chief ray aligns the initial beam.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           Only one field can be specified; ``"all"`` is not supported.
+           
+           Default: None, meaning this setting is not updated.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int`
+           Propagation wavelength of the beam.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+           
+           Only one wavelength can be specified; ``"all"`` is not supported.
+           
+           Default: None, meaning this setting is not updated.
+
+       **surface_to_beam** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Distance from the starting surface to the initial beam position.
+           
+           Negative distances place the beam to the left of the starting surface.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to propagate X and Y polarization components. An input
+           beam file can also determine the polarization state. Unpolarized
+           input can produce zero phase even when this option is enabled.
+           
+           Default: None, meaning this setting is not updated.
+
+       **separate_xy** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to propagate X and Y independently, for example for
+           astigmatic beams or cylindrical optics.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_disk_storage** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use disk storage to reduce memory requirements, at
+           the cost of slower propagation.
+           
+           Default: None, meaning this setting is not updated.
+
+       **beam_type** : {"gaussian_waist", "gaussian_angle", "gaussian_size_angle", "top_hat", "file", "dll", "multimode", "astigmatic_gaussian"}
+           Initial beam distribution. The selected type determines the
+           available beam parameters.
+           
+           Default: None, meaning this setting is not updated.
+
+       **beam_file** : :class:`python:str` | :obj:`pathlib.Path`
+           Beam, DLL, or multimode filename for the selected beam type.
+           See :meth:`.PhysicalOpticsPropagationAnalysis.get_beam_files`.
+           
+           Default: None, meaning this setting is not updated.
+
+       **beam_parameters** : :obj:`Mapping`\[:class:`python:str` | :class:`python:int`, :class:`python:float`]
+           Dynamic DLL beam parameters only. Keys are DLL-defined names or
+           zero-based indices, and values use the DLL's native units. Built-in
+           beam types use the individual named beam arguments instead.
+           
+           Default: None, meaning this setting is not updated.
+
+       **x_sampling** : :class:`python:int` | :class:`python:str`
+           Number of X samples, as a power of two from 32 through
+           1,073,741,824. Accepts integers or strings such as ``"256"``. If either axis
+           exceeds 16,384, execution automatically uses ``RunHighSamplingPOP``.
+           
+           Default: None, meaning this setting is not updated.
+
+       **y_sampling** : :class:`python:int` | :class:`python:str`
+           Number of Y samples, as a power of two from 32 through
+           1,073,741,824. Accepts integers or strings such as ``"256"``. If either axis
+           exceeds 16,384, execution automatically uses ``RunHighSamplingPOP``.
+           
+           Default: None, meaning this setting is not updated.
+
+       **x_width** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Positive initial X extent of the beam array, not the beam waist.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **y_width** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Positive initial Y extent of the beam array, not the beam waist.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_total_power** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to normalize the initial beam by total power rather
+           than peak irradiance.
+           
+           Default: None, meaning this setting is not updated.
+
+       **total_power** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial beam power in system source units, used when ``use_total_power`` is enabled.
+           
+           Quantities are converted to system source units; bare numbers use those units.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_peak_irradiance** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to normalize the initial beam by peak irradiance
+           rather than total power.
+           
+           Default: None, meaning this setting is not updated.
+
+       **peak_irradiance** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial peak irradiance in source-power units per square lens
+           unit, used when ``use_peak_irradiance`` is enabled. The detector-analysis
+           area-unit setting does not change POP irradiance units.
+           
+           Quantities are converted to source-power units per square lens unit;
+           bare numbers use those units.
+           
+           Default: None, meaning this setting is not updated.
+
+       **data_type** : {"irradiance", "ex_irradiance", "ey_irradiance", "phase", "ex_phase", "ey_phase", "transfer_magnitude", "transfer_phase"}
+           Data to calculate. Phase is in radians relative to the pilot-beam
+           reference plane or sphere, not absolute optical path. Transfer
+           magnitude and phase describe the final surface only.
+           
+           Default: None, meaning this setting is not updated.
+
+       **projection** : {"along_beam", "along_normal", "along_local_z"}
+           Viewing direction for the output plane. Saved ZBF beam files
+           always use the plane normal to the beam.
+           
+           Default: None, meaning this setting is not updated.
+
+       **zoom** : {1, 2, 4, 8, 16}
+           Native display magnification. Use 1 for no zoom.
+           
+           Default: None, meaning this setting is not updated.
+
+       **zero_phase_level** : :class:`python:float`
+           Relative irradiance threshold below which phase is set to zero
+           to suppress meaningless phase values in low-irradiance regions.
+           
+           Default: None, meaning this setting is not updated.
+
+       **save_output_beam** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to save the complex beam at the end surface. A nonempty
+           ``output_beam_file`` is required when enabled.
+           
+           Default: None, meaning this setting is not updated.
+
+       **output_beam_file** : :class:`python:str` | :obj:`pathlib.Path`
+           Output beam filename, not a directory or full path. OpticStudio
+           writes user-requested files in its POP beamfiles folder. These
+           files remain after the run and are not removed by the wrapper.
+           
+           Default: None, meaning this setting is not updated.
+
+       **save_beam_at_all_surfaces** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to save surface-suffixed beam files at each propagated
+           surface. Requires ``save_output_beam`` and ``output_beam_file``.
+           
+           Default: None, meaning this setting is not updated.
+
+       **compute_fiber_coupling** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to calculate the overlap integral with the receiving mode
+           and report system, receiver, and combined coupling efficiencies.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ignore_fiber_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to treat the receiving mode as unpolarized, even if the
+           propagated beam is polarized.
+           
+           Default: None, meaning this setting is not updated.
+
+       **fiber_type** : {"gaussian_waist", "gaussian_angle", "gaussian_size_angle", "top_hat", "file", "dll", "astigmatic_gaussian"}
+           Receiving mode distribution, which determines the available parameters.
+           
+           Default: None, meaning this setting is not updated.
+
+       **fiber_file** : :class:`python:str` | :obj:`pathlib.Path`
+           Data or DLL filename defining the receiving mode for the selected
+           fiber type. See :meth:`.PhysicalOpticsPropagationAnalysis.get_fiber_files`.
+           
+           Default: None, meaning this setting is not updated.
+
+       **fiber_parameters** : :obj:`Mapping`\[:class:`python:str` | :class:`python:int`, :class:`python:float`]
+           Receiving mode parameters in the selected type's API-defined
+           units. Keys accept normalized names, native names, or zero-based
+           indices. Only supplied values are changed, after applying the
+           fiber type and file.
+           
+           Default: None, meaning this setting is not updated.
+
+       **fiber_position** : {"chief_ray", "surface_vertex"}
+           Reference position of the receiving fiber mode.
+           
+           Default: None, meaning this setting is not updated.
+
+       **fiber_tilt_about_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Receiving mode tilt about X relative to the beam, in degrees.
+           
+           If a value is specified without units, it is assumed to be in degrees.
+           
+           Default: None, meaning this setting is not updated.
+
+       **fiber_tilt_about_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Receiving mode tilt about Y relative to the beam, in degrees.
+           
+           If a value is specified without units, it is assumed to be in degrees.
+           
+           Default: None, meaning this setting is not updated.
+
+       **fiber_waist_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           X waist radius for Gaussian-waist or astigmatic receiving fibers, or X half-width for top-hat receiving fibers.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_waist_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Y waist radius for Gaussian-waist or astigmatic receiving fibers, or Y half-width for top-hat receiving fibers.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_decenter_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial receiving fiber decenter along X.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_decenter_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial receiving fiber decenter along Y.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_aperture_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Gaussian-waist truncation aperture along X. Zero disables truncation.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_aperture_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Gaussian-waist truncation aperture along Y. Zero disables truncation.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_order_x** : :class:`python:int`
+           Gaussian-waist Hermite mode order along X. The fundamental mode has order zero.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_order_y** : :class:`python:int`
+           Gaussian-waist Hermite mode order along Y. The fundamental mode has order zero.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_angle_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Far-field divergence half-angle in air along X for Gaussian-angle and Gaussian-size-angle receiving fibers.
+           
+           If a value is specified without units, it is assumed to be in degrees.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_angle_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Far-field divergence half-angle in air along Y for Gaussian-angle and Gaussian-size-angle receiving fibers.
+           
+           If a value is specified without units, it is assumed to be in degrees.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_size_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial Gaussian-size-angle receiving fiber radius along X, not its waist radius.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_size_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial Gaussian-size-angle receiving fiber radius along Y, not its waist radius.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_waist_position_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Astigmatic X-waist position relative to the initial receiving fiber. Negative positions place the waist to the left.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_waist_position_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Astigmatic Y-waist position relative to the initial receiving fiber. Negative positions place the waist to the left.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **waist_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           X waist radius for Gaussian-waist or astigmatic beams, or X half-width for top-hat beams.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **waist_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Y waist radius for Gaussian-waist or astigmatic beams, or Y half-width for top-hat beams.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **decenter_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial beam decenter along X.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **decenter_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial beam decenter along Y.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **aperture_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Gaussian-waist truncation aperture along X. Zero disables truncation.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **aperture_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Gaussian-waist truncation aperture along Y. Zero disables truncation.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **order_x** : :class:`python:int`
+           Gaussian-waist Hermite mode order along X. The fundamental mode has order zero.
+           
+           Default: None, meaning this setting is not updated.
+
+       **order_y** : :class:`python:int`
+           Gaussian-waist Hermite mode order along Y. The fundamental mode has order zero.
+           
+           Default: None, meaning this setting is not updated.
+
+       **angle_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Far-field divergence half-angle in air along X for Gaussian-angle and Gaussian-size-angle beams.
+           
+           If a value is specified without units, it is assumed to be in degrees.
+           
+           Default: None, meaning this setting is not updated.
+
+       **angle_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Far-field divergence half-angle in air along Y for Gaussian-angle and Gaussian-size-angle beams.
+           
+           If a value is specified without units, it is assumed to be in degrees.
+           
+           Default: None, meaning this setting is not updated.
+
+       **size_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial Gaussian-size-angle beam radius along X, not its waist radius.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **size_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial Gaussian-size-angle beam radius along Y, not its waist radius.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **seed** : :class:`python:int`
+           Integer seed for the multimode beam's random-number generator.
+           
+           Default: None, meaning this setting is not updated.
+
+       **scale** : :class:`python:float`
+           Dimensionless multimode transverse scale factor. Zero leaves the beam file's transverse dimensions
+           unchanged.
+           
+           Default: None, meaning this setting is not updated.
+
+       **waist_position_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Astigmatic X-waist position relative to the initial beam. Negative positions place the waist to the left.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **waist_position_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Astigmatic Y-waist position relative to the initial beam. Negative positions place the waist to the left.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A readable and writable view of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | collections.abc.Iterable[str] = False, *, start_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, end_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, surface_to_beam: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, use_pol: bool | None = None, separate_xy: bool | None = None, use_disk_storage: bool | None = None, beam_type: _TY_BEAM | None = None, beam_file: str | pathlib.Path | None = None, beam_parameters: _TY_PARAMETERS | None = None, x_sampling: int | str | None = None, y_sampling: int | str | None = None, x_width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, y_width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, use_total_power: bool | None = None, total_power: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, use_peak_irradiance: bool | None = None, peak_irradiance: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, data_type: _TY_DATA | None = None, projection: _TY_PROJECTION | None = None, zoom: Literal[1, 2, 4, 8, 16] | None = None, zero_phase_level: float | None = None, save_output_beam: bool | None = None, output_beam_file: str | pathlib.Path | None = None, save_beam_at_all_surfaces: bool | None = None, compute_fiber_coupling: bool | None = None, ignore_fiber_pol: bool | None = None, fiber_type: _TY_FIBER | None = None, fiber_file: str | pathlib.Path | None = None, fiber_parameters: _TY_PARAMETERS | None = None, fiber_position: Literal['chief_ray', 'surface_vertex'] | None = None, fiber_tilt_about_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_tilt_about_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_waist_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_waist_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_decenter_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_decenter_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_aperture_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_aperture_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_order_x: int | None = None, fiber_order_y: int | None = None, fiber_angle_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_angle_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_size_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_size_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_waist_position_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, fiber_waist_position_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, waist_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, waist_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, decenter_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, decenter_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, aperture_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, aperture_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, order_x: int | None = None, order_y: int | None = None, angle_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, angle_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, size_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, size_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, seed: int | None = None, scale: float | None = None, waist_position_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, waist_position_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, **_) -> collections.abc.Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Use temporary Physical Optics Propagation settings in a context-managed scope.
+
+   All settings are restored on exit, including after an exception. Any
+   locks acquired within the scope are also released.
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           Flag, setting name, or sequence of setting names to lock. If True,
+           all settings supplied in this call are locked for the scope.
+           See :meth:`.Task.temp_settings`.
+           
+           Default: False
+
+       **start_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface at which propagation starts.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.front_surface``)
+               - a string representing the surface name (for example, "front")
+               - an integer surface number (0-based indexing)
+               - the string ``"entrance_pupil"`` to start at the entrance pupil
+           
+           Default: None, meaning this setting is not updated.
+
+       **end_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface just after which propagation terminates.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int`
+           Field whose chief ray aligns the initial beam.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           Only one field can be specified; ``"all"`` is not supported.
+           
+           Default: None, meaning this setting is not updated.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int`
+           Propagation wavelength of the beam.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+           
+           Only one wavelength can be specified; ``"all"`` is not supported.
+           
+           Default: None, meaning this setting is not updated.
+
+       **surface_to_beam** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Distance from the starting surface to the initial beam position.
+           
+           Negative distances place the beam to the left of the starting surface.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to propagate X and Y polarization components. An input
+           beam file can also determine the polarization state. Unpolarized
+           input can produce zero phase even when this option is enabled.
+           
+           Default: None, meaning this setting is not updated.
+
+       **separate_xy** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to propagate X and Y independently, for example for
+           astigmatic beams or cylindrical optics.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_disk_storage** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use disk storage to reduce memory requirements, at
+           the cost of slower propagation.
+           
+           Default: None, meaning this setting is not updated.
+
+       **beam_type** : {"gaussian_waist", "gaussian_angle", "gaussian_size_angle", "top_hat", "file", "dll", "multimode", "astigmatic_gaussian"}
+           Initial beam distribution. The selected type determines the
+           available beam parameters.
+           
+           Default: None, meaning this setting is not updated.
+
+       **beam_file** : :class:`python:str` | :obj:`pathlib.Path`
+           Beam, DLL, or multimode filename for the selected beam type.
+           See :meth:`.PhysicalOpticsPropagationAnalysis.get_beam_files`.
+           
+           Default: None, meaning this setting is not updated.
+
+       **beam_parameters** : :obj:`Mapping`\[:class:`python:str` | :class:`python:int`, :class:`python:float`]
+           Dynamic DLL beam parameters only. Keys are DLL-defined names or
+           zero-based indices, and values use the DLL's native units. Built-in
+           beam types use the individual named beam arguments instead.
+           
+           Default: None, meaning this setting is not updated.
+
+       **x_sampling** : :class:`python:int` | :class:`python:str`
+           Number of X samples, as a power of two from 32 through
+           1,073,741,824. Accepts integers or strings such as ``"256"``. If either axis
+           exceeds 16,384, execution automatically uses ``RunHighSamplingPOP``.
+           
+           Default: None, meaning this setting is not updated.
+
+       **y_sampling** : :class:`python:int` | :class:`python:str`
+           Number of Y samples, as a power of two from 32 through
+           1,073,741,824. Accepts integers or strings such as ``"256"``. If either axis
+           exceeds 16,384, execution automatically uses ``RunHighSamplingPOP``.
+           
+           Default: None, meaning this setting is not updated.
+
+       **x_width** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Positive initial X extent of the beam array, not the beam waist.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **y_width** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Positive initial Y extent of the beam array, not the beam waist.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_total_power** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to normalize the initial beam by total power rather
+           than peak irradiance.
+           
+           Default: None, meaning this setting is not updated.
+
+       **total_power** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial beam power in system source units, used when ``use_total_power`` is enabled.
+           
+           Quantities are converted to system source units; bare numbers use those units.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_peak_irradiance** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to normalize the initial beam by peak irradiance
+           rather than total power.
+           
+           Default: None, meaning this setting is not updated.
+
+       **peak_irradiance** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial peak irradiance in source-power units per square lens
+           unit, used when ``use_peak_irradiance`` is enabled. The detector-analysis
+           area-unit setting does not change POP irradiance units.
+           
+           Quantities are converted to source-power units per square lens unit;
+           bare numbers use those units.
+           
+           Default: None, meaning this setting is not updated.
+
+       **data_type** : {"irradiance", "ex_irradiance", "ey_irradiance", "phase", "ex_phase", "ey_phase", "transfer_magnitude", "transfer_phase"}
+           Data to calculate. Phase is in radians relative to the pilot-beam
+           reference plane or sphere, not absolute optical path. Transfer
+           magnitude and phase describe the final surface only.
+           
+           Default: None, meaning this setting is not updated.
+
+       **projection** : {"along_beam", "along_normal", "along_local_z"}
+           Viewing direction for the output plane. Saved ZBF beam files
+           always use the plane normal to the beam.
+           
+           Default: None, meaning this setting is not updated.
+
+       **zoom** : {1, 2, 4, 8, 16}
+           Native display magnification. Use 1 for no zoom.
+           
+           Default: None, meaning this setting is not updated.
+
+       **zero_phase_level** : :class:`python:float`
+           Relative irradiance threshold below which phase is set to zero
+           to suppress meaningless phase values in low-irradiance regions.
+           
+           Default: None, meaning this setting is not updated.
+
+       **save_output_beam** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to save the complex beam at the end surface. A nonempty
+           ``output_beam_file`` is required when enabled.
+           
+           Default: None, meaning this setting is not updated.
+
+       **output_beam_file** : :class:`python:str` | :obj:`pathlib.Path`
+           Output beam filename, not a directory or full path. OpticStudio
+           writes user-requested files in its POP beamfiles folder. These
+           files remain after the run and are not removed by the wrapper.
+           
+           Default: None, meaning this setting is not updated.
+
+       **save_beam_at_all_surfaces** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to save surface-suffixed beam files at each propagated
+           surface. Requires ``save_output_beam`` and ``output_beam_file``.
+           
+           Default: None, meaning this setting is not updated.
+
+       **compute_fiber_coupling** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to calculate the overlap integral with the receiving mode
+           and report system, receiver, and combined coupling efficiencies.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ignore_fiber_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to treat the receiving mode as unpolarized, even if the
+           propagated beam is polarized.
+           
+           Default: None, meaning this setting is not updated.
+
+       **fiber_type** : {"gaussian_waist", "gaussian_angle", "gaussian_size_angle", "top_hat", "file", "dll", "astigmatic_gaussian"}
+           Receiving mode distribution, which determines the available parameters.
+           
+           Default: None, meaning this setting is not updated.
+
+       **fiber_file** : :class:`python:str` | :obj:`pathlib.Path`
+           Data or DLL filename defining the receiving mode for the selected
+           fiber type. See :meth:`.PhysicalOpticsPropagationAnalysis.get_fiber_files`.
+           
+           Default: None, meaning this setting is not updated.
+
+       **fiber_parameters** : :obj:`Mapping`\[:class:`python:str` | :class:`python:int`, :class:`python:float`]
+           Receiving mode parameters in the selected type's API-defined
+           units. Keys accept normalized names, native names, or zero-based
+           indices. Only supplied values are changed, after applying the
+           fiber type and file.
+           
+           Default: None, meaning this setting is not updated.
+
+       **fiber_position** : {"chief_ray", "surface_vertex"}
+           Reference position of the receiving fiber mode.
+           
+           Default: None, meaning this setting is not updated.
+
+       **fiber_tilt_about_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Receiving mode tilt about X relative to the beam, in degrees.
+           
+           If a value is specified without units, it is assumed to be in degrees.
+           
+           Default: None, meaning this setting is not updated.
+
+       **fiber_tilt_about_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Receiving mode tilt about Y relative to the beam, in degrees.
+           
+           If a value is specified without units, it is assumed to be in degrees.
+           
+           Default: None, meaning this setting is not updated.
+
+       **fiber_waist_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           X waist radius for Gaussian-waist or astigmatic receiving fibers, or X half-width for top-hat receiving fibers.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_waist_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Y waist radius for Gaussian-waist or astigmatic receiving fibers, or Y half-width for top-hat receiving fibers.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_decenter_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial receiving fiber decenter along X.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_decenter_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial receiving fiber decenter along Y.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_aperture_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Gaussian-waist truncation aperture along X. Zero disables truncation.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_aperture_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Gaussian-waist truncation aperture along Y. Zero disables truncation.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_order_x** : :class:`python:int`
+           Gaussian-waist Hermite mode order along X. The fundamental mode has order zero.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_order_y** : :class:`python:int`
+           Gaussian-waist Hermite mode order along Y. The fundamental mode has order zero.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_angle_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Far-field divergence half-angle in air along X for Gaussian-angle and Gaussian-size-angle receiving fibers.
+           
+           If a value is specified without units, it is assumed to be in degrees.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_angle_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Far-field divergence half-angle in air along Y for Gaussian-angle and Gaussian-size-angle receiving fibers.
+           
+           If a value is specified without units, it is assumed to be in degrees.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_size_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial Gaussian-size-angle receiving fiber radius along X, not its waist radius.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_size_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial Gaussian-size-angle receiving fiber radius along Y, not its waist radius.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_waist_position_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Astigmatic X-waist position relative to the initial receiving fiber. Negative positions place the waist to the left.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **fiber_waist_position_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Astigmatic Y-waist position relative to the initial receiving fiber. Negative positions place the waist to the left.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, leaving this fiber parameter unchanged.
+
+       **waist_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           X waist radius for Gaussian-waist or astigmatic beams, or X half-width for top-hat beams.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **waist_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Y waist radius for Gaussian-waist or astigmatic beams, or Y half-width for top-hat beams.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **decenter_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial beam decenter along X.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **decenter_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial beam decenter along Y.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **aperture_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Gaussian-waist truncation aperture along X. Zero disables truncation.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **aperture_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Gaussian-waist truncation aperture along Y. Zero disables truncation.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **order_x** : :class:`python:int`
+           Gaussian-waist Hermite mode order along X. The fundamental mode has order zero.
+           
+           Default: None, meaning this setting is not updated.
+
+       **order_y** : :class:`python:int`
+           Gaussian-waist Hermite mode order along Y. The fundamental mode has order zero.
+           
+           Default: None, meaning this setting is not updated.
+
+       **angle_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Far-field divergence half-angle in air along X for Gaussian-angle and Gaussian-size-angle beams.
+           
+           If a value is specified without units, it is assumed to be in degrees.
+           
+           Default: None, meaning this setting is not updated.
+
+       **angle_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Far-field divergence half-angle in air along Y for Gaussian-angle and Gaussian-size-angle beams.
+           
+           If a value is specified without units, it is assumed to be in degrees.
+           
+           Default: None, meaning this setting is not updated.
+
+       **size_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial Gaussian-size-angle beam radius along X, not its waist radius.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **size_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Initial Gaussian-size-angle beam radius along Y, not its waist radius.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **seed** : :class:`python:int`
+           Integer seed for the multimode beam's random-number generator.
+           
+           Default: None, meaning this setting is not updated.
+
+       **scale** : :class:`python:float`
+           Dimensionless multimode transverse scale factor. Zero leaves the beam file's transverse dimensions
+           unchanged.
+           
+           Default: None, meaning this setting is not updated.
+
+       **waist_position_x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Astigmatic X-waist position relative to the initial beam. Negative positions place the waist to the left.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **waist_position_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Astigmatic Y-waist position relative to the initial beam. Negative positions place the waist to the left.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the associated optical system.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       **settings** : :class:`.ConfigSettingsView`
+           The settings view for use within the context-managed scope.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

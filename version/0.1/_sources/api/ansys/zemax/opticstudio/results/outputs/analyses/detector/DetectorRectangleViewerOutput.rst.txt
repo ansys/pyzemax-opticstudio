@@ -1,0 +1,264 @@
+
+
+
+
+
+
+:class:`DetectorRectangleViewerOutput`
+======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.detector.DetectorRectangleViewerOutput(TheResults, metadata: DetectorViewerExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseDetectorViewerOutput`
+
+
+   
+   Rectangle-detector map and wavelength-dependent spatial beam statistics.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: DetectorRectangleViewerOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~has_beam_statistics`
+            - Whether wavelength-dependent beam statistics were provided.
+          * - :py:attr:`~beam_wavelengths`
+            - Wavelengths corresponding to the centroid/RMS arrays, in micrometers.
+          * - :py:attr:`~centroid_x`
+            - Spatial X centroid for each :attr:`beam_wavelengths` entry.
+          * - :py:attr:`~centroid_y`
+            - Spatial Y centroid for each :attr:`beam_wavelengths` entry.
+          * - :py:attr:`~rms_radius`
+            - Spatial RMS beam radius for each :attr:`beam_wavelengths` entry.
+          * - :py:attr:`~rms_width_x`
+            - Spatial RMS X width for each :attr:`beam_wavelengths` entry.
+          * - :py:attr:`~rms_width_y`
+            - Spatial RMS Y width for each :attr:`beam_wavelengths` entry.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.detector import DetectorRectangleViewerOutput
+
+Property detail
+---------------
+
+.. py:property:: has_beam_statistics
+   :type: bool
+
+
+   
+   Whether wavelength-dependent beam statistics were provided.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: beam_wavelengths
+   :type: DoubleArrayQuantityTy
+
+
+   
+   Wavelengths corresponding to the centroid/RMS arrays, in micrometers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: centroid_x
+   :type: DoubleArrayQuantityTy
+
+
+   
+   Spatial X centroid for each :attr:`beam_wavelengths` entry.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: centroid_y
+   :type: DoubleArrayQuantityTy
+
+
+   
+   Spatial Y centroid for each :attr:`beam_wavelengths` entry.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: rms_radius
+   :type: DoubleArrayQuantityTy
+
+
+   
+   Spatial RMS beam radius for each :attr:`beam_wavelengths` entry.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: rms_width_x
+   :type: DoubleArrayQuantityTy
+
+
+   
+   Spatial RMS X width for each :attr:`beam_wavelengths` entry.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: rms_width_y
+   :type: DoubleArrayQuantityTy
+
+
+   
+   Spatial RMS Y width for each :attr:`beam_wavelengths` entry.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

@@ -1,0 +1,102 @@
+
+
+
+
+
+
+The ``optimize`` package
+============================
+
+.. py:module:: ansys.zemax.opticstudio.tools.optimize
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: optimize
+.. tab-set::
+
+
+    .. tab-item:: Submodules
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.optimize.global_search`
+            - Global search optimization tool related classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.optimize.hammer`
+            - Hammer optimization tool related classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.optimize.local`
+            - Local optimization tool related classes.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-fa-file"></span> global_search</api/ansys/zemax/opticstudio/tools/optimize/global_search/index>
+    <span class="nf nf-fa-file"></span> hammer</api/ansys/zemax/opticstudio/tools/optimize/hammer/index>
+    <span class="nf nf-fa-file"></span> local</api/ansys/zemax/opticstudio/tools/optimize/local/index>
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+
+Optimization tool classes.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+

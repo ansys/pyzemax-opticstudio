@@ -1,0 +1,97 @@
+
+
+
+
+
+
+The ``optimize`` package
+============================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.tools.optimize
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: optimize
+.. tab-set::
+
+
+    .. tab-item:: Submodules
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.optimize.global_search`
+            - Result classes for Global Search Optimization tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.optimize.local`
+            - Result classes for Local Optimization tool executions.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-fa-file"></span> global_search</api/ansys/zemax/opticstudio/results/outputs/tools/optimize/global_search/index>
+    <span class="nf nf-fa-file"></span> local</api/ansys/zemax/opticstudio/results/outputs/tools/optimize/local/index>
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+
+Output classes for optimization tool executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+

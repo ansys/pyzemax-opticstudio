@@ -1,0 +1,52 @@
+
+
+
+
+
+
+:class:`GratingSpacingAuxParameter`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.diffraction.GratingSpacingAuxParameter(*args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.QuantityParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]\ ]
+
+
+   
+   A grating spacing auxiliary type parameter.
+
+   This is effectively the reciprocal of a :class:`.GratingFrequencyParameter`, in which
+   the same underlying cell is used with the inversion operations applied
+   automatically in the value property getter / setter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.diffraction import GratingSpacingAuxParameter
+
+
+
+
+

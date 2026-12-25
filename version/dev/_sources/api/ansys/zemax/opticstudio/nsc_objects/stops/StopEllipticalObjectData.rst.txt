@@ -1,0 +1,179 @@
+
+
+
+
+
+
+:class:`StopEllipticalObjectData`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.stops.StopEllipticalObjectData(*, clear_sdia_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, clear_sdia_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, mech_sdia_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0, mech_sdia_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0, x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0, y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0, z: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0, tx: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0, ty: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0, tz: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0, material: str = 'ABSORB')
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.nscobj.NscObjectData`
+
+
+   
+   Data for an elliptical stop object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: StopEllipticalObjectData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~clear_sdia_x`
+            - Clear semi-diameter in X direction.
+          * - :py:attr:`~clear_sdia_y`
+            - Clear semi-diameter in Y direction.
+          * - :py:attr:`~mech_sdia_x`
+            - Mechanical semi-diameter in X direction.
+          * - :py:attr:`~mech_sdia_y`
+            - Mechanical semi-diameter in Y direction.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.stops import StopEllipticalObjectData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: clear_sdia_x
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Clear semi-diameter in X direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: clear_sdia_y
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Clear semi-diameter in Y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: mech_sdia_x
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Mechanical semi-diameter in X direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: mech_sdia_y
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Mechanical semi-diameter in Y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

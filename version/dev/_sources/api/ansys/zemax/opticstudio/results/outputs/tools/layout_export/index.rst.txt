@@ -1,0 +1,110 @@
+
+
+
+
+
+
+The ``layout_export.py`` module
+===============================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.tools.layout_export
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: layout_export
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.layout_export.LayoutExportExecMetadata`
+            - Execution metadata for layout export tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.layout_export.LayoutExportOutput`
+            - Output for layout export tool executions.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_LayoutExportExecMetadata`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> LayoutExportExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/layout_export/LayoutExportExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> LayoutExportOutput</api/ansys/zemax/opticstudio/results/outputs/tools/layout_export/LayoutExportOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Result classes for layout image exporting.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_LayoutExportExecMetadata
+
+
+

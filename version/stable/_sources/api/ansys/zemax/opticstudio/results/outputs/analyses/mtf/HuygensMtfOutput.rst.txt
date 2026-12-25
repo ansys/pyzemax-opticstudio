@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`HuygensMtfOutput`
+=========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.mtf.HuygensMtfOutput(TheResults, metadata: HuygensMtfExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseMtfOutput`\ [\ :py:obj:`HuygensMtfExecMetadata`\ ]
+
+
+   
+   Analysis results class for Huygens MTF analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: HuygensMtfOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of what this Huygens MTF output represents.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.mtf import HuygensMtfOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of what this Huygens MTF output represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

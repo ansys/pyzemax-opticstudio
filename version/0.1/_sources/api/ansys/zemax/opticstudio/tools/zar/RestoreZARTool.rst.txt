@@ -1,0 +1,453 @@
+
+
+
+
+
+
+:class:`RestoreZARTool`
+=======================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.zar.RestoreZARTool(opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.tool.Tool`
+
+
+   
+   Tool to restore an OpticStudio system from a Zemax Archive.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RestoreZARTool
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~set_overwrite_file`
+            - Set whether to overwrite a specific file during restore.
+          * - :py:attr:`~set_all_overwrite`
+            - Overwrite all files during restore.
+          * - :py:attr:`~set_no_overwrite`
+            - Do not overwrite any files during restore.
+          * - :py:attr:`~run`
+            - Execute the Restore Zemax Archive tool with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Restore Zemax Archive settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~zar_file`
+            - The Zemax Archive file to restore from.
+          * - :py:attr:`~output_folder`
+            - The output folder to restore files to.
+          * - :py:attr:`~file_status`
+            - The list of files in the Zemax Archive.
+          * - :py:attr:`~to_project_directory`
+            - Whether to restore all files to the project directory.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.zar import RestoreZARTool
+
+Property detail
+---------------
+
+.. py:property:: zar_file
+   :type: pathlib.Path
+
+
+   
+   The Zemax Archive file to restore from.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: output_folder
+   :type: pathlib.Path
+
+
+   
+   The output folder to restore files to.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: file_status
+   :type: list[ansys.zemax.opticstudio.results.outputs.tools.zar.ArchivedFileOverwriteStatus]
+
+
+   
+   The list of files in the Zemax Archive.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: to_project_directory
+   :type: bool
+
+
+   
+   Whether to restore all files to the project directory.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: set_overwrite_file(file: ansys.zemax.opticstudio.results.outputs.tools.zar.ArchivedFileOverwriteStatus | str, overwrite: bool | None = None)
+
+   
+   Set whether to overwrite a specific file during restore.
+
+
+   :Parameters:
+
+       **file** : :class:`.ArchivedFileOverwriteStatus` | :class:`python:str`
+           Either an :class:`.ArchivedFileOverwriteStatus` object containing the filename and overwrite
+           status, or a string representing the filename in the archive.
+
+       **overwrite** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to overwrite the file if it exists. Required when ``file`` is a string,
+           ignored when ``file`` is an ArchivedFileOverwriteStatus object.
+           
+           Default: None
+
+
+
+
+
+
+
+   :Raises:
+
+       :obj:`ValueError`
+           If ``file`` is a string and ``overwrite`` is not specified.
+
+       :obj:`TypeError`
+           If ``file`` is neither an ArchivedFileOverwriteStatus nor a string.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_all_overwrite()
+
+   
+   Overwrite all files during restore.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_no_overwrite()
+
+   
+   Do not overwrite any files during restore.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, zar_file: str | pathlib.Path | None = None, output_folder: str | pathlib.Path | None = None, to_project_directory: bool | None = None, overwrite_all: bool | None = None, **kwargs) -> ansys.zemax.opticstudio.results.outputs.tools.zar.RestoreArchiveOutput
+
+   
+   Execute the Restore Zemax Archive tool with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the tool progress.
+           
+           Default: False
+
+       **zar_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The Zemax Archive file to restore from.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **output_folder** : :class:`python:str` | :obj:`pathlib.Path`
+           The output folder for restored files.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **to_project_directory** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to restore files to the project directory.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **overwrite_all** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to overwrite existing files during restore.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       :class:`.RestoreArchiveOutput`
+           The output associated with the Restore Zemax Archive execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, zar_file: str | pathlib.Path | None = None, file_status: list[ansys.zemax.opticstudio.results.outputs.tools.zar.ArchivedFileOverwriteStatus] | dict[str, bool] | None = None, output_folder: str | pathlib.Path | None = None, to_project_directory: bool | None = None, **_) -> ansys.zemax.opticstudio.task.SettingsView
+
+   
+   Specify / retrieve values for the Restore Zemax Archive settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **zar_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The Zemax Archive file path.
+           
+           Default: None, meaning this setting is not updated.
+
+       **file_status** : :class:`python:list`\[:class:`.ArchivedFileOverwriteStatus`] | :class:`python:dict`\[:class:`python:str`, :ref:`bool <python:bltin-boolean-values>`]
+           The overwrite status for archived files.
+           
+           Default: None, meaning this setting is not updated.
+
+       **output_folder** : :class:`python:str` | :obj:`pathlib.Path`
+           The output folder for restored files.
+           
+           Default: None, meaning this setting is not updated.
+
+       **to_project_directory** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to overwrite the existing Zemax Archive file.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, zar_file: str | pathlib.Path | None = None, file_status: list[ansys.zemax.opticstudio.results.outputs.tools.zar.ArchivedFileOverwriteStatus] | dict[str, bool] | None = None, output_folder: str | pathlib.Path | None = None, to_project_directory: bool | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.SettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **zar_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The Zemax Archive file path.
+           
+           Default: None, meaning this setting is not updated.
+
+       **file_status** : :class:`python:list`\[:class:`.ArchivedFileOverwriteStatus`] | :class:`python:dict`\[:class:`python:str`, :ref:`bool <python:bltin-boolean-values>`]
+           The overwrite status for archived files.
+           
+           Default: None, meaning this setting is not updated.
+
+       **output_folder** : :class:`python:str` | :obj:`pathlib.Path`
+           The output folder for restored files.
+           
+           Default: None, meaning this setting is not updated.
+
+       **to_project_directory** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to overwrite the existing Zemax Archive file.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

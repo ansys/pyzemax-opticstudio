@@ -1,0 +1,246 @@
+
+
+
+
+
+
+:class:`SystemEnvironment`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.sysdata.environment.SystemEnvironment(TheEnvironment, owner: ansys.zemax.opticstudio.sysdata.base.SystemData)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   Wrapper for system explorer environment data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: SystemEnvironment
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~adjust_index`
+            - Get or set whether to adjust index for temperature and pressure.
+          * - :py:attr:`~temperature`
+            - The system temperature as a quantity in degrees Celsius (auto-converted).
+          * - :py:attr:`~pressure`
+            - The system pressure as a quantity in standard-atmospheres (auto-converted).
+          * - :py:attr:`~owner`
+            - The :class:`.SystemData` which owns this system environment object.
+          * - :py:attr:`~TheEnvironment`
+            - The underlying system environment object.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the system environment data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.sysdata.environment import SystemEnvironment
+
+Property detail
+---------------
+
+.. py:property:: adjust_index
+   :type: bool
+
+
+   
+   Get or set whether to adjust index for temperature and pressure.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: temperature
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The system temperature as a quantity in degrees Celsius (auto-converted).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pressure
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The system pressure as a quantity in standard-atmospheres (auto-converted).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: owner
+   :type: ansys.zemax.opticstudio.sysdata.base.SystemData
+
+
+   
+   The :class:`.SystemData` which owns this system environment object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheEnvironment
+
+   
+   The underlying system environment object.
+
+   Type: ``ZOSAPI.SystemData.ISDEnvironmentData``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the system environment data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

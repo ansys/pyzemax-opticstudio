@@ -1,0 +1,79 @@
+
+
+
+
+
+
+:class:`SourceVolumeRectangularObject`
+======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.volume.SourceVolumeRectangularObject(Row, owner: ansys.zemax.opticstudio.opsys.nsc.NscSystem)
+
+   Bases: :py:obj:`_SourceVolumeHalfWidthObject`\ [\ :py:obj:`SourceVolumeRectangularObjectData`\ ]
+
+
+   
+   A volumetric source rectangular non-sequential object type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SourceVolumeRectangularObject
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.volume import SourceVolumeRectangularObject
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

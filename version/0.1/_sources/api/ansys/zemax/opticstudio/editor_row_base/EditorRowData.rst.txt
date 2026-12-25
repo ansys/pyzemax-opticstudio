@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`EditorRowData`
+======================
+
+
+.. py:class:: ansys.zemax.opticstudio.editor_row_base.EditorRowData
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.model_dep_base.OpticalModelDependentData`
+
+
+   
+   Abstract dataclass for editor row-like data objects.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.editor_row_base import EditorRowData
+
+
+
+
+

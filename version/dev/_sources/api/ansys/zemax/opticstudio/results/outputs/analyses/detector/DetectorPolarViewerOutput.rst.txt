@@ -1,0 +1,295 @@
+
+
+
+
+
+
+:class:`DetectorPolarViewerOutput`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.detector.DetectorPolarViewerOutput(TheResults, metadata: DetectorViewerExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseDetectorViewerOutput`
+
+
+   
+   Polar-detector angular maps, RGB images, or directivity curves.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: DetectorPolarViewerOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~polar_angles`
+            - Polar-angle samples in degrees, aligned with the map columns.
+          * - :py:attr:`~azimuths`
+            - Azimuth samples in degrees, aligned with the map rows.
+          * - :py:attr:`~rgb_data`
+            - Normalized RGB angular image with shape ``(ny, nx, 3)``.
+          * - :py:attr:`~scan_angles`
+            - Directivity scan angles in degrees.
+          * - :py:attr:`~directivity_angles`
+            - Azimuth angle of each column in :attr:`directivity`, in degrees.
+          * - :py:attr:`~directivity`
+            - Intensity columns with shape ``(scan samples, selected azimuths)``.
+          * - :py:attr:`~xlabel`
+            - Polar-map horizontal coordinate label.
+          * - :py:attr:`~ylabel`
+            - Polar-map vertical coordinate label.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.detector import DetectorPolarViewerOutput
+
+Property detail
+---------------
+
+.. py:property:: polar_angles
+   :type: DoubleArrayQuantityTy
+
+
+   
+   Polar-angle samples in degrees, aligned with the map columns.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: azimuths
+   :type: DoubleArrayQuantityTy
+
+
+   
+   Azimuth samples in degrees, aligned with the map rows.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: rgb_data
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   Normalized RGB angular image with shape ``(ny, nx, 3)``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: scan_angles
+   :type: DoubleArrayQuantityTy
+
+
+   
+   Directivity scan angles in degrees.
+
+   Full and half displays can return the same native scan range; no samples
+   are discarded to imitate a display-only layout choice.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: directivity_angles
+   :type: DoubleArrayQuantityTy
+
+
+   
+   Azimuth angle of each column in :attr:`directivity`, in degrees.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: directivity
+   :type: DoubleArrayQuantityTy
+
+
+   
+   Intensity columns with shape ``(scan samples, selected azimuths)``.
+
+   Values are dimensionless for normalized directivity and have source-unit
+   per steradian units otherwise.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xlabel
+   :type: str
+
+
+   
+   Polar-map horizontal coordinate label.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ylabel
+   :type: str
+
+
+   
+   Polar-map vertical coordinate label.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

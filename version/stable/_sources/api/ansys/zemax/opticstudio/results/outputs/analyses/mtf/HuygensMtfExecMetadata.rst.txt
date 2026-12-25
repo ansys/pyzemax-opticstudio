@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`HuygensMtfExecMetadata`
+===============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.mtf.HuygensMtfExecMetadata
+
+   Bases: :py:obj:`BaseMtfExecMetadata`
+
+
+   
+   Huygens MTF analysis execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.mtf import HuygensMtfExecMetadata
+
+
+
+
+

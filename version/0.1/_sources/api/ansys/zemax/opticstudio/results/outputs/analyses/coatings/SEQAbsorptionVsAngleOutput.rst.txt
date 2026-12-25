@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SEQAbsorptionVsAngleOutput`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.coatings.SEQAbsorptionVsAngleOutput(TheResults, metadata, *args, **kwargs)
+
+   Bases: :py:obj:`AbsorptionVsAngleOutput`\ [\ :py:obj:`SEQRTAAngleExecMetadata`\ ]
+
+
+   
+   Output class for SEQ Absorption vs Angle analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.coatings import SEQAbsorptionVsAngleOutput
+
+
+
+
+

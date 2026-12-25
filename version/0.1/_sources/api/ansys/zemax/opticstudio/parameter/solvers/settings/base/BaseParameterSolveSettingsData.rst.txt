@@ -1,0 +1,129 @@
+
+
+
+
+
+
+:class:`BaseParameterSolveSettingsData`
+=======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettingsData
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.model_dep_base.OpticalModelDependentData`
+
+
+   
+   Data class representing the frozen solve settings for a parameter solve operation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseParameterSolveSettingsData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~solve_type`
+            - Get the solve type associated with these solve settings.
+          * - :py:attr:`~description`
+            - A brief description of these solve settings data.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.base import BaseParameterSolveSettingsData
+
+Property detail
+---------------
+
+.. py:property:: solve_type
+   :type: ansys.zemax.opticstudio.enums.parameters.ParameterSolveType
+
+
+   
+   Get the solve type associated with these solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of these solve settings data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

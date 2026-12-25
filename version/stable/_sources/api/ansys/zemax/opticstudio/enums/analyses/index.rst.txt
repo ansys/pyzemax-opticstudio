@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``analyses.py`` module
+==========================
+
+.. py:module:: ansys.zemax.opticstudio.enums.analyses
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: analyses
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.analyses.AnalysisType`
+            - The type of an analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> AnalysisType</api/ansys/zemax/opticstudio/enums/analyses/AnalysisType>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Enums for analysis types.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

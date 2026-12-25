@@ -1,0 +1,96 @@
+
+
+
+
+
+
+:class:`AnalysesInterface`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.ops.interface.AnalysesInterface
+
+   
+   An interface through which to run both sequential and non-sequential analyses.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: AnalysesInterface
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~open`
+            - 
+          * - :py:attr:`~run`
+            - 
+          * - :py:attr:`~count_open`
+            - 
+          * - :py:attr:`~close_all`
+            - 
+          * - :py:attr:`~seq`
+            - 
+          * - :py:attr:`~nsc`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.ops.interface import AnalysesInterface
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: open
+
+.. py:attribute:: run
+
+.. py:attribute:: count_open
+
+.. py:attribute:: close_all
+
+.. py:attribute:: seq
+
+.. py:attribute:: nsc
+
+
+
+
+

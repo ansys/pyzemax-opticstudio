@@ -1,0 +1,158 @@
+
+
+
+
+
+
+:class:`SourceArrayData`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.base.SourceArrayData
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.model_dep_base.OpticalModelDependentData`
+
+
+   
+   Data class for source array settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SourceArrayData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~array_type`
+            - Return the array type of the source array.
+          * - :py:attr:`~description`
+            - Return a description of the source array data.
+          * - :py:attr:`~num_sources`
+            - Return the number of sources in the array.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.base import SourceArrayData
+
+Property detail
+---------------
+
+.. py:property:: array_type
+   :type: ansys.zemax.opticstudio.enums.nscobjects.SourceArrayType
+
+
+   
+   Return the array type of the source array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Return a description of the source array data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_sources
+   :type: int
+
+   :abstractmethod:
+
+
+   
+   Return the number of sources in the array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

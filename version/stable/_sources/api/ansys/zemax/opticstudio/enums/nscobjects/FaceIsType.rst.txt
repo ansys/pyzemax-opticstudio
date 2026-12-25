@@ -1,0 +1,93 @@
+
+
+
+
+
+
+:class:`FaceIsType`
+===================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.nscobjects.FaceIsType
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.enums.base.VersionedEnum`
+
+
+   
+   Behavior for a non-sequential object face.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FaceIsType
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~ObjectDefault`
+            - 
+          * - :py:attr:`~Reflective`
+            - 
+          * - :py:attr:`~Absorbing`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.nscobjects import FaceIsType
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: ObjectDefault
+   :value: 0
+
+
+.. py:attribute:: Reflective
+   :value: 1
+
+
+.. py:attribute:: Absorbing
+   :value: 2
+
+
+
+
+
+

@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`MaxHalfWidthParameter`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.sdia.MaxHalfWidthParameter(axis: Literal['x', 'y'] | None = None, *args, **kwargs)
+
+   Bases: :py:obj:`HalfWidthParameter`
+
+
+   
+   A half-width type parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.sdia import MaxHalfWidthParameter
+
+
+
+
+

@@ -1,0 +1,205 @@
+
+
+
+
+
+
+The ``tools`` package
+=========================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.tools
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: tools
+.. tab-set::
+
+    .. tab-item:: Subpackages
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.optimize`
+            - Output classes for optimization tool executions.
+
+
+
+    .. tab-item:: Submodules
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.convert_to_nsc`
+            - Result classes for sequential to non-sequential conversion tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.export_to_cad`
+            - Result classes for Export CAD tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.export_to_speos_lens_system`
+            - Result classes for Export to Speos Lens System tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.export_to_speos_whitebox`
+            - Result classes for Export to Speos Whitebox tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.file_manager`
+            - Result classes for File Manager tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.generic`
+            - Generic tool output classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.layout_export`
+            - Result classes for layout image exporting.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.nsc_layout_export`
+            - Result classes for non-sequential layout image exporting.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.nsc_quick_focus`
+            - Result classes for NSC Quick Focus tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace`
+            - Result classes for NSC ray tracing tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.nsc_sequence_selector`
+            - Result classes for NSC sequence selector tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_layout_export`
+            - Result classes for sequential layout image exporting.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_quick_adjust`
+            - Result classes for Sequential Quick Adjust tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_quick_focus`
+            - Result classes for Sequential Quick Focus tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace`
+            - Result classes for sequential batch ray tracing.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.shaded_model_visualization_export`
+            - Result classes for shaded model visualization export tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.tracing`
+            - Common results containers for ray tracing results.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.zar`
+            - Result classes for Zemax Archive tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.zprj`
+            - Result classes for Zemax Project Archive (ZPRJ) tool executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.zrd`
+            - Result classes for ray database read operations.
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-md-package"></span> optimize</api/ansys/zemax/opticstudio/results/outputs/tools/optimize/index>
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-fa-file"></span> convert_to_nsc</api/ansys/zemax/opticstudio/results/outputs/tools/convert_to_nsc/index>
+    <span class="nf nf-fa-file"></span> export_to_cad</api/ansys/zemax/opticstudio/results/outputs/tools/export_to_cad/index>
+    <span class="nf nf-fa-file"></span> export_to_speos_lens_system</api/ansys/zemax/opticstudio/results/outputs/tools/export_to_speos_lens_system/index>
+    <span class="nf nf-fa-file"></span> export_to_speos_whitebox</api/ansys/zemax/opticstudio/results/outputs/tools/export_to_speos_whitebox/index>
+    <span class="nf nf-fa-file"></span> file_manager</api/ansys/zemax/opticstudio/results/outputs/tools/file_manager/index>
+    <span class="nf nf-fa-file"></span> generic</api/ansys/zemax/opticstudio/results/outputs/tools/generic/index>
+    <span class="nf nf-fa-file"></span> layout_export</api/ansys/zemax/opticstudio/results/outputs/tools/layout_export/index>
+    <span class="nf nf-fa-file"></span> nsc_layout_export</api/ansys/zemax/opticstudio/results/outputs/tools/nsc_layout_export/index>
+    <span class="nf nf-fa-file"></span> nsc_quick_focus</api/ansys/zemax/opticstudio/results/outputs/tools/nsc_quick_focus/index>
+    <span class="nf nf-fa-file"></span> nsc_ray_trace</api/ansys/zemax/opticstudio/results/outputs/tools/nsc_ray_trace/index>
+    <span class="nf nf-fa-file"></span> nsc_sequence_selector</api/ansys/zemax/opticstudio/results/outputs/tools/nsc_sequence_selector/index>
+    <span class="nf nf-fa-file"></span> seq_layout_export</api/ansys/zemax/opticstudio/results/outputs/tools/seq_layout_export/index>
+    <span class="nf nf-fa-file"></span> seq_quick_adjust</api/ansys/zemax/opticstudio/results/outputs/tools/seq_quick_adjust/index>
+    <span class="nf nf-fa-file"></span> seq_quick_focus</api/ansys/zemax/opticstudio/results/outputs/tools/seq_quick_focus/index>
+    <span class="nf nf-fa-file"></span> seq_ray_trace</api/ansys/zemax/opticstudio/results/outputs/tools/seq_ray_trace/index>
+    <span class="nf nf-fa-file"></span> shaded_model_visualization_export</api/ansys/zemax/opticstudio/results/outputs/tools/shaded_model_visualization_export/index>
+    <span class="nf nf-fa-file"></span> tracing</api/ansys/zemax/opticstudio/results/outputs/tools/tracing/index>
+    <span class="nf nf-fa-file"></span> zar</api/ansys/zemax/opticstudio/results/outputs/tools/zar/index>
+    <span class="nf nf-fa-file"></span> zprj</api/ansys/zemax/opticstudio/results/outputs/tools/zprj/index>
+    <span class="nf nf-fa-file"></span> zrd</api/ansys/zemax/opticstudio/results/outputs/tools/zrd/index>
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+
+Output classes for tool results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+

@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`ElementPowerParameterSolveSettingsData`
+===============================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ElementPowerParameterSolveSettingsData(power: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettingsData`
+
+
+   
+   Frozen data class for element power solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ElementPowerParameterSolveSettingsData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~power`
+            - The target value for the element power solve.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.curvature import ElementPowerParameterSolveSettingsData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: power
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The target value for the element power solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

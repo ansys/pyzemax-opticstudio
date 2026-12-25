@@ -1,0 +1,179 @@
+
+
+
+
+
+
+:class:`BaseRmsExecMetadata`
+============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.rms.BaseRmsExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Base metadata for RMS analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseRmsExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_type`
+            - The type of RMS data (e.g., wavefront, spot, xspot, yspot, strehl).
+          * - :py:attr:`~refer_to`
+            - The reference used for the RMS calculation (e.g., chief ray or centroid).
+          * - :py:attr:`~includes_diff_lim`
+            - Whether the RMS analysis includes diffraction-limited data.
+          * - :py:attr:`~used_pol`
+            - Whether polarization was used in the RMS analysis.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.rms import BaseRmsExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_type
+   :type:  Literal['wavefront', 'spot', 'xspot', 'yspot', 'strehl']
+
+   
+   The type of RMS data (e.g., wavefront, spot, xspot, yspot, strehl).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: refer_to
+   :type:  Literal['chief', 'centroid']
+
+   
+   The reference used for the RMS calculation (e.g., chief ray or centroid).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: includes_diff_lim
+   :type:  bool
+
+   
+   Whether the RMS analysis includes diffraction-limited data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: used_pol
+   :type:  bool
+
+   
+   Whether polarization was used in the RMS analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

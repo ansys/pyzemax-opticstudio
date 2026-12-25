@@ -1,0 +1,274 @@
+
+
+
+
+
+
+:class:`GridSagSurface`
+=======================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.gridsag.GridSagSurface(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.zernike.ZernikeStandardSag`
+
+
+   
+   A sequential Grid Sag surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: GridSagSurface
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~write_grid_data_file`
+            - Serialize grid sag data to an OpticStudio `.DAT` file.
+          * - :py:attr:`~import_grid_data`
+            - Write grid sag data to disk and import it via :meth:`.Surface.import_data_file`.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~extrapolate`
+            - Grid Sag surfaces do not expose a separate extrapolation toggle.
+          * - :py:attr:`~interpolate_method`
+            - Interpolation method as 0 for bicubic or 1 for linear.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.gridsag import GridSagSurface
+
+Property detail
+---------------
+
+.. py:property:: extrapolate
+   :type: bool
+
+
+   
+   Grid Sag surfaces do not expose a separate extrapolation toggle.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: interpolate_method
+   :type: Literal['bicubic', 'linear']
+
+
+   
+   Interpolation method as 0 for bicubic or 1 for linear.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: write_grid_data_file(grid_data: ansys.zemax.opticstudio.utilities._type_aliases.RealArrayTy | ansys.zemax.opticstudio.utilities._type_aliases.RealArrayQuantityTy | ansys.zemax.opticstudio.utilities.gridsag.StructuredGridSagData | collections.abc.Mapping[str, ansys.zemax.opticstudio.utilities._type_aliases.RealArrayTy] | None = None, *, filename: str | pathlib.Path | None = None, delta_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, delta_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, unitflag: int | None = None, xdec: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, ydec: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, sag: ansys.zemax.opticstudio.utilities._type_aliases.RealArrayTy | ansys.zemax.opticstudio.utilities._type_aliases.RealArrayQuantityTy | None = None, dzdx: ansys.zemax.opticstudio.utilities._type_aliases.RealArrayTy | ansys.zemax.opticstudio.utilities._type_aliases.RealArrayQuantityTy | None = None, dzdy: ansys.zemax.opticstudio.utilities._type_aliases.RealArrayTy | ansys.zemax.opticstudio.utilities._type_aliases.RealArrayQuantityTy | None = None, d2zdxdy: ansys.zemax.opticstudio.utilities._type_aliases.RealArrayTy | ansys.zemax.opticstudio.utilities._type_aliases.RealArrayQuantityTy | None = None, nodata: ansys.zemax.opticstudio.utilities._type_aliases.RealArrayTy | None = None, nx: int | None = None, ny: int | None = None, on_overwrite: Literal['pass', 'warn', 'raise'] = 'raise') -> pathlib.Path
+
+   
+   Serialize grid sag data to an OpticStudio `.DAT` file.
+
+
+   :Parameters:
+
+       **grid_data** : :obj:`numpy.ndarray` or :obj:`mapping`
+           Either a plain sag array, or a structured array / mapping with columns named
+           ``z``, ``dzdx``, ``dzdy``, ``d2zdxdy``, and ``nodata``. A 2D grid must be shaped
+           as ``(ny, nx)`` so each row maps to one y-coordinate and each column maps to one x-coordinate.
+           
+           Default: None
+
+       **filename** : :class:`python:str` | :obj:`pathlib.Path`
+           Output file path. If omitted, a temporary `.DAT` file is created.
+           
+           Default: None
+
+       **delta_x, delta_y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Grid spacing in the x and y directions.
+           
+           Default: None
+
+       **unitflag** : :class:`python:int`
+           Unit code for the exported file: 0=mm, 1=cm, 2=in, 3=m.
+           
+           Default: None
+
+       **xdec, ydec** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Grid decenter values written into the file header.
+           
+           Default: None
+
+       **sag, dzdx, dzdy, d2zdxdy, nodata** : :term:`numpy:array_like`
+           Explicit column arrays. If ``grid_data`` is structured, any explicitly provided column overrides the
+           same-named structured column.
+
+       **nx, ny** : :class:`python:int`
+           Required when any provided grid arrays are flat instead of 2D.
+
+       **on_overwrite** : {"pass", "warn", "raise"}
+           Overwrite behavior when ``filename`` already exists.
+           
+           Default: "raise"
+
+
+
+   :Returns:
+
+       :obj:`pathlib.Path`
+           Path to the serialized `.DAT` file.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: import_grid_data(grid_data: ansys.zemax.opticstudio.utilities.gridsag.StructuredGridSagData | numpy.ndarray | collections.abc.Mapping[str, numpy.ndarray] | None = None, *, filename: str | pathlib.Path | None = None, cleanup: bool | None = None, **kwargs) -> pathlib.Path
+
+   
+   Write grid sag data to disk and import it via :meth:`.Surface.import_data_file`.
+
+   If ``filename`` is omitted, a temporary `.DAT` file is created and cleaned up after import by default.
+
+   :Parameters:
+
+       **grid_data** : :class:`.StructuredGridSagData` | :obj:`numpy.ndarray` | :obj:`Mapping`\[:class:`python:str`, :obj:`numpy.ndarray`] | :data:`python:None`
+           Grid sag data to be written and imported. If ``None``, the ``filename`` must be provided.
+           
+           Default: None
+
+       **filename** : :class:`python:str` | :obj:`pathlib.Path` | :data:`python:None`
+           Path to the `.DAT` file to write. If ``None``, a temporary file is created.
+           
+           Default: None
+
+       **cleanup** : :ref:`bool <python:bltin-boolean-values>` | :data:`python:None`
+           Whether to delete the temporary file after import. If ``None``, defaults to ``True`` if a
+           temporary file is generated.
+           
+           Default: None
+
+       **\*\*kwargs**
+           Additional keyword arguments passed to :meth:`.write_grid_data_file`.
+
+
+
+   :Returns:
+
+       :obj:`pathlib.Path`
+           Path to the imported `.DAT` file.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

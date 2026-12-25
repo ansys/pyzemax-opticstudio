@@ -1,0 +1,101 @@
+
+
+
+
+
+
+The ``spline.py`` module
+========================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.spline
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: spline
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.spline.CubicSplineSagParameter`
+            - A sag sample parameter on a cubic spline surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.spline.NumSplineStepsParameter`
+            - A parameter for the number of spline steps.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.spline.SplineStepSizeParameter`
+            - A step size parameter on a spline surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.spline.ExtendedCubicSplineSagParameter`
+            - A sag sample parameter on an extended cubic spline surface.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> CubicSplineSagParameter</api/ansys/zemax/opticstudio/parameter/spline/CubicSplineSagParameter>
+    <span class="nf nf-cod-symbol_class"></span> NumSplineStepsParameter</api/ansys/zemax/opticstudio/parameter/spline/NumSplineStepsParameter>
+    <span class="nf nf-cod-symbol_class"></span> SplineStepSizeParameter</api/ansys/zemax/opticstudio/parameter/spline/SplineStepSizeParameter>
+    <span class="nf nf-cod-symbol_class"></span> ExtendedCubicSplineSagParameter</api/ansys/zemax/opticstudio/parameter/spline/ExtendedCubicSplineSagParameter>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Cubic spline surface parameter classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

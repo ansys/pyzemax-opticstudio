@@ -1,0 +1,265 @@
+
+
+
+
+
+
+:class:`BaseRmsOutput`
+======================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.rms.BaseRmsOutput(TheResults, analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, metadata: T_RmsExecMetaData, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.generic.AnalysisOutput`\ [\ :py:obj:`T_RmsExecMetaData`\ ]
+
+
+   
+   Base class for RMS output analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: BaseRmsOutput
+
+Overview
+--------
+
+.. tab-set::
+
+   .. tab-item:: Abstract methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__getitem__`
+            - Get RMS data array by identifying name.
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~make_spline`
+            - Construct an interpolating B-spline for the results corresponding to ``key``.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~has_diff_lim_data`
+            - Whether the output holds RMS response data for the diffraction limited case.
+          * - :py:attr:`~x`
+            - The field values.
+          * - :py:attr:`~ylabel`
+            - Label for the y-axis.
+          * - :py:attr:`~units_y`
+            - Units of the y (RMS) data.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.rms import BaseRmsOutput
+
+Property detail
+---------------
+
+.. py:property:: has_diff_lim_data
+   :type: bool
+
+
+   
+   Whether the output holds RMS response data for the diffraction limited case.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The field values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ylabel
+   :type: str
+
+
+   
+   Label for the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_y
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units of the y (RMS) data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __getitem__(key) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+   :abstractmethod:
+
+
+   
+   Get RMS data array by identifying name.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make_spline(key, **kwargs)
+
+   
+   Construct an interpolating B-spline for the results corresponding to ``key``.
+
+
+   :Parameters:
+
+       **key** : | :class:`python:str`
+           Name of a data entry.
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Optional arguments to forward to :func:`scipy.interpolate.make_interp_spline`.
+
+
+
+   :Returns:
+
+       **bspline** : :class:`scipy.interpolate.BSpline`
+           A BSpline object constructed from the specified data.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

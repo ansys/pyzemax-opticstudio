@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`StringParameter`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.base.StringParameter(owner: OpticalModelDependentBase[T_ModelDependentData, T_Owner], cell: str, cell_func_args: tuple | None = None, converter: list[_Ty_Param_Converter] | _Ty_Param_Converter | None = None, validator: list[_Ty_Param_Validator] | _Ty_Param_Validator | None = None, enabled: bool = True)
+
+   Bases: :py:obj:`Parameter`\ [\ :py:obj:`str`\ , :py:obj:`T_SolverType`\ ]
+
+
+   
+   Specialization of :class:`.Parameter` for a string parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.base import StringParameter
+
+
+
+
+

@@ -1,0 +1,210 @@
+
+
+
+
+
+
+The ``parameter`` package
+=============================
+
+.. py:module:: ansys.zemax.opticstudio.parameter
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: parameter
+.. tab-set::
+
+    .. tab-item:: Subpackages
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers`
+            - Solvers for parameters of a system.
+
+
+
+    .. tab-item:: Submodules
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.actions`
+            - Actions to perform on parameters of a system.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.apertures`
+            - Surface aperture related parameter classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.asphere_coeff`
+            - Aspheric coefficient parameter classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.atmospheric`
+            - Atmospheric surface parameter classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.base`
+            - Base parameter types.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.coating`
+            - Coating parameter classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.coord`
+            - Coordinate break parameter classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.detectors`
+            - Parameters associated with non-sequential detector objects.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.diffraction`
+            - Diffraction-related parameters.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.fields`
+            - Field of view related parameter classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.irregular`
+            - Irregular surface parameter classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.material`
+            - Material parameter classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.polarization`
+            - Polarization-related parameter classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.radius`
+            - Radius of curvature, and related, parameter classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sdia`
+            - Semi-diameter type parameter classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources`
+            - Parameters associated with non-sequential source objects.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.spline`
+            - Cubic spline surface parameter classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.tce`
+            - Thermal coefficient of expansion parameter classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.thickness`
+            - Surface thickness parameter classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.validation`
+            - Parameter value validation.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.waves`
+            - Wavelength related parameter classes.
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-md-package"></span> solvers</api/ansys/zemax/opticstudio/parameter/solvers/index>
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-fa-file"></span> actions</api/ansys/zemax/opticstudio/parameter/actions/index>
+    <span class="nf nf-fa-file"></span> apertures</api/ansys/zemax/opticstudio/parameter/apertures/index>
+    <span class="nf nf-fa-file"></span> asphere_coeff</api/ansys/zemax/opticstudio/parameter/asphere_coeff/index>
+    <span class="nf nf-fa-file"></span> atmospheric</api/ansys/zemax/opticstudio/parameter/atmospheric/index>
+    <span class="nf nf-fa-file"></span> base</api/ansys/zemax/opticstudio/parameter/base/index>
+    <span class="nf nf-fa-file"></span> coating</api/ansys/zemax/opticstudio/parameter/coating/index>
+    <span class="nf nf-fa-file"></span> coord</api/ansys/zemax/opticstudio/parameter/coord/index>
+    <span class="nf nf-fa-file"></span> detectors</api/ansys/zemax/opticstudio/parameter/detectors/index>
+    <span class="nf nf-fa-file"></span> diffraction</api/ansys/zemax/opticstudio/parameter/diffraction/index>
+    <span class="nf nf-fa-file"></span> fields</api/ansys/zemax/opticstudio/parameter/fields/index>
+    <span class="nf nf-fa-file"></span> irregular</api/ansys/zemax/opticstudio/parameter/irregular/index>
+    <span class="nf nf-fa-file"></span> material</api/ansys/zemax/opticstudio/parameter/material/index>
+    <span class="nf nf-fa-file"></span> polarization</api/ansys/zemax/opticstudio/parameter/polarization/index>
+    <span class="nf nf-fa-file"></span> radius</api/ansys/zemax/opticstudio/parameter/radius/index>
+    <span class="nf nf-fa-file"></span> sdia</api/ansys/zemax/opticstudio/parameter/sdia/index>
+    <span class="nf nf-fa-file"></span> sources</api/ansys/zemax/opticstudio/parameter/sources/index>
+    <span class="nf nf-fa-file"></span> spline</api/ansys/zemax/opticstudio/parameter/spline/index>
+    <span class="nf nf-fa-file"></span> tce</api/ansys/zemax/opticstudio/parameter/tce/index>
+    <span class="nf nf-fa-file"></span> thickness</api/ansys/zemax/opticstudio/parameter/thickness/index>
+    <span class="nf nf-fa-file"></span> validation</api/ansys/zemax/opticstudio/parameter/validation/index>
+    <span class="nf nf-fa-file"></span> waves</api/ansys/zemax/opticstudio/parameter/waves/index>
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+
+Parameters of a system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+

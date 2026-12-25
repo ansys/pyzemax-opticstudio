@@ -1,0 +1,360 @@
+
+
+
+
+
+
+:class:`ExtendedPolynomialSurface`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.polynomial.ExtendedPolynomialSurface(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.Surface`\ [\ :py:obj:`ExtendedPolynomialSurfaceData`\ ]
+
+
+   
+   A sequential extended polynomial surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ExtendedPolynomialSurface
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_coeff_values`
+            - Make a :class:`numpy.ndarray` of the current coefficient values, ordered by increasing polynomial order.
+          * - :py:attr:`~power`
+            - Get the coefficient parameter for the specified powers in x and y.
+          * - :py:attr:`~sag_mask`
+            - Boolean mask indicating valid sag points within the extended polynomial surface aperture.
+          * - :py:attr:`~sag`
+            - Sag of the extended polynomial surface, as measured from the vertex along the local z-axis.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~coeffs`
+            - A :class:`numpy.ndarray` of the polynomial coefficients, ordered by increasing polynomial order.
+          * - :py:attr:`~has_nonzero_terms`
+            - Whether any of the aspheric terms are non-zero.
+          * - :py:attr:`~norm_radius`
+            - Normalization radius parameter.
+          * - :py:attr:`~num_terms`
+            - Number of polynomial terms parameter.
+          * - :py:attr:`~max_order`
+            - Maximum polynomial order currently supported by the surface.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.polynomial import ExtendedPolynomialSurface
+
+Property detail
+---------------
+
+.. py:property:: coeffs
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy
+
+
+   
+   A :class:`numpy.ndarray` of the polynomial coefficients, ordered by increasing polynomial order.
+
+   The elements are ordered first by increasing :math:`x` order and then by increasing :math:`y` order, starting
+   with the :math:`x^1` and :math:`y^0` terms and ending with the term of order specified by the
+   :attr:`num_terms` parameter.
+
+   When setting this property, the value can be given as:
+       - a dictionary with keys as (order_x, order_y) int tuple and values as the corresponding coefficients
+       - an array containing the coefficients in order
+       - a :class:`pint.Quantity` representing the coefficients as a single array
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_nonzero_terms
+   :type: numpy.bool_
+
+
+   
+   Whether any of the aspheric terms are non-zero.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: norm_radius
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.NormalizationRadiusParameter
+
+
+   
+   Normalization radius parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_terms
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.NumPolynomialTermsParameter
+
+
+   
+   Number of polynomial terms parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: max_order
+   :type: int
+
+
+   
+   Maximum polynomial order currently supported by the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: get_coeff_values() -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+   
+   Make a :class:`numpy.ndarray` of the current coefficient values, ordered by increasing polynomial order.
+
+   The elements are ordered first by increasing :math:`x` order and then by increasing :math:`y` order, starting
+   with the :math:`x^1` and :math:`y^0` terms and ending with the term of order specified by the
+   :attr:`num_terms` parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: power(nx: int, ny: int) -> ansys.zemax.opticstudio.parameter.asphere_coeff.NormalizedExtendedSurfacePolynomialCoeffParameter
+
+   
+   Get the coefficient parameter for the specified powers in x and y.
+
+
+   :Parameters:
+
+       **nx** : :class:`python:int`
+           The power of x.
+
+       **ny** : :class:`python:int`
+           The power of y.
+
+
+
+   :Returns:
+
+       **param** : :class:`.NormalizedExtendedSurfacePolynomialCoeffParameter`
+           The coefficient parameter corresponding to the specified powers of x and y.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: sag_mask(nx: int, ny: int) -> ansys.zemax.opticstudio.utilities._type_aliases.BooleanArrayTy
+
+   
+   Boolean mask indicating valid sag points within the extended polynomial surface aperture.
+
+   See :meth:`.Surface.sag_mask` for parameter and return object details.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: sag(x: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str, y: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str) -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityMaybeArrayTy
+
+   
+   Sag of the extended polynomial surface, as measured from the vertex along the local z-axis.
+
+   See :meth:`.Surface.sag` for parameter and return object details.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,289 @@
+
+
+
+
+
+
+:class:`Analysis`
+=================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.analysis.Analysis(analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, opsys: Optional[Union[ansys.zemax.opticstudio.opsys.SeqSystem, ansys.zemax.opticstudio.opsys.NscSystem, str]] = None, defer_sview_init=False, existing_analysis_handle=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.task.Task`, :py:obj:`Generic`\ [\ :py:obj:`T_Out`\ ]
+
+
+   
+   A representation of an analysis from the ZOS-API.
+
+   This class acts as a wrapper around the corresponding API analysis object
+   and settings interface. Methods are provided for retrieving and updating the
+   settings, including temporarily via context managed scopes, and for executing
+   the analysis --- returning :class:`.Output` objects which contain the results
+   from the execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: Analysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~close`
+            - Close the underlying analysis, cleaning up any resources it holds.
+          * - :py:attr:`~run`
+            - Execute the analysis using settings specified via keyword arguments.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~analysis_type`
+            - The analysis type.
+          * - :py:attr:`~default_name`
+            - Default name of the analysis.
+          * - :py:attr:`~settings_view`
+            - A readable and writable view of the settings for this task.
+          * - :py:attr:`~TheAnalysis`
+            - The underlying ZOS-API analysis object.
+          * - :py:attr:`~TheSettings`
+            - The underlying ZOS-API analysis settings object.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.analysis import Analysis
+
+Property detail
+---------------
+
+.. py:property:: analysis_type
+   :type: ansys.zemax.opticstudio.enums.analyses.AnalysisType
+
+
+   
+   The analysis type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: default_name
+   :type: str
+
+
+   
+   Default name of the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: settings_view
+   :type: ansys.zemax.opticstudio.task.ConfigSettingsView
+
+
+   
+   A readable and writable view of the settings for this task.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheAnalysis
+
+   
+   The underlying ZOS-API analysis object.
+
+   Type: ``ZOSAPI.Analysis.IA_``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheSettings
+
+   
+   The underlying ZOS-API analysis settings object.
+
+   Type: Derivative of base ``ZOSAPI.Analysis.Settings.IAS_``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: close()
+
+   
+   Close the underlying analysis, cleaning up any resources it holds.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, **kwargs) -> T_Out
+
+   
+   Execute the analysis using settings specified via keyword arguments.
+
+   Any settings specified here are reset to their values prior to this method call
+   on completion.
+
+   :Parameters:
+
+       **name** : :class:`python:str` | :data:`python:None`
+           Optional name to assign to the output object returned by this method.
+           
+           Default: None
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           The settings to use for this analysis execution, specified as keyword arguments.
+
+
+
+   :Returns:
+
+       **out** : :class:`.AnalysisOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

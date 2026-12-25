@@ -1,0 +1,153 @@
+
+
+
+
+
+
+:class:`ExportToSpeosWhiteboxExecMetadata`
+==========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.export_to_speos_whitebox.ExportToSpeosWhiteboxExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Execution metadata for Export to Speos Whitebox tool executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ExportToSpeosWhiteboxExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~output_file`
+            - Path to the exported Whitebox file.
+          * - :py:attr:`~output_file_size`
+            - Size of the exported Whitebox file.
+          * - :py:attr:`~error_code`
+            - Error code returned by the export operation.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.export_to_speos_whitebox import ExportToSpeosWhiteboxExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: output_file
+   :type:  pathlib.Path
+
+   
+   Path to the exported Whitebox file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: output_file_size
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Size of the exported Whitebox file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: error_code
+   :type:  int
+
+   
+   Error code returned by the export operation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

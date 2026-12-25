@@ -1,0 +1,117 @@
+
+
+
+
+
+
+:class:`ElementPowerParameterSolveSettings`
+===========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ElementPowerParameterSolveSettings(owner, NewSolveData=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettings`\ [\ :py:obj:`ElementPowerParameterSolveSettingsData`\ ]
+
+
+   
+   Element power parameter solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ElementPowerParameterSolveSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~power`
+            - The element power target parameter.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.curvature import ElementPowerParameterSolveSettings
+
+Property detail
+---------------
+
+.. py:property:: power
+   :type: ElementPowerSolveParameter
+
+
+   
+   The element power target parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

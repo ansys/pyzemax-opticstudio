@@ -1,0 +1,460 @@
+
+
+
+
+
+
+:class:`RelativeIlluminationAnalysis`
+=====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.ri.RelativeIlluminationAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.ri.RelativeIlluminationOutput`\ ]
+
+
+   
+   Relative Illumination analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RelativeIlluminationAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the Relative Illumination analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Relative Illumination analysis settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~wave`
+            - Wavelength to use in the calculation.
+          * - :py:attr:`~scan_type`
+            - Scan type settings.
+          * - :py:attr:`~ray_density`
+            - Ray density settings.
+          * - :py:attr:`~field_density`
+            - Number of field points sampled along the scan direction.
+          * - :py:attr:`~use_pol`
+            - Whether polarization is considered in the calculation.
+          * - :py:attr:`~remove_vignetting`
+            - Whether to remove the vignetting factor from the calculation.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.ri import RelativeIlluminationAnalysis
+
+Property detail
+---------------
+
+.. py:property:: wave
+   :type: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength
+
+
+   
+   Wavelength to use in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: scan_type
+   :type: _TY_SCAN_TYPE | _TY_SCAN_TYPE_THEODOLITE
+
+
+   
+   Scan type settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ray_density
+   :type: int
+
+
+   
+   Ray density settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: field_density
+   :type: int
+
+
+   
+   Number of field points sampled along the scan direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_pol
+   :type: bool
+
+
+   
+   Whether polarization is considered in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: remove_vignetting
+   :type: bool
+
+
+   
+   Whether to remove the vignetting factor from the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, scan_type: _TY_SCAN_TYPE | _TY_SCAN_TYPE_THEODOLITE | None = None, ray_density: int | None = None, field_density: int | None = None, use_pol: bool | None = None, remove_vignetting: bool | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.ri.RelativeIlluminationOutput
+
+   
+   Execute the Relative Illumination analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int`
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **scan_type** : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
+           Direction of field scan. For theodolite angle field types, use
+           {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ray_density** : :class:`python:int`
+           Number of rays traced per field point. Must be an integer in the range [5, 99].
+           
+           Default: None, such that the current value of this setting is used.
+
+       **field_density** : :class:`python:int`
+           Number of field points sampled along the scan direction. Must be an integer in the range [5, 100].
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **remove_vignetting** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to remove the vignetting factor from the calculation.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.RelativeIlluminationOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, scan_type: str | None = None, ray_density: int | None = None, field_density: int | None = None, use_pol: bool | None = None, remove_vignetting: bool | None = None, **_) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Specify / retrieve values for the Relative Illumination analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int`
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **scan_type** : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
+           Direction of field scan. For theodolite angle field types, use
+           {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_density** : :class:`python:int`
+           Number of rays traced per field point. Must be an integer in the range [5, 99].
+           
+           Default: None, meaning this setting is not updated.
+
+       **field_density** : :class:`python:int`
+           Number of field points sampled along the scan direction. Must be an integer in the range [5, 100].
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, meaning this setting is not updated.
+
+       **remove_vignetting** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to remove the vignetting factor from the calculation.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, scan_type: str | None = None, ray_density: int | None = None, field_density: int | None = None, use_pol: bool | None = None, remove_vignetting: bool | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int`
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **scan_type** : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
+           Direction of field scan. For theodolite angle field types, use
+           {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_density** : :class:`python:int`
+           Number of rays traced per field point. Must be an integer in the range [5, 99].
+           
+           Default: None, meaning this setting is not updated.
+
+       **field_density** : :class:`python:int`
+           Number of field points sampled along the scan direction. Must be an integer in the range [5, 100].
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, meaning this setting is not updated.
+
+       **remove_vignetting** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to remove the vignetting factor from the calculation.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

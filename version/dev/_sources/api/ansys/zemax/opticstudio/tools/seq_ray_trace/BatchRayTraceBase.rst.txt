@@ -1,0 +1,156 @@
+
+
+
+
+
+
+:class:`BatchRayTraceBase`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTraceBase(opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.tool.Tool`
+
+
+   
+   Batch ray trace tool base class.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BatchRayTraceBase
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~ray_trace_type`
+            - The type of rays to trace for the batch ray trace.
+          * - :py:attr:`~end_surf`
+            - The ending surface for the batch ray trace.
+          * - :py:attr:`~wave`
+            - The wavelength for the batch ray trace.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.seq_ray_trace import BatchRayTraceBase
+
+Property detail
+---------------
+
+.. py:property:: ray_trace_type
+   :type: Literal['real', 'paraxial']
+
+
+   
+   The type of rays to trace for the batch ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: end_surf
+   :type: ansys.zemax.opticstudio.surfaces.surface.Surface
+
+
+   
+   The ending surface for the batch ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wave
+   :type: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | Literal['all']
+
+
+   
+   The wavelength for the batch ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

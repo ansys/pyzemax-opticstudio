@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`ExtendedCubicSplineSagParameter`
+========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.spline.ExtendedCubicSplineSagParameter(step_number: int, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.LensQuantityParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]\ ]
+
+
+   
+   A sag sample parameter on an extended cubic spline surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ExtendedCubicSplineSagParameter
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~step_number`
+            - 1-based sag sample index.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.spline import ExtendedCubicSplineSagParameter
+
+Property detail
+---------------
+
+.. py:property:: step_number
+   :type: int
+
+
+   
+   1-based sag sample index.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

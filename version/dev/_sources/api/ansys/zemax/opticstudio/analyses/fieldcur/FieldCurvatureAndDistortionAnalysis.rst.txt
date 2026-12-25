@@ -1,0 +1,545 @@
+
+
+
+
+
+
+:class:`FieldCurvatureAndDistortionAnalysis`
+============================================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.fieldcur.FieldCurvatureAndDistortionAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`
+
+
+   
+   A sequential mode field curvature and distortion analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FieldCurvatureAndDistortionAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the field curvature and distortion analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the field curvature and distortion analysis settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~wave`
+            - Wavelength to analyze.
+          * - :py:attr:`~distortion_type`
+            - Type of distortion to analyze.
+          * - :py:attr:`~use_relative_distortion`
+            - Whether to report distortion as a percentage of the field height.
+          * - :py:attr:`~orientation`
+            - Direction of field, any of: "-x", "+x", "-y", "+y".
+          * - :py:attr:`~ignore_vignetting`
+            - Whether to ignore vignetted rays.
+          * - :py:attr:`~reference_field`
+            - The reference field to use for SMIA-TV distortion analysis. Ignored for other distortion types.
+          * - :py:attr:`~field_aspect_ratio`
+            - The aspect ratio of the field of view, defined as the ratio of the field height to the field width.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.fieldcur import FieldCurvatureAndDistortionAnalysis
+
+Property detail
+---------------
+
+.. py:property:: wave
+   :type: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | Literal['all']
+
+
+   
+   Wavelength to analyze.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: distortion_type
+   :type: _TY_DISTORTION_TYPE
+
+
+   
+   Type of distortion to analyze.
+
+   Can be any of:
+   - "ftan-theta"
+   - "ftheta"
+   - "calibrated-ftan-theta"
+   - "calibrated-ftheta"
+   - "smia-tv"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_relative_distortion
+   :type: bool
+
+
+   
+   Whether to report distortion as a percentage of the field height.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: orientation
+   :type: _TY_ORIENTATION
+
+
+   
+   Direction of field, any of: "-x", "+x", "-y", "+y".
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ignore_vignetting
+   :type: bool
+
+
+   
+   Whether to ignore vignetted rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: reference_field
+   :type: ansys.zemax.opticstudio.sysdata.field.Field | None
+
+
+   
+   The reference field to use for SMIA-TV distortion analysis. Ignored for other distortion types.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: field_aspect_ratio
+   :type: float
+
+
+   
+   The aspect ratio of the field of view, defined as the ratio of the field height to the field width.
+
+   Only used for SMIA-TV distortion type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, orientation: _TY_ORIENTATION | None = None, distortion_type: _TY_DISTORTION_TYPE | None = None, use_relative_distortion: bool | None = None, ignore_vignetting: bool | None = None, reference_field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, field_aspect_ratio: ansys.zemax.opticstudio.utilities._type_aliases.RealValueOrQuantityTy | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.fieldcur.FieldCurvatureAndDistortionOutput
+
+   
+   Execute the field curvature and distortion analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, such that the current value of this setting is used.
+
+       **orientation** : {"-x", "+x", "-y", "+y"}
+           Direction of field to analyze. "-x" and "+x" correspond to the horizontal direction, while
+           "-y" and "+y" correspond to the vertical direction.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **distortion_type** : {"ftan-theta", "ftheta", "calibrated-ftan-theta", "calibrated-ftheta", "smia-tv"}
+           Type of distortion to analyze.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_relative_distortion** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to report distortion as a percentage of the field height. If False, distortion is
+           reported in the same units as the field curvature.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ignore_vignetting** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to ignore vignetted rays in the analysis.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **reference_field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | :data:`python:None`
+           The reference field to use for SMIA-TV distortion analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **field_aspect_ratio** : :class:`python:float`
+           The aspect ratio of the field of view, defined as the ratio of the field height to the field width.
+           
+           This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.FieldCurvatureAndDistortionOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, orientation: _TY_ORIENTATION | None = None, distortion_type: _TY_DISTORTION_TYPE | None = None, use_relative_distortion: bool | None = None, ignore_vignetting: bool | None = None, reference_field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, field_aspect_ratio: ansys.zemax.opticstudio.utilities._type_aliases.RealValueOrQuantityTy | None = None, **_) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Specify / retrieve values for the field curvature and distortion analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **orientation** : {"-x", "+x", "-y", "+y"}
+           Direction of field to analyze. "-x" and "+x" correspond to the horizontal direction, while
+           "-y" and "+y" correspond to the vertical direction.
+           
+           Default: None, meaning this setting is not updated.
+
+       **distortion_type** : {"ftan-theta", "ftheta", "calibrated-ftan-theta", "calibrated-ftheta", "smia-tv"}
+           Type of distortion to analyze.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_relative_distortion** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to report distortion as a percentage of the field height. If False, distortion is
+           reported in the same units as the field curvature.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ignore_vignetting** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to ignore vignetted rays in the analysis.
+           
+           Default: None, meaning this setting is not updated.
+
+       **reference_field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | :data:`python:None`
+           The reference field to use for SMIA-TV distortion analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
+           
+           Default: None, meaning this setting is not updated.
+
+       **field_aspect_ratio** : :class:`python:float`
+           The aspect ratio of the field of view, defined as the ratio of the field height to the field width.
+           
+           This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, orientation: _TY_ORIENTATION | None = None, distortion_type: _TY_DISTORTION_TYPE | None = None, use_relative_distortion: bool | None = None, ignore_vignetting: bool | None = None, reference_field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, field_aspect_ratio: ansys.zemax.opticstudio.utilities._type_aliases.RealValueOrQuantityTy | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **orientation** : {"-x", "+x", "-y", "+y"}
+           Direction of field to analyze. "-x" and "+x" correspond to the horizontal direction, while
+           "-y" and "+y" correspond to the vertical direction.
+           
+           Default: None, meaning this setting is not updated.
+
+       **distortion_type** : {"ftan-theta", "ftheta", "calibrated-ftan-theta", "calibrated-ftheta", "smia-tv"}
+           Type of distortion to analyze.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_relative_distortion** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to report distortion as a percentage of the field height. If False, distortion is
+           reported in the same units as the field curvature.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ignore_vignetting** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to ignore vignetted rays in the analysis.
+           
+           Default: None, meaning this setting is not updated.
+
+       **reference_field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | :data:`python:None`
+           The reference field to use for SMIA-TV distortion analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
+           
+           Default: None, meaning this setting is not updated.
+
+       **field_aspect_ratio** : :class:`python:float`
+           The aspect ratio of the field of view, defined as the ratio of the field height to the field width.
+           
+           This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

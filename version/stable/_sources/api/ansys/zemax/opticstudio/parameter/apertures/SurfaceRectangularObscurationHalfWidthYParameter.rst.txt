@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SurfaceRectangularObscurationHalfWidthYParameter`
+=========================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.apertures.SurfaceRectangularObscurationHalfWidthYParameter(*args, **kwargs)
+
+   Bases: :py:obj:`_ApertureParameterMixin`, :py:obj:`ansys.zemax.opticstudio.parameter.base.LensQuantityParameter`
+
+
+   
+   A parameter representing the half-width in y of a rectangular obscuration.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.apertures import SurfaceRectangularObscurationHalfWidthYParameter
+
+
+
+
+

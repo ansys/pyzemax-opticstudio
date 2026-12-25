@@ -1,0 +1,115 @@
+
+
+
+
+
+
+The ``outputs`` package
+===========================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: outputs
+.. tab-set::
+
+    .. tab-item:: Subpackages
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses`
+            - Output classes for analysis results.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools`
+            - Output classes for tool results.
+
+
+
+    .. tab-item:: Submodules
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.base`
+            - Base output object and associated logic.
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-md-package"></span> analyses</api/ansys/zemax/opticstudio/results/outputs/analyses/index>
+    <span class="nf nf-md-package"></span> tools</api/ansys/zemax/opticstudio/results/outputs/tools/index>
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-fa-file"></span> base</api/ansys/zemax/opticstudio/results/outputs/base/index>
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+
+Classes which store results from a task execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+

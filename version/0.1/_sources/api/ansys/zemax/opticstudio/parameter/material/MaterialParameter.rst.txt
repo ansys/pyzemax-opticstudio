@@ -1,0 +1,239 @@
+
+
+
+
+
+
+:class:`MaterialParameter`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.material.MaterialParameter(owner: OpticalModelDependentBase[T_ModelDependentData, T_Owner], cell: str, cell_func_args: tuple | None = None, converter: list[_Ty_Param_Converter] | _Ty_Param_Converter | None = None, validator: list[_Ty_Param_Validator] | _Ty_Param_Validator | None = None, enabled: bool = True)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.StringParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.material.MaterialParameterSolver`\ ]
+
+
+   
+   A material type parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: MaterialParameter
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~clear`
+            - Remove the material.
+          * - :py:attr:`~get_available`
+            - Get all the available material name options that can be chosen.
+          * - :py:attr:`~get_data`
+            - Retrieve data associated with the material.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~catalog`
+            - Get the :class:`.MaterialCatalog` which owns the current material value.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__bool__`
+            - Check if a material has been applied.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.material import MaterialParameter
+
+Property detail
+---------------
+
+.. py:property:: catalog
+   :type: ansys.zemax.opticstudio.sysdata.materials.MaterialCatalog | None
+
+
+   
+   Get the :class:`.MaterialCatalog` which owns the current material value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __bool__() -> bool
+
+   
+   Check if a material has been applied.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: clear()
+
+   
+   Remove the material.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_available() -> tuple[str, ...]
+
+   
+   Get all the available material name options that can be chosen.
+
+   This consists of all the material names from the currently active material
+   catalogs. See :attr:`.MaterialCatalogs.active` for a dict mapping active catalog
+   names to their materials. The material catalog data can be retrieved via the
+   :attr:`.SystemData.material_catalogs` property which, in-turn, is accessed from
+   the optical system via :attr:`.OpticalSystem.system_data`.
+
+
+
+
+   :Returns:
+
+       **materials** : :class:`python:tuple`\[:class:`python:str`, ...]
+           The names of all available materials.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_data() -> GlassData | None
+
+   
+   Retrieve data associated with the material.
+
+
+
+
+
+   :Returns:
+
+       **data** : :class:`.GlassData` | :data:`python:None`
+           An object holding data associated with the material, or None if there
+           is no material applied to this parameter.
+
+
+
+
+   :Raises:
+
+       :obj:`RuntimeError`
+           If there was an issue retrieving the material data from the Zemax API.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

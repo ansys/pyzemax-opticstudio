@@ -1,0 +1,1866 @@
+
+
+
+
+
+
+:class:`Surface`
+================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.surface.Surface(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.component.Component`\ [\ :py:obj:`T_SurfData`\ ], :py:obj:`abc.ABC`
+
+
+   
+   Abstract base type for a sequential mode surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: Surface
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~infer_as`
+            - Infer this surface as a more specific surface type, if possible.
+          * - :py:attr:`~change_type`
+            - Change the surface type of this surface.
+          * - :py:attr:`~temp_change_type`
+            - Temporarily change the surface type of this surface within a context manager.
+          * - :py:attr:`~change_aperture_type`
+            - Change the aperture type on this surface.
+          * - :py:attr:`~enable`
+            - Enable this surface.
+          * - :py:attr:`~flatten`
+            - Flatten the surface, setting the :attr:`.Surface.radius` to infinite.
+          * - :py:attr:`~ignore`
+            - Ignore this surface.
+          * - :py:attr:`~get_available_import_files`
+            - Get the available filenames for import for this surface, if any.
+          * - :py:attr:`~import_data_file`
+            - Import surface data from a file.
+          * - :py:attr:`~copy_import_data_from`
+            - Copy import data settings from another surface.
+          * - :py:attr:`~auto_set_composite_off_axis_transforms`
+            - Automatically set the composite surface off-axis tilt and decenter.
+          * - :py:attr:`~make_composite`
+            - Set the surface to be a composite surface.
+          * - :py:attr:`~make_mirror`
+            - Set the surface material to mirror.
+          * - :py:attr:`~remove_aperture`
+            - Remove the aperture on the surface.
+          * - :py:attr:`~remove_coating`
+            - Remove the coating applied to the surface.
+          * - :py:attr:`~remove_material`
+            - Remove the material applied to the surface.
+          * - :py:attr:`~remove_stop`
+            - Remove stop attribute from the surface.
+          * - :py:attr:`~plot_sag`
+            - Plot the sag profile of the surface using PyVista.
+          * - :py:attr:`~sag`
+            - Sag of the surface, as measured from the vertex along the local z-axis.
+          * - :py:attr:`~sag_map`
+            - Sag profile of the surface, across its full extent as defined by :attr:`.Surface.clear_sdia`.
+          * - :py:attr:`~sag_mask`
+            - Boolean mask indicating valid sag points on the surface across its full extent.
+          * - :py:attr:`~set_as_stop`
+            - Set this surface to be the stop surface.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~aperture`
+            - The aperture settings for this surface, if any.
+          * - :py:attr:`~physical_optics_settings`
+            - The physical optics propagation settings for this surface.
+          * - :py:attr:`~aperture_pickup_from`
+            - The surface from which this surface picks up its aperture, if any.
+          * - :py:attr:`~aperture_type`
+            - The type of aperture on this surface, if any.
+          * - :py:attr:`~chip_zone`
+            - Chip zone value.
+          * - :py:attr:`~clear_sdia`
+            - Clear semi-diameter of the surface.
+          * - :py:attr:`~coating`
+            - Coating applied to the surface.
+          * - :py:attr:`~conic`
+            - Conic constant value.
+          * - :py:attr:`~curv`
+            - Curvature (reciprocal of radius of curvature) of the surface.
+          * - :py:attr:`~data_type`
+            - The :class:`.SurfaceType` literal corresponding to this surface.
+          * - :py:attr:`~default_import_directory`
+            - The default directory from which import files are listed for this surface.
+          * - :py:attr:`~disable_clear_sdia_margins`
+            - Whether to disable margins on clear semi-diameter values.
+          * - :py:attr:`~has_aperture`
+            - Whether an aperture has been applied to the surface.
+          * - :py:attr:`~has_coating`
+            - Whether a coating has been applied to the surface.
+          * - :py:attr:`~has_finite_extent`
+            - Whether the surface has a finite transverse size.
+          * - :py:attr:`~has_material`
+            - Whether a material has been applied to the surface.
+          * - :py:attr:`~is_composite`
+            - Get or set whether this surface is treated as a composite surface.
+          * - :py:attr:`~is_flat`
+            - Whether the surface is flat (i.e., has infinite-valued :attr:`.Surface.radius`).
+          * - :py:attr:`~is_ignored`
+            - Whether the surface is currently being ignored.
+          * - :py:attr:`~is_image`
+            - Whether this is the image surface.
+          * - :py:attr:`~is_inf_thick`
+            - Whether the surface is infinitely thick.
+          * - :py:attr:`~is_object`
+            - Whether this is the object surface.
+          * - :py:attr:`~is_stop`
+            - Whether this is the stop surface.
+          * - :py:attr:`~material`
+            - Material applied to the surface.
+          * - :py:attr:`~mech_sdia`
+            - Mechanical semi-diameter of the surface.
+          * - :py:attr:`~opsys`
+            - The :class:`.SeqSystem` which owns this surface.
+          * - :py:attr:`~radius`
+            - Radius of curvature of the surface.
+          * - :py:attr:`~surf_type`
+            - The :class:`.SurfaceType` literal corresponding to this surface.
+          * - :py:attr:`~tce`
+            - TCE value.
+          * - :py:attr:`~thickness`
+            - Thickness of the surface.
+          * - :py:attr:`~TheLDERow`
+            - The underlying LDE row object.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the surface, containing associated surface data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.surface import Surface
+
+Property detail
+---------------
+
+.. py:property:: aperture
+   :type: Optional[ansys.zemax.opticstudio.surfaces.apertures.BaseApertureSettings]
+
+
+   
+   The aperture settings for this surface, if any.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: physical_optics_settings
+   :type: ansys.zemax.opticstudio.surfaces.pop.PhysicalOpticsSurfaceSettings
+
+
+   
+   The physical optics propagation settings for this surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: aperture_pickup_from
+   :type: Optional[Surface]
+
+
+   
+   The surface from which this surface picks up its aperture, if any.
+
+   When setting this property, the value can be given as:
+       - a :class:`.Surface` instance directly (for example, ``opsys[4]``)
+       - a string representing the surface name (for example, "custom surf name")
+       - an integer surface number (0-based indexing)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: aperture_type
+   :type: ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType | None
+
+
+   
+   The type of aperture on this surface, if any.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: chip_zone
+   :type: ansys.zemax.opticstudio.parameter.sdia.ChipZoneParameter
+
+
+   
+   Chip zone value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: clear_sdia
+   :type: ansys.zemax.opticstudio.parameter.sdia.ClearSDIAParameter
+
+
+   
+   Clear semi-diameter of the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: coating
+   :type: ansys.zemax.opticstudio.parameter.coating.CoatingParameter
+
+
+   
+   Coating applied to the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: conic
+   :type: ansys.zemax.opticstudio.parameter.radius.ConicParameter
+
+
+   
+   Conic constant value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: curv
+   :type: ansys.zemax.opticstudio.parameter.radius.SeqCurvatureAuxParameter
+
+
+   
+   Curvature (reciprocal of radius of curvature) of the surface.
+
+   .. note::
+
+       This is an "auxiliary" parameter, as there is no underlying cell in the
+       LDE corresponding to curvature. Instead, :attr:`.Parameter.TheCell` property
+       of this parameter is the same as for the :attr:`.Surface.radius` (i.e., the
+       radius cell). The :attr:`.CurvatureAuxParameter.value` property applies the
+       reciprocal to the value of the underlying cell to get / set the radius from
+       the curvature.
+
+       In short, this parameter exists as a convenient way for you to work with
+       curvatures instead of radius of curvatures if you so desire.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: data_type
+   :type: ansys.zemax.opticstudio.enums.SurfaceType
+
+
+   
+   The :class:`.SurfaceType` literal corresponding to this surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: default_import_directory
+   :type: pathlib.Path
+
+
+   
+   The default directory from which import files are listed for this surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: disable_clear_sdia_margins
+   :type: bool
+
+
+   
+   Whether to disable margins on clear semi-diameter values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_aperture
+   :type: bool
+
+
+   
+   Whether an aperture has been applied to the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_coating
+   :type: bool
+
+
+   
+   Whether a coating has been applied to the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_finite_extent
+   :type: bool
+
+
+   
+   Whether the surface has a finite transverse size.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_material
+   :type: bool
+
+
+   
+   Whether a material has been applied to the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_composite
+   :type: bool
+
+
+   
+   Get or set whether this surface is treated as a composite surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_flat
+   :type: bool
+
+
+   
+   Whether the surface is flat (i.e., has infinite-valued :attr:`.Surface.radius`).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_ignored
+   :type: bool
+
+
+   
+   Whether the surface is currently being ignored.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_image
+   :type: bool
+
+
+   
+   Whether this is the image surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_inf_thick
+   :type: bool
+
+
+   
+   Whether the surface is infinitely thick.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_object
+   :type: bool
+
+
+   
+   Whether this is the object surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_stop
+   :type: bool
+
+
+   
+   Whether this is the stop surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: material
+   :type: ansys.zemax.opticstudio.parameter.material.MaterialParameter
+
+
+   
+   Material applied to the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: mech_sdia
+   :type: ansys.zemax.opticstudio.parameter.sdia.MechSDIAParameter
+
+
+   
+   Mechanical semi-diameter of the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: opsys
+   :type: ansys.zemax.opticstudio.opsys.seq.SeqSystem
+
+
+   
+   The :class:`.SeqSystem` which owns this surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: radius
+   :type: ansys.zemax.opticstudio.parameter.radius.SeqRadiusOfCurvParameter
+
+
+   
+   Radius of curvature of the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: surf_type
+   :type: ansys.zemax.opticstudio.enums.SurfaceType
+
+
+   
+   The :class:`.SurfaceType` literal corresponding to this surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: tce
+   :type: ansys.zemax.opticstudio.parameter.tce.TCEParameter
+
+
+   
+   TCE value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: thickness
+   :type: ansys.zemax.opticstudio.parameter.thickness.ThicknessParameter
+
+
+   
+   Thickness of the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheLDERow
+
+   
+   The underlying LDE row object.
+
+   Type: ``ZOSAPI.Editors.LDE.ILDERow``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the surface, containing associated surface data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ABCD, 'ABCD']) -> ansys.zemax.opticstudio.surfaces.abcd.ABCDSurface
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Atmospheric, 'Atmospheric']) -> ansys.zemax.opticstudio.surfaces.atmospheric.AtmosphericSurface
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Standard, 'Standard']) -> ansys.zemax.opticstudio.surfaces.standard.Standard
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Biconic, 'Biconic']) -> ansys.zemax.opticstudio.surfaces.standard.BiconicSurface
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.BlackBoxLens, 'BlackBoxLens']) -> ansys.zemax.opticstudio.surfaces.blackbox.BlackBoxSurface
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.CoordinateBreak, 'CoordinateBreak']) -> ansys.zemax.opticstudio.surfaces.coordbrk.CoordinateBreak
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.CubicSpline, 'CubicSpline']) -> ansys.zemax.opticstudio.surfaces.spline.CubicSpline
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ExtendedCubicSpline, 'ExtendedCubicSpline']) -> ansys.zemax.opticstudio.surfaces.spline.ExtendedCubicSpline
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.EvenAspheric, 'EvenAspheric']) -> ansys.zemax.opticstudio.surfaces.asphere.EvenAsphere
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.AlternateEven, 'AlternateEvenAsphere']) -> ansys.zemax.opticstudio.surfaces.asphere.AlternateEvenAsphere
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ExtendedAsphere, 'ExtendedAsphere']) -> ansys.zemax.opticstudio.surfaces.asphere.ExtendedEvenAsphere
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.OddAsphere, 'OddAsphere']) -> ansys.zemax.opticstudio.surfaces.asphere.OddAsphere
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.AlternateOdd, 'AlternateOddAsphere']) -> ansys.zemax.opticstudio.surfaces.asphere.AlternateOddAsphere
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ExtendedOddAsphere, 'ExtendedOddAsphere']) -> ansys.zemax.opticstudio.surfaces.asphere.ExtendedOddAsphere
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Fresnel, 'Fresnel']) -> ansys.zemax.opticstudio.surfaces.fresnel.FresnelSurface
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ExtendedFresnel, 'ExtendedFresnel']) -> ansys.zemax.opticstudio.surfaces.fresnel.ExtendedFresnelSurface
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.CylinderFresnel, 'CylinderFresnel', 'CylinderFrensel']) -> ansys.zemax.opticstudio.surfaces.fresnel.CylinderFresnelSurface
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.QTypeAsphere, 'QTypeAsphere']) -> ansys.zemax.opticstudio.surfaces.asphere.QTypeAsphere
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ZernikeStandardSag, 'ZernikeStandardSag']) -> ansys.zemax.opticstudio.surfaces.zernike.ZernikeStandardSag
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.GridSag, 'GridSag']) -> ansys.zemax.opticstudio.surfaces.gridsag.GridSagSurface
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.DiffractionGrating, 'DiffractionGrating']) -> ansys.zemax.opticstudio.surfaces.grating.DiffractionGratingSurface
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Irregular, 'Irregular']) -> ansys.zemax.opticstudio.surfaces.irregular.IrregularSurface
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Paraxial, 'Paraxial']) -> ansys.zemax.opticstudio.surfaces.paraxial.ParaxialSurface
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ParaxialXY, 'ParaxialXY']) -> ansys.zemax.opticstudio.surfaces.paraxial.ParaxialXYSurface
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.JonesMatrix, 'JonesMatrix']) -> ansys.zemax.opticstudio.surfaces.polarizers.JonesMatrixSurface
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.MuellerMatrix, 'MuellerMatrix']) -> ansys.zemax.opticstudio.surfaces.polarizers.MuellerMatrixSurface
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Polynomial, 'Polynomial']) -> ansys.zemax.opticstudio.surfaces.polynomial.PolynomialSurface
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ExtendedPolynomial, 'ExtendedPolynomial']) -> ansys.zemax.opticstudio.surfaces.polynomial.ExtendedPolynomialSurface
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.GeneralizedFresnel, 'GeneralizedFresnel']) -> ansys.zemax.opticstudio.surfaces.fresnel.GeneralizedFresnelSurface
+               infer_as(surf_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Tilted, 'Tilted']) -> ansys.zemax.opticstudio.surfaces.geometries.TiltedSurface
+               infer_as(surf_type: ansys.zemax.opticstudio.enums.surfaces._Ty_ProxySurfaceTypes) -> ProxySurface
+
+   
+   Infer this surface as a more specific surface type, if possible.
+
+   This does not change the underlying surface type or class of this surface object, it only returns the
+   surface itself with no modifications or any other operations. It primarily exists as a convenience method
+   for type hinting purposes. For example, if you have a surface object that you know is actually a
+   :class:`.EvenAsphere` but is currently typed as a :class:`.Surface`, you can call
+   ``surf.infer_as(zmx.SurfaceType.EvenAspheric)`` to get an object of type :class:`.EvenAsphere` which
+   has the appropriate type hints for aspheric-specific parameters and methods.
+
+   :Parameters:
+
+       **surf_type** : :class:`.SurfaceType` | :class:`python:str`
+           The surface type to infer as.
+
+
+
+   :Returns:
+
+       **surface** : :class:`.Surface`
+           This surface object (``self``), but with type hints corresponding to the inferred surface type.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ABCD, 'ABCD']) -> ansys.zemax.opticstudio.surfaces.abcd.ABCDSurface
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Atmospheric, 'Atmospheric']) -> ansys.zemax.opticstudio.surfaces.atmospheric.AtmosphericSurface
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Standard, 'Standard']) -> ansys.zemax.opticstudio.surfaces.standard.Standard
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Biconic, 'Biconic']) -> ansys.zemax.opticstudio.surfaces.standard.BiconicSurface
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.BlackBoxLens, 'BlackBoxLens']) -> ansys.zemax.opticstudio.surfaces.blackbox.BlackBoxSurface
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.CoordinateBreak, 'CoordinateBreak']) -> ansys.zemax.opticstudio.surfaces.coordbrk.CoordinateBreak
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.CubicSpline, 'CubicSpline']) -> ansys.zemax.opticstudio.surfaces.spline.CubicSpline
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ExtendedCubicSpline, 'ExtendedCubicSpline']) -> ansys.zemax.opticstudio.surfaces.spline.ExtendedCubicSpline
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.EvenAspheric, 'EvenAspheric']) -> ansys.zemax.opticstudio.surfaces.asphere.EvenAsphere
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.AlternateEven, 'AlternateEvenAsphere']) -> ansys.zemax.opticstudio.surfaces.asphere.AlternateEvenAsphere
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ExtendedAsphere, 'ExtendedAsphere']) -> ansys.zemax.opticstudio.surfaces.asphere.ExtendedEvenAsphere
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.OddAsphere, 'OddAsphere']) -> ansys.zemax.opticstudio.surfaces.asphere.OddAsphere
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.AlternateOdd, 'AlternateOddAsphere']) -> ansys.zemax.opticstudio.surfaces.asphere.AlternateOddAsphere
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ExtendedOddAsphere, 'ExtendedOddAsphere']) -> ansys.zemax.opticstudio.surfaces.asphere.ExtendedOddAsphere
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Fresnel, 'Fresnel']) -> ansys.zemax.opticstudio.surfaces.fresnel.FresnelSurface
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ExtendedFresnel, 'ExtendedFresnel']) -> ansys.zemax.opticstudio.surfaces.fresnel.ExtendedFresnelSurface
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.CylinderFresnel, 'CylinderFresnel', 'CylinderFrensel']) -> ansys.zemax.opticstudio.surfaces.fresnel.CylinderFresnelSurface
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.QTypeAsphere, 'QTypeAsphere']) -> ansys.zemax.opticstudio.surfaces.asphere.QTypeAsphere
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ZernikeStandardSag, 'ZernikeStandardSag']) -> ansys.zemax.opticstudio.surfaces.zernike.ZernikeStandardSag
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.GridSag, 'GridSag']) -> ansys.zemax.opticstudio.surfaces.gridsag.GridSagSurface
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.DiffractionGrating, 'DiffractionGrating']) -> ansys.zemax.opticstudio.surfaces.grating.DiffractionGratingSurface
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Irregular, 'Irregular']) -> ansys.zemax.opticstudio.surfaces.irregular.IrregularSurface
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Paraxial, 'Paraxial']) -> ansys.zemax.opticstudio.surfaces.paraxial.ParaxialSurface
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ParaxialXY, 'ParaxialXY']) -> ansys.zemax.opticstudio.surfaces.paraxial.ParaxialXYSurface
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.JonesMatrix, 'JonesMatrix']) -> ansys.zemax.opticstudio.surfaces.polarizers.JonesMatrixSurface
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.MuellerMatrix, 'MuellerMatrix']) -> ansys.zemax.opticstudio.surfaces.polarizers.MuellerMatrixSurface
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Polynomial, 'Polynomial']) -> ansys.zemax.opticstudio.surfaces.polynomial.PolynomialSurface
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ExtendedPolynomial, 'ExtendedPolynomial']) -> ansys.zemax.opticstudio.surfaces.polynomial.ExtendedPolynomialSurface
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.GeneralizedFresnel, 'GeneralizedFresnel']) -> ansys.zemax.opticstudio.surfaces.fresnel.GeneralizedFresnelSurface
+               change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Tilted, 'Tilted']) -> ansys.zemax.opticstudio.surfaces.geometries.TiltedSurface
+               change_type(new_type: ansys.zemax.opticstudio.enums.surfaces._Ty_ProxySurfaceTypes) -> ProxySurface
+               change_type(new_type: ansys.zemax.opticstudio.enums.SurfaceType | str) -> Surface
+
+   
+   Change the surface type of this surface.
+
+   .. note::
+
+       This dynamically changes the class of the instance to the type corresponding
+       to the new surface type. For example, if ``surf`` is a :class:`.Standard` instance,
+       and you call ``surf.change_type(zmx.SurfaceType.EvenAspheric)`` then ``surf``
+       becomes a :class:`.EvenAsphere` instance on completion of the call.
+
+   :Parameters:
+
+       **new_type** : :class:`.SurfaceType` | :class:`python:str`
+           The surface type to change to.
+
+
+
+   :Returns:
+
+       **surface** : :class:`.Surface`
+           This surface object, with the type changed to the new surface type.
+
+
+
+
+   :Raises:
+
+       :obj:`RuntimeError`
+           If the underlying LDE row fails to change to the new surface type for any reason.
+
+
+
+   .. seealso::
+
+       
+       :meth:`.Surface.temp_change_type`
+           For changing the surface type temporarily within a context managed block.
+       
+       
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ABCD, 'ABCD']) -> Generator[ansys.zemax.opticstudio.surfaces.abcd.ABCDSurface, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Atmospheric, 'Atmospheric']) -> Generator[ansys.zemax.opticstudio.surfaces.atmospheric.AtmosphericSurface, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Standard, 'Standard']) -> Generator[ansys.zemax.opticstudio.surfaces.standard.Standard, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Biconic, 'Biconic']) -> Generator[ansys.zemax.opticstudio.surfaces.standard.BiconicSurface, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.BlackBoxLens, 'BlackBoxLens']) -> Generator[ansys.zemax.opticstudio.surfaces.blackbox.BlackBoxSurface, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.CoordinateBreak, 'CoordinateBreak']) -> Generator[ansys.zemax.opticstudio.surfaces.coordbrk.CoordinateBreak, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.CubicSpline, 'CubicSpline']) -> Generator[ansys.zemax.opticstudio.surfaces.spline.CubicSpline, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ExtendedCubicSpline, 'ExtendedCubicSpline']) -> Generator[ansys.zemax.opticstudio.surfaces.spline.ExtendedCubicSpline, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.EvenAspheric, 'EvenAspheric']) -> Generator[ansys.zemax.opticstudio.surfaces.asphere.EvenAsphere, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.AlternateEven, 'AlternateEvenAsphere']) -> Generator[ansys.zemax.opticstudio.surfaces.asphere.AlternateEvenAsphere, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ExtendedAsphere, 'ExtendedAsphere']) -> Generator[ansys.zemax.opticstudio.surfaces.asphere.ExtendedEvenAsphere, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.OddAsphere, 'OddAsphere']) -> Generator[ansys.zemax.opticstudio.surfaces.asphere.OddAsphere, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.AlternateOdd, 'AlternateOddAsphere']) -> Generator[ansys.zemax.opticstudio.surfaces.asphere.AlternateOddAsphere, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ExtendedOddAsphere, 'ExtendedOddAsphere']) -> Generator[ansys.zemax.opticstudio.surfaces.asphere.ExtendedOddAsphere, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Fresnel, 'Fresnel']) -> Generator[ansys.zemax.opticstudio.surfaces.fresnel.FresnelSurface, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ExtendedFresnel, 'ExtendedFresnel']) -> Generator[ansys.zemax.opticstudio.surfaces.fresnel.ExtendedFresnelSurface, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.CylinderFresnel, 'CylinderFresnel', 'CylinderFrensel']) -> Generator[ansys.zemax.opticstudio.surfaces.fresnel.CylinderFresnelSurface, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.QTypeAsphere, 'QTypeAsphere']) -> Generator[ansys.zemax.opticstudio.surfaces.asphere.QTypeAsphere, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ZernikeStandardSag, 'ZernikeStandardSag']) -> Generator[ansys.zemax.opticstudio.surfaces.zernike.ZernikeStandardSag, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.GridSag, 'GridSag']) -> Generator[ansys.zemax.opticstudio.surfaces.gridsag.GridSagSurface, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.DiffractionGrating, 'DiffractionGrating']) -> Generator[ansys.zemax.opticstudio.surfaces.grating.DiffractionGratingSurface, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Irregular, 'Irregular']) -> Generator[ansys.zemax.opticstudio.surfaces.irregular.IrregularSurface, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Paraxial, 'Paraxial']) -> Generator[ansys.zemax.opticstudio.surfaces.paraxial.ParaxialSurface, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ParaxialXY, 'ParaxialXY']) -> Generator[ansys.zemax.opticstudio.surfaces.paraxial.ParaxialXYSurface, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.JonesMatrix, 'JonesMatrix']) -> Generator[ansys.zemax.opticstudio.surfaces.polarizers.JonesMatrixSurface, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.MuellerMatrix, 'MuellerMatrix']) -> Generator[ansys.zemax.opticstudio.surfaces.polarizers.MuellerMatrixSurface, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Polynomial, 'Polynomial']) -> Generator[ansys.zemax.opticstudio.surfaces.polynomial.PolynomialSurface, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.ExtendedPolynomial, 'ExtendedPolynomial']) -> Generator[ansys.zemax.opticstudio.surfaces.polynomial.ExtendedPolynomialSurface, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.GeneralizedFresnel, 'GeneralizedFresnel']) -> Generator[ansys.zemax.opticstudio.surfaces.fresnel.GeneralizedFresnelSurface, None, None]
+               temp_change_type(new_type: Literal[ansys.zemax.opticstudio.enums.SurfaceType.Tilted, 'Tilted']) -> Generator[ansys.zemax.opticstudio.surfaces.geometries.TiltedSurface, None, None]
+               temp_change_type(new_type: Literal['_Ty_ProxySurfaceTypes']) -> Generator[ProxySurface, None, None]
+               temp_change_type(new_type: ansys.zemax.opticstudio.enums.SurfaceType | str) -> Generator[Surface, None, None]
+
+   
+   Temporarily change the surface type of this surface within a context manager.
+
+
+   :Parameters:
+
+       **new_type** : :class:`.SurfaceType` | :class:`python:str`
+           The surface type to temporarily change to.
+
+
+
+
+   :Yields:
+
+       **surface** : :class:`.Surface`
+           This surface object, with the type temporarily changed to the new surface type.
+
+
+
+
+
+
+   .. seealso::
+
+       
+       :meth:`.Surface.change_type`
+           For changing the surface type.
+       
+       
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: change_aperture_type(new_type: None) -> None
+               change_aperture_type(new_type: Literal[ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType.FloatingAperture, 'FloatingAperture']) -> ansys.zemax.opticstudio.surfaces.apertures.FloatingApertureSettings
+               change_aperture_type(new_type: Literal[ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType.CircularAperture, 'CircularAperture'], *, min_radius: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., max_radius: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., decenter_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., decenter_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ...) -> ansys.zemax.opticstudio.surfaces.apertures.CircularApertureSettings
+               change_aperture_type(new_type: Literal[ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType.CircularObscuration, 'CircularObscuration'], *, min_radius: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., max_radius: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., decenter_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., decenter_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ...) -> ansys.zemax.opticstudio.surfaces.apertures.CircularObscurationSettings
+               change_aperture_type(new_type: Literal[ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType.EllipticalAperture, 'EllipticalAperture'], *, half_width_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., half_width_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., decenter_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., decenter_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ...) -> ansys.zemax.opticstudio.surfaces.apertures.EllipticalApertureSettings
+               change_aperture_type(new_type: Literal[ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType.EllipticalObscuration, 'EllipticalObscuration'], *, half_width_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., half_width_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., decenter_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., decenter_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ...) -> ansys.zemax.opticstudio.surfaces.apertures.EllipticalObscurationSettings
+               change_aperture_type(new_type: Literal[ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType.RectangularAperture, 'RectangularAperture'], *, half_width_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., half_width_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., decenter_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., decenter_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ...) -> ansys.zemax.opticstudio.surfaces.apertures.RectangularApertureSettings
+               change_aperture_type(new_type: Literal[ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType.RectangularObscuration, 'RectangularObscuration'], *, half_width_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., half_width_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., decenter_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., decenter_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ...) -> ansys.zemax.opticstudio.surfaces.apertures.RectangularObscurationSettings
+               change_aperture_type(new_type: Literal[ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType.Spider, 'Spider'], *, arm_width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., num_arms: int | None = ..., decenter_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., decenter_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ...) -> ansys.zemax.opticstudio.surfaces.apertures.SpiderApertureSettings
+               change_aperture_type(new_type: Literal[ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType.UserAperture, 'UserAperture'], *, filename: str | None = ..., scale_factor: ansys.zemax.opticstudio.utilities._type_aliases.RealValueOrQuantityTy | None = ..., decenter_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., decenter_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ...) -> ansys.zemax.opticstudio.surfaces.apertures.UserDefinedApertureSettings
+               change_aperture_type(new_type: Literal[ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType.UserObscuration, 'UserObscuration'], *, filename: str | None = ..., scale_factor: ansys.zemax.opticstudio.utilities._type_aliases.RealValueOrQuantityTy | None = ..., decenter_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., decenter_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ...) -> ansys.zemax.opticstudio.surfaces.apertures.UserDefinedObscurationSettings
+
+   
+   Change the aperture type on this surface.
+
+
+   :Parameters:
+
+       **new_type** : :class:`.SurfaceApertureType` | :class:`python:str` | :data:`python:None`
+           The new aperture type to apply to this surface. If ``None`` or ``"None"``, any existing aperture on the
+           surface is removed.
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Additional keyword arguments to set on the aperture settings after changing the aperture type. The
+           available keyword arguments depend on the aperture type being applied. For example, if applying a
+           circular aperture type, the available keyword arguments are ``min_radius``, ``max_radius``,
+           ``decenter_x``, and ``decenter_y``. If a provided keyword argument is not applicable to the aperture type
+           being applied, it is ignored with a warning.
+
+
+
+   :Returns:
+
+       **aperture_settings** : :class:`.BaseApertureSettings` | :data:`python:None`
+           The aperture settings object for this surface after changing the aperture type, or ``None`` if no aperture
+           is present on the surface.
+
+
+
+
+   :Raises:
+
+       :obj:`RuntimeError`
+           If the aperture type fails to change for any reason, or if the aperture type cannot be changed due to an
+           existing aperture pickup dependency. In the latter case, clear the aperture pickup first, via
+           ``surf.aperture_pickup_from = None``, before changing the aperture type.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: enable()
+
+   
+   Enable this surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: flatten()
+
+   
+   Flatten the surface, setting the :attr:`.Surface.radius` to infinite.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: ignore()
+
+   
+   Ignore this surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_available_import_files(directory: pathlib.Path | None = None) -> Generator[pathlib.Path, None, None]
+
+   
+   Get the available filenames for import for this surface, if any.
+
+
+   :Parameters:
+
+       **directory** : :obj:`pathlib.Path` | :data:`python:None`
+           An optional directory to filter the available import files by. If provided, only available
+           import files within this directory are yielded. If ``None``, then the default import
+           file directory for this surface type is used.
+
+
+
+
+   :Yields:
+
+       **filename** : :obj:`pathlib.Path`
+           The path to an available import file for this surface. The specific files available depend
+           on the surface type.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: import_data_file(filename: pathlib.Path | str)
+
+   
+   Import surface data from a file.
+
+   The specific file formats supported depend on the surface type. Use
+   :meth:`.Surface.get_available_import_files` to query the available import files for this surface.
+
+   :Parameters:
+
+       **filename** : :obj:`pathlib.Path` | :class:`python:str`
+           The path to the file to import. If a string is provided that does not contain any path components, it
+           is treated as a filename within the :attr:`.Surface.default_import_directory`.
+
+
+
+
+
+
+
+   :Raises:
+
+       :obj:`ValueError`
+           If the provided filename does not exist or is not a file, or if the provided file is not in the list of
+           available import files for this surface.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: copy_import_data_from(other: Union[Surface, int, str])
+
+   
+   Copy import data settings from another surface.
+
+
+   :Parameters:
+
+       **other** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The surface to copy the import data settings from.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[4]``)
+               - a string representing the surface name (for example, "custom surf name")
+               - an integer surface number (0-based indexing)
+
+
+
+
+
+
+
+   :Raises:
+
+       :obj:`KeyError`
+           If a surface with the specified index or name does not exist in the system.
+
+       :obj:`RuntimeError`
+           If copying the import data settings fails for any reason.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: auto_set_composite_off_axis_transforms()
+
+   
+   Automatically set the composite surface off-axis tilt and decenter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make_composite(set_transforms: bool = True)
+
+   
+   Set the surface to be a composite surface.
+
+
+   :Parameters:
+
+       **set_transforms** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to automatically set the composite off-axis transforms via
+           :meth:`.Surface.auto_set_composite_off_axis_transforms` after setting
+           the surface to be a composite.
+           
+           Default: True
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make_mirror()
+
+   
+   Set the surface material to mirror.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: remove_aperture()
+
+   
+   Remove the aperture on the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: remove_coating()
+
+   
+   Remove the coating applied to the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: remove_material()
+
+   
+   Remove the material applied to the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: remove_stop()
+
+   
+   Remove stop attribute from the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: plot_sag(plotter: Optional[pyvista.Plotter] = None, nx: int = 257, ny: int = 257, offset: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, title: str | bool = True, cmap: Optional[Union[str, matplotlib.colors.Colormap]] = None, show_edges: bool = False, show_scalar_bar: bool = True, lighting: bool = True, off_screen: bool | None = None, show: bool = True, jupyter_backend: Optional[pyvista.jupyter.JupyterBackendOptions] = None, **kwargs) -> pyvista.Plotter
+
+   
+   Plot the sag profile of the surface using PyVista.
+
+
+   :Parameters:
+
+       **plotter** : :class:`pyvista.Plotter` | :data:`python:None`
+           An existing PyVista plotter to add the mesh to. If ``None``, a new plotter
+           is created.
+           
+           Default: None
+
+       **nx, ny** : :class:`python:int`
+           Resolution of the sag map grid in x and y directions, respectively.
+           
+           Default: (257, 257)
+
+       **offset** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           An offset to apply to the sag values, as a quantity in lens units or a value that can be converted to
+           such a quantity.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the system which owns this surface.
+           
+           Default: 0.0
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Axes title string, or flag indicating whether to use default title.
+           
+           Default: True, such that the default title is used.
+
+       **cmap** : :class:`python:str` | :class:`matplotlib.colors.Colormap` | :data:`python:None`
+           Name of a colormap, or a colormap object itself.
+           
+           Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+       **show_edges** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to show the mesh edges.
+           
+           Default: False
+
+       **show_scalar_bar** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the scalar bar (colorbar).
+           
+           Default: True
+
+       **lighting** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable lighting on the surface.
+           
+           Default: True
+
+       **off_screen** : :ref:`bool <python:bltin-boolean-values>` | :data:`python:None`
+           Whether to create the plotter in off-screen mode. If ``None``, uses PyVista's
+           global off-screen setting (for example, set via the ``PYVISTA_OFF_SCREEN``
+           environment variable).
+           
+           Default: None
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the plotter window. Set to ``False`` if you want to
+           further customise the plotter before displaying.
+           
+           Default: True
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Additional keyword arguments passed to :meth:`pyvista.Plotter.add_mesh`.
+
+
+
+   :Returns:
+
+       **plotter** : :class:`pyvista.Plotter`
+           The PyVista plotter object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: sag(x: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str, y: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str) -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityMaybeArrayTy
+
+   
+   Sag of the surface, as measured from the vertex along the local z-axis.
+
+
+   :Parameters:
+
+       **x** : :class:`pint.Quantity` | :class:`python:float` | :class:`numpy.ndarray`
+           X coordinate(s) to compute sag at.
+
+       **y** : :class:`pint.Quantity` | :class:`python:float` | :class:`numpy.ndarray`
+           Y coordinate(s) to compute sag at.
+
+
+
+   :Returns:
+
+       **z** : :class:`pint.Quantity`
+           The sag value(s) as a quantity in lens units.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: sag_map(nx: int, ny: int, return_xy_grid: Literal[True]) -> tuple[ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy, ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy, ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy]
+               sag_map(nx: int, ny: int, return_xy_grid: Literal[False] = False) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   Sag profile of the surface, across its full extent as defined by :attr:`.Surface.clear_sdia`.
+
+
+   :Parameters:
+
+       **nx** : :class:`python:int`
+           Resolution of grid in x-direction.
+
+       **ny** : :class:`python:int`
+           Resolution of grid in y-direction.
+
+       **return_xy_grid** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to return the X and Y coordinate grids along with the sag values. If ``True``,
+           the method returns a tuple ``(X, Y, Z)``; otherwise, it returns only ``Z``.
+
+
+
+   :Returns:
+
+       **Z** : :obj:`pint.Quantity`
+           A quantity with a :class:`numpy.ndarray` magnitude of shape ``(nx, ny)``, in lens units.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: sag_mask(nx: int, ny: int) -> ansys.zemax.opticstudio.utilities._type_aliases.BooleanArrayTy | None
+
+   
+   Boolean mask indicating valid sag points on the surface across its full extent.
+
+   If the surface class does not define a mask, then ``None`` is returned.
+
+   :Parameters:
+
+       **nx** : :class:`python:int`
+           Resolution of grid in x-direction.
+
+       **ny** : :class:`python:int`
+           Resolution of grid in y-direction.
+
+
+
+   :Returns:
+
+       **mask** : :class:`numpy.ndarray` | :data:`python:None`
+           A boolean array of shape ``(nx, ny)`` indicating valid sag points on the grid, or
+           ``None`` if no mask is defined for this surface type.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_as_stop()
+
+   
+   Set this surface to be the stop surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

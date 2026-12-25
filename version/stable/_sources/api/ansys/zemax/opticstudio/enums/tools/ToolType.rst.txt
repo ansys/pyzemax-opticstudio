@@ -1,0 +1,341 @@
+
+
+
+
+
+
+:class:`ToolType`
+=================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.tools.ToolType
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.enums.base.VersionedEnum`
+
+
+   
+   The type of an tool.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: ToolType
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~nested_tools_interface`
+            - The interface of the tool which contains nested tools, if applicable.
+          * - :py:attr:`~opener_method`
+            - The method used to open the tool.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~NSCRayTrace`
+            - 
+          * - :py:attr:`~BatchRayTrace`
+            - 
+          * - :py:attr:`~LightningTrace`
+            - 
+          * - :py:attr:`~QuickAdjust`
+            - 
+          * - :py:attr:`~QuickFocus`
+            - 
+          * - :py:attr:`~QuickSensitivity`
+            - 
+          * - :py:attr:`~FindBestAsphere`
+            - 
+          * - :py:attr:`~ConvertAsphereTypes`
+            - 
+          * - :py:attr:`~LocalOptimization`
+            - 
+          * - :py:attr:`~GlobalOptimization`
+            - 
+          * - :py:attr:`~HammerOptimization`
+            - 
+          * - :py:attr:`~Tolerancing`
+            - 
+          * - :py:attr:`~ToleranceDataViewer`
+            - 
+          * - :py:attr:`~RestoreZAR`
+            - 
+          * - :py:attr:`~CreateZAR`
+            - 
+          * - :py:attr:`~RestoreProject`
+            - 
+          * - :py:attr:`~CreateProject`
+            - 
+          * - :py:attr:`~ExportCAD`
+            - 
+          * - :py:attr:`~Scale`
+            - 
+          * - :py:attr:`~MeritFunctionCalculator`
+            - 
+          * - :py:attr:`~LensCatalogs`
+            - 
+          * - :py:attr:`~MaterialsCatalog`
+            - 
+          * - :py:attr:`~ConvertToNSCGroup`
+            - 
+          * - :py:attr:`~DesignLockdown`
+            - 
+          * - :py:attr:`~CriticalRaysetGenerator`
+            - 
+          * - :py:attr:`~RMSSpotRadiusCalculator`
+            - 
+          * - :py:attr:`~RayAimingWizard`
+            - 
+          * - :py:attr:`~ShadedModelVisualizationExport`
+            - 
+          * - :py:attr:`~ExportToSpeosLensSystem`
+            - 
+          * - :py:attr:`~ExportToSpeosWhitebox`
+            - 
+          * - :py:attr:`~RayDatabaseReader`
+            - 
+          * - :py:attr:`~SequenceSelector`
+            - 
+          * - :py:attr:`~NSCQuickFocus`
+            - 
+          * - :py:attr:`~CrossSectionExport`
+            - 
+          * - :py:attr:`~Seq3DViewerExport`
+            - 
+          * - :py:attr:`~SeqShadedModelExport`
+            - 
+          * - :py:attr:`~Nsc3DViewerExport`
+            - 
+          * - :py:attr:`~NscShadedModelExport`
+            - 
+          * - :py:attr:`~FileManager`
+            - 
+          * - :py:attr:`~ProjectToFileConverter`
+            - 
+
+
+   .. tab-item:: Static methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_version_constraints`
+            - Retrieve a map of enum member names to their minimum required AZOS versions.
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.tools import ToolType
+
+Property detail
+---------------
+
+.. py:property:: nested_tools_interface
+   :type: str | None
+
+
+   
+   The interface of the tool which contains nested tools, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: opener_method
+   :type: str
+
+
+   
+   The method used to open the tool.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: NSCRayTrace
+   :value: 0
+
+
+.. py:attribute:: BatchRayTrace
+
+.. py:attribute:: LightningTrace
+
+.. py:attribute:: QuickAdjust
+
+.. py:attribute:: QuickFocus
+
+.. py:attribute:: QuickSensitivity
+
+.. py:attribute:: FindBestAsphere
+
+.. py:attribute:: ConvertAsphereTypes
+
+.. py:attribute:: LocalOptimization
+
+.. py:attribute:: GlobalOptimization
+
+.. py:attribute:: HammerOptimization
+
+.. py:attribute:: Tolerancing
+
+.. py:attribute:: ToleranceDataViewer
+
+.. py:attribute:: RestoreZAR
+
+.. py:attribute:: CreateZAR
+
+.. py:attribute:: RestoreProject
+
+.. py:attribute:: CreateProject
+
+.. py:attribute:: ExportCAD
+
+.. py:attribute:: Scale
+
+.. py:attribute:: MeritFunctionCalculator
+
+.. py:attribute:: LensCatalogs
+
+.. py:attribute:: MaterialsCatalog
+
+.. py:attribute:: ConvertToNSCGroup
+
+.. py:attribute:: DesignLockdown
+
+.. py:attribute:: CriticalRaysetGenerator
+
+.. py:attribute:: RMSSpotRadiusCalculator
+
+.. py:attribute:: RayAimingWizard
+
+.. py:attribute:: ShadedModelVisualizationExport
+
+.. py:attribute:: ExportToSpeosLensSystem
+
+.. py:attribute:: ExportToSpeosWhitebox
+
+.. py:attribute:: RayDatabaseReader
+
+.. py:attribute:: SequenceSelector
+
+.. py:attribute:: NSCQuickFocus
+
+.. py:attribute:: CrossSectionExport
+
+.. py:attribute:: Seq3DViewerExport
+
+.. py:attribute:: SeqShadedModelExport
+
+.. py:attribute:: Nsc3DViewerExport
+
+.. py:attribute:: NscShadedModelExport
+
+.. py:attribute:: FileManager
+
+.. py:attribute:: ProjectToFileConverter
+
+
+
+Method detail
+-------------
+
+.. py:method:: get_version_constraints()
+   :staticmethod:
+
+
+   
+   Retrieve a map of enum member names to their minimum required AZOS versions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

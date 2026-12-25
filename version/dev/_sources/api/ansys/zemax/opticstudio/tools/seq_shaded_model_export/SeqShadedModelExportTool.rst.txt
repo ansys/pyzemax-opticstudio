@@ -1,0 +1,772 @@
+
+
+
+
+
+
+:class:`SeqShadedModelExportTool`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.seq_shaded_model_export.SeqShadedModelExportTool(opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.seq_layout_export_common.Seq3DModelExportToolBase`
+
+
+   
+   A sequential shaded model export tool.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SeqShadedModelExportTool
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the sequential shaded model export tool with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve settings for the sequential shaded model export tool.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~angular_segments`
+            - Get or set the number of angular segments for the shaded model export.
+          * - :py:attr:`~radial_segments`
+            - Get or set the number of radial segments for the shaded model export.
+          * - :py:attr:`~opacity`
+            - Get or set the opacity setting for the shaded model export.
+          * - :py:attr:`~brightness`
+            - Get or set the brightness setting for the shaded model export.
+          * - :py:attr:`~draw_section`
+            - Get or set the draw section setting for the shaded model export.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.seq_shaded_model_export import SeqShadedModelExportTool
+
+Property detail
+---------------
+
+.. py:property:: angular_segments
+   :type: Literal[8, 16, 32, 64, 128]
+
+
+   
+   Get or set the number of angular segments for the shaded model export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: radial_segments
+   :type: Literal[8, 16, 32, 64, 128]
+
+
+   
+   Get or set the number of radial segments for the shaded model export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: opacity
+   :type: _TY_OPACITY_TYPE
+
+
+   
+   Get or set the opacity setting for the shaded model export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: brightness
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Get or set the brightness setting for the shaded model export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: draw_section
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Get or set the draw section setting for the shaded model export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, output_file: pathlib.Path | str | None = None, xpixels: int | None = None, ypixels: int | None = None, start_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, end_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, num_rays: int | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | Literal['all'] | None = None, ray_pattern: ansys.zemax.opticstudio.tools.seq_layout_export_common._TY_RAY_PATTERN_TYPE | None = None, fletch_rays: bool | None = None, delete_vignetted: bool | None = None, surf_line_thickness: ansys.zemax.opticstudio.tools.layout_export_common._TY_LINE_THICK_TYPE | None = None, ray_line_thickness: ansys.zemax.opticstudio.tools.layout_export_common._TY_LINE_THICK_TYPE | None = None, color_rays_by: ansys.zemax.opticstudio.tools.seq_layout_export_common._TY_RAYS_COLOR_BY | None = None, split_nsc_rays: bool | None = None, scatter_nsc_rays: bool | None = None, angular_segments: Literal[8, 16, 32, 64, 128] | None = None, radial_segments: Literal[8, 16, 32, 64, 128] | None = None, camera_elev: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, camera_azim: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, camera_roll: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, opacity: _TY_OPACITY_TYPE | None = None, brightness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, draw_section: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.tools.seq_layout_export.SeqShadedModelExportOutput
+
+   
+   Execute the sequential shaded model export tool with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar during execution.
+           
+           Default: False
+
+       **output_file** : :obj:`pathlib.Path` | :class:`python:str`
+           The output file path for the exported shaded model image. Can be an absolute or relative path. If a string
+           is provided and is "default" (case-insensitive), the output file is set to the same name and location
+           as the currently loaded optical system file, but with a .png extension.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **xpixels** : :class:`python:int`
+           The number of pixels in the x-direction for the exported image.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ypixels** : :class:`python:int`
+           The number of pixels in the y-direction for the exported image.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **start_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The first surface of the lens group to be included in the shaded model export.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+               - a string representing the surface name (for example, "front")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **end_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The last surface of the lens group to be included in the shaded model export.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+               - a string representing the surface name (for example, "back")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **num_rays** : :class:`python:int`
+           The number of rays, per field and wavelength, to use for the shaded model export.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength(s) to use for the export.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, such that the current value of this setting is used.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | {"all"}
+           The field(s) to use for the export.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+               - the string "all" to indicate all fields should be used
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ray_pattern** : {"xy-fan", "x-fan", "y-fan", "ring", "list", "random", "grid", "solid-ring"}
+           The pattern to use for the rays in the shaded model export.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **fletch_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to fletch rays in the shaded model export.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **delete_vignetted** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to delete vignetted rays in the shaded model export.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **surf_line_thickness** : {"thinnest", "thin", "standard", "thick", "thickest"}
+           The surface line thickness for the shaded model export.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ray_line_thickness** : {"thinnest", "thin", "standard", "thick", "thickest"}
+           The ray line thickness for the shaded model export.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **color_rays_by** : {"fields", "wavelength"}
+           The setting for coloring rays by fields or wavelength in the shaded model export.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **split_nsc_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to split non-sequential component rays in the shaded model export.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **scatter_nsc_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to scatter non-sequential component rays in the shaded model export.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **angular_segments** : {8, 16, 32, 64, 128}
+           The number of angular segments for the shaded model export.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **radial_segments** : {8, 16, 32, 64, 128}
+           The number of radial segments for the shaded model export.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **camera_elev** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The camera elevation angle in degrees for the shaded model export.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **camera_azim** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The camera azimuth angle in degrees for the shaded model export.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **camera_roll** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The camera roll angle in degrees for the shaded model export.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **opacity** : {"ignore", "consider", "50%"}
+           The opacity setting for the shaded model export.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **brightness** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The brightness setting for the shaded model export.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **draw_section** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The draw section setting for the shaded model export.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.SeqShadedModelExportOutput`
+           The output of the shaded model export execution, including metadata and utility methods for handling the
+           exported image file.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, output_file: pathlib.Path | str | None = None, xpixels: int | None = None, ypixels: int | None = None, start_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, end_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, num_rays: int | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | Literal['all'] | None = None, ray_pattern: ansys.zemax.opticstudio.tools.seq_layout_export_common._TY_RAY_PATTERN_TYPE | None = None, fletch_rays: bool | None = None, delete_vignetted: bool | None = None, surf_line_thickness: ansys.zemax.opticstudio.tools.layout_export_common._TY_LINE_THICK_TYPE | None = None, ray_line_thickness: ansys.zemax.opticstudio.tools.layout_export_common._TY_LINE_THICK_TYPE | None = None, color_rays_by: ansys.zemax.opticstudio.tools.seq_layout_export_common._TY_RAYS_COLOR_BY | None = None, split_nsc_rays: bool | None = None, scatter_nsc_rays: bool | None = None, angular_segments: Literal[8, 16, 32, 64, 128] | None = None, radial_segments: Literal[8, 16, 32, 64, 128] | None = None, camera_elev: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, camera_azim: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, camera_roll: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, opacity: _TY_OPACITY_TYPE | None = None, brightness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, draw_section: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, **_) -> ansys.zemax.opticstudio.task.SettingsView
+
+   
+   Specify / retrieve settings for the sequential shaded model export tool.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **output_file** : :obj:`pathlib.Path` | :class:`python:str`
+           The output file path for the exported shaded model image. Can be an absolute or relative path. If a string
+           is provided and is "default" (case-insensitive), the output file is set to the same name and location
+           as the currently loaded optical system file, but with a .png extension.
+           
+           Default: None, meaning this setting is not updated.
+
+       **xpixels** : :class:`python:int`
+           The number of pixels in the x-direction for the exported image.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ypixels** : :class:`python:int`
+           The number of pixels in the y-direction for the exported image.
+           
+           Default: None, meaning this setting is not updated.
+
+       **start_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The first surface of the lens group to be included in the shaded model export.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+               - a string representing the surface name (for example, "front")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **end_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The last surface of the lens group to be included in the shaded model export.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+               - a string representing the surface name (for example, "back")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **num_rays** : :class:`python:int`
+           The number of rays, per field and wavelength, to use for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength(s) to use for the export.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | {"all"}
+           The field(s) to use for the export.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+               - the string "all" to indicate all fields should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_pattern** : {"xy-fan", "x-fan", "y-fan", "ring", "list", "random", "grid", "solid-ring"}
+           The pattern to use for the rays in the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **fletch_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to fletch rays in the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **delete_vignetted** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to delete vignetted rays in the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **surf_line_thickness** : {"thinnest", "thin", "standard", "thick", "thickest"}
+           The surface line thickness for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_line_thickness** : {"thinnest", "thin", "standard", "thick", "thickest"}
+           The ray line thickness for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **color_rays_by** : {"fields", "wavelength"}
+           The setting for coloring rays by fields or wavelength in the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **split_nsc_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to split non-sequential component rays in the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **scatter_nsc_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to scatter non-sequential component rays in the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **angular_segments** : {8, 16, 32, 64, 128}
+           The number of angular segments for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **radial_segments** : {8, 16, 32, 64, 128}
+           The number of radial segments for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **camera_elev** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The camera elevation angle in degrees for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **camera_azim** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The camera azimuth angle in degrees for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **camera_roll** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The camera roll angle in degrees for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **opacity** : {"ignore", "consider", "50%"}
+           The opacity setting for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **brightness** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The brightness setting for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **draw_section** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The draw section setting for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, output_file: pathlib.Path | str | None = None, xpixels: int | None = None, ypixels: int | None = None, start_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, end_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, num_rays: int | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | Literal['all'] | None = None, ray_pattern: ansys.zemax.opticstudio.tools.seq_layout_export_common._TY_RAY_PATTERN_TYPE | None = None, fletch_rays: bool | None = None, delete_vignetted: bool | None = None, surf_line_thickness: ansys.zemax.opticstudio.tools.layout_export_common._TY_LINE_THICK_TYPE | None = None, ray_line_thickness: ansys.zemax.opticstudio.tools.layout_export_common._TY_LINE_THICK_TYPE | None = None, color_rays_by: ansys.zemax.opticstudio.tools.seq_layout_export_common._TY_RAYS_COLOR_BY | None = None, split_nsc_rays: bool | None = None, scatter_nsc_rays: bool | None = None, angular_segments: Literal[8, 16, 32, 64, 128] | None = None, radial_segments: Literal[8, 16, 32, 64, 128] | None = None, camera_elev: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, camera_azim: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, camera_roll: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, opacity: _TY_OPACITY_TYPE | None = None, brightness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, draw_section: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.SettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **output_file** : :obj:`pathlib.Path` | :class:`python:str`
+           The output file path for the exported shaded model image. Can be an absolute or relative path. If a string
+           is provided and is "default" (case-insensitive), the output file is set to the same name and location
+           as the currently loaded optical system file, but with a .png extension.
+           
+           Default: None, meaning this setting is not updated.
+
+       **xpixels** : :class:`python:int`
+           The number of pixels in the x-direction for the exported image.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ypixels** : :class:`python:int`
+           The number of pixels in the y-direction for the exported image.
+           
+           Default: None, meaning this setting is not updated.
+
+       **start_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The first surface of the lens group to be included in the shaded model export.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+               - a string representing the surface name (for example, "front")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **end_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The last surface of the lens group to be included in the shaded model export.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+               - a string representing the surface name (for example, "back")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **num_rays** : :class:`python:int`
+           The number of rays, per field and wavelength, to use for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength(s) to use for the export.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | {"all"}
+           The field(s) to use for the export.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+               - the string "all" to indicate all fields should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_pattern** : {"xy-fan", "x-fan", "y-fan", "ring", "list", "random", "grid", "solid-ring"}
+           The pattern to use for the rays in the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **fletch_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to fletch rays in the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **delete_vignetted** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to delete vignetted rays in the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **surf_line_thickness** : {"thinnest", "thin", "standard", "thick", "thickest"}
+           The surface line thickness for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_line_thickness** : {"thinnest", "thin", "standard", "thick", "thickest"}
+           The ray line thickness for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **color_rays_by** : {"fields", "wavelength"}
+           The setting for coloring rays by fields or wavelength in the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **split_nsc_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to split non-sequential component rays in the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **scatter_nsc_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to scatter non-sequential component rays in the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **angular_segments** : {8, 16, 32, 64, 128}
+           The number of angular segments for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **radial_segments** : {8, 16, 32, 64, 128}
+           The number of radial segments for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **camera_elev** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The camera elevation angle in degrees for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **camera_azim** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The camera azimuth angle in degrees for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **camera_roll** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The camera roll angle in degrees for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **opacity** : {"ignore", "consider", "50%"}
+           The opacity setting for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **brightness** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The brightness setting for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+       **draw_section** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The draw section setting for the shaded model export.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,104 @@
+
+
+
+
+
+
+The ``layout_export_common.py`` module
+======================================
+
+.. py:module:: ansys.zemax.opticstudio.tools.layout_export_common
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: layout_export_common
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.layout_export_common.LayoutExportToolBase`
+            - Layout export tool base class.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.layout_export_common.Layout3DExportToolBase`
+            - 3D view export tool base.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> LayoutExportToolBase</api/ansys/zemax/opticstudio/tools/layout_export_common/LayoutExportToolBase>
+    <span class="nf nf-cod-symbol_class"></span> Layout3DExportToolBase</api/ansys/zemax/opticstudio/tools/layout_export_common/Layout3DExportToolBase>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Layout export tool base classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

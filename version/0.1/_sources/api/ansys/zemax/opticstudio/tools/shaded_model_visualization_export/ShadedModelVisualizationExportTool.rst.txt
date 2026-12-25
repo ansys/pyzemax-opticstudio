@@ -1,0 +1,390 @@
+
+
+
+
+
+
+:class:`ShadedModelVisualizationExportTool`
+===========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.shaded_model_visualization_export.ShadedModelVisualizationExportTool(opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.tool.Tool`
+
+
+   
+   A shaded model visualization export tool.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ShadedModelVisualizationExportTool
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the shaded model visualization export tool with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve settings for the shaded model visualization export tool.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~start_surface`
+            - First surface included in the output triangles, or ``-1`` for all.
+          * - :py:attr:`~end_surface`
+            - Last surface included in the output triangles, or ``-1`` for all.
+          * - :py:attr:`~object_number`
+            - Object index included in the output triangles, or ``-1`` for all objects.
+          * - :py:attr:`~object`
+            - Alias for :attr:`.ShadedModelVisualizationExportTool.object_number`.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.shaded_model_visualization_export import ShadedModelVisualizationExportTool
+
+Property detail
+---------------
+
+.. py:property:: start_surface
+   :type: int
+
+
+   
+   First surface included in the output triangles, or ``-1`` for all.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: end_surface
+   :type: int
+
+
+   
+   Last surface included in the output triangles, or ``-1`` for all.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: object_number
+   :type: int
+
+
+   
+   Object index included in the output triangles, or ``-1`` for all objects.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: object
+   :type: int
+
+
+   
+   Alias for :attr:`.ShadedModelVisualizationExportTool.object_number`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, start_surface: _TY_SURFACE_FILTER | None = None, end_surface: _TY_SURFACE_FILTER | None = None, object_number: _TY_OBJECT_FILTER | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.tools.shaded_model_visualization_export.ShadedModelVisualizationExportOutput
+
+   
+   Execute the shaded model visualization export tool with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar during execution.
+           
+           Default: False
+
+       **start_surface** : :class:`.Surface` | :class:`python:str` | :class:`python:int` | {"all"}
+           The first surface of the lens group to be included in the shaded model visualization export.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+               - a string representing the surface name (for example, "front")
+               - an integer surface number (0-based indexing)
+               - the string "all" to indicate all surfaces should be used
+           
+           Default: None, such that the current value of this setting is used.
+
+       **end_surface** : :class:`.Surface` | :class:`python:str` | :class:`python:int` | {"all"}
+           The last surface of the lens group to be included in the shaded model visualization export.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+               - a string representing the surface name (for example, "back")
+               - an integer surface number (0-based indexing)
+               - the string "all" to indicate all surfaces should be used
+           
+           Default: None, such that the current value of this setting is used.
+
+       **object_number** : :class:`python:int` | :class:`python:str` | {"all"}
+           The object index to include in the output triangles. Use the string "all" to indicate all
+           objects should be used.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.ShadedModelVisualizationExportOutput`
+           The output of the shaded model visualization export execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, start_surface: _TY_SURFACE_FILTER | None = None, end_surface: _TY_SURFACE_FILTER | None = None, object_number: _TY_OBJECT_FILTER | None = None, **_) -> ansys.zemax.opticstudio.task.SettingsView
+
+   
+   Specify / retrieve settings for the shaded model visualization export tool.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **start_surface** : :class:`.Surface` | :class:`python:str` | :class:`python:int` | {"all"}
+           The first surface of the lens group to be included in the shaded model visualization export.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+               - a string representing the surface name (for example, "front")
+               - an integer surface number (0-based indexing)
+               - the string "all" to indicate all surfaces should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **end_surface** : :class:`.Surface` | :class:`python:str` | :class:`python:int` | {"all"}
+           The last surface of the lens group to be included in the shaded model visualization export.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+               - a string representing the surface name (for example, "back")
+               - an integer surface number (0-based indexing)
+               - the string "all" to indicate all surfaces should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **object_number** : :class:`python:int` | :class:`python:str` | {"all"}
+           The object index to include in the output triangles. Use the string "all" to indicate all
+           objects should be used.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, start_surface: _TY_SURFACE_FILTER | None = None, end_surface: _TY_SURFACE_FILTER | None = None, object_number: _TY_OBJECT_FILTER | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.SettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **start_surface** : :class:`.Surface` | :class:`python:str` | :class:`python:int` | {"all"}
+           The first surface of the lens group to be included in the shaded model visualization export.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+               - a string representing the surface name (for example, "front")
+               - an integer surface number (0-based indexing)
+               - the string "all" to indicate all surfaces should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **end_surface** : :class:`.Surface` | :class:`python:str` | :class:`python:int` | {"all"}
+           The last surface of the lens group to be included in the shaded model visualization export.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+               - a string representing the surface name (for example, "back")
+               - an integer surface number (0-based indexing)
+               - the string "all" to indicate all surfaces should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **object_number** : :class:`python:int` | :class:`python:str` | {"all"}
+           The object index to include in the output triangles. Use the string "all" to indicate all
+           objects should be used.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

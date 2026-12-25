@@ -1,0 +1,361 @@
+
+
+
+
+
+
+:class:`SingleRayTraceCosinesRealRaySegment`
+============================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.seqsrt.SingleRayTraceCosinesRealRaySegment
+
+   Bases: :py:obj:`BaseSingleRayTraceRaySegment`
+
+
+   
+   Data for a single ray segment in a real ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SingleRayTraceCosinesRealRaySegment
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~x`
+            - The x-coordinate of the ray segment.
+          * - :py:attr:`~y`
+            - The y-coordinate of the ray segment.
+          * - :py:attr:`~z`
+            - The z-coordinate of the ray segment.
+          * - :py:attr:`~l`
+            - The direction cosine along the x-axis.
+          * - :py:attr:`~m`
+            - The direction cosine along the y-axis.
+          * - :py:attr:`~n`
+            - The direction cosine along the z-axis.
+          * - :py:attr:`~xnorm`
+            - The x-normal component of the surface normal.
+          * - :py:attr:`~ynorm`
+            - The y-normal component of the surface normal.
+          * - :py:attr:`~znorm`
+            - The z-normal component of the surface normal.
+          * - :py:attr:`~angle`
+            - The angle of incidence of the ray segment.
+          * - :py:attr:`~path_length`
+            - The path length of the ray segment.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.seqsrt import SingleRayTraceCosinesRealRaySegment
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: x
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The x-coordinate of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: y
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The y-coordinate of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: z
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The z-coordinate of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: l
+   :type:  numpy.float64
+
+   
+   The direction cosine along the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: m
+   :type:  numpy.float64
+
+   
+   The direction cosine along the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: n
+   :type:  numpy.float64
+
+   
+   The direction cosine along the z-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: xnorm
+   :type:  numpy.float64
+
+   
+   The x-normal component of the surface normal.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: ynorm
+   :type:  numpy.float64
+
+   
+   The y-normal component of the surface normal.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: znorm
+   :type:  numpy.float64
+
+   
+   The z-normal component of the surface normal.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: angle
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The angle of incidence of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: path_length
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The path length of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

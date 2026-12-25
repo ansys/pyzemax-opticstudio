@@ -1,0 +1,790 @@
+
+
+
+
+
+
+:class:`SystemWavelengths`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.sysdata.wavelength.SystemWavelengths(TheWavelengths, owner: ansys.zemax.opticstudio.sysdata.base.SystemData)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   A wrapper around the system explorer wavelengths data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+
+
+
+.. py:currentmodule:: SystemWavelengths
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~append`
+            - Append a new wavelength to the system data.
+          * - :py:attr:`~asarray`
+            - Make a structured array of all wavelength values with their weights.
+          * - :py:attr:`~find`
+            - Find the first wavelength for which the unary ``predicate`` returns true.
+          * - :py:attr:`~gauss_quad`
+            - Generate a new set of wavelengths based on a Gaussian Quadrature method.
+          * - :py:attr:`~get`
+            - Get a wavelength by its alias, number, or by a unary predicate.
+          * - :py:attr:`~remove`
+            - Remove a wavelength from the system data.
+          * - :py:attr:`~select_preset`
+            - Replace all system wavelengths with a preset definition.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~reserved_aliases`
+            - Reserved names for wavelengths, these cannot be used as custom aliases.
+          * - :py:attr:`~maximum`
+            - Get the wavelength object with the maximum wavelength value.
+          * - :py:attr:`~minimum`
+            - Get the wavelength object with the minimum wavelength value.
+          * - :py:attr:`~num`
+            - Get the number of wavelengths currently defined in the system.
+          * - :py:attr:`~owner`
+            - The :class:`.SystemData` instance which owns these wavelength data.
+          * - :py:attr:`~primary`
+            - Get the primary wavelength.
+          * - :py:attr:`~units`
+            - The units of the wavelengths.
+          * - :py:attr:`~TheWavelengths`
+            - A reference to the underlying ``IWavelengths`` object.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__getitem__`
+            - Access a wavelength by its number, or aliased name.
+          * - :py:attr:`~__delitem__`
+            - Remove a wavelength from the system data.
+          * - :py:attr:`~__iter__`
+            - Get an iterator for the wavelength list.
+          * - :py:attr:`~__reversed__`
+            - Get a reverse iterator for the wavelength list.
+          * - :py:attr:`~__len__`
+            - Get the number of wavelengths.
+          * - :py:attr:`~__str__`
+            - Make a string representation of all the wavelength data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.sysdata.wavelength import SystemWavelengths
+
+Property detail
+---------------
+
+.. py:property:: reserved_aliases
+   :type: tuple[str, ...]
+
+
+   
+   Reserved names for wavelengths, these cannot be used as custom aliases.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: maximum
+   :type: Wavelength
+
+
+   
+   Get the wavelength object with the maximum wavelength value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: minimum
+   :type: Wavelength
+
+
+   
+   Get the wavelength object with the minimum wavelength value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num
+   :type: int
+
+
+   
+   Get the number of wavelengths currently defined in the system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: owner
+   :type: ansys.zemax.opticstudio.sysdata.base.SystemData
+
+
+   
+   The :class:`.SystemData` instance which owns these wavelength data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: primary
+   :type: Wavelength
+
+
+   
+   Get the primary wavelength.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   The units of the wavelengths.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheWavelengths
+
+   
+   A reference to the underlying ``IWavelengths`` object.
+
+   Type: ``ZOSAPI.SystemData.IWavelengths``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __getitem__(key: str | int) -> Wavelength
+
+   
+   Access a wavelength by its number, or aliased name.
+
+
+   :Parameters:
+
+       **key** : :class:`python:str` | :class:`python:int`
+           The wavelength number (1-based), or the name of the wavelength.
+
+
+
+   :Returns:
+
+       **wave** : :class:`.Wavelength`
+           The wavelength object corresponding to ``key``.
+
+
+
+
+   :Raises:
+
+       :obj:`KeyError`
+           If ``key`` is a string which does not match any wavelength name, or the reserved alias "primary".
+
+       :obj:`ValueError`
+           If ``key`` is an integer which is out of range of valid wavelength numbers.
+
+       :obj:`TypeError`
+           If ``key`` is not a string or integer.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __delitem__(key: Wavelength | str | int)
+
+   
+   Remove a wavelength from the system data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __iter__() -> Iterator[Wavelength]
+
+   
+   Get an iterator for the wavelength list.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __reversed__()
+
+   
+   Get a reverse iterator for the wavelength list.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __len__() -> int
+
+   
+   Get the number of wavelengths.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of all the wavelength data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: append(wavelength: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy, weight: float = 1.0, key: str | None = None) -> Wavelength
+
+   
+   Append a new wavelength to the system data.
+
+
+   :Parameters:
+
+       **wavelength** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The wavelength value.
+           
+           If a value is specified without units, it is assumed to be in :attr:`.SystemWavelengths.units`.
+
+       **weight** : :class:`python:float`
+           Optional weight.
+           
+           Default: 1.0
+
+       **key** : :class:`python:str` | :data:`python:None`
+           Optional alias / key to assign to the wavelength.
+           
+           Default: None
+
+
+
+   :Returns:
+
+       **wave** : :class:`.Wavelength`
+           The wavelength which was added.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: asarray(units: str | pint.facets.plain.PlainUnit | None = None, exclude_inactive: bool = False) -> ansys.zemax.opticstudio.utilities._type_aliases.StructArrayTy
+
+   
+   Make a structured array of all wavelength values with their weights.
+
+
+   :Parameters:
+
+       **units** : :class:`python:str` | :obj:`pint.Unit` | :data:`python:None`
+           Units to convert wavelength values to.
+           
+           Default: None, such that no conversion is performed.
+
+       **exclude_inactive: bool**
+           Whether to exclude any entries for inactive wavelengths.
+           
+           Default: False
+
+
+
+   :Returns:
+
+       **arr** : :class:`numpy.ndarray`
+           A structured array with columns labelled with their respective wavelength properties.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: find(predicate: collections.abc.Callable[[Wavelength], bool]) -> Wavelength | None
+
+   
+   Find the first wavelength for which the unary ``predicate`` returns true.
+
+   This is functionally equivalent to:
+
+   .. code:: python
+
+       waves = opsys.system_data.wavelengths
+       wavelength = next((wave for wave in waves if predicate(wave)), None)
+
+   :Parameters:
+
+       **predicate** : :obj:`Callable`\[[:class:`.Wavelength`], :ref:`bool <python:bltin-boolean-values>`]
+           A unary predicate, taking a single :class:`.Wavelength` instance and returning
+           a bool value.
+
+
+
+   :Returns:
+
+       **wave** : :class:`.Wavelength` | :data:`python:None`
+           The wavelength object, or ``None`` if ``predicate`` was false for all wavelengths.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: gauss_quad(min_wave: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy, max_wave: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy, num_steps: Literal[2, 4, 6, 8, 10, 12] = 6) -> bool
+
+   
+   Generate a new set of wavelengths based on a Gaussian Quadrature method.
+
+
+   :Parameters:
+
+       **min_wave** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Starting wavelength.
+           
+           If a value is specified without units, it is assumed to be in :attr:`.SystemWavelengths.units`.
+
+       **max_wave** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Ending wavelength.
+           
+           If a value is specified without units, it is assumed to be in :attr:`.SystemWavelengths.units`.
+
+       **num_steps** : :class:`python:int`
+           Total number of wavelengths, must be one of: (2, 4, 6, 8, 10, 12).
+           
+           Default: 6
+
+
+
+   :Returns:
+
+       **flag** : :ref:`bool <python:bltin-boolean-values>`
+           True if successful, false otherwise.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get(key: str | int | collections.abc.Callable[[Wavelength], bool]) -> Wavelength | None
+
+   
+   Get a wavelength by its alias, number, or by a unary predicate.
+
+   This is an alternative to using the ``[]`` operator, where (like a dict) this method
+   returns ``None`` if ``key`` is invalid rather than raising an exception.
+
+   :Parameters:
+
+       **key** : :class:`python:str` | :class:`python:int` | :obj:`Callable`\[[:class:`.Wavelength`], :ref:`bool <python:bltin-boolean-values>`]
+           The alias name, wavelength number, or a unary predicate. If the latter is used, the
+           function call is equivalent to :meth:`.SystemFields.find`.
+
+
+
+   :Returns:
+
+       **wave** : :class:`.Wavelength` | :data:`python:None`
+           The wavelength object, or ``None`` if ``key`` was invalid.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: remove(wavelength: Wavelength | str | int) -> WavelengthData
+
+   
+   Remove a wavelength from the system data.
+
+
+   :Parameters:
+
+       **wavelength** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int`
+           The wavelength, wavelength name, or number of the wavelength, to remove.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.minimum``)
+               - a string representing the wavelength name (for example, "custom wave name")
+               - an integer wavelength number (1-based indexing)
+
+
+
+   :Returns:
+
+       **data** : :class:`.WavelengthData`
+           A copy of the data associated with the removed wavelength.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: select_preset(preset: _TY_WAVE_PRESETS) -> bool
+
+   
+   Replace all system wavelengths with a preset definition.
+
+
+   :Parameters:
+
+       **preset** : :class:`python:str`
+           The preset to apply to the system wavelengths.
+           
+           Can be one of the following preset names:
+               - FdC_Visible
+               - Photopic_Bright
+               - Scotopic_Dark
+               - HeNe_0p6328
+               - HeNe_0p5438
+               - Argon_0p4880
+               - Argon_0p5145
+               - NDYAG_1p0641
+               - NDGlass_1p054
+               - CO2_10p60
+               - CrLiSAF_0p840
+               - TiAl203_0p760
+               - Ruby_0p6943
+               - HeCadmium_0p4416
+               - HeCadmium_0p3536
+               - HeCadmium_0p3250
+               - t_1p014
+               - r_0p707
+               - C_0p656
+               - d_0p587
+               - F_0p486
+               - g_0p436
+               - i_0p365
+               - Fp_0p365
+               - e_0p54607
+               - Cp_0p6438469
+               - FpeCp_Visible
+               - THz_193p10
+
+
+
+   :Returns:
+
+       **success** : :ref:`bool <python:bltin-boolean-values>`
+           True if the preset was successfully applied, False otherwise.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

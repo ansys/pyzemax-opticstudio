@@ -1,0 +1,100 @@
+
+
+
+
+
+
+:class:`CustomEncoder`
+======================
+
+
+.. py:class:: ansys.zemax.opticstudio.utilities.json.CustomEncoder(*, skipkeys=False, ensure_ascii=True, check_circular=True, allow_nan=True, sort_keys=False, indent=None, separators=None, default=None)
+
+   Bases: :py:obj:`json.JSONEncoder`
+
+
+   
+   A custom JSON encoder for PyZemax types and their dependencies.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: CustomEncoder
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~default`
+            - Convert ``obj`` to serializable format for JSON encoding.
+
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.utilities.json import CustomEncoder
+
+
+
+Method detail
+-------------
+
+.. py:method:: default(obj)
+
+   
+   Convert ``obj`` to serializable format for JSON encoding.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

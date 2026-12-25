@@ -1,0 +1,186 @@
+
+
+
+
+
+
+:class:`ExportToSpeosWhiteboxTool`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.export_to_speos_whitebox.ExportToSpeosWhiteboxTool(opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.tool.Tool`
+
+
+   
+   A wrapper around the OpticStudio Export to Speos Whitebox tool.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ExportToSpeosWhiteboxTool
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute Export to Speos Whitebox with the specified settings.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~output_file`
+            - Output file path for the exported Whitebox model.
+          * - :py:attr:`~error_code`
+            - Tool error code from the underlying API.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.export_to_speos_whitebox import ExportToSpeosWhiteboxTool
+
+Property detail
+---------------
+
+.. py:property:: output_file
+   :type: pathlib.Path
+
+
+   
+   Output file path for the exported Whitebox model.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: error_code
+   :type: int
+
+
+   
+   Tool error code from the underlying API.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, output_file: pathlib.Path | str | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.tools.export_to_speos_whitebox.ExportToSpeosWhiteboxOutput
+
+   
+   Execute Export to Speos Whitebox with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar during execution.
+           
+           Default: False
+
+       **output_file** : :obj:`pathlib.Path` | :class:`python:str`
+           Output file path for the exported Whitebox model. If set to "default", the output file
+           is set to the current system file path with a ".ODX" extension.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.ExportToSpeosWhiteboxOutput`
+           Output object containing execution metadata and file helpers.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

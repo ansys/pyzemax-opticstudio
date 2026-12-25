@@ -1,0 +1,97 @@
+
+
+
+
+
+
+The ``units.py`` module
+=======================
+
+.. py:module:: ansys.zemax.opticstudio.sysdata.units
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: units
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.units.SystemUnits`
+            - A wrapper around the system explorer units data.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SystemUnits</api/ansys/zemax/opticstudio/sysdata/units/SystemUnits>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+System explorer units data classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

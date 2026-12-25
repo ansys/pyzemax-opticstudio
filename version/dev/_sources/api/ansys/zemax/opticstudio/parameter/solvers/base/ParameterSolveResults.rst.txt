@@ -1,0 +1,153 @@
+
+
+
+
+
+
+:class:`ParameterSolveResults`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.data.BaseFrozenData`, :py:obj:`Generic`\ [\ :py:obj:`T_ParValueType`\ ]
+
+
+   
+   Base parameter solve results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ParameterSolveResults
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~old_value`
+            - The value of the parameter before solving.
+          * - :py:attr:`~new_value`
+            - The value of the parameter after solving.
+          * - :py:attr:`~exec_time`
+            - The time taken to execute the solve.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.base import ParameterSolveResults
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: old_value
+   :type:  T_ParValueType
+
+   
+   The value of the parameter before solving.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: new_value
+   :type:  T_ParValueType
+
+   
+   The value of the parameter after solving.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: exec_time
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The time taken to execute the solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

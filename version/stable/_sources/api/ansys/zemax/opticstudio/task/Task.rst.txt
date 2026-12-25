@@ -1,0 +1,738 @@
+
+
+
+
+
+
+:class:`Task`
+=============
+
+
+.. py:class:: ansys.zemax.opticstudio.task.Task(opsys: ansys.zemax.opticstudio.opsys.seq.SeqSystem | ansys.zemax.opticstudio.opsys.nsc.NscSystem | str | None = None)
+
+   Bases: :py:obj:`abc.ABC`
+
+
+   
+   Base logic for :class:`.Analysis` and :class:`.Tool`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+
+
+.. py:currentmodule:: Task
+
+Overview
+--------
+
+.. tab-set::
+
+   .. tab-item:: Abstract methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the task, using optional settings specified via keyword arguments.
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~attach_solution`
+            - Tells the task to store any outputs in the specified :class:`.Solution` instance.
+          * - :py:attr:`~close`
+            - Close the underlying resource.
+          * - :py:attr:`~export_settings`
+            - Export the settings to a JSON file.
+          * - :py:attr:`~detach_solution`
+            - Disassociate the :attr:`.Task.solution` object from this task.
+          * - :py:attr:`~get_last_settings`
+            - Retrieve the settings for the most recent execution (if any) of this task.
+          * - :py:attr:`~import_settings`
+            - Import settings from a JSON file.
+          * - :py:attr:`~reset_settings`
+            - Reset the settings back to their default values.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~is_open`
+            - Whether this task is currently open and usable.
+          * - :py:attr:`~default_name`
+            - Default, fallback name of the task.
+          * - :py:attr:`~name`
+            - Name of the task.
+          * - :py:attr:`~opsys`
+            - The :class:`.OpticalSystem` associated with this task.
+          * - :py:attr:`~settings_view`
+            - A readable and writable view of the settings for this task.
+          * - :py:attr:`~last_settings`
+            - The settings for the most recent execution (if any) of this task.
+          * - :py:attr:`~solution`
+            - The :class:`.Solution` object associated with the task.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__del__`
+            - Close the underlying analysis on deletion.
+          * - :py:attr:`~__enter__`
+            - Context-manager entry point, returns this instance.
+          * - :py:attr:`~__exit__`
+            - Context-manager exit point, closes the analysis.
+          * - :py:attr:`~__repr__`
+            - Get the string representation of this task.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.task import Task
+
+Property detail
+---------------
+
+.. py:property:: is_open
+   :type: bool
+
+
+   
+   Whether this task is currently open and usable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: default_name
+   :type: str
+
+   :abstractmethod:
+
+
+   
+   Default, fallback name of the task.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: name
+   :type: str
+
+
+   
+   Name of the task.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: opsys
+   :type: ansys.zemax.opticstudio.opsys.seq.SeqSystem | ansys.zemax.opticstudio.opsys.nsc.NscSystem
+
+
+   
+   The :class:`.OpticalSystem` associated with this task.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: settings_view
+   :type: SettingsView | ConfigSettingsView
+
+
+   
+   A readable and writable view of the settings for this task.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: last_settings
+   :type: dict[str, Any] | None
+
+
+   
+   The settings for the most recent execution (if any) of this task.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: solution
+   :type: ansys.zemax.opticstudio.results.solution.OutputSolution | None
+
+
+   
+   The :class:`.Solution` object associated with the task.
+
+   If not ``None``, then any calls to :meth:`.Task.run` on this task
+   result in the returned output being appended to the solution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __del__()
+
+   
+   Close the underlying analysis on deletion.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __enter__() -> ansys.zemax.opticstudio._typing.Self
+
+   
+   Context-manager entry point, returns this instance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __exit__(*exc)
+
+   
+   Context-manager exit point, closes the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __repr__()
+
+   
+   Get the string representation of this task.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: attach_solution(solution: ansys.zemax.opticstudio.results.solution.OutputSolution | None = None, name: str | None = None) -> ansys.zemax.opticstudio.results.solution.OutputSolution
+
+   
+   Tells the task to store any outputs in the specified :class:`.Solution` instance.
+
+   If no object is specified then a new :class:`.Solution` instance is created.
+
+   :Parameters:
+
+       **solution** : :class:`.OutputSolution` | :data:`python:None`
+           A solution object handle to use in this task. If not specified, a new
+           solution instance is created and returned.
+           
+           Default: None
+
+       **name** : :class:`python:str` | :data:`python:None`
+           The name to assign to the solution object if a new one is created. If a solution object is
+           passed, this argument is ignored.
+           
+           Default: None, such that the solution object is named after the task if a new one is created.
+
+
+
+   :Returns:
+
+       **soln** : :class:`.OutputSolution`
+           The solution object to be used by this task.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: close()
+
+   
+   Close the underlying resource.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: export_settings(json_file: str | pathlib.Path)
+
+   
+   Export the settings to a JSON file.
+
+
+   :Parameters:
+
+       **json_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The name (possibly including path) of the JSON file to write to.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: detach_solution()
+
+   
+   Disassociate the :attr:`.Task.solution` object from this task.
+
+   .. hint::
+
+       Use this if you want to continue using a specific task instance, but without
+       automatically adding any outputs, to the previously attached solution, on run calls.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_last_settings() -> dict[str, Any]
+
+   
+   Retrieve the settings for the most recent execution (if any) of this task.
+
+
+
+
+
+   :Returns:
+
+       **settings** : :class:`python:dict`\[:class:`python:str`, :obj:`Any`]
+           A dict mapping setting names to their values for the most recent execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: import_settings(json_file: str | pathlib.Path)
+
+   
+   Import settings from a JSON file.
+
+
+   :Parameters:
+
+       **json_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The name (possibly including path) of the JSON file to read and load settings from.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: reset_settings()
+
+   
+   Reset the settings back to their default values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, **kwargs) -> ansys.zemax.opticstudio.results.Output
+   :abstractmethod:
+
+
+   
+   Execute the task, using optional settings specified via keyword arguments.
+
+   .. note::
+
+       Any settings specified here are reset to their values prior to this method call
+       on completion. To keep setting values, use the :meth:`.Task.settings` method, or
+       set corresponding attributes of the :attr:`.Task.settings_view`.
+
+   :Parameters:
+
+       **name** : :class:`python:str` | :data:`python:None`
+           Optional name to assign to the :class:`.Output` object returned by this method.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the task progress (if supported).
+           
+           Default: False
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           The names and values of the settings to temporarily set for the run.
+
+
+
+   :Returns:
+
+       **out** : :class:`.Output`
+           A derivative of the base :class:`.Output` object, holding results data (if any).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, **kwargs)
+
+   
+   Specify / retrieve values for the settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           Flag, setting name, or sequence of setting names to lock. If this
+           is set to True, then all the settings specified via keyword args
+           are locked.
+           
+           Default: False
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           The names and values of the settings to set.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.SettingsView` | :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, **kwargs)
+
+   
+   Use temporary settings in a context managed scope.
+
+   This sets values for the specified settings, and then resets all
+   settings to their previous values on exit from a context managed block.
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           Flag, setting name, or sequence of setting names to lock. If this
+           is set to True, then all the settings specified via keyword args
+           are locked.
+           
+           Any settings locked here, or further within the context block, are
+           unlocked on exit from the block.
+           
+           Default: False
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           The names and values of the settings to set.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

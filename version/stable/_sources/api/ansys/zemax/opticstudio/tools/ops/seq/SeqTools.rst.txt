@@ -1,0 +1,1551 @@
+
+
+
+
+
+
+:class:`SeqTools`
+=================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.ops.seq.SeqTools
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.ops.base.Tools`
+
+
+   
+   An interface through which to open and run sequential mode tools on any open system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: SeqTools
+
+Overview
+--------
+
+.. tab-set::
+
+
+   .. tab-item:: Constructors
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run_cross_section_export`
+            - Execute a new sequential cross-section export tool with the specified settings.
+          * - :py:attr:`~run_3d_layout_export`
+            - Execute a new sequential 3D view export tool with the specified settings.
+          * - :py:attr:`~run_shaded_model_export`
+            - Execute a new sequential shaded model export tool with the specified settings.
+          * - :py:attr:`~run_convert_to_nsc`
+            - Execute a new NSC conversion with the specified settings.
+          * - :py:attr:`~run_export_to_speos_lens_system`
+            - Execute a new Export to Speos Lens System tool with the specified settings.
+          * - :py:attr:`~run_quick_adjust`
+            - Execute a new sequential quick adjust tool with the specified settings.
+          * - :py:attr:`~run_quick_focus`
+            - Execute a new sequential quick focus tool with the specified settings.
+          * - :py:attr:`~run_batch_ray_trace`
+            - Execute a new sequential batch ray trace with the specified settings.
+          * - :py:attr:`~run_full_sequential_ray_path`
+            - Build stitched full ray paths by tracing from the start surface through ``end_surf``.
+
+
+
+
+
+   .. tab-item:: Static methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~open_cross_section_export`
+            - Open a new sequential cross-section export tool.
+          * - :py:attr:`~open_3d_layout_export`
+            - Open a new sequential 3D layout export tool.
+          * - :py:attr:`~open_shaded_model_export`
+            - Open a new sequential shaded model export tool.
+          * - :py:attr:`~open_convert_to_nsc`
+            - Open a new sequential convert to NSC tool.
+          * - :py:attr:`~open_export_to_speos_lens_system`
+            - Open a new Export to Speos Lens System tool.
+          * - :py:attr:`~open_quick_adjust`
+            - Open a new sequential quick adjust tool.
+          * - :py:attr:`~open_quick_focus`
+            - Open a new sequential quick focus tool.
+          * - :py:attr:`~open_batch_ray_trace`
+            - Open a new sequential batch ray trace tool.
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.ops.seq import SeqTools
+
+
+
+Method detail
+-------------
+
+.. py:method:: open_cross_section_export(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None) -> ansys.zemax.opticstudio.tools.seq_xsection_export.SeqCrossSectionExportTool
+   :staticmethod:
+
+
+   
+   Open a new sequential cross-section export tool.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **tool** : :class:`.SeqCrossSectionExportTool`
+           The newly instantiated sequential cross-section export tool object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_cross_section_export(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None, name: str | None = None, *, show_progress: bool = False, output_file: pathlib.Path | str = 'default', xpixels: int = 1920, ypixels: int = 1080, start_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int = 'object', end_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int = 'image', num_rays: int = 7, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] = 'primary', field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | Literal['all'] = 'all', fletch_rays: bool = False, delete_vignetted: bool = False, only_marginal_chief: bool = False, surf_line_thickness: ansys.zemax.opticstudio.tools.layout_export_common._TY_LINE_THICK_TYPE = 'standard', ray_line_thickness: ansys.zemax.opticstudio.tools.layout_export_common._TY_LINE_THICK_TYPE = 'standard', color_rays_by: Literal['fields', 'wavelength'] = 'fields') -> ansys.zemax.opticstudio.tools.seq_xsection_export.SeqCrossSectionExportOutput
+   :classmethod:
+
+
+   
+   Execute a new sequential cross-section export tool with the specified settings.
+
+   .. hint::
+
+       It is recommended to use the :meth:`.SeqSystem.static_draw` method, with ``mode="cross-section"``,
+       instead of calling this tool method directly.
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`python:str` | :data:`python:None`
+           Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar during execution.
+           
+           Default: False
+
+       **output_file** : :obj:`pathlib.Path` | :class:`python:str`
+           The output file path for the exported cross section image. Can be an absolute or relative path. If a string
+           is provided and is "default" (case-insensitive), the output file is set to the same name and location
+           as the currently loaded optical system file, but with a .png extension.
+           
+           Default: "default"
+
+       **xpixels** : :class:`python:int`
+           The number of pixels in the x-direction for the exported image.
+           
+           Default: 1920
+
+       **ypixels** : :class:`python:int`
+           The number of pixels in the y-direction for the exported image.
+           
+           Default: 1080
+
+       **start_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The first surface of the lens group to be included in the cross section export.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+               - a string representing the surface name (for example, "front")
+               - an integer surface number (0-based indexing)
+           
+           Default: "object"
+
+       **end_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The last surface of the lens group to be included in the cross section export.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+               - a string representing the surface name (for example, "back")
+               - an integer surface number (0-based indexing)
+           
+           Default: "image"
+
+       **num_rays** : :class:`python:int`
+           The number of rays, per field and wavelength, to use for the cross section export.
+           
+           Default: 7
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength(s) to use for the export.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: "primary"
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | {"all"}
+           The field(s) to use for the export.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+               - the string "all" to indicate all fields should be used
+           
+           Default: "all"
+
+       **fletch_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to fletch rays in the cross section export.
+           
+           Default: False
+
+       **delete_vignetted** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to delete vignetted rays in the cross section export.
+           
+           Default: False
+
+       **only_marginal_chief** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to include only marginal and chief rays in the cross section export.
+           
+           Default: False
+
+       **surf_line_thickness** : {"thinnest", "thin", "standard", "thick", "thickest"}
+           The surface line thickness for the cross section export.
+           
+           Default: "standard"
+
+       **ray_line_thickness** : {"thinnest", "thin", "standard", "thick", "thickest"}
+           The ray line thickness for the cross section export.
+           
+           Default: "standard"
+
+       **color_rays_by** : {"fields", "wavelength"}
+           The setting for coloring rays by fields or wavelength in the cross section export.
+           
+           Default: "fields"
+
+
+
+   :Returns:
+
+       **out** : :class:`.SeqCrossSectionExportOutput`
+           The output of the cross section export execution, including metadata and utility methods for handling the
+           exported image file.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_3d_layout_export(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None) -> ansys.zemax.opticstudio.tools.seq_3dview_export.Seq3DViewExportTool
+   :staticmethod:
+
+
+   
+   Open a new sequential 3D layout export tool.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **tool** : :class:`.Seq3DViewExportTool`
+           The newly instantiated sequential 3D view export tool object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_3d_layout_export(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None, name: str | None = None, *, show_progress: bool = False, output_file: pathlib.Path | str = 'default', xpixels: int = 1920, ypixels: int = 1080, start_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int = 'object', end_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int = 'image', num_rays: int = 7, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] = 'primary', field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | Literal['all'] = 'all', ray_pattern: ansys.zemax.opticstudio.tools.seq_layout_export_common._TY_RAY_PATTERN_TYPE = 'xy-fan', hide_faces: bool = False, hide_edges: bool = False, hide_xbars: bool = False, draw_paraxial_pupils: bool = False, draw_real_entrance_pupils: bool | Literal[4, 8, 16, 32] = False, draw_real_exit_pupils: bool | Literal[4, 8, 16, 32] = False, fletch_rays: bool = False, delete_vignetted: bool = False, surf_line_thickness: ansys.zemax.opticstudio.tools.layout_export_common._TY_LINE_THICK_TYPE = 'standard', ray_line_thickness: ansys.zemax.opticstudio.tools.layout_export_common._TY_LINE_THICK_TYPE = 'standard', color_rays_by: Literal['fields', 'wavelength'] = 'fields', split_nsc_rays: bool = False, scatter_nsc_rays: bool = False, camera_elev: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 45, camera_azim: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 35, camera_roll: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = -30) -> ansys.zemax.opticstudio.tools.seq_3dview_export.Seq3DViewExportOutput
+   :classmethod:
+
+
+   
+   Execute a new sequential 3D view export tool with the specified settings.
+
+   .. hint::
+
+       It is recommended to use the :meth:`.SeqSystem.static_draw` method, with ``mode="3d layout"``,
+       instead of calling this tool method directly.
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`python:str` | :data:`python:None`
+           Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar during execution.
+           
+           Default: False
+
+       **output_file** : :obj:`pathlib.Path` | :class:`python:str`
+           The output file path for the exported 3D view image. Can be an absolute or relative path. If a string
+           is provided and is "default" (case-insensitive), the output file is set to the same name and location
+           as the currently loaded optical system file, but with a .png extension.
+           
+           Default: "default"
+
+       **xpixels** : :class:`python:int`
+           The number of pixels in the x-direction for the exported image.
+           
+           Default: 1920
+
+       **ypixels** : :class:`python:int`
+           The number of pixels in the y-direction for the exported image.
+           
+           Default: 1080
+
+       **start_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The first surface of the lens group to be included in the 3D view export.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+               - a string representing the surface name (for example, "front")
+               - an integer surface number (0-based indexing)
+           
+           Default: "object"
+
+       **end_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The last surface of the lens group to be included in the 3D view export.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+               - a string representing the surface name (for example, "back")
+               - an integer surface number (0-based indexing)
+           
+           Default: "image"
+
+       **num_rays** : :class:`python:int`
+           The number of rays, per field and wavelength, to use for the 3D view export.
+           
+           Default: 7
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength(s) to use for the export.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: "primary"
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | {"all"}
+           The field(s) to use for the export.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+               - the string "all" to indicate all fields should be used
+           
+           Default: "all"
+
+       **ray_pattern** : {"xy-fan", "x-fan", "y-fan", "ring", "list", "random", "grid", "solid-ring"}
+           The pattern to use for the rays in the 3D view export.
+           
+           Default: "xy-fan"
+
+       **hide_faces** : :ref:`bool <python:bltin-boolean-values>`
+           Whether lens faces are hidden in the 3D view export.
+           
+           Default: False
+
+       **hide_edges** : :ref:`bool <python:bltin-boolean-values>`
+           Whether lens edges are hidden in the 3D view export.
+           
+           Default: False
+
+       **hide_xbars** : :ref:`bool <python:bltin-boolean-values>`
+           Whether x-bars are hidden in the 3D view export.
+           
+           Default: False
+
+       **draw_paraxial_pupils** : :ref:`bool <python:bltin-boolean-values>`
+           Whether paraxial pupils are drawn in the 3D view export.
+           
+           Default: False
+
+       **draw_real_entrance_pupils** : :ref:`bool <python:bltin-boolean-values>` | {4, 8, 16, 32}
+           Whether real entrance pupils are drawn in the 3D view export, and if so, how they are sampled.
+           
+           Default: False
+
+       **draw_real_exit_pupils** : :ref:`bool <python:bltin-boolean-values>` | {4, 8, 16, 32}
+           Whether real exit pupils are drawn in the 3D view export, and if so, how they are sampled.
+           
+           Default: False
+
+       **fletch_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to fletch rays in the 3D view export.
+           
+           Default: False
+
+       **delete_vignetted** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to delete vignetted rays in the 3D view export.
+           
+           Default: False
+
+       **surf_line_thickness** : {"thinnest", "thin", "standard", "thick", "thickest"}
+           The surface line thickness for the 3D view export.
+           
+           Default: "standard"
+
+       **ray_line_thickness** : {"thinnest", "thin", "standard", "thick", "thickest"}
+           The ray line thickness for the 3D view export.
+           
+           Default: "standard"
+
+       **color_rays_by** : {"fields", "wavelength"}
+           The setting for coloring rays by fields or wavelength in the 3D view export.
+           
+           Default: "fields"
+
+       **split_nsc_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to split non-sequential component rays in the 3D view export.
+           
+           Default: False
+
+       **scatter_nsc_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to scatter non-sequential component rays in the 3D view export.
+           
+           Default: False
+
+       **camera_elev** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The camera elevation angle in degrees for the 3D view export.
+           
+           Default: 45
+
+       **camera_azim** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The camera azimuth angle in degrees for the 3D view export.
+           
+           Default: 35
+
+       **camera_roll** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The camera roll angle in degrees for the 3D view export.
+           
+           Default: -30
+
+
+
+   :Returns:
+
+       **out** : :class:`.Seq3DViewExportOutput`
+           The output of the 3D view export execution, including metadata and utility methods for handling the
+           exported image file.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_shaded_model_export(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None) -> ansys.zemax.opticstudio.tools.seq_shaded_model_export.SeqShadedModelExportTool
+   :staticmethod:
+
+
+   
+   Open a new sequential shaded model export tool.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **tool** : :class:`.SeqShadedModelExportTool`
+           The newly instantiated sequential shaded model export tool object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_shaded_model_export(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None, name: str | None = None, *, show_progress: bool = False, output_file: pathlib.Path | str = 'default', xpixels: int = 1920, ypixels: int = 1080, start_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int = 'object', end_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int = 'image', num_rays: int = 7, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] = 'primary', field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | Literal['all'] = 'all', ray_pattern: ansys.zemax.opticstudio.tools.seq_layout_export_common._TY_RAY_PATTERN_TYPE = 'xy-fan', fletch_rays: bool = False, delete_vignetted: bool = False, surf_line_thickness: ansys.zemax.opticstudio.tools.layout_export_common._TY_LINE_THICK_TYPE = 'standard', ray_line_thickness: ansys.zemax.opticstudio.tools.layout_export_common._TY_LINE_THICK_TYPE = 'standard', color_rays_by: Literal['fields', 'wavelength'] = 'fields', split_nsc_rays: bool = False, scatter_nsc_rays: bool = False, angular_segments: Literal[8, 16, 32, 64, 128] = 32, radial_segments: Literal[8, 16, 32, 64, 128] = 16, camera_elev: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 45, camera_azim: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 35, camera_roll: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = -30, opacity: ansys.zemax.opticstudio.tools.seq_shaded_model_export._TY_OPACITY_TYPE = '50%', brightness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = '50%', draw_section: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = '100%') -> ansys.zemax.opticstudio.tools.seq_shaded_model_export.SeqShadedModelExportOutput
+   :classmethod:
+
+
+   
+   Execute a new sequential shaded model export tool with the specified settings.
+
+   .. hint::
+
+       It is recommended to use the :meth:`.SeqSystem.static_draw` method, with ``mode="shaded model"``,
+       instead of calling this tool method directly.
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`python:str` | :data:`python:None`
+           Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar during execution.
+           
+           Default: False
+
+       **output_file** : :obj:`pathlib.Path` | :class:`python:str`
+           The output file path for the exported shaded model image. Can be an absolute or relative path. If a string
+           is provided and is "default" (case-insensitive), the output file is set to the same name and location
+           as the currently loaded optical system file, but with a .png extension.
+           
+           Default: "default"
+
+       **xpixels** : :class:`python:int`
+           The number of pixels in the x-direction for the exported image.
+           
+           Default: 1920
+
+       **ypixels** : :class:`python:int`
+           The number of pixels in the y-direction for the exported image.
+           
+           Default: 1080
+
+       **start_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The first surface of the lens group to be included in the shaded model export.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+               - a string representing the surface name (for example, "front")
+               - an integer surface number (0-based indexing)
+           
+           Default: "object"
+
+       **end_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The last surface of the lens group to be included in the shaded model export.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+               - a string representing the surface name (for example, "back")
+               - an integer surface number (0-based indexing)
+           
+           Default: "image"
+
+       **num_rays** : :class:`python:int`
+           The number of rays, per field and wavelength, to use for the shaded model export.
+           
+           Default: 7
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength(s) to use for the export.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: "primary"
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | {"all"}
+           The field(s) to use for the export.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+               - the string "all" to indicate all fields should be used
+           
+           Default: "all"
+
+       **ray_pattern** : {"xy-fan", "x-fan", "y-fan", "ring", "list", "random", "grid", "solid-ring"}
+           The pattern to use for the rays in the shaded model export.
+           
+           Default: "xy-fan"
+
+       **fletch_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to fletch rays in the shaded model export.
+           
+           Default: False
+
+       **delete_vignetted** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to delete vignetted rays in the shaded model export.
+           
+           Default: False
+
+       **surf_line_thickness** : {"thinnest", "thin", "standard", "thick", "thickest"}
+           The surface line thickness for the shaded model export.
+           
+           Default: "standard"
+
+       **ray_line_thickness** : {"thinnest", "thin", "standard", "thick", "thickest"}
+           The ray line thickness for the shaded model export.
+           
+           Default: "standard"
+
+       **color_rays_by** : {"fields", "wavelength"}
+           The setting for coloring rays by fields or wavelength in the shaded model export.
+           
+           Default: "fields"
+
+       **split_nsc_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to split non-sequential component rays in the shaded model export.
+           
+           Default: False
+
+       **scatter_nsc_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to scatter non-sequential component rays in the shaded model export.
+           
+           Default: False
+
+       **angular_segments** : {8, 16, 32, 64, 128}
+           The number of angular segments for the shaded model export.
+           
+           Default: 32
+
+       **radial_segments** : {8, 16, 32, 64, 128}
+           The number of radial segments for the shaded model export.
+           
+           Default: 16
+
+       **camera_elev** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The camera elevation angle in degrees for the shaded model export.
+           
+           Default: 45
+
+       **camera_azim** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The camera azimuth angle in degrees for the shaded model export.
+           
+           Default: 35
+
+       **camera_roll** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The camera roll angle in degrees for the shaded model export.
+           
+           Default: -30
+
+       **opacity** : {"ignore", "consider", "50%"}
+           The opacity setting for the shaded model export.
+           
+           Default: "50%"
+
+       **brightness** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The brightness setting for the shaded model export.
+           
+           Default: "50%"
+
+       **draw_section** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The draw section setting for the shaded model export.
+           
+           Default: "100%"
+
+
+
+   :Returns:
+
+       **out** : :class:`.SeqShadedModelExportOutput`
+           The output of the shaded model export execution, including metadata and utility methods for handling the
+           exported image file.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_convert_to_nsc(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None) -> ansys.zemax.opticstudio.tools.convert_to_nsc.ConvertToNSCTool
+   :staticmethod:
+
+
+   
+   Open a new sequential convert to NSC tool.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **tool** : :class:`.ConvertToNSCTool`
+           The newly instantiated sequential convert to NSC tool object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_convert_to_nsc(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None, name: str | None = None, *, show_progress: bool = False, first_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int = 'object', last_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int = 'image', ignore_err: bool = True, convert_system: bool = True, create_sources_detectors: bool = True, to_global_coords: bool = False, stop_mech_hwidth: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | Literal['auto', 'none'] = 'auto', overfill_factor: float = 1.0, high_fidelity_resolution: ansys.zemax.opticstudio.tools.convert_to_nsc._TY_HIGH_FIDELITY_RESOLUTION = '65x65') -> ansys.zemax.opticstudio.tools.convert_to_nsc.ConvertToNscOutput
+   :classmethod:
+
+
+   
+   Execute a new NSC conversion with the specified settings.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`python:str` | :data:`python:None`
+           Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the progress.
+           
+           Default: False
+
+       **first_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The first surface of the lens group to be converted.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+               - a string representing the surface name (for example, "front")
+               - an integer surface number (0-based indexing)
+           
+           Default: "object"
+
+       **last_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The last surface of the lens group to be converted.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+               - a string representing the surface name (for example, "back")
+               - an integer surface number (0-based indexing)
+
+       **ignore_err** : :ref:`bool <python:bltin-boolean-values>`
+           Whether errors generated by the conversion are ignored.
+           
+           Default: True
+
+       **convert_system** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to perform a conversion of the underlying system to a :class:`.NscSystem`.
+           
+           Default: True
+
+       **create_sources_detectors** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to create sources and detectors in the NSC system.
+           
+           Default: True
+
+       **to_global_coords** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to convert surface positions to global coordinates.
+           
+           Default: False
+
+       **stop_mech_hwidth** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str` | {"auto", "none"}
+           The mechanical half-width of the stop in the NSC system.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the system associated with this tool instance.
+           
+           If set to "auto", the mechanical half-width is determined automatically by the tool.
+           
+           If set to "none", the STOP is not converted to a NSC stop aperture.
+           
+           Default: "auto", which sets the stop mechanical half-width to 1.1x the
+           current stop diameter of the sequential system.
+
+       **overfill_factor** : :class:`python:float`
+           The overfill factor for sources in the NSC system.
+           
+           Default: 1.0
+
+       **high_fidelity_resolution** : {'33x33', '65x65', '129x129', '257x257', '513x513', '1025x1025', '2049x2049'}
+           The high fidelity resolution for surface to Grid Sag Surface object conversion.
+           
+           Default: "65x65"
+
+
+
+   :Returns:
+
+       **out** : :class:`.ConvertToNscOutput`
+           The output object containing information about the conversion.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_export_to_speos_lens_system(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None) -> ansys.zemax.opticstudio.tools.export_to_speos_lens_system.ExportToSpeosLensSystemTool
+   :staticmethod:
+
+
+   
+   Open a new Export to Speos Lens System tool.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **tool** : :class:`.ExportToSpeosLensSystemTool`
+           The newly instantiated Export to Speos Lens System tool object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_export_to_speos_lens_system(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None, name: str | None = None, *, show_progress: bool = False, output_file: pathlib.Path | str = 'default', sensor_width: ansys.zemax.opticstudio.tools.export_to_speos_lens_system._TY_SENSOR_SIZE = 'auto', sensor_height: ansys.zemax.opticstudio.tools.export_to_speos_lens_system._TY_SENSOR_SIZE = 'auto', skip_system_reversal: bool = False, assume_radial_symmetry: bool = True, sample_points: int = 10, x_sampling: int = 64, y_sampling: int = 64, sample_size: ansys.zemax.opticstudio.tools.export_to_speos_lens_system._TY_SAMPLE_SIZE = '64x64', configuration: int = 0) -> ansys.zemax.opticstudio.tools.export_to_speos_lens_system.ExportToSpeosLensSystemOutput
+   :classmethod:
+
+
+   
+   Execute a new Export to Speos Lens System tool with the specified settings.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`python:str` | :data:`python:None`
+           Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar during execution.
+           
+           Default: False
+
+       **output_file** : :obj:`pathlib.Path` | :class:`python:str`
+           Output .OPTDistortion file path. If "default", uses the current lens file path/name
+           with .OPTDistortion extension.
+           
+           Default: "default"
+
+       **sensor_width** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str` | "auto"
+           Sensor width. If "auto", this uses :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
+           
+           Default: "auto"
+
+       **sensor_height** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str` | "auto"
+           Sensor height. If "auto", this uses :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
+           
+           Default: "auto"
+
+       **skip_system_reversal** : :ref:`bool <python:bltin-boolean-values>`
+           If True, do not attempt automatic system reversal.
+           
+           Default: False
+
+       **assume_radial_symmetry** : :ref:`bool <python:bltin-boolean-values>`
+           If True, use radial sensor sampling for axially symmetric systems.
+           
+           Default: True
+
+       **sample_points** : :class:`python:int`
+           Number of radial sample points in image space.
+           
+           Default: 10
+
+       **x_sampling** : :class:`python:int`
+           Number of sample points along X at the sensor.
+           
+           Default: 64
+
+       **y_sampling** : :class:`python:int`
+           Number of sample points along Y at the sensor.
+           
+           Default: 64
+
+       **sample_size** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048",
+           ..
+
+       **"4096x4096", "8192x8192", "16384x16384"}**
+           Ray sampling grid used to compute transferred parameters.
+           
+           Default: "64x64"
+
+       **configuration** : :class:`python:int`
+           Configuration index to export. Use 0 for current configuration.
+           
+           Default: 0
+
+
+
+   :Returns:
+
+       **out** : :class:`.ExportToSpeosLensSystemOutput`
+           The output of the Export to Speos Lens System execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_quick_adjust(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None) -> ansys.zemax.opticstudio.tools.seq_quick_adjust.SeqQuickAdjustTool
+   :staticmethod:
+
+
+   
+   Open a new sequential quick adjust tool.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **tool** : :class:`.SeqQuickAdjustTool`
+           The newly instantiated sequential quick adjust tool object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_quick_adjust(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None, name: str | None = None, *, show_progress: bool = False, parameter: ansys.zemax.opticstudio.parameter.radius.SeqRadiusOfCurvParameter | ansys.zemax.opticstudio.parameter.thickness.ThicknessParameter = 'opsys.front_surface.radius', criterion: ansys.zemax.opticstudio.tools.seq_quick_adjust._TY_CRITERION_TYPE = 'spot', evaluation_surface: ansys.zemax.opticstudio.surfaces.Surface | str | int = 'image') -> ansys.zemax.opticstudio.tools.seq_quick_adjust.SeqQuickAdjustOutput
+   :classmethod:
+
+
+   
+   Execute a new sequential quick adjust tool with the specified settings.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`python:str` | :data:`python:None`
+           Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the progress.
+           
+           Default: False
+
+       **parameter** : :class:`.SeqRadiusOfCurvParameter` | :class:`.ThicknessParameter`
+           The parameter to be adjusted.
+           
+           Default: "opsys.front_surface.radius", which evaluates to the radius of curvature
+           of the first surface after the object surface.
+
+       **criterion** : {'spot', 'xspot', 'yspot', 'angular', 'xangular', 'yangular'}
+           The optimization criterion.
+           
+           Options are:
+             - "spot": Spot size radial
+             - "xspot": Spot size X only
+             - "yspot": Spot size Y only
+             - "angular": Angular size radial
+             - "xangular": Angular size X only
+             - "yangular": Angular size Y only
+           
+           Default: "spot"
+
+       **evaluation_surface** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The evaluation surface for the quick adjust calculation.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+           
+           Default: "image"
+
+
+
+   :Returns:
+
+       **out** : :class:`.SeqQuickAdjustOutput`
+           The results from the execution of the quick adjust tool.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_quick_focus(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None) -> ansys.zemax.opticstudio.tools.seq_quick_focus.SeqQuickFocusTool
+   :staticmethod:
+
+
+   
+   Open a new sequential quick focus tool.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **tool** : :class:`.SeqQuickFocus`
+           The newly instantiated sequential quick focus tool object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_quick_focus(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None, name: str | None = None, *, show_progress: bool = False, criterion: ansys.zemax.opticstudio.tools.seq_quick_focus._TY_CRITERION_TYPE = 'spot', use_centroid: bool = False) -> ansys.zemax.opticstudio.tools.seq_quick_focus.SeqQuickFocusOutput
+   :classmethod:
+
+
+   
+   Execute a new sequential quick focus tool with the specified settings.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`python:str` | :data:`python:None`
+           Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the progress.
+           
+           Default: False
+
+       **criterion** : {'spot', 'xspot', 'yspot', 'wavefront'}
+           The optimization criterion.
+           
+           Options are:
+           
+           - "spot": Spot size radial (default)
+           - "xspot": Spot size X only
+           - "yspot": Spot size Y only
+           - "wavefront": RMS wavefront
+           
+           Default: "spot"
+
+       **use_centroid** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use centroid in spot size calculation.
+           
+           Default: False
+
+
+
+   :Returns:
+
+       **out** : :class:`.SeqQuickFocusOutput`
+           The results from the execution of the quick focus tool.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_batch_ray_trace(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None, *, pupil: Literal[True], polarization: Literal[False]) -> ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTracePupilUnpolarized
+               open_batch_ray_trace(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None, *, pupil: Literal[True], polarization: Literal[True]) -> ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTracePupilPolarized
+               open_batch_ray_trace(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None, *, pupil: Literal[False], polarization: Literal[False]) -> ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTraceDirectUnpolarized
+               open_batch_ray_trace(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None, *, pupil: Literal[False], polarization: Literal[True]) -> ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTraceDirectPolarized
+               open_batch_ray_trace(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None, *, pupil: bool, polarization: bool) -> ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTracePupilUnpolarized | ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTraceDirectUnpolarized | ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTracePupilPolarized | ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTraceDirectPolarized
+   :staticmethod:
+
+
+   
+   Open a new sequential batch ray trace tool.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **pupil** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to perform the batch ray trace using normalized pupil coordinates (True)
+           or direct coordinates (False).
+           
+           Default: True.
+
+       **polarization** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to include polarization effects in the batch ray trace.
+           
+           Default: False.
+
+
+
+   :Returns:
+
+       **tool** : :class:`.BatchRayTrace`
+           The newly instantiated sequential batch ray trace tool object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_batch_ray_trace(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None, name: str | None = None, *, show_progress: bool = False, pupil: Literal[True], polarization: Literal[False], ray_trace_type: Literal['real', 'paraxial'] = 'real', wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int = 'all', end_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int = 'image', field: ansys.zemax.opticstudio.sysdata.field.Field | str | int = 1, hx: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy | None = None, hy: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy | None = None, px: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy = 0.0, py: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy = 0.0) -> ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTraceResults[ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayInterceptDataBasic]
+               run_batch_ray_trace(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None, name: str | None = None, *, show_progress: bool = False, pupil: Literal[True], polarization: Literal[True], ray_trace_type: Literal['real', 'paraxial'] = 'real', wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int = 'all', end_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int = 'image', field: ansys.zemax.opticstudio.sysdata.field.Field | str | int = 1, hx: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy | None = None, hy: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy | None = None, px: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy = 0.0, py: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy = 0.0, jx: complex | float | None = None, jy: complex | float | None = None, ex: ansys.zemax.opticstudio.utilities._type_aliases.ComplexMaybeArrayTy | None = None, ey: ansys.zemax.opticstudio.utilities._type_aliases.ComplexMaybeArrayTy | None = None, ez: ansys.zemax.opticstudio.utilities._type_aliases.ComplexMaybeArrayTy | None = None) -> ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTraceResults[ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayInterceptDataPolarized]
+               run_batch_ray_trace(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None, name: str | None = None, *, show_progress: bool = False, pupil: Literal[False], polarization: Literal[False], ray_trace_type: Literal['real', 'paraxial'] = 'real', wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int = 'all', start_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int = 'object', end_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int = 'image', x: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy = 0.0, y: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy = 0.0, z: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy = 0.0, l: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy = 0.0, m: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy = 0.0, n: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy = 1.0) -> ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTraceResults[ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayInterceptDataBasic]
+               run_batch_ray_trace(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None, name: str | None = None, *, show_progress: bool = False, pupil: Literal[False], polarization: Literal[True], ray_trace_type: Literal['real', 'paraxial'] = 'real', wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int = 'all', start_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int = 'object', end_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int = 'image', x: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy = 0.0, y: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy = 0.0, z: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy = 0.0, l: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy = 0.0, m: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy = 0.0, n: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy = 1.0, jx: complex | float | None = None, jy: complex | float | None = None) -> ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTraceResults[ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayInterceptDataPolarized]
+               run_batch_ray_trace(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None, name: str | None = None, *, show_progress: bool = False, pupil: bool, polarization: bool, **kwargs) -> ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTraceResults
+   :classmethod:
+
+
+   
+   Execute a new sequential batch ray trace with the specified settings.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`python:str` | :data:`python:None`
+           Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the progress.
+           
+           Default: False
+
+       **pupil** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to perform a pupil ray trace (True) or a direct ray trace (False).
+           
+           Default: True
+
+       **polarization** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to perform a polarized ray trace.
+           
+           Default: False
+
+       **ray_trace_type** : {"real", "paraxial"}
+           The type of rays to trace for the batch ray trace.
+           
+           Default: "real"
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength(s) to use for the batch ray trace.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: "all"
+
+       **start_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The first surface of the lens group to be included in the batch ray trace for a direct ray trace.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[0]``)
+               - a string representing the surface name (for example, "front")
+               - an integer surface number (0-based indexing)
+           
+           Default: "object"
+
+       **end_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The last surface of the lens group to be included in the batch ray trace.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+               - a string representing the surface name (for example, "back")
+               - an integer surface number (0-based indexing)
+           
+           Default: "image"
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int`
+           The field(s) to use for the batch ray trace.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           Default: 1
+
+       **hx, hy** : :class:`python:float` | :class:`python:int` | :obj:`numpy.ndarray` | :data:`python:None`
+           The normalized object height in X and Y for a pupil ray trace. Both must be specified together. If both
+           are specified, ``field`` defaults to -1 and is not used.
+           
+           Default: None
+
+       **px, py** : :class:`python:float` | :class:`python:int` | :obj:`numpy.ndarray`
+           The normalized pupil coordinates in X and Y for a pupil ray trace.
+           
+           Default: 0.0
+
+       **x, y, z** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :obj:`numpy.ndarray`
+           The ray intersection coordinates on ``start_surf`` for a direct ray trace.
+           
+           Default: (0.0, 0.0, 0.0)
+
+       **l, m, n** : :class:`python:float` | :class:`python:int` | :obj:`numpy.ndarray`
+           The direction cosines in X, Y, Z for a direct ray trace.
+           
+           Default: (0.0, 0.0, 1.0)
+
+       **jx, jy** : :obj:`complex` | :class:`python:float` | :data:`python:None`
+           The X and Y components of the Jones vector for a polarized ray trace.
+           
+           Default: None
+
+       **ex, ey, ez** : :obj:`complex` | :class:`python:float` | :obj:`numpy.ndarray` | :data:`python:None`
+           The X, Y, and Z components of the electric field for a polarized pupil ray trace.
+           
+           Default: None
+
+
+
+   :Returns:
+
+       **out** : :class:`.BatchRayTraceResults`
+           The results from the execution of the batch ray trace tool.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_full_sequential_ray_path(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | str | None = None, name: str | None = None, *, show_progress: bool = False, end_surf: ansys.zemax.opticstudio.surfaces.Surface | str | int = 'image', pupil: bool = True, polarization: bool = False, **kwargs) -> ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.FullSequentialRayPathResults
+   :classmethod:
+
+
+   
+   Build stitched full ray paths by tracing from the start surface through ``end_surf``.
+
+   This convenience method runs the batch ray trace tool repeatedly, once per
+   requested destination surface, then stitches the resulting intercept points
+   into a single ZRD-like ray container that is compatible with PyVista ray
+   overlay helpers.
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`python:str` | :data:`python:None`
+           Optical system to run the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to show progress for each underlying batch run.
+           
+           Default: False
+
+       **end_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The last surface of the lens group to be included in the batch ray traces.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+               - a string representing the surface name (for example, "back")
+               - an integer surface number (0-based indexing)
+           
+           Default: "image"
+
+       **pupil** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use normalized pupil batch tracing settings.
+           
+           Default: True
+
+       **polarization** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use polarized batch tracing.
+           
+           Default: False
+
+       **\*\*kwargs**
+           Additional keyword arguments forwarded to :meth:`.run_batch_ray_trace`.
+
+
+
+   :Returns:
+
+       **out** : :class:`.FullSequentialRayPathResults`
+           Stitched full-ray-path results.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

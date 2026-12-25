@@ -1,0 +1,129 @@
+
+
+
+
+
+
+:class:`NormalizedExtendedSurfacePolynomialCoeffParameter`
+==========================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.asphere_coeff.NormalizedExtendedSurfacePolynomialCoeffParameter(order_x: int, order_y: int, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.LensQuantityParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]\ ]
+
+
+   
+   A normalized extended polynomial term coefficient parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NormalizedExtendedSurfacePolynomialCoeffParameter
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~order_x`
+            - The x-axis order associated with this term.
+          * - :py:attr:`~order_y`
+            - The y-axis order associated with this term.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.asphere_coeff import NormalizedExtendedSurfacePolynomialCoeffParameter
+
+Property detail
+---------------
+
+.. py:property:: order_x
+   :type: int
+
+
+   
+   The x-axis order associated with this term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: order_y
+   :type: int
+
+
+   
+   The y-axis order associated with this term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

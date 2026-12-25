@@ -1,0 +1,258 @@
+
+
+
+
+
+
+The ``thickness.py`` module
+===========================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.solvers.settings.thickness
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: thickness
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.MarginalRayHeightParameterSolveSettingsData`
+            - Frozen data class for marginal ray height solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.MarginalRayHeightSolveParameter`
+            - A parameter representing the target value for a marginal ray height solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.PupilZoneSolveParameter`
+            - A parameter representing the target value for a solver's pupil zone attribute.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.MarginalRayHeightParameterSolveSettings`
+            - Marginal ray height parameter solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.ChiefRayHeightParameterSolveSettingsData`
+            - Frozen data class for chief ray height solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.ChiefRayHeightSolveParameter`
+            - A parameter representing the target value for a chief ray height solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.ChiefRayHeightParameterSolveSettings`
+            - Chief ray height parameter solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.EdgeThicknessParameterSolveSettingsData`
+            - Frozen data class for edge thickness solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.EdgeThicknessSolveParameter`
+            - A parameter representing the target value for an edge thickness solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.RadialHeightSolveParameter`
+            - A parameter representing the radial height target value for an edge thickness solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.EdgeThicknessParameterSolveSettings`
+            - Edge thickness parameter solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.OPDParameterSolveSettingsData`
+            - Frozen data class for optical path difference solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.OPDSolveParameter`
+            - A parameter representing the target value for an optical path difference solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.OPDParameterSolveSettings`
+            - Optical path difference parameter solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.PositionParameterSolveSettingsData`
+            - Frozen data class for position solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.PositionSolveParameter`
+            - A parameter representing the target value for a position solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.PositionParameterSolveSettings`
+            - Position parameter solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.CompensatorParameterSolveSettingsData`
+            - Frozen data class for compensator solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.CompensatorSolveParameter`
+            - A parameter representing the target value for a compensator solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.CompensatorParameterSolveSettings`
+            - Compensator parameter solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.CenterOfCurvatureParameterSolveSettingsData`
+            - Frozen data class for center of curvature solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.CenterOfCurvatureParameterSolveSettings`
+            - Center of curvature parameter solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.PupilPositionParameterSolveSettingsData`
+            - Frozen data class for pupil position solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness.PupilPositionParameterSolveSettings`
+            - Pupil position parameter solve settings.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> MarginalRayHeightParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/MarginalRayHeightParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> MarginalRayHeightSolveParameter</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/MarginalRayHeightSolveParameter>
+    <span class="nf nf-cod-symbol_class"></span> PupilZoneSolveParameter</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/PupilZoneSolveParameter>
+    <span class="nf nf-cod-symbol_class"></span> MarginalRayHeightParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/MarginalRayHeightParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> ChiefRayHeightParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/ChiefRayHeightParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> ChiefRayHeightSolveParameter</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/ChiefRayHeightSolveParameter>
+    <span class="nf nf-cod-symbol_class"></span> ChiefRayHeightParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/ChiefRayHeightParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> EdgeThicknessParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/EdgeThicknessParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> EdgeThicknessSolveParameter</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/EdgeThicknessSolveParameter>
+    <span class="nf nf-cod-symbol_class"></span> RadialHeightSolveParameter</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/RadialHeightSolveParameter>
+    <span class="nf nf-cod-symbol_class"></span> EdgeThicknessParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/EdgeThicknessParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> OPDParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/OPDParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> OPDSolveParameter</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/OPDSolveParameter>
+    <span class="nf nf-cod-symbol_class"></span> OPDParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/OPDParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> PositionParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/PositionParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> PositionSolveParameter</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/PositionSolveParameter>
+    <span class="nf nf-cod-symbol_class"></span> PositionParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/PositionParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> CompensatorParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/CompensatorParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> CompensatorSolveParameter</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/CompensatorSolveParameter>
+    <span class="nf nf-cod-symbol_class"></span> CompensatorParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/CompensatorParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> CenterOfCurvatureParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/CenterOfCurvatureParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> CenterOfCurvatureParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/CenterOfCurvatureParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> PupilPositionParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/PupilPositionParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> PupilPositionParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/PupilPositionParameterSolveSettings>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Thickness parameter solver settings.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

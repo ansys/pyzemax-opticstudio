@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``seq_quick_focus.py`` module
+=================================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.tools.seq_quick_focus
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: seq_quick_focus
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_quick_focus.SeqQuickFocusExecMetadata`
+            - Sequential quick focus execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_quick_focus.SeqQuickFocusOutput`
+            - Results from the execution of :meth:`.SeqQuickFocus.run`.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SeqQuickFocusExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/seq_quick_focus/SeqQuickFocusExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> SeqQuickFocusOutput</api/ansys/zemax/opticstudio/results/outputs/tools/seq_quick_focus/SeqQuickFocusOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Result classes for Sequential Quick Focus tool executions.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

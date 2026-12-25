@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``nsc.py`` module
+=====================
+
+.. py:module:: ansys.zemax.opticstudio.analyses.ops.nsc
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: nsc
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.ops.nsc.NscAnalyses`
+            - An interface through which to open and run non-sequential mode analyses.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.ops.nsc.NscSystemAnalyses`
+            - An interface through which to open and run non-sequential mode analyses on a specific system.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> NscAnalyses</api/ansys/zemax/opticstudio/analyses/ops/nsc/NscAnalyses>
+    <span class="nf nf-cod-symbol_class"></span> NscSystemAnalyses</api/ansys/zemax/opticstudio/analyses/ops/nsc/NscSystemAnalyses>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Non-sequential analysis launchers and executors.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

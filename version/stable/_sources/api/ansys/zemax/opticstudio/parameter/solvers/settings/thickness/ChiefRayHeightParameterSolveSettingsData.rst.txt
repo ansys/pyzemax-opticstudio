@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`ChiefRayHeightParameterSolveSettingsData`
+=================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.thickness.ChiefRayHeightParameterSolveSettingsData(height: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettingsData`
+
+
+   
+   Frozen data class for chief ray height solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ChiefRayHeightParameterSolveSettingsData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~height`
+            - The desired chief ray height.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.thickness import ChiefRayHeightParameterSolveSettingsData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: height
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The desired chief ray height.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

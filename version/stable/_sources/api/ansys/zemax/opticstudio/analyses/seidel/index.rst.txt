@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``seidel.py`` module
+========================
+
+.. py:module:: ansys.zemax.opticstudio.analyses.seidel
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: seidel
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.seidel.SeidelCoefficientsAnalysis`
+            - A representation of a Seidel coefficients analysis from the ZOS-API.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SeidelCoefficientsAnalysis</api/ansys/zemax/opticstudio/analyses/seidel/SeidelCoefficientsAnalysis>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Sequential seidel coefficients analyses.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

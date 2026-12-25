@@ -1,0 +1,94 @@
+
+
+
+
+
+
+The ``spot.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.analyses.spot
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: spot
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.spot.StandardSpotExecMetadata`
+            - Standard spot analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.spot.SpotResultInfo`
+            - Information about spot analysis results.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.spot.StandardSpotOutput`
+            - Analysis results class for Standard Spot analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> StandardSpotExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/spot/StandardSpotExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> SpotResultInfo</api/ansys/zemax/opticstudio/results/outputs/analyses/spot/SpotResultInfo>
+    <span class="nf nf-cod-symbol_class"></span> StandardSpotOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/spot/StandardSpotOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Spot diagram output classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

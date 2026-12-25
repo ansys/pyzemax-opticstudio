@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SystemFieldVCYParameter`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.fields.SystemFieldVCYParameter(*args, **kwargs)
+
+   Bases: :py:obj:`SystemFieldVignetteParameterBase`
+
+
+   
+   A parameter representing the vcy vignetting factor for a system field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.fields import SystemFieldVCYParameter
+
+
+
+
+

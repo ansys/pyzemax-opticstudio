@@ -1,0 +1,266 @@
+
+
+
+
+
+
+:class:`SourceTwoAngleObjectData`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.two_angle.SourceTwoAngleObjectData(*, num_analysis_rays: int = 1000, num_layout_rays: int = 11, power: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0, wave_number: int = 0, x_half_width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0, y_half_width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0, x_half_angle: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, y_half_angle: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, spatial_shape: _TY_SOURCE_TWO_ANGLE_SHAPE = 'rectangular', angular_shape: _TY_SOURCE_TWO_ANGLE_SHAPE = 'rectangular', uniform_angle: _TY_SOURCE_TWO_ANGLE_UNIFORM_ANGLE = 'uniform_irradiance', x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, z: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tx: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, ty: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tz: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.sources.base.SourceObjectData`
+
+
+   
+   Data associated with a non-sequential source two angle object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SourceTwoAngleObjectData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~x_half_width`
+            - Half-width of the source in the x direction.
+          * - :py:attr:`~y_half_width`
+            - Half-width of the source in the y direction.
+          * - :py:attr:`~x_half_angle`
+            - Half-angle of the cone of rays in the x-z plane.
+          * - :py:attr:`~y_half_angle`
+            - Half-angle of the cone of rays in the y-z plane.
+          * - :py:attr:`~spatial_shape`
+            - Spatial shape of the source distribution.
+          * - :py:attr:`~angular_shape`
+            - Angular shape of the source distribution.
+          * - :py:attr:`~uniform_angle`
+            - Uniform angle type of the source distribution.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.two_angle import SourceTwoAngleObjectData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: x_half_width
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Half-width of the source in the x direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: y_half_width
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Half-width of the source in the y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: x_half_angle
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Half-angle of the cone of rays in the x-z plane.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: y_half_angle
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Half-angle of the cone of rays in the y-z plane.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: spatial_shape
+   :type:  _TY_SOURCE_TWO_ANGLE_SHAPE
+   :value: 'rectangular'
+
+
+   
+   Spatial shape of the source distribution.
+
+   This can be either "rectangular" or "elliptical".
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: angular_shape
+   :type:  _TY_SOURCE_TWO_ANGLE_SHAPE
+   :value: 'rectangular'
+
+
+   
+   Angular shape of the source distribution.
+
+   This can be either "rectangular" or "elliptical".
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: uniform_angle
+   :type:  _TY_SOURCE_TWO_ANGLE_UNIFORM_ANGLE
+   :value: 'uniform_irradiance'
+
+
+   
+   Uniform angle type of the source distribution.
+
+   This can be either "uniform_irradiance" or "uniform_in_angle_space".
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

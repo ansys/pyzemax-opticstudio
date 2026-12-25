@@ -1,0 +1,1172 @@
+
+
+
+
+
+
+:class:`PhysicalOpticsPropagationOutput`
+========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.pop.PhysicalOpticsPropagationOutput(TheResults, metadata: PhysicalOpticsPropagationExecMetadata, *, text: str, name=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.generic.AnalysisOutput`\ [\ :py:obj:`PhysicalOpticsPropagationExecMetadata`\ ]
+
+
+   
+   POP grid, beam statistics, fiber coupling, and pilot beam information.
+
+   Data arrays have shape ``(ny, nx)`` and are indexed ``[y, x]``. The ``grid``
+   and ``mesh`` properties return X/Y coordinate arrays of shape ``(2, ny, nx)``.
+   Coordinates are
+   relative to the selected field's chief ray. Phase is in radians, relative
+   to OpticStudio's pilot-beam reference surface, not an absolute optical path.
+   Beam widths are second-moment widths, not pilot-beam sizes.
+
+   High-sampling grids and reported statistics have the precision of the
+   ZOS-API text export. ``TheResults`` is absent for high-sampling executions;
+   all parsed properties, text export, plotting, and serialization work without it.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: PhysicalOpticsPropagationOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~retrieve_results_text`
+            - Return cached text, including after closure or deserialization.
+          * - :py:attr:`~write_results_text`
+            - Write cached text with the standard output overwrite policy.
+          * - :py:attr:`~plot`
+            - Plot the physical optics propagation results on a single figure.
+          * - :py:attr:`~pvplot`
+            - Plot the physical optics propagation results as a 3D surface using PyVista.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Description of the selected POP data.
+          * - :py:attr:`~title`
+            - Title of the POP output.
+          * - :py:attr:`~units_x`
+            - Coordinate units, equal to the system lens units.
+          * - :py:attr:`~units_y`
+            - Coordinate units, equal to the system lens units.
+          * - :py:attr:`~units_z`
+            - Irradiance units, radians for phase, or dimensionless transfer magnitude.
+          * - :py:attr:`~xlabel`
+            - X-coordinate label.
+          * - :py:attr:`~ylabel`
+            - Y-coordinate label.
+          * - :py:attr:`~zlabel`
+            - Selected data and its units.
+          * - :py:attr:`~nx`
+            - Number of X samples in the output grid.
+          * - :py:attr:`~ny`
+            - Number of Y samples in the output grid.
+          * - :py:attr:`~shape`
+            - Numeric array shape, ``(ny, nx)``.
+          * - :py:attr:`~dx`
+            - X spacing of the output grid.
+          * - :py:attr:`~dy`
+            - Y spacing of the output grid.
+          * - :py:attr:`~xmin`
+            - Smallest grid coordinate along X, in lens units.
+          * - :py:attr:`~xmax`
+            - Largest grid coordinate along X, in lens units.
+          * - :py:attr:`~ymin`
+            - Smallest grid coordinate along Y, in lens units.
+          * - :py:attr:`~ymax`
+            - Largest grid coordinate along Y, in lens units.
+          * - :py:attr:`~x`
+            - X coordinates relative to the chief ray.
+          * - :py:attr:`~y`
+            - Y coordinates relative to the chief ray.
+          * - :py:attr:`~z`
+            - Owned two-dimensional irradiance, phase, or transfer data.
+          * - :py:attr:`~grid`
+            - An alias to :attr:`.PhysicalOpticsPropagationOutput.mesh`.
+          * - :py:attr:`~mesh`
+            - X/Y coordinate mesh of shape ``(2, ny, nx)``, in lens units.
+          * - :py:attr:`~extent`
+            - Minimum and maximum sample coordinates as ``[xmin, xmax, ymin, ymax]``.
+          * - :py:attr:`~beam_width_x`
+            - Second-moment X beam width, or None for transfer-function displays.
+          * - :py:attr:`~beam_width_y`
+            - Second-moment Y beam width, or None for transfer-function displays.
+          * - :py:attr:`~peak_irradiance`
+            - Reported peak irradiance, or None when the selected text display omits it.
+          * - :py:attr:`~total_power`
+            - Reported total beam power, or None when the selected text display omits it.
+          * - :py:attr:`~fiber_coupling`
+            - Reported fiber efficiencies, or None when not included in the text output.
+          * - :py:attr:`~center_phase`
+            - Reported phase at the grid center, or None for non-phase displays.
+          * - :py:attr:`~phase_reference_radii`
+            - Pilot reference radii keyed by beam/axis; None denotes a reference plane.
+          * - :py:attr:`~pilot_beams`
+            - Pilot data keyed by ``"beam"``, or by ``"x"`` and ``"y"`` for separate propagation.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the output.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.pop import PhysicalOpticsPropagationOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Description of the selected POP data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: title
+   :type: str
+
+
+   
+   Title of the POP output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_x
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Coordinate units, equal to the system lens units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_y
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Coordinate units, equal to the system lens units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_z
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Irradiance units, radians for phase, or dimensionless transfer magnitude.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xlabel
+   :type: str
+
+
+   
+   X-coordinate label.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ylabel
+   :type: str
+
+
+   
+   Y-coordinate label.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: zlabel
+   :type: str
+
+
+   
+   Selected data and its units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: nx
+   :type: int
+
+
+   
+   Number of X samples in the output grid.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ny
+   :type: int
+
+
+   
+   Number of Y samples in the output grid.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: shape
+   :type: tuple[int, int]
+
+
+   
+   Numeric array shape, ``(ny, nx)``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: dx
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   X spacing of the output grid.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: dy
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Y spacing of the output grid.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xmin
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Smallest grid coordinate along X, in lens units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xmax
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Largest grid coordinate along X, in lens units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ymin
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Smallest grid coordinate along Y, in lens units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ymax
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Largest grid coordinate along Y, in lens units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   X coordinates relative to the chief ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   Y coordinates relative to the chief ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: z
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   Owned two-dimensional irradiance, phase, or transfer data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: grid
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   An alias to :attr:`.PhysicalOpticsPropagationOutput.mesh`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: mesh
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   X/Y coordinate mesh of shape ``(2, ny, nx)``, in lens units.
+
+   Both coordinate arrays use the same ``[y, x]`` indexing as :attr:`.PhysicalOpticsPropagationOutput.z`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: extent
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   Minimum and maximum sample coordinates as ``[xmin, xmax, ymin, ymax]``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: beam_width_x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy | None
+
+
+   
+   Second-moment X beam width, or None for transfer-function displays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: beam_width_y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy | None
+
+
+   
+   Second-moment Y beam width, or None for transfer-function displays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: peak_irradiance
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy | None
+
+
+   
+   Reported peak irradiance, or None when the selected text display omits it.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: total_power
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy | None
+
+
+   
+   Reported total beam power, or None when the selected text display omits it.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: fiber_coupling
+   :type: PopFiberCouplingData | None
+
+
+   
+   Reported fiber efficiencies, or None when not included in the text output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: center_phase
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy | None
+
+
+   
+   Reported phase at the grid center, or None for non-phase displays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: phase_reference_radii
+   :type: dict[str, ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy | None]
+
+
+   
+   Pilot reference radii keyed by beam/axis; None denotes a reference plane.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pilot_beams
+   :type: dict[str, PopPilotBeamData]
+
+
+   
+   Pilot data keyed by ``"beam"``, or by ``"x"`` and ``"y"`` for separate propagation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: retrieve_results_text() -> str
+
+   
+   Return cached text, including after closure or deserialization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: write_results_text(file: pathlib.Path | str, on_overwrite: Literal['error', 'warn', 'silent'] = 'warn') -> pathlib.Path
+
+   
+   Write cached text with the standard output overwrite policy.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: plot(fig=None, header: str | bool = True, title: str | bool = True, show: bool = True, plot_type: Literal['image', 'surface', 'contour', 'contourf'] = 'image', log: bool = False, cmap: str | None = None, **_) -> tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]
+
+   
+   Plot the physical optics propagation results on a single figure.
+
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure` | :data:`python:None`
+           A pre-existing figure to plot the results onto. The current axis of this figure is used.
+           
+           Default: None, such that a new figure is created.
+
+       **header** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Figure super-title, or flag indicating whether to use default header.
+           
+           Default: True, such that the default header is used.
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Axes title string, or flag indicating whether to use default title.
+           
+           Default: True, such that the default title is used.
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the resulting figure. This argument is effectively ignored when
+           in an IPython environment such as a Jupyter Notebook, as plots are automatically
+           shown anyway after the execution of a cell.
+           
+           Default: True
+
+       **plot_type** : {"image", "surface", "contour", "contourf"}
+           Type of plot to display.
+           
+           Default: "image", such that :func:`matplotlib.pyplot.imshow` is used.
+
+       **log** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to apply a logarithmic normalization to the data values before plotting.
+           
+           Default: False
+
+       **cmap** : :class:`python:str` | :class:`matplotlib.colors.Colormap` | :data:`python:None`
+           Name of a colormap, or a colormap object itself.
+           
+           Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+
+
+   :Returns:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           The figure object.
+
+       **ax** : :class:`matplotlib.axes.Axes` | :class:`mpl_toolkits.mplot3d.Axes3D`
+           The corresponding axes object(s).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: pvplot(plotter: Plotter | None = None, title: str | bool = True, cmap: str | Colormap | None = None, show_edges: bool = False, show_scalar_bar: bool = True, lighting: bool = True, off_screen: bool = False, show: bool = True, jupyter_backend: JupyterBackendOptions | None = None, **kwargs) -> pyvista.Plotter
+
+   
+   Plot the physical optics propagation results as a 3D surface using PyVista.
+
+   The surface height and scalar colors represent the selected irradiance,
+   phase, or transfer data. Coordinates use lens units. Both normal and
+   high-sampling results can be plotted after closing the analysis.
+
+   :Parameters:
+
+       **plotter** : :class:`pyvista.Plotter` | :data:`python:None`
+           An existing PyVista plotter to add the mesh to. If None, a new
+           plotter is created.
+           
+           Default: None
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom plot title, or flag indicating whether to use the default
+           title. False disables the title.
+           
+           Default: True, such that the default title is used.
+
+       **cmap** : :class:`python:str` | :class:`matplotlib.colors.Colormap` | :data:`python:None`
+           Name of a colormap, or a colormap object itself.
+           
+           Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+       **show_edges** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to show the mesh edges.
+           
+           Default: False
+
+       **show_scalar_bar** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the scalar bar (colorbar).
+           
+           Default: True
+
+       **lighting** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable lighting on the surface.
+           
+           Default: True
+
+       **off_screen** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to create a new plotter in off-screen mode. This does not
+           change the rendering mode of an existing plotter.
+           
+           Default: False
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the plotter window. Set to False to customize
+           the returned plotter before displaying it.
+           
+           Default: True
+
+       **jupyter_backend** : :class:`python:str` | :data:`python:None`
+           Jupyter backend to use when displaying the plotter in a notebook.
+           
+           Default: None, such that PyVista chooses its default backend.
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Additional keyword arguments passed to :meth:`pyvista.Plotter.add_mesh`.
+
+
+
+   :Returns:
+
+       **plotter** : :class:`pyvista.Plotter`
+           The PyVista plotter containing the POP surface.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

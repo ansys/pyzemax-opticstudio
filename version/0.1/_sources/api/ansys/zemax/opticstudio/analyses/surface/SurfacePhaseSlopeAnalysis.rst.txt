@@ -1,0 +1,341 @@
+
+
+
+
+
+
+:class:`SurfacePhaseSlopeAnalysis`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.surface.SurfacePhaseSlopeAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`BaseSurfaceAnalysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfacePhaseSlopeOutput`\ ], :py:obj:`BaseSurfacePhaseAnalysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfacePhaseSlopeOutput`\ ]
+
+
+   
+   A sequential mode surface phase slope map analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SurfacePhaseSlopeAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the Surface Phase Slope analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Surface Phase Slope analysis settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data`
+            - Data option used for surface phase slope analysis.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.surface import SurfacePhaseSlopeAnalysis
+
+Property detail
+---------------
+
+.. py:property:: data
+   :type: _TY_DATA
+
+
+   
+   Data option used for surface phase slope analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, sampling: _TY_SAMPLING | None = None, data: _TY_DATA | None = None, remove_piston: bool | None = None, remove_tilt_x: bool | None = None, remove_tilt_y: bool | None = None, remove_power: bool | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfacePhaseSlopeOutput
+
+   
+   Execute the Surface Phase Slope analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface at which the surface phase is to be evaluated.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+               - a string representing the surface name (for example, "Front Surface")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **sampling** : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+           Size of the ray grid used to sample the pupil.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **data** : {"tangential", "sagittal", "x", "y", "modulus"}
+           The data of the surface phase slope.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **remove_piston** : :ref:`bool <python:bltin-boolean-values>`
+           Remove the Piston, which is calculated using a Zernike decomposition.
+           
+           Default: None, such that the current value of this setting is
+           used.
+
+       **remove_tilt_x** : :ref:`bool <python:bltin-boolean-values>`
+           Remove the Tilt X, which is calculated using a Zernike decomposition.
+           
+           Default: None, such that the current value of this setting is
+           used.
+
+       **remove_tilt_y** : :ref:`bool <python:bltin-boolean-values>`
+           Remove the Tilt Y, which is calculated using a Zernike decomposition.
+           
+           Default: None, such that the current value of this setting is
+           used.
+
+       **remove_power** : :ref:`bool <python:bltin-boolean-values>`
+           Remove the Power, which is calculated using a Zernike decomposition.
+           
+           Default: None, such that the current value of this setting is
+           used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.SurfacePhaseSlopeOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, sampling: _TY_SAMPLING | None = None, data: _TY_DATA | None = None, remove_piston: bool | None = None, remove_tilt_x: bool | None = None, remove_tilt_y: bool | None = None, remove_power: bool | None = None, **_) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Specify / retrieve values for the Surface Phase Slope analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface at which the surface phase is to be evaluated.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+               - a string representing the surface name (for example, "Front Surface")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **sampling** : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+           Size of the ray grid used to sample the pupil.
+           
+           Default: None, meaning this setting is not updated.
+
+       **data** : {"tangential", "sagittal", "x", "y", "modulus"}
+           The data of the surface phase slope.
+           
+           Default: None, meaning this setting is not updated.
+
+       **remove_piston** : :ref:`bool <python:bltin-boolean-values>`
+           Remove the Piston, which is calculated using a Zernike decomposition.
+           
+           Default: None, meaning this setting is not updated.
+
+       **remove_tilt_x** : :ref:`bool <python:bltin-boolean-values>`
+           Remove the Tilt X, which is calculated using a Zernike decomposition.
+           
+           Default: None, meaning this setting is not updated.
+
+       **remove_tilt_y** : :ref:`bool <python:bltin-boolean-values>`
+           Remove the Tilt Y, which is calculated using a Zernike decomposition.
+           
+           Default: None, meaning this setting is not updated.
+
+       **remove_power** : :ref:`bool <python:bltin-boolean-values>`
+           Remove the Power, which is calculated using a Zernike decomposition.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, sampling: _TY_SAMPLING | None = None, data: _TY_DATA | None = None, remove_piston: bool | None = None, remove_tilt_x: bool | None = None, remove_tilt_y: bool | None = None, remove_power: bool | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface at which the surface phase is to be evaluated.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+               - a string representing the surface name (for example, "Front Surface")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **sampling** : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+           Size of the ray grid used to sample the pupil.
+           
+           Default: None, meaning this setting is not updated.
+
+       **data** : {"tangential", "sagittal", "x", "y", "modulus"}
+           The data of the surface phase slope.
+           
+           Default: None, meaning this setting is not updated.
+
+       **remove_piston** : :ref:`bool <python:bltin-boolean-values>`
+           Remove the Piston, which is calculated using a Zernike decomposition.
+           
+           Default: None, meaning this setting is not updated.
+
+       **remove_tilt_x** : :ref:`bool <python:bltin-boolean-values>`
+           Remove the Tilt X, which is calculated using a Zernike decomposition.
+           
+           Default: None, meaning this setting is not updated.
+
+       **remove_tilt_y** : :ref:`bool <python:bltin-boolean-values>`
+           Remove the Tilt Y, which is calculated using a Zernike decomposition.
+           
+           Default: None, meaning this setting is not updated.
+
+       **remove_power** : :ref:`bool <python:bltin-boolean-values>`
+           Remove the Power, which is calculated using a Zernike decomposition.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

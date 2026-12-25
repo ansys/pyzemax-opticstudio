@@ -1,0 +1,520 @@
+
+
+
+
+
+
+:class:`FftPsfLineEdgeSpreadAnalysis`
+=====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.psf.FftPsfLineEdgeSpreadAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.psf.FftPsfLineEdgeSpreadOutput`\ ]
+
+
+   
+   A sequential mode FFT-PSF line edge spread analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FftPsfLineEdgeSpreadAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the FFT-PSF line edge spread analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the FFT-PSF line edge spread analysis settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~field`
+            - Field used in the calculation.
+          * - :py:attr:`~wave`
+            - Wavelength used in the calculation.
+          * - :py:attr:`~spread`
+            - Whether to compute the line spread or edge spread function.
+          * - :py:attr:`~psf_type`
+            - Type of data.
+          * - :py:attr:`~sampling`
+            - Resolution of ray grid used to sample the pupil.
+          * - :py:attr:`~use_pol`
+            - Whether polarization is considered in the calculation.
+          * - :py:attr:`~use_coherence`
+            - Whether coherent PSF is used in the calculation.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.psf import FftPsfLineEdgeSpreadAnalysis
+
+Property detail
+---------------
+
+.. py:property:: field
+   :type: ansys.zemax.opticstudio.sysdata.field.Field
+
+
+   
+   Field used in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wave
+   :type: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | Literal['all']
+
+
+   
+   Wavelength used in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: spread
+   :type: Literal['line', 'edge']
+
+
+   
+   Whether to compute the line spread or edge spread function.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: psf_type
+   :type: _TY_AX_PSF_TYPE
+
+
+   
+   Type of data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sampling
+   :type: _TY_SAMPLING
+
+
+   
+   Resolution of ray grid used to sample the pupil.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_pol
+   :type: bool
+
+
+   
+   Whether polarization is considered in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_coherence
+   :type: bool
+
+
+   
+   Whether coherent PSF is used in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, spread: Literal['line', 'edge'] | None = None, psf_type: _TY_AX_PSF_TYPE | None = None, sampling: _TY_SAMPLING | None = None, use_pol: bool | None = None, use_coherence: bool | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.psf.FftPsfLineEdgeSpreadOutput
+
+   
+   Execute the FFT-PSF line edge spread analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int`
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, such that the current value of this setting is used.
+
+       **spread** : {"line", "edge"}
+           Whether to compute the line spread function or edge spread function.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **psf_type** : {"x-intensity", "x-phase", "x-real", "x-imag", "y-intensity", "y-phase", "y-real", "y-imag"}
+           Type of data computed.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+           Size of the ray grid used to sample the pupil.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_coherence** : :ref:`bool <python:bltin-boolean-values>`
+           Whether coherent PSF is used in the calculation.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.FftPsfLineEdgeSpreadOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, spread: Literal['line', 'edge'] | None = None, psf_type: _TY_AX_PSF_TYPE | None = None, sampling: _TY_SAMPLING | None = None, use_pol: bool | None = None, use_coherence: bool | None = None, **_) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Specify / retrieve values for the FFT-PSF line edge spread analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int`
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **spread** : {"line", "edge"}
+           Whether to compute the line spread function or edge spread function.
+           
+           Default: None, meaning this setting is not updated.
+
+       **psf_type** : {"x-intensity", "x-phase", "x-real", "x-imag", "y-intensity", "y-phase", "y-real", "y-imag"}
+           Type of data computed.
+           
+           Default: None, meaning this setting is not updated.
+
+       **sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+           Size of the ray grid used to sample the pupil.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_coherence** : :ref:`bool <python:bltin-boolean-values>`
+           Whether coherent PSF is used in the calculation.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, spread: Literal['line', 'edge'] | None = None, psf_type: _TY_AX_PSF_TYPE | None = None, sampling: _TY_SAMPLING | None = None, use_pol: bool | None = None, use_coherence: bool | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int`
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **spread** : {"line", "edge"}
+           Whether to compute the line spread function or edge spread function.
+           
+           Default: None, meaning this setting is not updated.
+
+       **psf_type** : {"x-intensity", "x-phase", "x-real", "x-imag", "y-intensity", "y-phase", "y-real", "y-imag"}
+           Type of data computed.
+           
+           Default: None, meaning this setting is not updated.
+
+       **sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+           Size of the ray grid used to sample the pupil.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_coherence** : :ref:`bool <python:bltin-boolean-values>`
+           Whether coherent PSF is used in the calculation.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,256 @@
+
+
+
+
+
+
+:class:`Analyses`
+=================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.ops.base.Analyses
+
+   
+   An interface through which to open and run analyses on any open optical system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+
+.. py:currentmodule:: Analyses
+
+Overview
+--------
+
+.. tab-set::
+
+
+   .. tab-item:: Constructors
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~count_open`
+            - Get the number of currently open analyses.
+          * - :py:attr:`~close_all`
+            - Close all currently open analyses.
+          * - :py:attr:`~open`
+            - Open a new analysis of the specified type.
+          * - :py:attr:`~run`
+            - Execute a new analysis of the specified type, with settings given via keyword arguments.
+
+
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.ops.base import Analyses
+
+
+
+Method detail
+-------------
+
+.. py:method:: count_open(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | ansys.zemax.opticstudio.opsys.NscSystem | str | None = None) -> int
+   :classmethod:
+
+
+   
+   Get the number of currently open analyses.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to check. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name or index.
+           
+           Default: None, such that :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **count** : :class:`python:int`
+           The number of currently open analyses.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: close_all(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | ansys.zemax.opticstudio.opsys.NscSystem | str | None = None) -> int
+   :classmethod:
+
+
+   
+   Close all currently open analyses.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to close analyses on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name or index.
+           
+           Default: None, such that :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **num_closed** : :class:`python:int`
+           The number of analyses which were successfully closed.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open(analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType | str, opsys: ansys.zemax.opticstudio.opsys.SeqSystem | ansys.zemax.opticstudio.opsys.NscSystem | str | None = None) -> ansys.zemax.opticstudio.analyses.analysis.Analysis
+   :classmethod:
+
+
+   
+   Open a new analysis of the specified type.
+
+   Use :meth:`.Analysis.close` to close the returned analysis object once you
+   are finished with it. Alternatively, and the recommended way, call this method
+   in a context-managed scope (via a ``with`` block) to do this automatically.
+
+   .. note::
+
+       This is a generic, catch-all method for opening any analysis type; returning
+       a base :class:`.Analysis` instance. If a specific method exists for the analysis
+       type you need, then you should use that as it provides a more
+       tailored API for that analysis. For example, to open a FFT-MTF analysis you
+       should call :meth:`.SeqAnalyses.open_fft_mtf` instead of calling this method
+       with the corresponding type specified.
+
+   :Parameters:
+
+       **analysis_type** : :class:`.AnalysisType` | :class:`python:str`
+           The type of analysis to open.
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **analysis** : :class:`.Analysis`
+           The newly instantiated analysis object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run(analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType | str, opsys: ansys.zemax.opticstudio.opsys.SeqSystem | ansys.zemax.opticstudio.opsys.NscSystem | str | None = None, **kwargs) -> ansys.zemax.opticstudio.results.outputs.analyses.generic.AnalysisOutput
+   :classmethod:
+
+
+   
+   Execute a new analysis of the specified type, with settings given via keyword arguments.
+
+   .. note::
+
+       This is a generic, catch-all method for running any analysis type. If a specific method
+       exists for the analysis type you need, then you should use that as it provides
+       a more tailored API for that analysis. For example, to run a FFT-MTF analysis you
+       should call :meth:`.SeqAnalyses.run_fft_mtf` instead of calling this method with the
+       corresponding type specified.
+
+   :Parameters:
+
+       **analysis_type** : :class:`.AnalysisType` | :class:`python:str`
+           The type of analysis to open.
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Settings to pass to the analysis before execution.
+
+
+
+   :Returns:
+
+       **out** : :class:`.AnalysisOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

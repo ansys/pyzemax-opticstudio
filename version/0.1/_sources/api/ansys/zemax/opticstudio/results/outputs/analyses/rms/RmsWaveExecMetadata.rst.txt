@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`RmsWaveExecMetadata`
+============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.rms.RmsWaveExecMetadata
+
+   Bases: :py:obj:`BaseRmsWithFieldKeyExecMetadata`
+
+
+   
+   RMS vs Wavelength analysis execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.rms import RmsWaveExecMetadata
+
+
+
+
+

@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``irregular.py`` module
+===========================
+
+.. py:module:: ansys.zemax.opticstudio.surfaces.irregular
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: irregular
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.irregular.IrregularData`
+            - Data associated with an Irregular surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.irregular.IrregularSurface`
+            - An Irregular sequential surface.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> IrregularData</api/ansys/zemax/opticstudio/surfaces/irregular/IrregularData>
+    <span class="nf nf-cod-symbol_class"></span> IrregularSurface</api/ansys/zemax/opticstudio/surfaces/irregular/IrregularSurface>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Irregular surface type and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

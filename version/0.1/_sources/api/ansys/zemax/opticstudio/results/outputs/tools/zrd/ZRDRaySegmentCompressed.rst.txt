@@ -1,0 +1,491 @@
+
+
+
+
+
+
+:class:`ZRDRaySegmentCompressed`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.zrd.ZRDRaySegmentCompressed
+
+   Bases: :py:obj:`ZRDRaySegmentBasic`
+
+
+   
+   A segment of a ZRD file ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ZRDRaySegmentCompressed
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~hit_face`
+            - The face number of the object that the ray segment hit.
+          * - :py:attr:`~inside_of`
+            - The object that the ray segment is inside of.
+          * - :py:attr:`~l`
+            - The direction cosine along the x-axis of the ray segment.
+          * - :py:attr:`~m`
+            - The direction cosine along the y-axis of the ray segment.
+          * - :py:attr:`~n`
+            - The direction cosine along the z-axis of the ray segment.
+          * - :py:attr:`~ex`
+            - The x-component of the electric field of the ray segment.
+          * - :py:attr:`~ey`
+            - The y-component of the electric field of the ray segment.
+          * - :py:attr:`~ez`
+            - The z-component of the electric field of the ray segment.
+          * - :py:attr:`~path_length`
+            - The path length of the ray segment.
+          * - :py:attr:`~xnorm`
+            - The x-component of the normal at the ray segment's intersection point.
+          * - :py:attr:`~ynorm`
+            - The y-component of the normal at the ray segment's intersection point.
+          * - :py:attr:`~znorm`
+            - The z-component of the normal at the ray segment's intersection point.
+          * - :py:attr:`~nr`
+            - The refractive index at the ray segment's intersection point.
+          * - :py:attr:`~phase_init`
+            - The initial phase of the ray segment.
+          * - :py:attr:`~phase_of`
+            - The phase of the ray segment after propagation.
+          * - :py:attr:`~phase_at`
+            - The phase of the ray segment at the intersection point.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.zrd import ZRDRaySegmentCompressed
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: hit_face
+   :type:  numpy.int32
+
+   
+   The face number of the object that the ray segment hit.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: inside_of
+   :type:  numpy.int32
+
+   
+   The object that the ray segment is inside of.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: l
+   :type:  numpy.float32
+
+   
+   The direction cosine along the x-axis of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: m
+   :type:  numpy.float32
+
+   
+   The direction cosine along the y-axis of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: n
+   :type:  numpy.float32
+
+   
+   The direction cosine along the z-axis of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: ex
+   :type:  numpy.complex64
+
+   
+   The x-component of the electric field of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: ey
+   :type:  numpy.complex64
+
+   
+   The y-component of the electric field of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: ez
+   :type:  numpy.complex64
+
+   
+   The z-component of the electric field of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: path_length
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.FloatQuantityTy
+
+   
+   The path length of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: xnorm
+   :type:  numpy.float32
+
+   
+   The x-component of the normal at the ray segment's intersection point.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: ynorm
+   :type:  numpy.float32
+
+   
+   The y-component of the normal at the ray segment's intersection point.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: znorm
+   :type:  numpy.float32
+
+   
+   The z-component of the normal at the ray segment's intersection point.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: nr
+   :type:  numpy.float32
+
+   
+   The refractive index at the ray segment's intersection point.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: phase_init
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.FloatQuantityTy
+
+   
+   The initial phase of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: phase_of
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.FloatQuantityTy
+
+   
+   The phase of the ray segment after propagation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: phase_at
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.FloatQuantityTy
+
+   
+   The phase of the ray segment at the intersection point.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

@@ -1,0 +1,144 @@
+
+
+
+
+
+
+:class:`EllipticalObscurationSettings`
+======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.apertures.EllipticalObscurationSettings(owner: T_Owner)
+
+   Bases: :py:obj:`DecenterableApertureSettings`\ [\ :py:obj:`EllipticalObscurationData`\ ]
+
+
+   
+   Aperture settings for an elliptical obscuration.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: EllipticalObscurationSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~half_width_x`
+            - The half-width in x for the elliptical obscuration.
+          * - :py:attr:`~half_width_y`
+            - The half-width in y for the elliptical obscuration.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.apertures import EllipticalObscurationSettings
+
+Property detail
+---------------
+
+.. py:property:: half_width_x
+   :type: ansys.zemax.opticstudio.parameter.apertures.SurfaceEllipticalObscurationHalfWidthXParameter
+
+
+   
+   The half-width in x for the elliptical obscuration.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: half_width_y
+   :type: ansys.zemax.opticstudio.parameter.apertures.SurfaceEllipticalObscurationHalfWidthYParameter
+
+
+   
+   The half-width in y for the elliptical obscuration.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

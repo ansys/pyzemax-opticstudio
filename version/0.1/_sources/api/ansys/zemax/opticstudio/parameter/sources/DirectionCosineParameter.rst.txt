@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`DirectionCosineParameter`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.sources.DirectionCosineParameter(cosine: Literal['l', 'm', 'n'], *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.DimensionlessFloatParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]\ ]
+
+
+   
+   A parameter representing a source ray direction cosine.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: DirectionCosineParameter
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~cosine`
+            - The direction cosine component, either 'l', 'm', or 'n'.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.sources import DirectionCosineParameter
+
+Property detail
+---------------
+
+.. py:property:: cosine
+   :type: Literal['l', 'm', 'n']
+
+
+   
+   The direction cosine component, either 'l', 'm', or 'n'.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

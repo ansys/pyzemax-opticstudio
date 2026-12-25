@@ -1,0 +1,210 @@
+
+
+
+
+
+
+The ``analyses`` package
+============================
+
+.. py:module:: ansys.zemax.opticstudio.analyses
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: analyses
+.. tab-set::
+
+    .. tab-item:: Subpackages
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.ops`
+            - Operations (launching and executing) on analyses.
+
+
+
+    .. tab-item:: Submodules
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.analysis`
+            - Base analysis object and associated logic.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.coatings`
+            - Coating RTA analysis classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.color`
+            - Color aberration type analysis classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.detector`
+            - Detector-specific non-sequential Detector Viewer analyses.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.fans`
+            - Aberration fan analysis classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.fieldcur`
+            - Field curvature and distortion analysis classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.image_simulation`
+            - Image Simulation analysis classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.longitudinal`
+            - Longitudinal aberration analysis classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.mtf`
+            - MTF analysis classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.nscmtf`
+            - NSC MTF analysis classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.nscspot`
+            - NSC spot diagram analysis classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.nscsurf`
+            - Non-sequential surface analysis classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.pop`
+            - Physical optics propagation analyses.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.psf`
+            - PSF analysis classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.ri`
+            - Relative Illumination analysis classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.rms`
+            - RMS analysis classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.seidel`
+            - Sequential seidel coefficients analyses.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.seqsrt`
+            - Sequential single ray trace analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.spot`
+            - Spot diagram analysis classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.surface`
+            - Surface analysis classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.wavefront`
+            - Wavefront analysis classes.
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-md-package"></span> ops</api/ansys/zemax/opticstudio/analyses/ops/index>
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-fa-file"></span> analysis</api/ansys/zemax/opticstudio/analyses/analysis/index>
+    <span class="nf nf-fa-file"></span> coatings</api/ansys/zemax/opticstudio/analyses/coatings/index>
+    <span class="nf nf-fa-file"></span> color</api/ansys/zemax/opticstudio/analyses/color/index>
+    <span class="nf nf-fa-file"></span> detector</api/ansys/zemax/opticstudio/analyses/detector/index>
+    <span class="nf nf-fa-file"></span> fans</api/ansys/zemax/opticstudio/analyses/fans/index>
+    <span class="nf nf-fa-file"></span> fieldcur</api/ansys/zemax/opticstudio/analyses/fieldcur/index>
+    <span class="nf nf-fa-file"></span> image_simulation</api/ansys/zemax/opticstudio/analyses/image_simulation/index>
+    <span class="nf nf-fa-file"></span> longitudinal</api/ansys/zemax/opticstudio/analyses/longitudinal/index>
+    <span class="nf nf-fa-file"></span> mtf</api/ansys/zemax/opticstudio/analyses/mtf/index>
+    <span class="nf nf-fa-file"></span> nscmtf</api/ansys/zemax/opticstudio/analyses/nscmtf/index>
+    <span class="nf nf-fa-file"></span> nscspot</api/ansys/zemax/opticstudio/analyses/nscspot/index>
+    <span class="nf nf-fa-file"></span> nscsurf</api/ansys/zemax/opticstudio/analyses/nscsurf/index>
+    <span class="nf nf-fa-file"></span> pop</api/ansys/zemax/opticstudio/analyses/pop/index>
+    <span class="nf nf-fa-file"></span> psf</api/ansys/zemax/opticstudio/analyses/psf/index>
+    <span class="nf nf-fa-file"></span> ri</api/ansys/zemax/opticstudio/analyses/ri/index>
+    <span class="nf nf-fa-file"></span> rms</api/ansys/zemax/opticstudio/analyses/rms/index>
+    <span class="nf nf-fa-file"></span> seidel</api/ansys/zemax/opticstudio/analyses/seidel/index>
+    <span class="nf nf-fa-file"></span> seqsrt</api/ansys/zemax/opticstudio/analyses/seqsrt/index>
+    <span class="nf nf-fa-file"></span> spot</api/ansys/zemax/opticstudio/analyses/spot/index>
+    <span class="nf nf-fa-file"></span> surface</api/ansys/zemax/opticstudio/analyses/surface/index>
+    <span class="nf nf-fa-file"></span> wavefront</api/ansys/zemax/opticstudio/analyses/wavefront/index>
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+
+Analysis classes.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+

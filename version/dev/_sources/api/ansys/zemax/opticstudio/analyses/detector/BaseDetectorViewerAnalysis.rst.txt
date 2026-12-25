@@ -1,0 +1,190 @@
+
+
+
+
+
+
+:class:`BaseDetectorViewerAnalysis`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.detector.BaseDetectorViewerAnalysis(opsys: ansys.zemax.opticstudio.opsys.NscSystem | str | None = None, *, detector: T_Detector | str | int | None = None, existing_analysis_handle=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`T_ViewerOutput`\ ], :py:obj:`Generic`\ [\ :py:obj:`T_Detector`\ , :py:obj:`T_ViewerOutput`\ ]
+
+
+   
+   Shared NSC Detector Viewer lifecycle and physically meaningful settings.
+
+   Each concrete viewer validates its detector family and data/display choices.
+   Opening a viewer does not trace rays or alter detector recording settings.
+   Cross sections are obtained from the tailored output's ``z[y, x]`` array.
+   Scalar maps are always linear. Use NumPy operations on the output magnitudes
+   for logarithmic values, masking non-positive values before taking logarithms.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseDetectorViewerAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~detector`
+            - Selected detector; reassignment must preserve this viewer's family.
+          * - :py:attr:`~smoothing`
+            - Number of detector smoothing passes; zero disables smoothing.
+          * - :py:attr:`~zrd_file`
+            - Existing ray database, or None for in-memory detector data.
+          * - :py:attr:`~ray_filter`
+            - Ray filter applied to the selected ZRD; execution requires a database.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.detector import BaseDetectorViewerAnalysis
+
+Property detail
+---------------
+
+.. py:property:: detector
+   :type: T_Detector
+
+
+   
+   Selected detector; reassignment must preserve this viewer's family.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: smoothing
+   :type: int
+
+
+   
+   Number of detector smoothing passes; zero disables smoothing.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: zrd_file
+   :type: pathlib.Path | None
+
+
+   
+   Existing ray database, or None for in-memory detector data.
+
+   The database must be beside the system file. Assigning None or an empty
+   string clears the selection; "default" selects the matching system ZRD.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ray_filter
+   :type: str
+
+
+   
+   Ray filter applied to the selected ZRD; execution requires a database.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

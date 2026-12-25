@@ -1,0 +1,378 @@
+
+
+
+
+
+
+The ``json.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.utilities.json
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: json
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.utilities.json.CustomEncoder`
+            - A custom JSON encoder for PyZemax types and their dependencies.
+
+
+
+
+
+    .. tab-item:: Functions
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~array_to_dict`
+            - Construct a JSON-serializable dict from a :class:`numpy.ndarray`.
+
+
+          * - :py:obj:`~non_struct_array_to_dict`
+            - Construct a JSON-serializable dict from a non-structured :class:`numpy.ndarray` array.
+
+
+          * - :py:obj:`~struct_array_to_dict`
+            - Construct a JSON-serializable dict from a structured :class:`numpy.ndarray` array.
+
+
+          * - :py:obj:`~custom_object_hook`
+            - Convert deserialized JSON objects to appropriate types.
+
+
+          * - :py:obj:`~dump`
+            - Serialize ``obj`` as a JSON formatted stream to ``fp``.
+
+
+          * - :py:obj:`~dump_with_metadata`
+            - Serialize ``obj``, alongside package metadata, as a JSON formatted stream to ``fp``.
+
+
+          * - :py:obj:`~dumps`
+            - Serialize ``obj`` to a JSON formatted str.
+
+
+          * - :py:obj:`~dumps_with_metadata`
+            - Serialize ``obj``, alongside package metadata, to a JSON formatted str.
+
+
+          * - :py:obj:`~load`
+            - Deserialize a file containing a JSON document to a Python object.
+
+
+          * - :py:obj:`~loads`
+            - Deserialize a string containing a JSON document to a Python object.
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> CustomEncoder</api/ansys/zemax/opticstudio/utilities/json/CustomEncoder>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+JSON encoding and decoding helper utilities.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:function:: array_to_dict(arr: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy)
+
+   
+   Construct a JSON-serializable dict from a :class:`numpy.ndarray`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: non_struct_array_to_dict(arr: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy)
+
+   
+   Construct a JSON-serializable dict from a non-structured :class:`numpy.ndarray` array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: struct_array_to_dict(arr: ansys.zemax.opticstudio.utilities._type_aliases.StructArrayTy)
+
+   
+   Construct a JSON-serializable dict from a structured :class:`numpy.ndarray` array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: custom_object_hook(dct: dict)
+
+   
+   Convert deserialized JSON objects to appropriate types.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: dump(obj, fp: IO[str], **kwargs)
+
+   
+   Serialize ``obj`` as a JSON formatted stream to ``fp``.
+
+   This overload uses :class:`.CustomEncoder` as the JSON encoder class.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: dump_with_metadata(obj: dict[str, Any], fp: IO[str], **kwargs)
+
+   
+   Serialize ``obj``, alongside package metadata, as a JSON formatted stream to ``fp``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: dumps(obj, **kwargs)
+
+   
+   Serialize ``obj`` to a JSON formatted str.
+
+   This overload uses :class:`.CustomEncoder` as the JSON encoder class.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: dumps_with_metadata(obj: dict[str, Any], **kwargs)
+
+   
+   Serialize ``obj``, alongside package metadata, to a JSON formatted str.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: load(fp: IO[str], strip_metadata: bool = True, **kwargs)
+
+   
+   Deserialize a file containing a JSON document to a Python object.
+
+   This overload uses :func:`.custom_object_hook` as the JSON object decoding hook function.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: loads(s: str, strip_metadata: bool = True, **kwargs)
+
+   
+   Deserialize a string containing a JSON document to a Python object.
+
+   This overload uses :func:`.custom_object_hook` as the JSON object decoding hook function.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:data:: logger
+
+
+

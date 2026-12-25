@@ -1,0 +1,404 @@
+
+
+
+
+
+
+:class:`SurfaceData`
+====================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.surface.SurfaceData(*, radius: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = math.inf, curv: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, conic: ansys.zemax.opticstudio.utilities._type_aliases.RealValueOrQuantityTy = 0.0, thickness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, material: str = '', coating: str = '', clear_sdia: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, mech_sdia: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, chip_zone: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tce: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.component.ComponentData`, :py:obj:`abc.ABC`
+
+
+   
+   Data common to all sequential surfaces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SurfaceData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~surf_type`
+            - Retrieve the :class:`.SurfaceType` literal.
+          * - :py:attr:`~description`
+            - A brief description of the surface data.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~radius`
+            - The radius of curvature of the surface.
+          * - :py:attr:`~curv`
+            - The curvature (reciprocal of the radius of curvature) of the surface.
+          * - :py:attr:`~conic`
+            - The conic constant of the surface.
+          * - :py:attr:`~thickness`
+            - The thickness of the surface.
+          * - :py:attr:`~material`
+            - Material name applied to the surface.
+          * - :py:attr:`~coating`
+            - Coating name applied to the surface.
+          * - :py:attr:`~clear_sdia`
+            - The clear semi-diameter of the surface.
+          * - :py:attr:`~mech_sdia`
+            - The mechanical semi-diameter of the surface.
+          * - :py:attr:`~chip_zone`
+            - The chip zone of the surface.
+          * - :py:attr:`~tce`
+            - The thermal coefficient of expansion (TCE) of the surface.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.surface import SurfaceData
+
+Property detail
+---------------
+
+.. py:property:: surf_type
+   :type: ansys.zemax.opticstudio.enums.SurfaceType
+
+
+   
+   Retrieve the :class:`.SurfaceType` literal.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of the surface data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: radius
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The radius of curvature of the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: curv
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The curvature (reciprocal of the radius of curvature) of the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: conic
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The conic constant of the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: thickness
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The thickness of the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: material
+   :type:  str
+   :value: ''
+
+
+   
+   Material name applied to the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: coating
+   :type:  str
+   :value: ''
+
+
+   
+   Coating name applied to the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: clear_sdia
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The clear semi-diameter of the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: mech_sdia
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The mechanical semi-diameter of the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: chip_zone
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The chip zone of the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: tce
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The thermal coefficient of expansion (TCE) of the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

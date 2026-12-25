@@ -1,0 +1,362 @@
+
+
+
+
+
+
+:class:`ChromaticFocalShiftOutput`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.color.ChromaticFocalShiftOutput(TheResults, metadata: ChromaticFocalShiftExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.generic.AnalysisOutput`\ [\ :py:obj:`ChromaticFocalShiftExecMetadata`\ ]
+
+
+   
+   Analysis results class for Chromatic Focal Shift analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ChromaticFocalShiftOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~plot`
+            - Plot the Chromatic Focal Shift output results on a single figure.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Description of the output.
+          * - :py:attr:`~labels`
+            - A list of labels for each result series.
+          * - :py:attr:`~xlabel`
+            - Label for the x-axis.
+          * - :py:attr:`~ylabel`
+            - Label for the y-axis.
+          * - :py:attr:`~x`
+            - The wavelength values.
+          * - :py:attr:`~y`
+            - The focal shift values.
+          * - :py:attr:`~units_x`
+            - Units of the x data.
+          * - :py:attr:`~units_y`
+            - Units of the y data.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.color import ChromaticFocalShiftOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: labels
+   :type: list[str]
+
+
+   
+   A list of labels for each result series.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xlabel
+   :type: str
+
+
+   
+   Label for the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ylabel
+   :type: str
+
+
+   
+   Label for the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The wavelength values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The focal shift values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_x
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units of the x data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_y
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units of the y data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: plot(fig: Optional[matplotlib.figure.Figure] = None, header: str | bool = True, title: str | bool = True, show: bool = True, tight_autoscale: bool = False, **_) -> tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]
+
+   
+   Plot the Chromatic Focal Shift output results on a single figure.
+
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure` | :data:`python:None`
+           A pre-existing figure to plot the results onto. The current axis of this figure is used.
+           
+           Default: None, such that a new figure is created.
+
+       **header** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Figure super-title, or flag indicating whether to use default header.
+           
+           Default: True, such that the default header is used.
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Axes title string, or flag indicating whether to use default title.
+           
+           Default: True, such that the default title is used.
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the resulting figure. This argument is effectively ignored when
+           in an IPython environment such as a Jupyter Notebook, as plots are automatically
+           shown anyway after the execution of a cell.
+           
+           Default: True
+
+       **tight_autoscale** : :ref:`bool <python:bltin-boolean-values>`
+           See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
+           
+           Default: True
+
+
+
+   :Returns:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           The figure object.
+
+       **ax** : :class:`matplotlib.axes.Axes`
+           The corresponding axes object(s).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

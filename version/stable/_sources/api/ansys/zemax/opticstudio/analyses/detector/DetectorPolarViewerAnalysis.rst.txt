@@ -1,0 +1,491 @@
+
+
+
+
+
+
+:class:`DetectorPolarViewerAnalysis`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.detector.DetectorPolarViewerAnalysis(opsys: ansys.zemax.opticstudio.opsys.NscSystem | str | None = None, *, detector: T_Detector | str | int | None = None, existing_analysis_handle=None)
+
+   Bases: :py:obj:`BaseDetectorViewerAnalysis`\ [\ :py:obj:`ansys.zemax.opticstudio.nsc_objects.detectors.polar.DetectorPolarObject`\ , :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.detector.DetectorPolarViewerOutput`\ ]
+
+
+   
+   Viewer for Polar-detector intensity maps, RGB maps, and directivity curves.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: DetectorPolarViewerAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the Polar Detector Viewer analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Polar Detector Viewer analysis settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_type`
+            - Polar intensity; Rectangle/Color data modes are not accepted.
+          * - :py:attr:`~show_as`
+            - Angular scalar/RGB map or full/half directivity display.
+          * - :py:attr:`~normalize`
+            - Whether to normalize Polar directivity to a dimensionless peak of one.
+          * - :py:attr:`~angle_list`
+            - One to five integer azimuths in degrees for directivity displays.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.detector import DetectorPolarViewerAnalysis
+
+Property detail
+---------------
+
+.. py:property:: data_type
+   :type: _TY_POLAR_DATA
+
+
+   
+   Polar intensity; Rectangle/Color data modes are not accepted.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: show_as
+   :type: _TY_POLAR_DISPLAY
+
+
+   
+   Angular scalar/RGB map or full/half directivity display.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: normalize
+   :type: bool
+
+
+   
+   Whether to normalize Polar directivity to a dimensionless peak of one.
+
+   True is only valid for directivity displays. Map/image data always uses
+   the native linear scale.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: angle_list
+   :type: tuple[int, ...]
+
+
+   
+   One to five integer azimuths in degrees for directivity displays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, detector: ansys.zemax.opticstudio.nsc_objects.detectors.polar.DetectorPolarObject | str | int | None = None, data_type: _TY_POLAR_DATA | None = None, show_as: _TY_POLAR_DISPLAY | None = None, normalize: bool | None = None, smoothing: int | None = None, zrd_file: str | pathlib.Path | None = None, ray_filter: str | None = None, angle_list: Sequence[int] | None = None) -> ansys.zemax.opticstudio.results.outputs.analyses.detector.DetectorPolarViewerOutput
+
+   
+   Execute the Polar Detector Viewer analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to request progress reporting. ZOS-API analyses do not support active progress reporting;
+           enabling this flag logs a warning.
+           
+           Default: False
+
+       **detector** : :class:`.DetectorPolarObject` | :class:`python:str` | :class:`python:int`
+           Detector to use in the calculation. The detector must belong to this optical system.
+           
+           This can be given as:
+           
+               - a :class:`.DetectorPolarObject` instance directly (for example, ``opsys[5]``)
+               - a string representing the object name (for example, "Sensor")
+               - an integer object number (1-based indexing)
+           
+           Reassignment must preserve this viewer's detector family.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **data_type** : {"intensity"}
+           Physical quantity to display. Polar detectors support intensity data only.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **show_as** : :class:`python:str`
+           Display mode. Use "grey scale", "inverse grey scale", "false color", or "inverse false color". Polar
+           detectors also support "true color", "directivity full", and "directivity half".
+           
+           Default: None, such that the current value of this setting is used.
+
+       **normalize** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to normalize Polar directivity values using the native normalized scale. Only directivity
+           displays support True; map/image displays reject normalization. Normalized values are dimensionless.
+           
+           Default: None, meaning the current normalization setting is not updated.
+
+       **smoothing** : :class:`python:int`
+           Number of detector smoothing passes. Must be non-negative; zero disables smoothing. Polar smoothing
+           preserves total power.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **zrd_file** : :class:`python:str` | :obj:`pathlib.Path`
+           ZRD ray database to read. The file must be beside the optical system file; relative paths resolve in
+           that directory. "default" selects the ZRD matching the system filename. An empty string selects the
+           current in-memory detector data.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ray_filter** : :class:`python:str`
+           Ray filter applied when reading the selected database. A non-empty filter requires zrd_file.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **angle_list** : :obj:`Sequence`\[:class:`python:int`]
+           One to five integer azimuth angles between 0 and 360 degrees for Polar directivity. Each angle produces
+           one intensity column in the result.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       :class:`.DetectorPolarViewerOutput`
+           An object containing the results from the analysis execution. All data is cached and remains usable
+           after the native viewer is closed.
+
+
+
+
+
+
+
+
+   .. rubric:: Notes
+
+   Supplied settings apply only to this execution; current viewer settings are restored afterward.
+   Scalar maps always use linear scaling. For logarithmic values, apply NumPy operations such as
+   ``np.log10(out.z.m)`` to the returned magnitudes, masking non-positive values first.
+   Polar full/half directivity displays can return the same scan samples; all returned data is preserved.
+   Normalized directivity values are dimensionless.
+   Cross-section display settings are not supported. Obtain row or column data by slicing the output's
+   quantity-wrapped ``z[y, x]`` array.
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, detector: ansys.zemax.opticstudio.nsc_objects.detectors.polar.DetectorPolarObject | str | int | None = None, data_type: _TY_POLAR_DATA | None = None, show_as: _TY_POLAR_DISPLAY | None = None, normalize: bool | None = None, smoothing: int | None = None, zrd_file: str | pathlib.Path | None = None, ray_filter: str | None = None, angle_list: Sequence[int] | None = None) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Specify / retrieve values for the Polar Detector Viewer analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+           
+           Default: False
+
+       **detector** : :class:`.DetectorPolarObject` | :class:`python:str` | :class:`python:int`
+           Detector to use in the calculation. The detector must belong to this optical system.
+           
+           This can be given as:
+           
+               - a :class:`.DetectorPolarObject` instance directly (for example, ``opsys[5]``)
+               - a string representing the object name (for example, "Sensor")
+               - an integer object number (1-based indexing)
+           
+           Reassignment must preserve this viewer's detector family.
+           
+           Default: None, meaning this setting is not updated.
+
+       **data_type** : {"intensity"}
+           Physical quantity to display. Polar detectors support intensity data only.
+           
+           Default: None, meaning this setting is not updated.
+
+       **show_as** : :class:`python:str`
+           Display mode. Use "grey scale", "inverse grey scale", "false color", or "inverse false color". Polar
+           detectors also support "true color", "directivity full", and "directivity half".
+           
+           Default: None, meaning this setting is not updated.
+
+       **normalize** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to normalize Polar directivity values using the native normalized scale. Only directivity
+           displays support True; map/image displays reject normalization. Normalized values are dimensionless.
+           
+           Default: None, meaning the current normalization setting is not updated.
+
+       **smoothing** : :class:`python:int`
+           Number of detector smoothing passes. Must be non-negative; zero disables smoothing. Polar smoothing
+           preserves total power.
+           
+           Default: None, meaning this setting is not updated.
+
+       **zrd_file** : :class:`python:str` | :obj:`pathlib.Path`
+           ZRD ray database to read. The file must be beside the optical system file; relative paths resolve in
+           that directory. "default" selects the ZRD matching the system filename. An empty string selects the
+           current in-memory detector data.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_filter** : :class:`python:str`
+           Ray filter applied when reading the selected database. A non-empty filter requires zrd_file.
+           
+           Default: None, meaning this setting is not updated.
+
+       **angle_list** : :obj:`Sequence`\[:class:`python:int`]
+           One to five integer azimuth angles between 0 and 360 degrees for Polar directivity. Each angle produces
+           one intensity column in the result.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       :class:`.ConfigSettingsView`
+           A view of the current settings for the Polar Detector Viewer analysis.
+
+
+
+
+
+
+
+
+   .. rubric:: Notes
+
+   Polar full/half directivity displays can return the same scan samples; all returned data is preserved.
+   Normalized directivity values are dimensionless.
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, detector: ansys.zemax.opticstudio.nsc_objects.detectors.polar.DetectorPolarObject | str | int | None = None, data_type: _TY_POLAR_DATA | None = None, show_as: _TY_POLAR_DISPLAY | None = None, normalize: bool | None = None, smoothing: int | None = None, zrd_file: str | pathlib.Path | None = None, ray_filter: str | None = None, angle_list: Sequence[int] | None = None) -> Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+           
+           Default: False
+
+       **detector** : :class:`.DetectorPolarObject` | :class:`python:str` | :class:`python:int`
+           Detector to use in the calculation. The detector must belong to this optical system.
+           
+           This can be given as:
+           
+               - a :class:`.DetectorPolarObject` instance directly (for example, ``opsys[5]``)
+               - a string representing the object name (for example, "Sensor")
+               - an integer object number (1-based indexing)
+           
+           Reassignment must preserve this viewer's detector family.
+           
+           Default: None, meaning this setting is not updated.
+
+       **data_type** : {"intensity"}
+           Physical quantity to display. Polar detectors support intensity data only.
+           
+           Default: None, meaning this setting is not updated.
+
+       **show_as** : :class:`python:str`
+           Display mode. Use "grey scale", "inverse grey scale", "false color", or "inverse false color". Polar
+           detectors also support "true color", "directivity full", and "directivity half".
+           
+           Default: None, meaning this setting is not updated.
+
+       **normalize** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to normalize Polar directivity values using the native normalized scale. Only directivity
+           displays support True; map/image displays reject normalization. Normalized values are dimensionless.
+           
+           Default: None, meaning the current normalization setting is not updated.
+
+       **smoothing** : :class:`python:int`
+           Number of detector smoothing passes. Must be non-negative; zero disables smoothing. Polar smoothing
+           preserves total power.
+           
+           Default: None, meaning this setting is not updated.
+
+       **zrd_file** : :class:`python:str` | :obj:`pathlib.Path`
+           ZRD ray database to read. The file must be beside the optical system file; relative paths resolve in
+           that directory. "default" selects the ZRD matching the system filename. An empty string selects the
+           current in-memory detector data.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_filter** : :class:`python:str`
+           Ray filter applied when reading the selected database. A non-empty filter requires zrd_file.
+           
+           Default: None, meaning this setting is not updated.
+
+       **angle_list** : :obj:`Sequence`\[:class:`python:int`]
+           One to five integer azimuth angles between 0 and 360 degrees for Polar directivity. Each angle produces
+           one intensity column in the result.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+   .. rubric:: Notes
+
+   Previous setting values and lock state are restored on exit from the scope, including when an exception is
+   raised.
+   Polar full/half directivity displays can return the same scan samples; all returned data is preserved.
+   Normalized directivity values are dimensionless.
+   Cross-section display settings are not supported. Obtain row or column data by slicing the output's
+   quantity-wrapped ``z[y, x]`` array.
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

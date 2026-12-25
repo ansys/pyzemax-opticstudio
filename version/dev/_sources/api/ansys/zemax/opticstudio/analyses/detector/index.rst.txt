@@ -1,0 +1,130 @@
+
+
+
+
+
+
+The ``detector.py`` module
+==========================
+
+.. py:module:: ansys.zemax.opticstudio.analyses.detector
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: detector
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.detector.BaseDetectorViewerAnalysis`
+            - Shared NSC Detector Viewer lifecycle and physically meaningful settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.detector.DetectorRectangleViewerAnalysis`
+            - Viewer for Rectangle-detector irradiance, phase, intensity, and radiance maps.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.detector.DetectorColorViewerAnalysis`
+            - Viewer for Color-detector irradiance/intensity maps, RGB images, and spectra.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.detector.DetectorPolarViewerAnalysis`
+            - Viewer for Polar-detector intensity maps, RGB maps, and directivity curves.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_Detector`
+            - 
+
+
+          * - :py:obj:`~T_ViewerOutput`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BaseDetectorViewerAnalysis</api/ansys/zemax/opticstudio/analyses/detector/BaseDetectorViewerAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> DetectorRectangleViewerAnalysis</api/ansys/zemax/opticstudio/analyses/detector/DetectorRectangleViewerAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> DetectorColorViewerAnalysis</api/ansys/zemax/opticstudio/analyses/detector/DetectorColorViewerAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> DetectorPolarViewerAnalysis</api/ansys/zemax/opticstudio/analyses/detector/DetectorPolarViewerAnalysis>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Detector-specific non-sequential Detector Viewer analyses.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_Detector
+
+.. py:data:: T_ViewerOutput
+
+
+

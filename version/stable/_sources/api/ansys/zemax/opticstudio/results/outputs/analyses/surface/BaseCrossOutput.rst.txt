@@ -1,0 +1,347 @@
+
+
+
+
+
+
+:class:`BaseCrossOutput`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.surface.BaseCrossOutput(TheResults, analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, metadata: T_SurfaceCrossExecMetaData, y_index: int = 0, sag_index: int = 1, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.generic.AnalysisOutput`\ [\ :py:obj:`T_SurfaceCrossExecMetaData`\ ]
+
+
+   
+   Base class for the surface-cross-related-output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseCrossOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~plot`
+            - Plot the cross section output results on a single figure.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~labels`
+            - A list of labels for each result series.
+          * - :py:attr:`~x_coor`
+            - Values for the x coordinate.
+          * - :py:attr:`~y_coor`
+            - Values for the y coordinate.
+          * - :py:attr:`~x`
+            - Positions for the cross section.
+          * - :py:attr:`~y`
+            - Analysis results, it can be sag, phase, etc.
+          * - :py:attr:`~xlabel`
+            - Label for the x-axis.
+          * - :py:attr:`~units_x`
+            - Units of the x axis data.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.surface import BaseCrossOutput
+
+Property detail
+---------------
+
+.. py:property:: labels
+   :type: list[str]
+
+
+   
+   A list of labels for each result series.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x_coor
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   Values for the x coordinate.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y_coor
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   Values for the y coordinate.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   Positions for the cross section.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   :abstractmethod:
+
+
+   
+   Analysis results, it can be sag, phase, etc.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xlabel
+   :type: str
+
+
+   
+   Label for the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_x
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units of the x axis data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: plot(fig: Optional[matplotlib.figure.Figure] = None, header: str | bool = True, title: str | bool = True, show: bool = True, cmap: str | None = None, tight_autoscale: bool = True, **_) -> tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]
+
+   
+   Plot the cross section output results on a single figure.
+
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure` | :data:`python:None`
+           A pre-existing figure to plot the results onto. The current axis of this figure is used.
+           
+           Default: None, such that a new figure is created.
+
+       **header** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Figure super-title, or flag indicating whether to use default header.
+           
+           Default: True, such that the default header is used.
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Axes title string, or flag indicating whether to use default title.
+           
+           Default: True, such that the default title is used.
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the resulting figure. This argument is effectively ignored when
+           in an IPython environment such as a Jupyter Notebook, as plots are automatically
+           shown anyway after the execution of a cell.
+           
+           Default: True
+
+       **plot_type** : {"image", "surface", "contour", "contourf"}
+           Type of plot to display.
+           
+           Default: "image", such that :func:`matplotlib.pyplot.imshow` is used.
+
+       **log** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to apply a logarithmic normalization to the data values before plotting.
+           
+           Default: False
+
+       **cmap** : :class:`python:str` | :class:`matplotlib.colors.Colormap` | :data:`python:None`
+           Name of a colormap, or a colormap object itself.
+           
+           Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+
+
+   :Returns:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           The figure object.
+
+       **ax** : :class:`matplotlib.axes.Axes` | :class:`mpl_toolkits.mplot3d.Axes3D`
+           The corresponding axes object(s).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,770 @@
+
+
+
+
+
+
+:class:`SystemRayAimingSettings`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.sysdata.rayaiming.SystemRayAimingSettings(TheRayAimingSettings, owner: ansys.zemax.opticstudio.sysdata.seqsd.SeqSystemData)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   Wrapper for system explorer ray aiming settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: SystemRayAimingSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~enable`
+            - Enable ray aiming with the specified mode.
+          * - :py:attr:`~disable`
+            - Disable ray aiming.
+          * - :py:attr:`~robust`
+            - Enable robust ray aiming algorithm with optional pupil shifts specified.
+          * - :py:attr:`~enhanced`
+            - Enable enhanced ray aiming algorithm with the specified options.
+          * - :py:attr:`~zero_pupil_shifts`
+            - Set all pupil shifts to zero.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~mode`
+            - The ray aiming mode, either "paraxial" or "real".
+          * - :py:attr:`~algorithm`
+            - The ray aiming algorithm, either "default", "robust", or "enhanced".
+          * - :py:attr:`~use_cache`
+            - Whether to use caching for ray aiming.
+          * - :py:attr:`~auto_compute_pupil_shifts`
+            - Whether to automatically compute pupil shifts for ray aiming.
+          * - :py:attr:`~scale_pupil_shifts`
+            - Whether to scale pupil shifts with field of view for ray aiming.
+          * - :py:attr:`~pupil_shift_x`
+            - The ray aiming pupil shift in x as a quantity in system length units (auto-converted).
+          * - :py:attr:`~pupil_shift_y`
+            - The ray aiming pupil shift in y as a quantity in system length units (auto-converted).
+          * - :py:attr:`~pupil_shift_z`
+            - The ray aiming pupil shift in z as a quantity in system length units (auto-converted).
+          * - :py:attr:`~pupil_shifts`
+            - The ray aiming pupil shifts as a quantity array.
+          * - :py:attr:`~pupil_compress_x`
+            - Pupil compression factor in x for ray aiming.
+          * - :py:attr:`~pupil_compress_y`
+            - Pupil compression factor in y for ray aiming.
+          * - :py:attr:`~pupil_compression`
+            - Pupil compression factors in x and y for ray aiming as a 2-element array.
+          * - :py:attr:`~use_advanced_convergence`
+            - Whether to use advanced convergence for ray aiming.
+          * - :py:attr:`~use_fallback_search_in_cache_setup`
+            - Whether to use fallback search in cache setup for ray aiming.
+          * - :py:attr:`~num_steps_cache_setup`
+            - The number of steps to use for cache setup when using the enhanced ray aiming algorithm.
+          * - :py:attr:`~is_enabled`
+            - Whether ray aiming is enabled.
+          * - :py:attr:`~owner`
+            - The owning system data.
+          * - :py:attr:`~TheRayAimingSettings`
+            - The underlying system explorer ray aiming settings.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the ray aiming settings.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.sysdata.rayaiming import SystemRayAimingSettings
+
+Property detail
+---------------
+
+.. py:property:: mode
+   :type: _Ty_RayAimingMode | None
+
+
+   
+   The ray aiming mode, either "paraxial" or "real".
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: algorithm
+   :type: _Ty_RayAimingAlgorithm | None
+
+
+   
+   The ray aiming algorithm, either "default", "robust", or "enhanced".
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_cache
+   :type: bool
+
+
+   
+   Whether to use caching for ray aiming.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: auto_compute_pupil_shifts
+   :type: bool
+
+
+   
+   Whether to automatically compute pupil shifts for ray aiming.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: scale_pupil_shifts
+   :type: bool
+
+
+   
+   Whether to scale pupil shifts with field of view for ray aiming.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pupil_shift_x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The ray aiming pupil shift in x as a quantity in system length units (auto-converted).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pupil_shift_y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The ray aiming pupil shift in y as a quantity in system length units (auto-converted).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pupil_shift_z
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The ray aiming pupil shift in z as a quantity in system length units (auto-converted).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pupil_shifts
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The ray aiming pupil shifts as a quantity array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pupil_compress_x
+   :type: float
+
+
+   
+   Pupil compression factor in x for ray aiming.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pupil_compress_y
+   :type: float
+
+
+   
+   Pupil compression factor in y for ray aiming.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pupil_compression
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   Pupil compression factors in x and y for ray aiming as a 2-element array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_advanced_convergence
+   :type: bool
+
+
+   
+   Whether to use advanced convergence for ray aiming.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_fallback_search_in_cache_setup
+   :type: bool
+
+
+   
+   Whether to use fallback search in cache setup for ray aiming.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_steps_cache_setup
+   :type: int
+
+
+   
+   The number of steps to use for cache setup when using the enhanced ray aiming algorithm.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_enabled
+   :type: bool
+
+
+   
+   Whether ray aiming is enabled.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: owner
+   :type: ansys.zemax.opticstudio.sysdata.seqsd.SeqSystemData
+
+
+   
+   The owning system data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheRayAimingSettings
+
+   
+   The underlying system explorer ray aiming settings.
+
+   Type: ``ZOSAPI.SystemData.ISDRayAimingData``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the ray aiming settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: enable(mode: _Ty_RayAimingMode)
+
+   
+   Enable ray aiming with the specified mode.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: disable()
+
+   
+   Disable ray aiming.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: robust(*, to_mode: _Ty_RayAimingMode | None = None, pupil_shift_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, pupil_shift_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, pupil_shift_z: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, pupil_compress_x: float | None = None, pupil_compress_y: float | None = None)
+
+   
+   Enable robust ray aiming algorithm with optional pupil shifts specified.
+
+
+   :Parameters:
+
+       **to_mode** : {"paraxial", "real"} | :data:`python:None`
+           The mode to switch to. If None, the mode is not changed; unless ray aiming
+           is currently switched off in which case it is set to "paraxial".
+           
+           Default: None
+
+       **pupil_shift_x, pupil_shift_y, pupil_shift_z** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str` | :data:`python:None`
+           The pupil shift in the X, Y, and Z directions, respectively.
+           
+           Default: None
+
+       **pupil_compress_x, pupil_compress_y** : :class:`python:float` | :data:`python:None`
+           The pupil compression in the X and Y directions, respectively.
+           
+           Default: None
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: enhanced(*, to_mode: _Ty_RayAimingMode | None = None, pupil_shift_x: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, pupil_shift_y: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, pupil_shift_z: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, pupil_compress_x: float | None = None, pupil_compress_y: float | None = None, use_advanced_convergence: bool = False, use_fallback_search_in_cache_setup: bool = False, num_steps_cache_setup: int = 10)
+
+   
+   Enable enhanced ray aiming algorithm with the specified options.
+
+
+   :Parameters:
+
+       **to_mode** : {"paraxial", "real"} | :data:`python:None`
+           The mode to switch to. If None, the mode is not changed; unless ray aiming
+           is currently switched off in which case it is set to "paraxial".
+
+       **pupil_shift_x, pupil_shift_y, pupil_shift_z** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str` | :data:`python:None`
+           The pupil shift in the X, Y, and Z directions, respectively.
+           
+           Default: None
+
+       **pupil_compress_x, pupil_compress_y** : :class:`python:float` | :data:`python:None`
+           The pupil compression in the X and Y directions, respectively.
+           
+           Default: None
+
+       **use_advanced_convergence** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use advanced convergence techniques.
+
+       **use_fallback_search_in_cache_setup** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use fallback search in cache setup.
+
+       **num_steps_cache_setup** : :class:`python:int`
+           The number of steps for cache setup.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: zero_pupil_shifts()
+
+   
+   Set all pupil shifts to zero.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

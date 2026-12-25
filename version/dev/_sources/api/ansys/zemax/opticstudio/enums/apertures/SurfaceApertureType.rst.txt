@@ -1,0 +1,135 @@
+
+
+
+
+
+
+:class:`SurfaceApertureType`
+============================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   
+   Sequential mode surface aperture types.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SurfaceApertureType
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~CircularAperture`
+            - 
+          * - :py:attr:`~CircularObscuration`
+            - 
+          * - :py:attr:`~Spider`
+            - 
+          * - :py:attr:`~RectangularAperture`
+            - 
+          * - :py:attr:`~RectangularObscuration`
+            - 
+          * - :py:attr:`~EllipticalAperture`
+            - 
+          * - :py:attr:`~EllipticalObscuration`
+            - 
+          * - :py:attr:`~UserAperture`
+            - 
+          * - :py:attr:`~UserObscuration`
+            - 
+          * - :py:attr:`~FloatingAperture`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.apertures import SurfaceApertureType
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: CircularAperture
+   :value: 1
+
+
+.. py:attribute:: CircularObscuration
+   :value: 2
+
+
+.. py:attribute:: Spider
+   :value: 3
+
+
+.. py:attribute:: RectangularAperture
+   :value: 4
+
+
+.. py:attribute:: RectangularObscuration
+   :value: 5
+
+
+.. py:attribute:: EllipticalAperture
+   :value: 6
+
+
+.. py:attribute:: EllipticalObscuration
+   :value: 7
+
+
+.. py:attribute:: UserAperture
+   :value: 8
+
+
+.. py:attribute:: UserObscuration
+   :value: 9
+
+
+.. py:attribute:: FloatingAperture
+   :value: 10
+
+
+
+
+
+

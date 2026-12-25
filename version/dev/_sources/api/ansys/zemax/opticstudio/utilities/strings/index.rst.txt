@@ -1,0 +1,455 @@
+
+
+
+
+
+
+The ``strings.py`` module
+=========================
+
+.. py:module:: ansys.zemax.opticstudio.utilities.strings
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: strings
+.. tab-set::
+
+
+
+
+
+
+
+    .. tab-item:: Functions
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~get_longest`
+            - Retrieve the string with the longest length from iterable of strings.
+
+
+          * - :py:obj:`~indent`
+            - Return a copy of ``s`` indented with the given ``ind`` character sequence.
+
+
+          * - :py:obj:`~indent_spaces`
+            - Return a copy of ``s`` indented with the given ``num`` of spaces.
+
+
+          * - :py:obj:`~indent_tab`
+            - Return a copy of ``s`` indented with tab characters.
+
+
+          * - :py:obj:`~make_flag_str`
+            - Make a string with toggled true or false word depending on ``flag``.
+
+
+          * - :py:obj:`~quoted`
+            - Return a copy of ``s`` wrapped in quotation marks.
+
+
+          * - :py:obj:`~truncated`
+            - Return a truncated copy of ``s`` if it exceeds ``max_len``.
+
+
+          * - :py:obj:`~suggest_matches`
+            - Form a suggestion message for close matches to ``s`` from ``options``.
+
+
+          * - :py:obj:`~power_superscript`
+            - Return the unicode superscript string for the given integer ``n``.
+
+
+          * - :py:obj:`~even_power_superscript`
+            - Return the unicode superscript string for the given even integer ``2n``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+String manipulation and helper function utilities.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:function:: get_longest(items: Iterable[str]) -> str
+
+   
+   Retrieve the string with the longest length from iterable of strings.
+
+
+   :Parameters:
+
+       **items** : :obj:`Iterable`\[:class:`python:str`]
+           Iterable of string objects.
+
+
+
+   :Returns:
+
+       **s** : :class:`python:str`
+           The string from ``items`` with the longest length.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: indent(s: str | Any, ind: str = '    ') -> str
+
+   
+   Return a copy of ``s`` indented with the given ``ind`` character sequence.
+
+
+   :Parameters:
+
+       **s** : :class:`python:str`
+           String to indent.
+
+       **ind** : :class:`python:str`
+           Indentation string.
+           
+           Default: "    ", i.e. 4 spaces.
+
+
+
+   :Returns:
+
+       **ind_s** : :class:`python:str`
+           A copy of ``s`` indented.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: indent_spaces(s: str | Any, num: int = 4) -> str
+
+   
+   Return a copy of ``s`` indented with the given ``num`` of spaces.
+
+   This is equivalent to calling :func:`.indent` with ``ind=' ' * num``.
+
+   :Parameters:
+
+       **s** : :class:`python:str`
+           String to indent.
+
+       **num** : :class:`python:int`
+           Number of spaces to indent by.
+           
+           Default: 4
+
+
+
+   :Returns:
+
+       **ind_s** : :class:`python:str`
+           A copy of ``s`` indented.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: indent_tab(s: str | Any) -> str
+
+   
+   Return a copy of ``s`` indented with tab characters.
+
+   This is equivalent to calling :func:`.indent` with ``ind="\t"`.
+
+   :Parameters:
+
+       **s** : :class:`python:str`
+           String to indent.
+
+
+
+   :Returns:
+
+       **ind_s** : :class:`python:str`
+           A copy of ``s`` indented.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: make_flag_str(flag: bool, true_word: str = 'on', false_word: str = 'off') -> str
+
+   
+   Make a string with toggled true or false word depending on ``flag``.
+
+
+   :Parameters:
+
+       **flag** : :ref:`bool <python:bltin-boolean-values>`
+           The boolean flag to evaluate.
+
+       **true_word** : :class:`python:str`
+           The word to use if ``flag`` is True.
+           
+           Default: "on"
+
+       **false_word** : :class:`python:str`
+           The word to use if ``flag`` is False.
+           
+           Default: "off"
+
+
+
+   :Returns:
+
+       **s** : :class:`python:str`
+           The corresponding word based on the value of ``flag``.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: quoted(s: str | Any, q: str = "'") -> str
+
+   
+   Return a copy of ``s`` wrapped in quotation marks.
+
+
+   :Parameters:
+
+       **s** : :class:`python:str`
+           String to quote.
+
+       **q** : :class:`python:str`
+           Quotation mark characters.
+           
+           Default: "'"
+
+
+
+   :Returns:
+
+       **qs** : :class:`python:str`
+           Quoted copy of ``s``.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: truncated(s: str | Any, max_len: int = 80, ellipsis: str = '...') -> str
+
+   
+   Return a truncated copy of ``s`` if it exceeds ``max_len``.
+
+
+   :Parameters:
+
+       **s** : :class:`python:str`
+           String to truncate.
+
+       **max_len** : :class:`python:int`
+           Maximum length of the string.
+           
+           Default: 80
+
+       **ellipsis** : :class:`python:str`
+           Ellipsis string to append to truncated string.
+           
+           Default: "..."
+
+
+
+   :Returns:
+
+       **ts** : :class:`python:str`
+           Truncated copy of ``s`` if it exceeds ``max_len``, otherwise ``s``.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: suggest_matches(s: str, options: Iterable[str], n: int = 3, cutoff: float = 0.4) -> str | None
+
+   
+   Form a suggestion message for close matches to ``s`` from ``options``.
+
+
+   :Parameters:
+
+       **s** : :class:`python:str`
+           The string to find close matches for.
+
+       **options** : :obj:`Iterable`\[:class:`python:str`]
+           The list of possible options to match against.
+
+       **n** : :class:`python:int`
+           The maximum number of close matches to return.
+           
+           Default: 3
+
+       **cutoff** : :class:`python:float`
+           The similarity threshold for considering a match.
+           
+           Default: 0.4
+
+
+
+   :Returns:
+
+       **msg** : :class:`python:str` | :data:`python:None`
+           Suggestion message if close matches are found, otherwise None.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: power_superscript(n: int) -> str
+
+   
+   Return the unicode superscript string for the given integer ``n``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: even_power_superscript(n: int) -> str
+
+   
+   Return the unicode superscript string for the given even integer ``2n``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+

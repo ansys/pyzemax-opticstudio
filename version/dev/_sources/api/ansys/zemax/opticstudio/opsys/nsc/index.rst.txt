@@ -1,0 +1,139 @@
+
+
+
+
+
+
+The ``nsc.py`` module
+=====================
+
+.. py:module:: ansys.zemax.opticstudio.opsys.nsc
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: nsc
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.nsc.NscDrawRayTraceOptions`
+            - Options for the automatic ray trace visualization in :meth:`.NscSystem.draw`.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.nsc.NscDrawExplicitRayTraceOptions`
+            - Options for the automatic ray trace visualization in :meth:`.NscSystem.draw` when using explicit rays.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.nsc.NscSystem`
+            - A non-sequential optical system.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.nsc.NscSequenceElement`
+            - Immutable wrapper around one sequence element.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.nsc.NscSequence`
+            - A mutable view onto one sequence entry in :class:`.NscSequenceList`.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.nsc.NscSequenceGroup`
+            - Pythonic wrapper around a named sequence group.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys.nsc.NscSequenceList`
+            - Pythonic mutable wrapper around the NSC Sequence Selector list.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> NscDrawRayTraceOptions</api/ansys/zemax/opticstudio/opsys/nsc/NscDrawRayTraceOptions>
+    <span class="nf nf-cod-symbol_class"></span> NscDrawExplicitRayTraceOptions</api/ansys/zemax/opticstudio/opsys/nsc/NscDrawExplicitRayTraceOptions>
+    <span class="nf nf-cod-symbol_class"></span> NscSystem</api/ansys/zemax/opticstudio/opsys/nsc/NscSystem>
+    <span class="nf nf-cod-symbol_class"></span> NscSequenceElement</api/ansys/zemax/opticstudio/opsys/nsc/NscSequenceElement>
+    <span class="nf nf-cod-symbol_class"></span> NscSequence</api/ansys/zemax/opticstudio/opsys/nsc/NscSequence>
+    <span class="nf nf-cod-symbol_class"></span> NscSequenceGroup</api/ansys/zemax/opticstudio/opsys/nsc/NscSequenceGroup>
+    <span class="nf nf-cod-symbol_class"></span> NscSequenceList</api/ansys/zemax/opticstudio/opsys/nsc/NscSequenceList>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Non-sequential optical system wrapper class and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

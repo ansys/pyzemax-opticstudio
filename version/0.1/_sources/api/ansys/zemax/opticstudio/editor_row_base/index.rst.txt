@@ -1,0 +1,117 @@
+
+
+
+
+
+
+The ``editor_row_base.py`` module
+=================================
+
+.. py:module:: ansys.zemax.opticstudio.editor_row_base
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: editor_row_base
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.editor_row_base.EditorRowData`
+            - Abstract dataclass for editor row-like data objects.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.editor_row_base.BasicEditorRowInfo`
+            - Basic metadata associated with a row-like object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.editor_row_base.EditorRowBase`
+            - Abstract base type for editor row-like classes.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_RowData`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> EditorRowData</api/ansys/zemax/opticstudio/editor_row_base/EditorRowData>
+    <span class="nf nf-cod-symbol_class"></span> BasicEditorRowInfo</api/ansys/zemax/opticstudio/editor_row_base/BasicEditorRowInfo>
+    <span class="nf nf-cod-symbol_class"></span> EditorRowBase</api/ansys/zemax/opticstudio/editor_row_base/EditorRowBase>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Base classes and logic for editor row-like objects.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_RowData
+
+
+

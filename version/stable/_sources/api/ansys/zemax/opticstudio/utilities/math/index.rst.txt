@@ -1,0 +1,188 @@
+
+
+
+
+
+
+The ``math.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.utilities.math
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: math
+.. tab-set::
+
+
+
+
+
+
+
+    .. tab-item:: Functions
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~curv_from_radius`
+            - Compute the curvature from a radius value.
+
+
+          * - :py:obj:`~radius_from_curv`
+            - Compute the radius from a curvature value.
+
+
+          * - :py:obj:`~sign`
+            - Compute the sign of a number.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Mathematical utility functions.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:function:: curv_from_radius(radius: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | str, opsys=None) -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Compute the curvature from a radius value.
+
+   This returns an infinite-valued quantity if ``radius`` is zero.
+
+   :Parameters:
+
+       **radius** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The radius value to compute the curvature from.
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem`
+           Optical system to use for retrieving lens units.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **curv** : :class:`pint.Quantity`
+           Curvature quantity computed from ``radius``, in the reciprocal of ``opsys`` lens units.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: radius_from_curv(curv: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | str, opsys=None) -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Compute the radius from a curvature value.
+
+   This returns an infinite-valued quantity if ``curv`` is zero.
+
+   :Parameters:
+
+       **curv** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The curvature value to compute the radius from.
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem`
+           Optical system to use for retrieving lens units.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **radius** : :class:`pint.Quantity`
+           Radius quantity computed from ``curv``, in ``opsys`` lens units.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: sign(x) -> Literal[-1, 0, 1]
+
+   
+   Compute the sign of a number.
+
+
+   :Parameters:
+
+       **x** : :obj:`Any`
+           A value which supports comparisons.
+
+
+
+   :Returns:
+
+       **sgn** : :class:`python:int`
+           The sign of ``x``.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+

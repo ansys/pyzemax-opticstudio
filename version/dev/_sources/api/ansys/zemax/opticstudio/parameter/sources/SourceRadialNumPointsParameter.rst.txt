@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SourceRadialNumPointsParameter`
+=======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.sources.SourceRadialNumPointsParameter(*args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.IntegerParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`int`\ ]\ ]
+
+
+   
+   A parameter representing the number of source radial intensity points.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.sources import SourceRadialNumPointsParameter
+
+
+
+
+

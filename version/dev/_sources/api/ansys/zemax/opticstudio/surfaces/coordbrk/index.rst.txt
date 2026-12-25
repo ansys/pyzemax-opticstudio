@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``coordbrk.py`` module
+==========================
+
+.. py:module:: ansys.zemax.opticstudio.surfaces.coordbrk
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: coordbrk
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.coordbrk.CoordinateBreakData`
+            - Data associated with a coordinate break surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.coordbrk.CoordinateBreak`
+            - A sequential coordinate break surface type.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> CoordinateBreakData</api/ansys/zemax/opticstudio/surfaces/coordbrk/CoordinateBreakData>
+    <span class="nf nf-cod-symbol_class"></span> CoordinateBreak</api/ansys/zemax/opticstudio/surfaces/coordbrk/CoordinateBreak>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Coordinate break surface types and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

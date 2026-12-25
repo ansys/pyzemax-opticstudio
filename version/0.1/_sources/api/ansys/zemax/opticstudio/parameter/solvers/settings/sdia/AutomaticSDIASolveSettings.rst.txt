@@ -1,0 +1,79 @@
+
+
+
+
+
+
+:class:`AutomaticSDIASolveSettings`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.sdia.AutomaticSDIASolveSettings(owner, NewSolveData=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettings`\ [\ :py:obj:`AutomaticSDIASolveSettingsData`\ ]
+
+
+   
+   Settings for automatically solving for a surface's semi-diameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: AutomaticSDIASolveSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.sdia import AutomaticSDIASolveSettings
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

@@ -1,0 +1,111 @@
+
+
+
+
+
+
+The ``field.py`` module
+=======================
+
+.. py:module:: ansys.zemax.opticstudio.sysdata.field
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: field
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.field.FieldData`
+            - Frozen data associated with a system :class:`.Field` object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.field.Field`
+            - A wrapped system explorer field instance.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.field.SystemFields`
+            - A wrapper around the system explorer field data.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> FieldData</api/ansys/zemax/opticstudio/sysdata/field/FieldData>
+    <span class="nf nf-cod-symbol_class"></span> Field</api/ansys/zemax/opticstudio/sysdata/field/Field>
+    <span class="nf nf-cod-symbol_class"></span> SystemFields</api/ansys/zemax/opticstudio/sysdata/field/SystemFields>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+System field data classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

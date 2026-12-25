@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`ABCDMatrixElementParameter`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.polarization.ABCDMatrixElementParameter(axis: Literal['X', 'Y'], element: Literal['A', 'B', 'C', 'D'], *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.DimensionlessFloatParameter`
+
+
+   
+   A scalar element of an ABCD surface matrix.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.polarization import ABCDMatrixElementParameter
+
+
+
+
+

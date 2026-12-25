@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SystemFieldVDXParameter`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.fields.SystemFieldVDXParameter(*args, **kwargs)
+
+   Bases: :py:obj:`SystemFieldVignetteParameterBase`
+
+
+   
+   A parameter representing the vdx vignetting factor for a system field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.fields import SystemFieldVDXParameter
+
+
+
+
+

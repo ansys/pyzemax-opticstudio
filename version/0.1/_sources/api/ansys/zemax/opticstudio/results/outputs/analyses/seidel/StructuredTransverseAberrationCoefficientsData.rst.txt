@@ -1,0 +1,176 @@
+
+
+
+
+
+
+:class:`StructuredTransverseAberrationCoefficientsData`
+=======================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.seidel.StructuredTransverseAberrationCoefficientsData(shape, dtype=float, buffer=None, offset=0, strides=None, order=None)
+
+   Bases: :py:obj:`numpy.ndarray`
+
+
+   
+   Structured array of transverse aberration coefficients for multiple surfaces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+.. py:currentmodule:: StructuredTransverseAberrationCoefficientsData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~tabulate`
+            - Create a rich table from the transverse aberration coefficients data.
+
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__array_finalize__`
+            - Finalize the array creation.
+          * - :py:attr:`~__getitem__`
+            - Get an item from the structured transverse aberration coefficients array.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.seidel import StructuredTransverseAberrationCoefficientsData
+
+
+
+Method detail
+-------------
+
+.. py:method:: __array_finalize__(obj)
+
+   
+   Finalize the array creation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getitem__(key: int) -> TransverseAberrationCoefficients
+               __getitem__(key: slice) -> StructuredTransverseAberrationCoefficientsData
+               __getitem__(key: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy) -> StructuredTransverseAberrationCoefficientsData
+               __getitem__(key: Literal['surf']) -> ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+               __getitem__(key: Literal['spherical', 'TSPH', 'coma_sagittal', 'TSCO', 'coma_tangential', 'TTCO', 'astigmatism', 'TAST', 'field_curvature_petzval', 'TPFC', 'field_curvature_sagittal', 'TSFC', 'field_curvature_tangential', 'TTFC', 'distortion', 'TDIS', 'axial_color', 'TAXC', 'lateral_color', 'TLAC']) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   Get an item from the structured transverse aberration coefficients array.
+
+
+   :Parameters:
+
+       **key** : :class:`python:int` | :obj:`slice` | :term:`numpy:array_like` | {"surf", "spherical", "TSPH", "coma_sagittal", "TSCO",
+           "coma_tangential", "TTCO", "astigmatism", "TAST", "field_curvature_petzval", "TPFC",
+           "field_curvature_sagittal", "TSFC", "field_curvature_tangential", "TTFC", "distortion", "TDIS",
+           "axial_color", "TAXC", "lateral_color", "TLAC"}
+           The index or field name to access.
+
+
+
+   :Returns:
+
+       :class:`.TransverseAberrationCoefficients` | :class:`.StructuredTransverseAberrationCoefficientsData`
+           | pint.Quantity | :class:`numpy.ndarray`
+           The requested item from the structured array.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: tabulate(title: str | None = None, show: bool = True, double_fmt: str = '.5g', **kwargs) -> rich.table.Table
+
+   
+   Create a rich table from the transverse aberration coefficients data.
+
+   See :func:`.rich_tabulate_array` for details on parameters and return value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

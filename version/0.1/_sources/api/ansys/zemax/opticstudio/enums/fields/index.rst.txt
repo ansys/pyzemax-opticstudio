@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``fields.py`` module
+========================
+
+.. py:module:: ansys.zemax.opticstudio.enums.fields
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: fields
+.. tab-set::
+
+
+
+
+
+    .. tab-item:: Enums
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.fields.FieldType`
+            - Available sequential mode field types.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.fields.FieldNormType`
+            - Sequential mode field normalization types.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_enum"></span> FieldType</api/ansys/zemax/opticstudio/enums/fields/FieldType>
+    <span class="nf nf-cod-symbol_enum"></span> FieldNormType</api/ansys/zemax/opticstudio/enums/fields/FieldNormType>
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Enums for sequential fields.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

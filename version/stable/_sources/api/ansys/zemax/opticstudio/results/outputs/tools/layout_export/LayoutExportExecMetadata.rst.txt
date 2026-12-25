@@ -1,0 +1,127 @@
+
+
+
+
+
+
+:class:`LayoutExportExecMetadata`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.layout_export.LayoutExportExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Execution metadata for layout export tool executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: LayoutExportExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~image_file`
+            - Path to the exported image file.
+          * - :py:attr:`~resolution`
+            - Resolution of the exported image as a tuple (width, height).
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.layout_export import LayoutExportExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: image_file
+   :type:  pathlib.Path
+
+   
+   Path to the exported image file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: resolution
+   :type:  tuple[int, int]
+
+   
+   Resolution of the exported image as a tuple (width, height).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

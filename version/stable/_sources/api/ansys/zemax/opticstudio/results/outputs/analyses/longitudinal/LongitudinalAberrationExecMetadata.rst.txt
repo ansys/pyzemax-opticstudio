@@ -1,0 +1,165 @@
+
+
+
+
+
+
+:class:`LongitudinalAberrationExecMetadata`
+===========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.longitudinal.LongitudinalAberrationExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Metadata for Longitudinal Aberration analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: LongitudinalAberrationExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~is_afocal_mode`
+            - Whether the output is from an afocal system.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~waves`
+            - The wavelengths used in the analysis.
+          * - :py:attr:`~units`
+            - The units of the results data.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.longitudinal import LongitudinalAberrationExecMetadata
+
+Property detail
+---------------
+
+.. py:property:: is_afocal_mode
+   :type: bool
+
+
+   
+   Whether the output is from an afocal system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: waves
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData]
+
+   
+   The wavelengths used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: units
+   :type:  ansys.zemax.opticstudio.Unit
+
+   
+   The units of the results data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

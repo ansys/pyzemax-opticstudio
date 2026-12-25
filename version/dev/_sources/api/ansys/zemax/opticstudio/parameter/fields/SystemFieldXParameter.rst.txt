@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SystemFieldXParameter`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.fields.SystemFieldXParameter(*args, **kwargs)
+
+   Bases: :py:obj:`SystemFieldParameterBase`
+
+
+   
+   A parameter representing a system field of view in the x direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.fields import SystemFieldXParameter
+
+
+
+
+

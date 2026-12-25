@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SourceArrayNumSourceRingsParameter`
+===========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.sources.SourceArrayNumSourceRingsParameter(*args, **kwargs)
+
+   Bases: :py:obj:`_SourceArrayParameterMixin`, :py:obj:`ansys.zemax.opticstudio.parameter.base.IntegerParameter`
+
+
+   
+   Parameter representing the number of source rings in a hexapolar or hexagonal source array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.sources import SourceArrayNumSourceRingsParameter
+
+
+
+
+

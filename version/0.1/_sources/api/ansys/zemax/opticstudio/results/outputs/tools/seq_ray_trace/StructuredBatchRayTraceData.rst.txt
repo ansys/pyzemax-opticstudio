@@ -1,0 +1,678 @@
+
+
+
+
+
+
+:class:`StructuredBatchRayTraceData`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.StructuredBatchRayTraceData(shape, dtype=float, buffer=None, offset=0, strides=None, order=None)
+
+   Bases: :py:obj:`Generic`\ [\ :py:obj:`T_Intercept`\ ], :py:obj:`numpy.ndarray`
+
+
+   
+   A sub-class of a structured :class:`numpy.ndarray` holding ray intercept data for each traced ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+.. py:currentmodule:: StructuredBatchRayTraceData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_ray`
+            - Get the ray intercept data for a given ray as a dataclass instance.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~error_code`
+            - The error code for each ray.
+          * - :py:attr:`~vignette_code`
+            - The vignette code for each ray.
+          * - :py:attr:`~x`
+            - The x position for each ray.
+          * - :py:attr:`~y`
+            - The y position for each ray.
+          * - :py:attr:`~z`
+            - The z position for each ray.
+          * - :py:attr:`~l`
+            - The l direction cosine for each ray.
+          * - :py:attr:`~m`
+            - The m direction cosine for each ray.
+          * - :py:attr:`~n`
+            - The n direction cosine for each ray.
+          * - :py:attr:`~l2`
+            - The l2 direction cosine for each ray.
+          * - :py:attr:`~m2`
+            - The m2 direction cosine for each ray.
+          * - :py:attr:`~n2`
+            - The n2 direction cosine for each ray.
+          * - :py:attr:`~intensity`
+            - The intensity for each ray.
+          * - :py:attr:`~ex`
+            - The ex component of the electric field for each ray (only available for polarized ray trace results).
+          * - :py:attr:`~ey`
+            - The ey component of the electric field for each ray (only available for polarized ray trace results).
+          * - :py:attr:`~ez`
+            - The ez component of the electric field for each ray (only available for polarized ray trace results).
+          * - :py:attr:`~num_rays`
+            - The number of rays in the data.
+          * - :py:attr:`~intercept_type`
+            - The type of ray intercept data held in the array.
+          * - :py:attr:`~has_polarization_data`
+            - Whether the data includes polarization information.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__array_finalize__`
+            - Finalize array creation.
+          * - :py:attr:`~__getitem__`
+            - Get the data for a given field name or index.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace import StructuredBatchRayTraceData
+
+Property detail
+---------------
+
+.. py:property:: error_code
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+
+
+   
+   The error code for each ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: vignette_code
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+
+
+   
+   The vignette code for each ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The x position for each ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The y position for each ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: z
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The z position for each ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: l
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The l direction cosine for each ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: m
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The m direction cosine for each ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: n
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The n direction cosine for each ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: l2
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The l2 direction cosine for each ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: m2
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The m2 direction cosine for each ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: n2
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The n2 direction cosine for each ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: intensity
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The intensity for each ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ex
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.ComplexArrayTy
+
+
+   
+   The ex component of the electric field for each ray (only available for polarized ray trace results).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ey
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.ComplexArrayTy
+
+
+   
+   The ey component of the electric field for each ray (only available for polarized ray trace results).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ez
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.ComplexArrayTy
+
+
+   
+   The ez component of the electric field for each ray (only available for polarized ray trace results).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_rays
+   :type: int
+
+
+   
+   The number of rays in the data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: intercept_type
+   :type: type[T_Intercept]
+
+
+   
+   The type of ray intercept data held in the array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_polarization_data
+   :type: bool
+
+
+   
+   Whether the data includes polarization information.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __array_finalize__(obj)
+
+   
+   Finalize array creation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getitem__(key: int) -> numpy.void
+               __getitem__(key: slice) -> StructuredBatchRayTraceData[T_Intercept]
+               __getitem__(key: Literal['error_code', 'vignette_code']) -> ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+               __getitem__(key: Literal['x', 'y', 'z', 'intensity']) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+               __getitem__(key: Literal['l', 'm', 'n', 'l2', 'm2', 'n2']) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+               __getitem__(key: Literal['ex', 'ey', 'ez']) -> ansys.zemax.opticstudio.utilities._type_aliases.ComplexArrayTy
+
+   
+   Get the data for a given field name or index.
+
+
+   :Parameters:
+
+       **key** : :class:`python:int` | :obj:`slice` | {"error_code", "vignette_code", "x", "y", "z", "intensity",
+           "l", "m", "n", "l2", "m2", "n2", "ex", "ey", "ez"}
+           The index, slice, or field name of the data to retrieve.
+
+
+
+   :Returns:
+
+       :class:`.StructuredBatchRayTraceData` | :obj:`pint.Quantity` | :class:`numpy.ndarray`
+           The data corresponding to the given key.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_ray(index: int) -> T_Intercept
+
+   
+   Get the ray intercept data for a given ray as a dataclass instance.
+
+
+   :Parameters:
+
+       **index** : :class:`python:int`
+           The index of the ray to retrieve.
+
+
+
+   :Returns:
+
+       :class:`.BatchRayInterceptDataBasic` | :class:`.BatchRayInterceptDataPolarized`
+           The ray intercept data for the specified ray as a dataclass instance.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

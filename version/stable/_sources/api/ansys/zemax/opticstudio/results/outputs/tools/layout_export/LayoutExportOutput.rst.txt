@@ -1,0 +1,195 @@
+
+
+
+
+
+
+:class:`LayoutExportOutput`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.layout_export.LayoutExportOutput(tool_type: ansys.zemax.opticstudio.enums.tools.ToolType, metadata: T_LayoutExportExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.generic.ToolOutput`\ [\ :py:obj:`T_LayoutExportExecMetadata`\ ]
+
+
+   
+   Output for layout export tool executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: LayoutExportOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~delete_image_file`
+            - Delete the exported image file.
+          * - :py:attr:`~read_image_data`
+            - Read the exported image data into a NumPy array.
+          * - :py:attr:`~plot`
+            - Plot the exported layout image.
+
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.layout_export import LayoutExportOutput
+
+
+
+Method detail
+-------------
+
+.. py:method:: delete_image_file() -> bool
+
+   
+   Delete the exported image file.
+
+
+
+
+
+   :Returns:
+
+       **success** : :ref:`bool <python:bltin-boolean-values>`
+           True if the file existed and was successfully deleted, False otherwise.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: read_image_data() -> ansys.zemax.opticstudio.utilities._type_aliases.UInt8ArrayTy
+
+   
+   Read the exported image data into a NumPy array.
+
+
+
+
+
+   :Returns:
+
+       **arr** : :class:`numpy.ndarray`
+           The image data as a NumPy array of dtype uint8.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: plot(fig: Optional[matplotlib.figure.Figure] = None, header: str | bool = True, title: str | bool = True, show: bool = True, invert: bool | Literal['auto'] = 'auto', **_) -> tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]
+
+   
+   Plot the exported layout image.
+
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure` | :data:`python:None`
+           A pre-existing figure to plot the results onto. The current axis of this figure is used.
+           
+           Default: None, such that a new figure is created.
+
+       **header** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Figure super-title, or flag indicating whether to use default header.
+           
+           Default: True, such that the default header is used.
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Axes title string, or flag indicating whether to use default title.
+           
+           Default: True, such that the default title is used.
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the resulting figure. This argument is effectively ignored when
+           in an IPython environment such as a Jupyter Notebook, as plots are automatically
+           shown anyway after the execution of a cell.
+           
+           Default: True
+
+       **invert** : :ref:`bool <python:bltin-boolean-values>` | "auto"
+           Whether to invert the colors of the image for better visibility when plotted on a dark
+           background. If set to "auto", then the colors are inverted if a dark background is
+           detected.
+           
+           Default: "auto"
+
+
+
+   :Returns:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           The figure object.
+
+       **ax** : :class:`matplotlib.axes.Axes`
+           The corresponding axes object(s).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

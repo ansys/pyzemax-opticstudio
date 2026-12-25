@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`SystemApertureType`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.apertures.SystemApertureType
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   
+   Sequential mode system aperture types.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SystemApertureType
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~EntrancePupilDiameter`
+            - 
+          * - :py:attr:`~ImageSpaceFNum`
+            - 
+          * - :py:attr:`~ObjectSpaceNA`
+            - 
+          * - :py:attr:`~FloatByStopSize`
+            - 
+          * - :py:attr:`~ParaxialWorkingFNum`
+            - 
+          * - :py:attr:`~ObjectConeAngle`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.apertures import SystemApertureType
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: EntrancePupilDiameter
+   :value: 0
+
+
+.. py:attribute:: ImageSpaceFNum
+
+.. py:attribute:: ObjectSpaceNA
+
+.. py:attribute:: FloatByStopSize
+
+.. py:attribute:: ParaxialWorkingFNum
+
+.. py:attribute:: ObjectConeAngle
+
+
+
+
+

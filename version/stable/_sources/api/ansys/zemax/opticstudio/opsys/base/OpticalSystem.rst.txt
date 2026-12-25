@@ -1,0 +1,2028 @@
+
+
+
+
+
+
+:class:`OpticalSystem`
+======================
+
+
+.. py:class:: ansys.zemax.opticstudio.opsys.base.OpticalSystem(TheSystem, name: str)
+
+   Bases: :py:obj:`Generic`\ [\ :py:obj:`T_Component`\ , :py:obj:`T_CompData`\ , :py:obj:`T_SysData`\ ], :py:obj:`abc.ABC`, :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   Abstract base class for optical systems.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: OpticalSystem
+
+Overview
+--------
+
+.. tab-set::
+
+   .. tab-item:: Abstract methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~append`
+            - Append a new component to the end of the optical system.
+          * - :py:attr:`~insert`
+            - Insert a new component at the specified index of the optical system.
+          * - :py:attr:`~remove`
+            - Remove a component from the optical system.
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~convert_to_project_directory`
+            - Convert the system to project directory mode, using the given folder as the project directory.
+          * - :py:attr:`~infer_as`
+            - Infer this system as either a sequential or non-sequential system.
+          * - :py:attr:`~calculate_merit_function`
+            - Calculate the merit function value for the system.
+          * - :py:attr:`~check_current_status`
+            - Check the current status of the optical system.
+          * - :py:attr:`~clear_variable_params`
+            - Clear all variable parameters in the system, clearing their solvers.
+          * - :py:attr:`~close`
+            - Close the system.
+          * - :py:attr:`~construct_global_matrix`
+            - Make the global rotation matrix and offset vector for the vertex of the given component.
+          * - :py:attr:`~find`
+            - Find the first component for which the unary ``predicate`` returns true.
+          * - :py:attr:`~get`
+            - Get a component by its alias, number, comment, or by a unary predicate.
+          * - :py:attr:`~get_open_analyses`
+            - Get a list of all open analyses for this optical system.
+          * - :py:attr:`~get_open_tools`
+            - Get a list of all open tools for this optical system.
+          * - :py:attr:`~iter_params`
+            - Iterate over all parameters associated with this system.
+          * - :py:attr:`~iter_variable_params`
+            - Iterate over all parameters which are currently set as variable in their solvers.
+          * - :py:attr:`~get_params`
+            - Get all parameters associated with this system.
+          * - :py:attr:`~get_variable_params`
+            - Get all parameters associated with this system which are currently set as variable in their solvers.
+          * - :py:attr:`~get_wavelength`
+            - Get the :class:`.Wavelength` object pointed to by key.
+          * - :py:attr:`~make_copy`
+            - Create a deep-copy of the optical system.
+          * - :py:attr:`~optimize`
+            - Optimize the optical system with a local optimization algorithm.
+          * - :py:attr:`~hammer`
+            - Execute a hammer optimization on the optical system.
+          * - :py:attr:`~global_search`
+            - Execute a global search optimization on the optical system.
+          * - :py:attr:`~reset`
+            - Clear all data in the system and reset it to a default state.
+          * - :py:attr:`~save`
+            - Save the current system.
+          * - :py:attr:`~set_all_params_variable`
+            - Set all parameters as variable via their solvers, if they can be set as variable.
+          * - :py:attr:`~temp_params`
+            - Use temporary parameter values in a context-managed scope.
+          * - :py:attr:`~update`
+            - Force an update of the optical system.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~reserved_aliases`
+            - Reserved names for components, these cannot be used as custom aliases.
+          * - :py:attr:`~analyses`
+            - An interface to open and run analyses on the optical system.
+          * - :py:attr:`~author`
+            - Get or set the author of the system.
+          * - :py:attr:`~title`
+            - Get or set the title of the system.
+          * - :py:attr:`~description`
+            - Get or set a description of the system.
+          * - :py:attr:`~filepath`
+            - Path to the current file associated with the optical system.
+          * - :py:attr:`~has_unsaved_changes`
+            - Whether the system has unsaved changes.
+          * - :py:attr:`~is_seq`
+            - Whether the system is in sequential mode.
+          * - :py:attr:`~is_primary`
+            - Whether this optical system is the primary one.
+          * - :py:attr:`~is_nsc`
+            - Whether the system is in non-sequential mode.
+          * - :py:attr:`~lens_units`
+            - Get and set the lens units used by this system.
+          * - :py:attr:`~name`
+            - Name of the optical system.
+          * - :py:attr:`~primary_wavelength`
+            - Get the primary wavelength object.
+          * - :py:attr:`~project_directory`
+            - The project directory if the system is in project directory mode, otherwise ``None``.
+          * - :py:attr:`~system_data`
+            - Get the wrapped system explorer data.
+          * - :py:attr:`~tools`
+            - An interface to open and run tools on the optical system.
+          * - :py:attr:`~wavelengths`
+            - Get the wavelengths container for this system, which holds all wavelength definitions.
+          * - :py:attr:`~TheSystem`
+            - A reference to the underlying ``IOpticalSystem`` object.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__getitem__`
+            - Access a component by its name or comment string.
+          * - :py:attr:`~__delitem__`
+            - Remove a component from the system.
+          * - :py:attr:`~__iter__`
+            - Get an iterator for the component list.
+          * - :py:attr:`~__reversed__`
+            - Get a reverse iterator for the component list.
+          * - :py:attr:`~__len__`
+            - Get the number of components in the system.
+          * - :py:attr:`~__enter__`
+            - Context-manager entry point, returns this instance.
+          * - :py:attr:`~__exit__`
+            - Context-manager exit point, closes the system.
+          * - :py:attr:`~__copy__`
+            - Raise an error informing that shallow copying is not permitted.
+          * - :py:attr:`~__deepcopy__`
+            - Make a deep-copy of the optical system.
+          * - :py:attr:`~__getattribute__`
+            - Intercept access to attributes, checking if the system has been closed.
+          * - :py:attr:`~__str__`
+            - Make a string representation of the system.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.opsys.base import OpticalSystem
+
+Property detail
+---------------
+
+.. py:property:: reserved_aliases
+   :type: tuple[str, ...]
+
+
+   
+   Reserved names for components, these cannot be used as custom aliases.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: analyses
+   :type: ansys.zemax.opticstudio.analyses.ops.base.SystemAnalyses
+
+   :abstractmethod:
+
+
+   
+   An interface to open and run analyses on the optical system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: author
+   :type: str
+
+
+   
+   Get or set the author of the system.
+
+   This is a short-hand for :attr:`.SystemNotes.author`, which is accessed in
+   long-form via ``opsys.system_data.notes.author``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: title
+   :type: str
+
+
+   
+   Get or set the title of the system.
+
+   This is a short-hand for :attr:`.SystemNotes.title`, which is accessed in
+   long-form via ``opsys.system_data.notes.title``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Get or set a description of the system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: filepath
+   :type: pathlib.Path
+
+
+   
+   Path to the current file associated with the optical system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_unsaved_changes
+   :type: bool
+
+
+   
+   Whether the system has unsaved changes.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_seq
+   :type: bool
+
+   :abstractmethod:
+
+
+   
+   Whether the system is in sequential mode.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_primary
+   :type: bool
+
+
+   
+   Whether this optical system is the primary one.
+
+   Equivalent to: ``opsys is zos.primary_system``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_nsc
+   :type: bool
+
+
+   
+   Whether the system is in non-sequential mode.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: lens_units
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Get and set the lens units used by this system.
+
+   This is a short-hand for :attr:`.SystemUnits.lens_units`, which is
+   accessed in long-form via ``opsys.system_data.units.lens_units``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: name
+   :type: str
+
+
+   
+   Name of the optical system.
+
+   This can be used to access any open optical system through :meth:`.ZOS.get_system`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: primary_wavelength
+   :type: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength
+
+
+   
+   Get the primary wavelength object.
+
+   This is a short-hand for :attr:`.SystemWavelengths.primary`, which is
+   accessed in long-form via ``opsys.system_data.wavelengths.primary``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: project_directory
+   :type: pathlib.Path | None
+
+
+   
+   The project directory if the system is in project directory mode, otherwise ``None``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: system_data
+   :type: T_SysData
+
+
+   
+   Get the wrapped system explorer data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: tools
+   :type: ansys.zemax.opticstudio.tools.ops.base.SystemTools
+
+   :abstractmethod:
+
+
+   
+   An interface to open and run tools on the optical system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wavelengths
+   :type: ansys.zemax.opticstudio.sysdata.wavelength.SystemWavelengths
+
+
+   
+   Get the wavelengths container for this system, which holds all wavelength definitions.
+
+   This is a short-hand for :attr:`.SystemWavelengths`, which is accessed in long-form via
+   ``opsys.system_data.wavelengths``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheSystem
+
+   
+   A reference to the underlying ``IOpticalSystem`` object.
+
+   Type: ``ZOSAPI.IOpticalSystem``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __getitem__(key: str | int) -> T_Component
+
+   
+   Access a component by its name or comment string.
+
+
+   :Parameters:
+
+       **key** : :class:`python:str` | :class:`python:int`
+           The name, comment, or index of the component to access.
+
+
+
+   :Returns:
+
+       **comp** : :class:`.Component`
+           The component object.
+
+
+
+
+   :Raises:
+
+       :obj:`KeyError`
+           If no component with the given name or comment exists, or if an integer key is out of range.
+
+       :obj:`TypeError`
+           If the key is not a string or integer.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __delitem__(key: T_Component | str | int)
+
+   
+   Remove a component from the system.
+
+
+   :Parameters:
+
+       **key** : :class:`.Component` | :class:`python:str` | :class:`python:int`
+           The component object, name, comment, or index of the component to remove.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __iter__() -> Iterator[T_Component]
+
+   
+   Get an iterator for the component list.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __reversed__()
+
+   
+   Get a reverse iterator for the component list.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __len__() -> int
+
+   
+   Get the number of components in the system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __enter__() -> ansys.zemax.opticstudio._typing.Self
+
+   
+   Context-manager entry point, returns this instance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __exit__(*exc)
+
+   
+   Context-manager exit point, closes the system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __copy__()
+
+   
+   Raise an error informing that shallow copying is not permitted.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __deepcopy__(memo)
+
+   
+   Make a deep-copy of the optical system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getattribute__(attr)
+
+   
+   Intercept access to attributes, checking if the system has been closed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: convert_to_project_directory(folder_path: pathlib.Path | str)
+
+   
+   Convert the system to project directory mode, using the given folder as the project directory.
+
+
+   :Parameters:
+
+       **folder_path** : :obj:`pathlib.Path` | :class:`python:str`
+           The path to the folder to use as the project directory. If the folder is not already a
+           directory, it is created. If the system is already in project directory mode, an
+           error is raised.
+
+
+
+
+
+
+
+   :Raises:
+
+       :obj:`RuntimeError`
+           If the conversion to project directory mode fails.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: infer_as(mode: Literal['seq']) -> ansys.zemax.opticstudio.opsys.seq.SeqSystem
+               infer_as(mode: Literal['nsc']) -> ansys.zemax.opticstudio.opsys.nsc.NscSystem
+
+   
+   Infer this system as either a sequential or non-sequential system.
+
+   This does not actually change the system's mode, it only returns the system object
+   itself with no modifications or any other operations. It primarily exists as a convenience
+   method for type hinting purposes. This is useful for cases where you know the system is in
+   a certain mode but a call was not made to any mode-specific methods or properties which would
+   allow the type checker to automatically infer the mode.
+
+   :Parameters:
+
+       **mode** : {"seq", "nsc"}
+           The mode to infer this system as.
+
+
+
+   :Returns:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem`
+           This system, but with the type inferred as the given mode.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: append(*args, **kwargs) -> T_Component
+   :abstractmethod:
+
+
+   
+   Append a new component to the end of the optical system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: calculate_merit_function() -> float
+
+   
+   Calculate the merit function value for the system.
+
+
+
+
+
+   :Returns:
+
+       **mf_value** : :class:`python:float`
+           The merit function value for the system.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: check_current_status() -> str | None
+
+   
+   Check the current status of the optical system.
+
+   .. note::
+
+       This method does not force an update of the system, it only checks
+       for any existing warning or error status messages. Use the method
+       :meth:`.OpticalSystem.update` to force an update of the system and
+       retrieve any status messages generated during that update.
+
+
+
+
+   :Returns:
+
+       **status** : :class:`python:str` | :data:`python:None`
+           The current status message from the system (if any).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: clear_variable_params() -> int
+
+   
+   Clear all variable parameters in the system, clearing their solvers.
+
+
+
+
+
+   :Returns:
+
+       **num** : :class:`python:int`
+           The number of variable parameters cleared.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: close()
+
+   
+   Close the system.
+
+
+
+
+
+
+
+
+
+   :Raises:
+
+       :obj:`RuntimeError`
+           If an attempt is made to close the primary system, or if the call to the
+           underlying ZOS-API method signals a failure.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: construct_global_matrix(key: str | int) -> tuple[ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy, ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy]
+
+   
+   Make the global rotation matrix and offset vector for the vertex of the given component.
+
+
+   :Parameters:
+
+       **key** : :class:`python:str` | :class:`python:int`
+           The component alias name, number, or comment.
+
+
+
+   :Returns:
+
+       **rot** : :class:`numpy.ndarray`
+           The 3x3 rotation matrix.
+
+       **off** : :obj:`pint.Quantity`
+           The 3x1 offset vector as a Quantity.
+
+
+
+
+   :Raises:
+
+       :obj:`RuntimeError`
+           If the call to the underlying global matrix ZOS-API method signals a failure.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: find(predicate: collections.abc.Callable[[T_Component], bool]) -> T_Component | None
+
+   
+   Find the first component for which the unary ``predicate`` returns true.
+
+   This is functionally equivalent to:
+
+   .. code:: python
+
+       comp = next((comp for comp in opsys if predicate(comp)), None)
+
+   :Parameters:
+
+       **predicate** : :obj:`Callable`\[[:class:`.Component`], :ref:`bool <python:bltin-boolean-values>`]
+           A unary predicate, taking a single :class:`.Component` instance and returning
+           a bool value.
+
+
+
+   :Returns:
+
+       **comp** : :class:`.Component`
+           The component object, or ``None`` if ``predicate`` was false for all components.
+
+
+
+
+   :Raises:
+
+       :obj:`TypeError`
+           If the given ``predicate`` is not a callable object.
+
+
+
+
+
+
+   .. rubric:: Examples
+
+   Find the first component which has a material applied to it:
+   >>> opsys.find(lambda comp: comp.has_material)
+
+   Find the first surface in a sequential system which is non-flat and not the OBJECT surface:
+   >>> opsys.find(lambda surf: not surf.is_flat and not surf.is_object)
+
+   Find the first object in a non-sequential system which has a reference object:
+   >>> opsys.find(lambda obj: obj.ref_object is not None)
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get(key: str | int | collections.abc.Callable[[T_Component], bool]) -> T_Component | None
+
+   
+   Get a component by its alias, number, comment, or by a unary predicate.
+
+   This is an alternative to using the ``[]`` dict look-up, where (like a dict) this method
+   returns ``None`` if ``key`` is invalid rather than raising an exception.
+
+   :Parameters:
+
+       **key** : :class:`python:str` | :class:`python:int` | :obj:`Callable`\[[:class:`.Component`], :ref:`bool <python:bltin-boolean-values>`]
+           The alias name, component number, component comment, or a unary predicate. If the latter
+           is used, the function call is equivalent to :meth:`.SeqSystem.find`.
+
+
+
+   :Returns:
+
+       **comp** : :class:`.Component`
+           The component object, or ``None`` if ``key`` was invalid.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_open_analyses(analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType | None = None) -> list[ansys.zemax.opticstudio.analyses.analysis.Analysis]
+
+   
+   Get a list of all open analyses for this optical system.
+
+
+   :Parameters:
+
+       **analysis_type** : :class:`.AnalysisType` | :data:`python:None`
+           If given, only open analyses of this type are returned.
+           
+           Default: None
+
+
+
+   :Returns:
+
+       **open_analyses** : :class:`python:list`\[:class:`.Analysis`]
+           A list of all open analyses for this optical system.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_open_tools(tool_type: ansys.zemax.opticstudio.enums.tools.ToolType | None = None) -> list[ansys.zemax.opticstudio.tools.tool.Tool]
+
+   
+   Get a list of all open tools for this optical system.
+
+
+   :Parameters:
+
+       **tool_type** : :obj:`ToolType` | :data:`python:None`
+           If given, only open tools of this type are returned.
+           
+           Default: None
+
+
+
+   :Returns:
+
+       **open_tools** : :class:`python:list`\[:class:`.Tool`]
+           A list of all open tools for this optical system.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: iter_params() -> Generator[ansys.zemax.opticstudio.parameter.base.Parameter, None, None]
+
+   
+   Iterate over all parameters associated with this system.
+
+
+
+
+
+
+   :Yields:
+
+       **param** : :class:`.Parameter`
+           Each parameter associated with this system, including those from all components,
+           wavelengths, and fields (if in sequential mode).
+
+
+
+
+
+
+
+
+
+   .. rubric:: Examples
+
+   Retrieve all parameters of category curvature in a system:
+   >>> [p for p in opsys.iter_params() if p.category == zmx.ParameterCategory.Curvature]
+
+   Set all thickness parameters in a sequential system as Variable through their solvers:
+   >>> for param in opsys.iter_params():
+   ...     if param.category == zmx.ParameterCategory.Thickness and param.can_be_variable:
+   ...         param.solver.solve("variable")
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: iter_variable_params() -> Generator[ansys.zemax.opticstudio.parameter.base.Parameter, None, None]
+
+   
+   Iterate over all parameters which are currently set as variable in their solvers.
+
+
+
+
+
+
+   :Yields:
+
+       **param** : :class:`.Parameter`
+           Each variable parameter associated with this system.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_params() -> tuple[ansys.zemax.opticstudio.parameter.base.Parameter, ...]
+
+   
+   Get all parameters associated with this system.
+
+
+
+
+
+   :Returns:
+
+       **params** : :class:`python:tuple`\[:class:`.Parameter`, ...]
+           A tuple of all parameters associated with this system, including those from all components,
+           wavelengths, and fields (if in sequential mode).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_variable_params() -> tuple[ansys.zemax.opticstudio.parameter.base.Parameter, ...]
+
+   
+   Get all parameters associated with this system which are currently set as variable in their solvers.
+
+
+
+
+
+   :Returns:
+
+       **params** : :class:`python:tuple`\[:class:`.Parameter`, ...]
+           A tuple of all variable parameters associated with this system.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_wavelength(key: str | int | collections.abc.Callable[[ansys.zemax.opticstudio.sysdata.wavelength.Wavelength], bool]) -> ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | None
+
+   
+   Get the :class:`.Wavelength` object pointed to by key.
+
+   Exactly equivalent to ``opsys.system_data.wavelengths.get(key)``.
+
+   :Parameters:
+
+       **key** : :class:`python:str` | :class:`python:int` | :obj:`Callable`\[[:class:`.Wavelength`], :ref:`bool <python:bltin-boolean-values>`]
+           The alias name, wave number, or a unary predicate. If the latter is used, this
+           function must take a single :class:`.Wavelength` instance and return a bool - the
+           result is such that the first wavelength for which this predicate is true is returned.
+
+
+
+   :Returns:
+
+       **wave** : :class:`.Wavelength`
+           The wavelength object, or ``None`` if ``key`` was invalid.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: insert(index: int, *args, **kwargs) -> T_Component
+   :abstractmethod:
+
+
+   
+   Insert a new component at the specified index of the optical system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make_copy(name: str | None = None) -> ansys.zemax.opticstudio._typing.Self
+
+   
+   Create a deep-copy of the optical system.
+
+   .. hint::
+
+       It may be possible to avoid needing to make copies of the system, which can be
+       both computationally and memory intensive, in some use cases.
+
+       For example, if you want to perform some operations on the system with a bunch
+       of parameters changed you could instead use the :meth:`.OpticalSystem.temp_params`
+       method, e.g.:
+
+       .. code:: python
+
+           with opsys.temp_params():
+               for surf in opsys:
+                   if surf.surf_type == zmx.SurfaceType.Standard:
+                       surf.radius *= 2
+                   if coeffs := getattr(surf, "coeffs", None):
+                       coeffs *= 1.5
+
+   .. hint::
+
+       If you just want a *temporary* copy of the system, which is closed
+       automatically when you are done with it, use this method in a context
+       managed scope:
+
+       .. code:: python
+
+           with opsys.make_copy() as temp_opys_copy:
+               # Do stuff with temp copy
+
+           # The temporary copy is closed (and resources freed up) on
+           # exit from the with block above
+
+   :Parameters:
+
+       **name** : :class:`python:str` | :data:`python:None`
+           Optional name to assign to the copy. If not given, then this defaults
+           to ``"<opsys.name> Copy <N>"`` where ``opsys`` is this system and ``N`` is
+           1 + the number of copies of ``opsys`` already made so far.
+           
+           Default: None
+
+
+
+   :Returns:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem`
+           The copy of this system.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: optimize(*, algorithm: ansys.zemax.opticstudio.tools.optimize.local._TY_OPT_ALG_TYPE = ..., cycles: Literal['auto', '1', '5', '10', '50'] | int = 'auto', num_cores: int | Literal['auto'] = ..., show_variable_changes: bool = ...) -> ansys.zemax.opticstudio.tools.optimize.local.LocalOptimizationOutput
+               optimize(*, algorithm: ansys.zemax.opticstudio.tools.optimize.local._TY_OPT_ALG_TYPE = ..., duration: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = ..., num_cores: int | Literal['auto'] = ..., show_variable_changes: bool = ...) -> ansys.zemax.opticstudio.tools.optimize.local.LocalOptimizationOutput
+
+   
+   Optimize the optical system with a local optimization algorithm.
+
+
+   :Parameters:
+
+       **algorithm** : {"damped :obj:`least` squares", "orthogonal descent"}
+           The optimization algorithm to use.
+           
+           Default: "damped least squares"
+
+       **cycles** : {"auto", "1", "5", "10", "50", "inf", "infinite"} | :class:`python:int`
+           The number of optimization cycles to perform.
+           
+           Default: "auto"
+
+       **duration** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The maximum duration of the optimization as a value convertible to a real scalar
+           quantity in units of time. Only one of ``cycles`` or ``duration`` may be specified; if both
+           are given, then ``cycles`` is ignored.
+           
+           If a value is specified without units, it is assumed to be in seconds.
+           
+           Default: None
+
+       **num_cores** : :class:`python:int` | "auto"
+           The number of CPU cores to use for the optimization. If "auto", then the tool
+           automatically determines the optimal number of cores to use.
+           
+           Default: "auto"
+
+       **show_variable_changes** : :ref:`bool <python:bltin-boolean-values>`
+           If True, then the changes in variable parameters are tabulated and printed to the console
+           after the optimization is complete.
+           
+           Default: True
+
+
+
+   :Returns:
+
+       **out** : :class:`.LocalOptimizationOutput`
+           The output of the local optimization execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: hammer(*, algorithm: ansys.zemax.opticstudio.tools.optimize.local._TY_OPT_ALG_TYPE = 'damped least squares', num_cores: int | Literal['auto'] = 'auto', duration: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = '10 s', show_variable_changes: bool = True, show_progress: bool = True) -> ansys.zemax.opticstudio.tools.optimize.hammer.HammerOptimizationOutput
+
+   
+   Execute a hammer optimization on the optical system.
+
+
+   :Parameters:
+
+       **algorithm** : {"damped :obj:`least` squares", "orthogonal descent"}
+           The optimization algorithm to use.
+           
+           Default: "damped least squares"
+
+       **num_cores** : :class:`python:int` | "auto"
+           The number of CPU cores to use for the optimization. If "auto", then the tool
+           automatically determines the optimal number of cores to use.
+           
+           Default: "auto"
+
+       **duration** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The maximum duration of the optimization as a value convertible to a real scalar
+           quantity in units of time.
+           
+           If a value is specified without units, it is assumed to be in seconds.
+           
+           Default: "10 s"
+
+       **show_variable_changes** : :ref:`bool <python:bltin-boolean-values>`
+           If True, then the changes in variable parameters are tabulated and printed to the console
+           after the optimization is complete.
+           
+           Default: True
+
+
+
+   :Returns:
+
+       **out** : :class:`.HammerOptimizationOutput`
+           The output of the hammer optimization execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: global_search(*, algorithm: ansys.zemax.opticstudio.tools.optimize.local._TY_OPT_ALG_TYPE = 'damped least squares', num_cores: int | Literal['auto'] = 'auto', num_designs: int = 10, filtering: ansys.zemax.opticstudio.tools.optimize.global_search._TY_FILTERING_LEVEL = 'medium', output_path: pathlib.Path | str = 'default', duration: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = '1 min', load_best_design: bool = True, show_designs_summary: bool | int = True, show_progress: bool = True) -> ansys.zemax.opticstudio.tools.optimize.global_search.GlobalSearchOptimizationOutput
+
+   
+   Execute a global search optimization on the optical system.
+
+
+   :Parameters:
+
+       **algorithm** : {"damped :obj:`least` squares", "orthogonal descent"}
+           The optimization algorithm to use.
+           
+           Default: "damped least squares"
+
+       **num_cores** : :class:`python:int` | "auto"
+           The number of CPU cores to use for the optimization. If "auto", then the tool
+           automatically determines the optimal number of cores to use.
+           
+           Default: "auto"
+
+       **num_designs** : :class:`python:int`
+           The number of designs to save during the global search.
+           
+           Default: 10
+
+       **filtering** : {"off", "low", "medium", "high", "very high"}
+           The filtering level to use during the global search.
+           
+           Default: "medium"
+
+       **output_path** : :obj:`pathlib.Path` | :class:`python:str`
+           The folder to save the generated designs to.
+           
+           Default: "default", such that the designs are saved to the same folder as the lens file.
+
+       **duration** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The maximum duration of the optimization as a value convertible to a real scalar
+           quantity in units of time.
+           
+           If a value is specified without units, it is assumed to be in seconds.
+           
+           Default: "1 min"
+
+       **load_best_design** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to load the best design found during the optimization into the optical system
+           after the optimization is complete.
+           
+           Default: True
+
+       **show_designs_summary** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:int`
+           If True, then a summary of all the designs found during the global search is tabulated
+           and printed to the console after the optimization is complete. If an integer is provided,
+           then a summary of that many designs is tabulated and printed.
+           
+           Default: True
+
+
+
+   :Returns:
+
+       **out** : :class:`.GlobalSearchOptimizationOutput`
+           The output of the global search optimization execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: remove(comp: T_Component | str | int) -> T_CompData
+   :abstractmethod:
+
+
+   
+   Remove a component from the optical system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: reset(mode: Literal['seq']) -> ansys.zemax.opticstudio.opsys.seq.SeqSystem
+               reset(mode: Literal['nsc']) -> ansys.zemax.opticstudio.opsys.nsc.NscSystem
+               reset(mode: None = None) -> ansys.zemax.opticstudio._typing.Self
+
+   
+   Clear all data in the system and reset it to a default state.
+
+
+   :Parameters:
+
+       **mode** : {"nsc", "seq"} | :data:`python:None`
+           If given, the mode to reset the system to. If ``"nsc"``, the system
+           is reset to non-sequential mode, if ``"seq"``, it is reset
+           to sequential mode. If ``None``, the system is reset to its
+           current mode.
+           
+           Default: None
+
+
+
+   :Returns:
+
+       **out** : :obj:`Self`
+           The reset system.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: save(filename: str | pathlib.Path | None = None) -> pathlib.Path
+
+   
+   Save the current system.
+
+
+   :Parameters:
+
+       **filename** : :class:`python:str` | :obj:`pathlib.Path` | :data:`python:None`
+           The name of the file (if in current working directory), or path to it, to save the system to. If any
+           of the parent directories of ``filename`` do not exist, they are created automatically.
+           
+           Default: None, such that the current :attr:`.OpticalSystem.filepath` is used.
+
+
+
+   :Returns:
+
+       **path** : :obj:`pathlib.Path`
+           The path to the file the system was saved to.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_all_params_variable(clear_existing: bool = False, exclude_comps: Sequence[T_Component] | T_Component | None = None, exclude_categories: Sequence[ansys.zemax.opticstudio.enums.parameters.ParameterCategory] | ansys.zemax.opticstudio.enums.parameters.ParameterCategory | None = None) -> int
+
+   
+   Set all parameters as variable via their solvers, if they can be set as variable.
+
+   The solve types of any parameters which cannot be set as variable are left unchanged.
+
+   :Parameters:
+
+       **clear_existing** : :ref:`bool <python:bltin-boolean-values>`
+           If True, any existing variable parameters are cleared before setting parameters as variable.
+           
+           Default: False
+
+       **exclude_comps** : :obj:`Sequence`\[:class:`.Component`] | :class:`.Component` | :data:`python:None`
+           If given, any parameters associated with these components are excluded from being set as variable.
+           
+           Default: None
+
+       **exclude_categories** : :obj:`Sequence`\[:class:`.ParameterCategory`] | :class:`.ParameterCategory` | :data:`python:None`
+           If given, any parameters of these categories are excluded from being set as variable.
+           
+           Default: None
+
+
+
+   :Returns:
+
+       **num** : :class:`python:int`
+           The number of parameters successfully set as variable.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_params() -> Generator[None, None, None]
+
+   
+   Use temporary parameter values in a context-managed scope.
+
+   Any changes to :class:`.Parameter` values, associated with this system, inside the
+   context block are reversed (to their initial values) on exit from the scope.
+
+
+
+
+
+   :Yields:
+
+       :data:`python:None`
+           Nothing is yielded, but the context ensures that any changes to parameter values are temporary.
+
+
+
+
+
+
+
+
+
+   .. rubric:: Examples
+
+   Temporarily change the radius of a lens, and the thickness of another in a sequential system:
+
+   .. code:: python
+
+       with opsys.temp_params():
+           opsys["front"].radius = 20
+           opsys["rear].thickness = 4.5
+
+           # Do some calculations with new temporary parameters, e.g. run
+           # a FFT-MTF analysis:
+           out = zos.analyses.run_fft_mtf(wave=opsys.primary_wavelength)
+
+       # Values of opsys["front"].radius and opsys["rear"].thickness are
+       # reset to their initial values on exit from the context
+
+   Temporarily alter several parameters of a lens of interest:
+
+   .. code:: python
+
+       lens = opsys["interesting_lens"]
+       # Calculate sag values of the current full extent of lens on a 257x257 grid
+       Z1 = lens.sag_map(257, 257)
+
+       with opsys.temp_params():
+           lens.clear_sdia *= 1.25
+           lens.radius *= 0.9
+           lens.a1 = 1e-6 # first aspheric term
+           lens.a4 = -3e7 # fourth aspheric term
+
+           # Re-compute the sag values with new, temporary lens parameters
+           Z2 = lens.sag_map(257, 257)
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: update() -> str | None
+
+   
+   Force an update of the optical system.
+
+
+
+
+
+   :Returns:
+
+       **status** : :class:`python:str` | :data:`python:None`
+           The status string after the update (if any).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

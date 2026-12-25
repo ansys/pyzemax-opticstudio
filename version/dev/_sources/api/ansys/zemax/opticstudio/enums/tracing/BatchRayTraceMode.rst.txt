@@ -1,0 +1,129 @@
+
+
+
+
+
+
+:class:`BatchRayTraceMode`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.tracing.BatchRayTraceMode
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   
+   The type of batch ray trace to perform.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BatchRayTraceMode
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~is_polarized`
+            - Whether this ray trace mode is polarized.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~NormalizedPupilUnpolarized`
+            - 
+          * - :py:attr:`~DirectUnpolarized`
+            - 
+          * - :py:attr:`~NormalizedPupilPolarized`
+            - 
+          * - :py:attr:`~DirectPolarized`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.tracing import BatchRayTraceMode
+
+Property detail
+---------------
+
+.. py:property:: is_polarized
+   :type: bool
+
+
+   
+   Whether this ray trace mode is polarized.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: NormalizedPupilUnpolarized
+
+.. py:attribute:: DirectUnpolarized
+
+.. py:attribute:: NormalizedPupilPolarized
+
+.. py:attribute:: DirectPolarized
+
+
+
+
+

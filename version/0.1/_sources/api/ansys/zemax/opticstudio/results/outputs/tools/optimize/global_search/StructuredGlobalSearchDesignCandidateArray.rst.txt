@@ -1,0 +1,175 @@
+
+
+
+
+
+
+:class:`StructuredGlobalSearchDesignCandidateArray`
+===================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.optimize.global_search.StructuredGlobalSearchDesignCandidateArray(shape, dtype=float, buffer=None, offset=0, strides=None, order=None)
+
+   Bases: :py:obj:`numpy.ndarray`
+
+
+   
+   Structured array of design candidate design data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+.. py:currentmodule:: StructuredGlobalSearchDesignCandidateArray
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~tabulate`
+            - Tabulate the structured array of design candidate design data.
+
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__array_finalize__`
+            - Finalize the structured array of design candidate design data.
+          * - :py:attr:`~__getitem__`
+            - Get an item from the structured array, with appropriate type conversion.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.optimize.global_search import StructuredGlobalSearchDesignCandidateArray
+
+
+
+Method detail
+-------------
+
+.. py:method:: __array_finalize__(obj)
+
+   
+   Finalize the structured array of design candidate design data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getitem__(index: int) -> GlobalSearchDesignCandidate
+               __getitem__(index: slice) -> StructuredGlobalSearchDesignCandidateArray
+               __getitem__(index: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy) -> StructuredGlobalSearchDesignCandidateArray
+               __getitem__(index: Literal['design_number']) -> ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+               __getitem__(index: Literal['merit', 'real_wfnum']) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+               __getitem__(index: Literal['efl', 'parax_im_height', 'weighted_rms_spot']) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   Get an item from the structured array, with appropriate type conversion.
+
+
+   :Parameters:
+
+       **index** : :class:`python:int` | :obj:`slice` | :term:`numpy:array_like` | {"design_number", "merit", "real_wfnum",
+           "efl", "parax_im_height", "weighted_rms_spot"}
+           The index of the item to retrieve. Can be an integer, slice, array-like of indices, or the name of a field.
+
+
+
+   :Returns:
+
+       :class:`.GlobalSearchDesignCandidate` | :class:`.StructuredGlobalSearchDesignCandidateArray`
+           | pint.Quantity | :class:`numpy.ndarray`
+           The retrieved item, with appropriate type conversion based on the index.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: tabulate(title: str | None = None, show: bool = True, double_fmt: str = '.5g', **kwargs) -> rich.table.Table
+
+   
+   Tabulate the structured array of design candidate design data.
+
+   See :func:`.rich_tabulate_array` for details on parameters and return value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

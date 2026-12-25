@@ -1,0 +1,416 @@
+
+
+
+
+
+
+:class:`NscSequenceGeneratorViaRayDatabaseTool`
+===============================================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.nsc_sequence_selector.NscSequenceGeneratorViaRayDatabaseTool(opsys=None)
+
+   Bases: :py:obj:`NscSequenceGeneratorToolBase`
+
+
+   
+   A class representing Via ZRD or PAF generation mode of the Sequence Selector tool.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscSequenceGeneratorViaRayDatabaseTool
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the sequence generation with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the sequence generation settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~zrd_file`
+            - The ZRD file to use for generation.
+          * - :py:attr:`~ray_filter`
+            - The ray filter string to apply when reading the ZRD file.
+          * - :py:attr:`~relative_min_flux`
+            - The relative minimum flux threshold to apply when reading the ZRD file.
+          * - :py:attr:`~sort_by`
+            - The metric by which to sort rays when reading the ZRD file.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.nsc_sequence_selector import NscSequenceGeneratorViaRayDatabaseTool
+
+Property detail
+---------------
+
+.. py:property:: zrd_file
+   :type: pathlib.Path
+
+
+   
+   The ZRD file to use for generation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ray_filter
+   :type: str
+
+
+   
+   The ray filter string to apply when reading the ZRD file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: relative_min_flux
+   :type: float
+
+
+   
+   The relative minimum flux threshold to apply when reading the ZRD file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sort_by
+   :type: _Ty_SortByType
+
+
+   
+   The metric by which to sort rays when reading the ZRD file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, clear_existing: bool = True, enable_auto_grouping: bool | None = None, add_to_group: str | None = None, zrd_file: str | pathlib.Path | None = None, ray_filter: str | None = None, relative_min_flux: float | None = None, sort_by: _Ty_SortByType | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.tools.nsc_sequence_selector.NscSequenceGenerationOutput
+
+   
+   Execute the sequence generation with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the sequence generation tool progress.
+           
+           Default: False
+
+       **clear_existing** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to clear existing sequences and groups before generation.
+           
+           Default: True
+
+       **enable_auto_grouping** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to automatically group the generated sequences.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **add_to_group** : :class:`python:str`
+           The name of an existing group to add generated sequences to. If the specified group does not
+           exist, a new group with the specified name is created and the generated sequences are
+           added to it.
+           
+           If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting is ignored.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **zrd_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The ZRD file to use for generation. Setting this to "default" results in an attempt to use a
+           ZRD file with the same name as the lens file in the same directory.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ray_filter** : :class:`python:str`
+           The ray filter string to apply when reading the ZRD file.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **relative_min_flux** : :class:`python:float`
+           The relative minimum flux threshold to apply when reading the ZRD file.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **sort_by** : {"TotalEndingFlux", "NumberOfObjectsStruck", "NumberOfBranches", "LastObjectStruck",
+           "NumberOfUniqueObjectsStruct", "AverageOpticalPathLength", "NumberOfDiffractionEvents"}
+           
+           The metric by which to sort sequences generated when reading the ZRD file.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.NscSequenceGenerationOutput`
+           The output of the sequence generation execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, enable_auto_grouping: bool | None = None, add_to_group: str | None = None, zrd_file: str | pathlib.Path | None = None, ray_filter: str | None = None, relative_min_flux: float | None = None, sort_by: _Ty_SortByType | None = None, **_) -> ansys.zemax.opticstudio.task.SettingsView
+
+   
+   Specify / retrieve values for the sequence generation settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **enable_auto_grouping** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to automatically group the generated sequences.
+           
+           Default: None, meaning this setting is not updated.
+
+       **add_to_group** : :class:`python:str`
+           The name of an existing group to add generated sequences to. If the specified group does not
+           exist, a new group with the specified name is created and the generated sequences are
+           added to it.
+           
+           If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting is ignored.
+           
+           Default: None, meaning this setting is not updated.
+
+       **zrd_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The ZRD file to use for generation. Setting this to "default" results in an attempt to use a
+           ZRD file with the same name as the lens file in the same directory.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_filter** : :class:`python:str`
+           The ray filter string to apply when reading the ZRD file.
+           
+           Default: None, meaning this setting is not updated.
+
+       **relative_min_flux** : :class:`python:float`
+           The relative minimum flux threshold to apply when reading the ZRD file.
+           
+           Default: None, meaning this setting is not updated.
+
+       **sort_by** : {"TotalEndingFlux", "NumberOfObjectsStruck", "NumberOfBranches", "LastObjectStruck",
+           "NumberOfUniqueObjectsStruct", "AverageOpticalPathLength", "NumberOfDiffractionEvents"}
+           
+           The metric by which to sort sequences generated when reading the ZRD file.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, enable_auto_grouping: bool | None = None, add_to_group: str | None = None, zrd_file: str | pathlib.Path | None = None, ray_filter: str | None = None, relative_min_flux: float | None = None, sort_by: _Ty_SortByType | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.SettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **enable_auto_grouping** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to automatically group the generated sequences.
+           
+           Default: None, meaning this setting is not updated.
+
+       **add_to_group** : :class:`python:str`
+           The name of an existing group to add generated sequences to. If the specified group does not
+           exist, a new group with the specified name is created and the generated sequences are
+           added to it.
+           
+           If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting is ignored.
+           
+           Default: None, meaning this setting is not updated.
+
+       **zrd_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The ZRD file to use for generation. Setting this to "default" results in an attempt to use a
+           ZRD file with the same name as the lens file in the same directory.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_filter** : :class:`python:str`
+           The ray filter string to apply when reading the ZRD file.
+           
+           Default: None, meaning this setting is not updated.
+
+       **relative_min_flux** : :class:`python:float`
+           The relative minimum flux threshold to apply when reading the ZRD file.
+           
+           Default: None, meaning this setting is not updated.
+
+       **sort_by** : {"TotalEndingFlux", "NumberOfObjectsStruck", "NumberOfBranches", "LastObjectStruck",
+           "NumberOfUniqueObjectsStruct", "AverageOpticalPathLength", "NumberOfDiffractionEvents"}
+           
+           The metric by which to sort sequences generated when reading the ZRD file.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

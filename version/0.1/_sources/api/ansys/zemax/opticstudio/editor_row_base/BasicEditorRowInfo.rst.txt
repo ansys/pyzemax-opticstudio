@@ -1,0 +1,179 @@
+
+
+
+
+
+
+:class:`BasicEditorRowInfo`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.editor_row_base.BasicEditorRowInfo
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.data.BaseFrozenData`
+
+
+   
+   Basic metadata associated with a row-like object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BasicEditorRowInfo
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~number`
+            - The row-number of the row-like object.
+          * - :py:attr:`~name`
+            - The name of the row-like object.
+          * - :py:attr:`~label`
+            - The label of the row-like object.
+          * - :py:attr:`~description`
+            - A brief description of the row-like object.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.editor_row_base import BasicEditorRowInfo
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: number
+   :type:  int
+
+   
+   The row-number of the row-like object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: name
+   :type:  str
+
+   
+   The name of the row-like object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: label
+   :type:  str
+
+   
+   The label of the row-like object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: description
+   :type:  str
+
+   
+   A brief description of the row-like object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

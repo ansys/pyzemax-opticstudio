@@ -1,0 +1,348 @@
+
+
+
+
+
+
+:class:`Component`
+==================
+
+
+.. py:class:: ansys.zemax.opticstudio.component.Component(Row, owner: ansys.zemax.opticstudio.model_dep_base.T_Owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.editor_row_base.EditorRowBase`\ [\ :py:obj:`T_CompData`\ , :py:obj:`Union`\ [\ :py:obj:`ansys.zemax.opticstudio.opsys.SeqSystem`\ , :py:obj:`ansys.zemax.opticstudio.opsys.NscSystem`\ ]\ ], :py:obj:`abc.ABC`
+
+
+   
+   Abstract base type for Surface and NSC Objects.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: Component
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_refractive_index`
+            - Extract refractive index data for the component.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~comment`
+            - Comment label given to the component.
+          * - :py:attr:`~global_position`
+            - The global coordinates at which the vertex of this component lies.
+          * - :py:attr:`~global_rotation`
+            - The global rotation matrix of this component.
+          * - :py:attr:`~global_transform`
+            - The global rotation matrix and coordinates of this component.
+          * - :py:attr:`~id_number`
+            - Integer ID value for the component.
+          * - :py:attr:`~opsys`
+            - The :class:`.OpticalSystem` which owns this component.
+          * - :py:attr:`~TheData`
+            - The underlying component data object.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the component, containing associated component data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.component import Component
+
+Property detail
+---------------
+
+.. py:property:: comment
+
+   
+   Comment label given to the component.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: global_position
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The global coordinates at which the vertex of this component lies.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: global_rotation
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The global rotation matrix of this component.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: global_transform
+   :type: tuple[ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy, ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy]
+
+
+   
+   The global rotation matrix and coordinates of this component.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: id_number
+   :type: int
+
+
+   
+   Integer ID value for the component.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: opsys
+   :type: Union[ansys.zemax.opticstudio.opsys.SeqSystem, ansys.zemax.opticstudio.opsys.NscSystem]
+
+
+   
+   The :class:`.OpticalSystem` which owns this component.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheData
+
+   
+   The underlying component data object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the component, containing associated component data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_refractive_index() -> dict[str, float]
+
+   
+   Extract refractive index data for the component.
+
+
+
+
+
+   :Returns:
+
+       **data** : :class:`python:dict`\[:class:`python:str`, :class:`python:float`]
+           Refractive index values of the component for each system wavelength name.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

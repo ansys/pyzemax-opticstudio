@@ -1,0 +1,538 @@
+
+
+
+
+
+
+:class:`SettingsView`
+=====================
+
+
+.. py:class:: ansys.zemax.opticstudio.task.SettingsView(task: Task, has_interface: bool)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   View of the settings of a task object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+.. py:currentmodule:: SettingsView
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~asdict`
+            - Make a dict of setting names mapping to their current values.
+          * - :py:attr:`~export_json`
+            - Export the settings to a JSON file.
+          * - :py:attr:`~get`
+            - Retrieve the value of the setting with given ``name``, or ``default`` if not found.
+          * - :py:attr:`~import_json`
+            - Import settings from a JSON file.
+          * - :py:attr:`~lock`
+            - Lock the specified settings.
+          * - :py:attr:`~reset`
+            - Reset the settings back to their default values.
+          * - :py:attr:`~temp`
+            - Use temporary settings in a context managed scope.
+          * - :py:attr:`~unlock`
+            - Unlock the specified settings.
+          * - :py:attr:`~update`
+            - Update the settings values as specified via keyword arguments.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~locked`
+            - The names of the settings which are currently locked.
+          * - :py:attr:`~names`
+            - The names of the settings (which can be used to set the setting values).
+          * - :py:attr:`~owner`
+            - The :class:`.Analysis` or :class:`.Tool` which owns with these settings.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the settings.
+          * - :py:attr:`~__getattr__`
+            - Get the setting value with given ``name``.
+          * - :py:attr:`~__setattr__`
+            - Set the setting ``value`` with given ``name``.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.task import SettingsView
+
+Property detail
+---------------
+
+.. py:property:: locked
+   :type: set[str]
+
+
+   
+   The names of the settings which are currently locked.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: names
+   :type: tuple[str, ...]
+
+
+   
+   The names of the settings (which can be used to set the setting values).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: owner
+   :type: Task
+
+
+   
+   The :class:`.Analysis` or :class:`.Tool` which owns with these settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getattr__(name: str) -> Any
+
+   
+   Get the setting value with given ``name``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __setattr__(name: str, value)
+
+   
+   Set the setting ``value`` with given ``name``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: asdict() -> dict[str, Any]
+
+   
+   Make a dict of setting names mapping to their current values.
+
+
+
+
+
+   :Returns:
+
+       **d** : :class:`python:dict`\[:class:`python:str`, :obj:`Any`]
+           A dict mapping setting names to their values.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: export_json(json_file: str | pathlib.Path, **kwargs)
+
+   
+   Export the settings to a JSON file.
+
+
+   :Parameters:
+
+       **json_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The name (possibly including path) of the JSON file to write to.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get(name: str, default=None) -> Any | None
+
+   
+   Retrieve the value of the setting with given ``name``, or ``default`` if not found.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name of the setting to retrieve.
+
+       **default** : :obj:`Any`
+           Default value to return if the setting ``name`` does not exist.
+           
+           Default: None
+
+
+
+   :Returns:
+
+       **value** : :obj:`Any`
+           The value of the setting.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: import_json(json_file: str | pathlib.Path)
+
+   
+   Import settings from a JSON file.
+
+
+   :Parameters:
+
+       **json_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The name (possibly including path) of the JSON file to read and load settings from.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: lock(*args)
+
+   
+   Lock the specified settings.
+
+   Settings which are locked are read-only until they are explicitly unlocked.
+
+   :Parameters:
+
+       **args** : :class:`python:tuple`\[:class:`python:str`]
+           The names of the settings to lock. If not given then all of the settings are locked.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: reset()
+
+   
+   Reset the settings back to their default values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp(lock: bool | str | Iterable[str] = False, **kwargs)
+
+   
+   Use temporary settings in a context managed scope.
+
+   This sets values for the specified settings, and then resets all
+   settings to their previous values on exit from a context managed block.
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           Flag, setting name, or sequence of setting names to lock. If this
+           is set to True, then all the settings specified via keyword args
+           are locked.
+           
+           Any settings locked here, or further within the context block, are
+           unlocked on exit from the block.
+           
+           Default: False
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           The names and values of the settings to set.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: unlock(*args)
+
+   
+   Unlock the specified settings.
+
+
+   :Parameters:
+
+       **args** : :class:`python:tuple`\[:class:`python:str`]
+           The names of the settings to unlock. If not given then all of the settings are unlocked.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: update(lock: bool | str | Iterable[str] = False, **kwargs)
+
+   
+   Update the settings values as specified via keyword arguments.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           Flag, setting name, or sequence of setting names to lock. If this
+           is set to True, then all the settings specified via keyword args
+           are locked.
+           
+           Default: False
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           The names and values of the settings to set.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

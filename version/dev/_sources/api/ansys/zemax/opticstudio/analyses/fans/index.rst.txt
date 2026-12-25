@@ -1,0 +1,108 @@
+
+
+
+
+
+
+The ``fans.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.analyses.fans
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: fans
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.fans.BaseFanAnalysis`
+            - Base class for aberration fan analysis types.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.fans.OpticalPathFanAnalysis`
+            - A sequential mode OPD Fan analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.fans.PupilAberrationFanAnalysis`
+            - A sequential mode Pupil Aberration Fan analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.fans.RayFanAnalysis`
+            - A sequential mode Ray Aberration Fan analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.fans.FullFieldAberrationAnalysis`
+            - A sequential mode Full Field Aberration analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BaseFanAnalysis</api/ansys/zemax/opticstudio/analyses/fans/BaseFanAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> OpticalPathFanAnalysis</api/ansys/zemax/opticstudio/analyses/fans/OpticalPathFanAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> PupilAberrationFanAnalysis</api/ansys/zemax/opticstudio/analyses/fans/PupilAberrationFanAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> RayFanAnalysis</api/ansys/zemax/opticstudio/analyses/fans/RayFanAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> FullFieldAberrationAnalysis</api/ansys/zemax/opticstudio/analyses/fans/FullFieldAberrationAnalysis>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Aberration fan analysis classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

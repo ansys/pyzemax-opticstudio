@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`GeometricThroughFocusMtfOutput`
+=======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.mtf.GeometricThroughFocusMtfOutput(TheResults, metadata: GeometricThroughFocusMtfExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseThroughFocusMtfOutput`\ [\ :py:obj:`GeometricThroughFocusMtfExecMetadata`\ ]
+
+
+   
+   Analysis results class for Geometric Through Focus MTF analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: GeometricThroughFocusMtfOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of what this Geometric Through Focus MTF output represents.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.mtf import GeometricThroughFocusMtfOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of what this Geometric Through Focus MTF output represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

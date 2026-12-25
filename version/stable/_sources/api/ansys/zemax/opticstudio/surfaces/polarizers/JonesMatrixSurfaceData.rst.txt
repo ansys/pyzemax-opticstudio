@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`JonesMatrixSurfaceData`
+===============================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.polarizers.JonesMatrixSurfaceData(matrix: ansys.zemax.opticstudio.utilities._type_aliases.ComplexArrayTy = np.eye(2, dtype=np.complex128), *, thickness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, material: str = '', coating: str = '', clear_sdia: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.SurfaceData`
+
+
+   
+   Data associated with a Jones matrix surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: JonesMatrixSurfaceData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~matrix`
+            - Jones matrix of the surface.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.polarizers import JonesMatrixSurfaceData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: matrix
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.ComplexArrayTy
+
+   
+   Jones matrix of the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

@@ -1,0 +1,156 @@
+
+
+
+
+
+
+:class:`RmsWavelengthOutput`
+============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.rms.RmsWavelengthOutput(TheResults, metadata: RmsWaveExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseRmsFieldKeyOutput`\ [\ :py:obj:`RmsWaveExecMetadata`\ ]
+
+
+   
+   Analysis results class for RMS vs Wavelength analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RmsWavelengthOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of what this RMS vs Wavelength output represents.
+          * - :py:attr:`~xlabel`
+            - Label for the x-axis.
+          * - :py:attr:`~units_x`
+            - Units of the x (wavelength) data.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.rms import RmsWavelengthOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of what this RMS vs Wavelength output represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xlabel
+   :type: str
+
+
+   
+   Label for the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_x
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units of the x (wavelength) data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

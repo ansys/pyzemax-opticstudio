@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`TCEParameter`
+=====================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.tce.TCEParameter(*args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.QuantityParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.tce.TCEParameterSolver`\ ]
+
+
+   
+   A thermal coefficient of expansion parameter type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.tce import TCEParameter
+
+
+
+
+

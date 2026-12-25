@@ -1,0 +1,171 @@
+
+
+
+
+
+
+:class:`MaterialModelParameterSolveSettings`
+============================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.material.MaterialModelParameterSolveSettings(owner, NewSolveData=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettings`\ [\ :py:obj:`MaterialModelParameterSolveSettingsData`\ ]
+
+
+   
+   Settings for solving for a material parameter by modeling it based on provided nd, vd, and dpgf values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: MaterialModelParameterSolveSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~nd`
+            - The parameter representing the target refractive index.
+          * - :py:attr:`~vd`
+            - The parameter representing the target Abbe number.
+          * - :py:attr:`~dpgf`
+            - The parameter representing the target partial dispersion.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.material import MaterialModelParameterSolveSettings
+
+Property detail
+---------------
+
+.. py:property:: nd
+   :type: MaterialModelIndexNdSolveParameter
+
+
+   
+   The parameter representing the target refractive index.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: vd
+   :type: MaterialModelIndexVdSolveParameter
+
+
+   
+   The parameter representing the target Abbe number.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: dpgf
+   :type: MaterialModelIndexDpgfSolveParameter
+
+
+   
+   The parameter representing the target partial dispersion.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

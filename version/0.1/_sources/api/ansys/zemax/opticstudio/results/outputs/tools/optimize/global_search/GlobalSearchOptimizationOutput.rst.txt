@@ -1,0 +1,173 @@
+
+
+
+
+
+
+:class:`GlobalSearchOptimizationOutput`
+=======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.optimize.global_search.GlobalSearchOptimizationOutput(metadata: GlobalSearchOptimizationExecMetadata, variables: dict[ansys.zemax.opticstudio.parameter.Parameter, ansys.zemax.opticstudio.utilities._type_aliases.ParameterValueTy], design_merits: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.generic.ToolOutput`\ [\ :py:obj:`GlobalSearchOptimizationExecMetadata`\ ], :py:obj:`GlobalSearchDesignCandidatesViewer`
+
+
+   
+   Results from the execution of :meth:`.GlobalSearchOptimizationTool.run`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: GlobalSearchOptimizationOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~merit_of_design`
+            - Get the merit function value of a design saved during the global search optimization.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~design_merits`
+            - Get the merit function values of the designs saved during the global search optimization.
+          * - :py:attr:`~variables`
+            - Get the variables and their initial values.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.optimize.global_search import GlobalSearchOptimizationOutput
+
+Property detail
+---------------
+
+.. py:property:: design_merits
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   Get the merit function values of the designs saved during the global search optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: variables
+   :type: dict[ansys.zemax.opticstudio.parameter.Parameter, ansys.zemax.opticstudio.utilities._type_aliases.ParameterValueTy]
+
+
+   
+   Get the variables and their initial values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: merit_of_design(n: int) -> float
+
+   
+   Get the merit function value of a design saved during the global search optimization.
+
+
+   :Parameters:
+
+       **n** : :class:`python:int`
+           The index of the design to retrieve. Must be between 1 and the number of designs saved.
+
+
+
+   :Returns:
+
+       **merit** : :class:`python:float`
+           The merit function value of the design.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,256 @@
+
+
+
+
+
+
+:class:`TiltedSurface`
+======================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.geometries.TiltedSurface(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.Surface`\ [\ :py:obj:`TiltedSurfaceData`\ ]
+
+
+   
+   A tilted planar surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: TiltedSurface
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~sag`
+            - Calculate the sag of the front of the tilted surface at the given coordinates.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~x_angle`
+            - Tilt angle in the X direction.
+          * - :py:attr:`~y_angle`
+            - Tilt angle in the Y direction.
+          * - :py:attr:`~x_tangent`
+            - Tangent of the tilt angle in the X direction.
+          * - :py:attr:`~y_tangent`
+            - Tangent of the tilt angle in the Y direction.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.geometries import TiltedSurface
+
+Property detail
+---------------
+
+.. py:property:: x_angle
+   :type: ansys.zemax.opticstudio.parameter.coord.AngleFromTangentAuxParameter
+
+
+   
+   Tilt angle in the X direction.
+
+   .. note::
+
+       This is an "auxiliary" parameter, as there is no underlying cell in the
+       LDE corresponding to x angle. Instead, :attr:`.Parameter.TheCell` property
+       of this parameter is the same as for the :attr:`.TiltedSurface.x_tangent` (i.e.,
+       the tangent x angle cell). The :attr:`.AngleFromTangentAuxParameter.value` property
+       applies the tan operation to the value of the underlying cell to get / set the
+       angle from the tangent.
+
+       In short, this parameter exists as a convenient way for you to work with
+       angles directly instead of the tangent of the angle if you so desire.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y_angle
+   :type: ansys.zemax.opticstudio.parameter.coord.AngleFromTangentAuxParameter
+
+
+   
+   Tilt angle in the Y direction.
+
+   .. note::
+
+       This is an "auxiliary" parameter, as there is no underlying cell in the
+       LDE corresponding to y angle. Instead, :attr:`.Parameter.TheCell` property
+       of this parameter is the same as for the :attr:`.TiltedSurface.y_tangent` (i.e.,
+       the tangent y angle cell). The :attr:`.AngleFromTangentAuxParameter.value` property
+       applies the tan operation to the value of the underlying cell to get / set the
+       angle from the tangent.
+
+       In short, this parameter exists as a convenient way for you to work with
+       angles directly instead of the tangent of the angle if you so desire.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x_tangent
+   :type: ansys.zemax.opticstudio.parameter.coord.TangentAngleParameter
+
+
+   
+   Tangent of the tilt angle in the X direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y_tangent
+   :type: ansys.zemax.opticstudio.parameter.coord.TangentAngleParameter
+
+
+   
+   Tangent of the tilt angle in the Y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: sag(x: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str, y: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str) -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityMaybeArrayTy
+
+   
+   Calculate the sag of the front of the tilted surface at the given coordinates.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

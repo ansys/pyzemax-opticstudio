@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``filament.py`` module
+==========================
+
+.. py:module:: ansys.zemax.opticstudio.nsc_objects.sources.filament
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: filament
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.filament.SourceFilamentObjectData`
+            - Data associated with a non-sequential source filament object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.filament.SourceFilamentObject`
+            - A source filament non-sequential object type.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SourceFilamentObjectData</api/ansys/zemax/opticstudio/nsc_objects/sources/filament/SourceFilamentObjectData>
+    <span class="nf nf-cod-symbol_class"></span> SourceFilamentObject</api/ansys/zemax/opticstudio/nsc_objects/sources/filament/SourceFilamentObject>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Filament source type and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

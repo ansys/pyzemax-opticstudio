@@ -1,0 +1,177 @@
+
+
+
+
+
+
+The ``zrd.py`` module
+=====================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.tools.zrd
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: zrd
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.zrd.ZRDRaySegmentBasic`
+            - Basic segment data held by all ZRD formats.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.zrd.ZRDRaySegmentCompressed`
+            - A segment of a ZRD file ray.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.zrd.ZRDRaySegmentFull`
+            - A segment of a ZRD file ray.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.zrd.StructuredZRDSegmentData`
+            - A sub-class of a structured :class:`numpy.ndarray` representing ZRD basic segment data.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.zrd.StructuredZRDBasicRayData`
+            - A wrapper around a structured :class:`numpy.ndarray` holding basic ZRD ray data.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.zrd.StructuredZRDCompressedFullRayData`
+            - A wrapper around a structured :class:`numpy.ndarray` holding compressed/full ZRD ray data.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.zrd.StructuredZRDFullRayData`
+            - A wrapper around a structured :class:`numpy.ndarray` holding full ZRD ray data.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.zrd.ZRDReaderExecMetadata`
+            - ZRD Results Reader tool execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.zrd.ZRDResultsReader`
+            - A results object from execution of :meth:`.RayDatabaseReaderTool.run`.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_Segment`
+            - 
+
+
+          * - :py:obj:`~T_ArrayQuantity`
+            - 
+
+
+          * - :py:obj:`~T_Array`
+            - 
+
+
+          * - :py:obj:`~T_ComplexArray`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> ZRDRaySegmentBasic</api/ansys/zemax/opticstudio/results/outputs/tools/zrd/ZRDRaySegmentBasic>
+    <span class="nf nf-cod-symbol_class"></span> ZRDRaySegmentCompressed</api/ansys/zemax/opticstudio/results/outputs/tools/zrd/ZRDRaySegmentCompressed>
+    <span class="nf nf-cod-symbol_class"></span> ZRDRaySegmentFull</api/ansys/zemax/opticstudio/results/outputs/tools/zrd/ZRDRaySegmentFull>
+    <span class="nf nf-cod-symbol_class"></span> StructuredZRDSegmentData</api/ansys/zemax/opticstudio/results/outputs/tools/zrd/StructuredZRDSegmentData>
+    <span class="nf nf-cod-symbol_class"></span> StructuredZRDBasicRayData</api/ansys/zemax/opticstudio/results/outputs/tools/zrd/StructuredZRDBasicRayData>
+    <span class="nf nf-cod-symbol_class"></span> StructuredZRDCompressedFullRayData</api/ansys/zemax/opticstudio/results/outputs/tools/zrd/StructuredZRDCompressedFullRayData>
+    <span class="nf nf-cod-symbol_class"></span> StructuredZRDFullRayData</api/ansys/zemax/opticstudio/results/outputs/tools/zrd/StructuredZRDFullRayData>
+    <span class="nf nf-cod-symbol_class"></span> ZRDReaderExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/zrd/ZRDReaderExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> ZRDResultsReader</api/ansys/zemax/opticstudio/results/outputs/tools/zrd/ZRDResultsReader>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Result classes for ray database read operations.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_Segment
+
+.. py:data:: T_ArrayQuantity
+
+.. py:data:: T_Array
+
+.. py:data:: T_ComplexArray
+
+
+

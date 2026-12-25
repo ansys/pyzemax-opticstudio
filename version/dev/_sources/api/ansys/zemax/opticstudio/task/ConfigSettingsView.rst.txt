@@ -1,0 +1,227 @@
+
+
+
+
+
+
+:class:`ConfigSettingsView`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.task.ConfigSettingsView(task: Task, has_interface: bool)
+
+   Bases: :py:obj:`SettingsView`
+
+
+   
+   View of the settings of a task, with additional handling for loading `.cfg` files.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ConfigSettingsView
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~load`
+            - Load settings from the specified `.cfg` file.
+          * - :py:attr:`~save`
+            - Save settings to the specified `.cfg` file.
+          * - :py:attr:`~temp`
+            - Use temporary settings in a context managed scope.
+          * - :py:attr:`~update`
+            - Update the settings values as specified via keyword arguments.
+
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.task import ConfigSettingsView
+
+
+
+Method detail
+-------------
+
+.. py:method:: load(cfg_file: str | pathlib.Path)
+
+   
+   Load settings from the specified `.cfg` file.
+
+
+   :Parameters:
+
+       **cfg_file** : :class:`python:str` | :obj:`pathlib.Path`
+           A settings config file to load settings from.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: save(cfg_file: str | pathlib.Path)
+
+   
+   Save settings to the specified `.cfg` file.
+
+
+   :Parameters:
+
+       **cfg_file** : :class:`python:str` | :obj:`pathlib.Path`
+           A settings config file to save the settings to.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp(lock: bool | str | Iterable[str] = False, cfg_file: str | pathlib.Path | None = None, **kwargs)
+
+   
+   Use temporary settings in a context managed scope.
+
+   This sets values for the specified settings, and then resets all
+   settings to their previous values on exit from a context managed block.
+
+   If ``cfg_file`` is given, then the settings are loaded from this file first. Then
+   any settings specified via keyword arguments are used. Note that any settings in
+   ``kwargs`` override the corresponding settings in ``cfg_file``.
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           Flag, setting name, or sequence of setting names to lock. If this
+           is set to True, then all the settings specified via keyword args
+           are locked.
+           
+           Any settings locked here, or further within the context block, are
+           unlocked on exit from the block.
+           
+           Default: False
+
+       **cfg_file** : :class:`python:str` | :obj:`pathlib.Path`
+           A settings config file to load settings from.
+           
+           Default: None
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           The names and values of the settings to set.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: update(lock: bool | str | Iterable[str] = False, cfg_file: str | pathlib.Path | None = None, **kwargs)
+
+   
+   Update the settings values as specified via keyword arguments.
+
+   If ``cfg_file`` is given, then the settings are loaded from this file first. Then
+   any settings specified via keyword arguments are used. Note that any settings in
+   ``kwargs`` override the corresponding settings in ``cfg_file``.
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           Flag, setting name, or sequence of setting names to lock. If this
+           is set to True, then all the settings specified via keyword args
+           are locked.
+           
+           Default: False
+
+       **cfg_file** : :class:`python:str` | :obj:`pathlib.Path`
+           A settings config file to load settings from.
+           
+           Default: None
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           The names and values of the settings to set.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

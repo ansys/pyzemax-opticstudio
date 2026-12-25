@@ -1,0 +1,500 @@
+
+
+
+
+
+
+:class:`Output`
+===============
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.base.Output(meta: T_ExecMetaData, name: str | None = None)
+
+   Bases: :py:obj:`Generic`\ [\ :py:obj:`T_ExecMetaData`\ ], :py:obj:`_StateBasedSerializationMixin`, :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   Base class for storing any kind of results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+
+.. py:currentmodule:: Output
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~save`
+            - Save the output to a file with a format selected based on ``filename`` extension.
+          * - :py:attr:`~save_plot`
+            - Save the resulting figure from a :meth:`.Output.plot` call to ``filename``.
+          * - :py:attr:`~save_pvplot`
+            - Save a PyVista plot of the wavefront map results to a file.
+          * - :py:attr:`~plot`
+            - Plot the results.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~metadata`
+            - Meta-data associated with the output.
+          * - :py:attr:`~description`
+            - A brief, one-liner description of what the output represents.
+          * - :py:attr:`~header`
+            - Super title of the analysis output, used for Figure suptitle in automated plots.
+          * - :py:attr:`~title`
+            - Title of the analysis output, used for Axes title in automated plots.
+          * - :py:attr:`~name`
+            - The name that was assigned to this output object on creation (if any).
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the output.
+          * - :py:attr:`~__eq__`
+            - Check equality of output objects.
+          * - :py:attr:`~__getstate__`
+            - Copy object state with underlying API attributes removed.
+          * - :py:attr:`~__setstate__`
+            - Restore instance attributes.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.base import Output
+
+Property detail
+---------------
+
+.. py:property:: metadata
+   :type: T_ExecMetaData
+
+
+   
+   Meta-data associated with the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief, one-liner description of what the output represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: header
+   :type: str
+
+
+   
+   Super title of the analysis output, used for Figure suptitle in automated plots.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: title
+   :type: str
+
+
+   
+   Title of the analysis output, used for Axes title in automated plots.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: name
+   :type: str | None
+
+
+   
+   The name that was assigned to this output object on creation (if any).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __eq__(other) -> bool
+
+   
+   Check equality of output objects.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getstate__()
+
+   
+   Copy object state with underlying API attributes removed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __setstate__(state)
+
+   
+   Restore instance attributes.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: save(filename: str | pathlib.Path, **kwargs)
+
+   
+   Save the output to a file with a format selected based on ``filename`` extension.
+
+   The mappings for the extension of ``filename`` to the serialization format
+   used are given here:
+
+   - ".json": output saved in JSON representation
+   - ".pkl" | "": output saved in pickle (binary) format
+
+   :Parameters:
+
+       **filename** : :class:`python:str` | :obj:`pathlib.Path`
+           Name, optionally including path, of file to save to. The extension
+           of this filename is used to determine the format in which the
+           output is saved (see above).
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Arguments to forward to the relevant serialization function. The underlying
+           serialization function is dependent on the extension of ``filename``:
+           
+           - ".json": :func:`json.dump`
+           - ".pkl" | "": :func:`pickle.dump`
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: save_plot(filename: str | pathlib.Path, **kwargs)
+
+   
+   Save the resulting figure from a :meth:`.Output.plot` call to ``filename``.
+
+   If the output does not have plotting functionality defined, then this method
+   logs an error and does nothing else.
+
+   :Parameters:
+
+       **filename** : :class:`python:str` | :obj:`pathlib.Path`
+           File to save the generated figure image to.
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Arguments to forward to :meth:`.Output.plot`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: save_pvplot(filepath: str | pathlib.Path, **kwargs)
+
+   
+   Save a PyVista plot of the wavefront map results to a file.
+
+
+   :Parameters:
+
+       **filepath** : :obj:`pathlib.Path`
+           The file path to save the plot to. The file format is inferred from the file extension.
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Additional keyword arguments passed to the ``pvplot`` method of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: plot(fig=None, header: str | bool = True, title: str | bool = True, show: bool = True, **kwargs) -> Any
+
+   
+   Plot the results.
+
+   .. warning::
+
+       Calling this method only logs an error, stating that no plotting functionality
+       has been defined for the output, if the method has not been overridden in a sub-class.
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure` | :data:`python:None`
+           A pre-existing figure to plot the results onto. The current axis of this figure is used.
+           
+           Default: None, such that a new figure is created.
+
+       **header** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Figure super-title, or flag indicating whether to use default header.
+           
+           Default: True, such that the default header is used.
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Axes title string, or flag indicating whether to use default title.
+           
+           Default: True, such that the default title is used.
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the resulting figure. This argument is effectively ignored when
+           in an IPython environment such as a Jupyter Notebook, as plots are automatically
+           shown anyway after the execution of a cell.
+           
+           Default: True
+
+
+
+   :Returns:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           The figure object.
+
+       **ax** : :class:`matplotlib.axes.Axes`
+           The corresponding axes object(s).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

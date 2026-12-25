@@ -1,0 +1,97 @@
+
+
+
+
+
+
+:class:`Solution`
+=================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.solution.Solution(name: str)
+
+   
+   Base object storing results from multiple actions (e.g. analysis executions).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: Solution
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~name`
+            - Name of the solution.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.solution import Solution
+
+Property detail
+---------------
+
+.. py:property:: name
+
+   
+   Name of the solution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

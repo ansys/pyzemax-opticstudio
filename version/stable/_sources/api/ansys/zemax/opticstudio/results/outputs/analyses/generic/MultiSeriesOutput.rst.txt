@@ -1,0 +1,201 @@
+
+
+
+
+
+
+:class:`MultiSeriesOutput`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.generic.MultiSeriesOutput(TheResults, analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, *args, **kwargs)
+
+   Bases: :py:obj:`AnalysisOutput`
+
+
+   
+   Output specialization for analysis results holding multiple :class:`.DataSeries`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: MultiSeriesOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get`
+            - Get the :class:`.DataSeries` for the given ``index``.
+          * - :py:attr:`~plot`
+            - Automated plotting for all data-series, i.e. all entries in :attr:`.MultiSeriesOutput.series`.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~all_series`
+            - A tuple consisting of all :class:`.DataSeries` objects produced from the results.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.generic import MultiSeriesOutput
+
+Property detail
+---------------
+
+.. py:property:: all_series
+   :type: tuple[ansys.zemax.opticstudio.results.outputs.analyses.containers.DataSeries, ...]
+
+
+   
+   A tuple consisting of all :class:`.DataSeries` objects produced from the results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: get(index: int) -> ansys.zemax.opticstudio.results.outputs.analyses.containers.DataSeries
+
+   
+   Get the :class:`.DataSeries` for the given ``index``.
+
+
+   :Parameters:
+
+       **index** : :class:`python:int`
+           The index of the data series to retrieve.
+
+
+
+   :Returns:
+
+       :class:`.DataSeries`
+           The data series corresponding to the specified index.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: plot(fig=None, header: str | bool = True, title: str | bool = True, show: bool = True, **kwargs) -> tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]
+
+   
+   Automated plotting for all data-series, i.e. all entries in :attr:`.MultiSeriesOutput.series`.
+
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure` | :data:`python:None`
+           A pre-existing figure to plot the results onto. The current axis of this figure is used.
+           
+           Default: None, such that a new figure is created.
+
+       **header** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Figure super-title, or flag indicating whether to use default header.
+           
+           Default: True, such that the default header is used.
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Axes title string, or flag indicating whether to use default title.
+           
+           Default: True, such that the default title is used.
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the resulting figure. This argument is effectively ignored when
+           in an IPython environment such as a Jupyter Notebook, as plots are automatically
+           shown anyway after the execution of a cell.
+           
+           Default: True
+
+
+
+   :Returns:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           The figure object.
+
+       **ax** : :class:`matplotlib.axes.Axes`
+           The corresponding axes object(s).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

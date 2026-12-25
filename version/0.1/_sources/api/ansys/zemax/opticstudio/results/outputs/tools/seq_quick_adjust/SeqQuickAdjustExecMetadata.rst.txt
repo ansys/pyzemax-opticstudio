@@ -1,0 +1,179 @@
+
+
+
+
+
+
+:class:`SeqQuickAdjustExecMetadata`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.seq_quick_adjust.SeqQuickAdjustExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Sequential quick adjust execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SeqQuickAdjustExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~parameter`
+            - Name of the parameter which was adjusted.
+          * - :py:attr:`~criterion`
+            - Criterion used for the quick adjust.
+          * - :py:attr:`~initial_value`
+            - Initial value of the parameter before quick adjust.
+          * - :py:attr:`~final_value`
+            - Final value of the parameter after quick adjust.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.seq_quick_adjust import SeqQuickAdjustExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: parameter
+   :type:  str
+
+   
+   Name of the parameter which was adjusted.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: criterion
+   :type:  str
+
+   
+   Criterion used for the quick adjust.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: initial_value
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Initial value of the parameter before quick adjust.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: final_value
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Final value of the parameter after quick adjust.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

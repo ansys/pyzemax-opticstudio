@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``seqsrt.py`` module
+========================
+
+.. py:module:: ansys.zemax.opticstudio.analyses.seqsrt
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: seqsrt
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.seqsrt.SingleRayTraceAnalysis`
+            - A representation of the Sequential Single Ray Trace analysis from the ZOS-API.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SingleRayTraceAnalysis</api/ansys/zemax/opticstudio/analyses/seqsrt/SingleRayTraceAnalysis>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Sequential single ray trace analysis.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

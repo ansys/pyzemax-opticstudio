@@ -1,0 +1,569 @@
+
+
+
+
+
+
+:class:`PolynomialSurface`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.polynomial.PolynomialSurface(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.Surface`\ [\ :py:obj:`PolynomialSurfaceData`\ ]
+
+
+   
+   A sequential polynomial surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: PolynomialSurface
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_coeff_values`
+            - Make a :class:`numpy.ndarray` of the current coefficient values, ordered by increasing polynomial order.
+          * - :py:attr:`~power`
+            - Get the coefficient parameter for the specified powers in x and y.
+          * - :py:attr:`~sag_mask`
+            - Boolean mask indicating valid sag points within the polynomial surface aperture.
+          * - :py:attr:`~sag`
+            - Sag of the polynomial surface, as measured from the vertex along the local z-axis.
+          * - :py:attr:`~zero_coeffs`
+            - Set all polynomial coefficients to zero.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~coeffs`
+            - A :class:`numpy.ndarray` of the polynomial coefficients.
+          * - :py:attr:`~coeffs_x`
+            - A :class:`numpy.ndarray` of the :math:`x` polynomial coefficients, ordered by increasing polynomial order.
+          * - :py:attr:`~coeffs_y`
+            - A :class:`numpy.ndarray` of the :math:`y` polynomial coefficients, ordered by increasing polynomial order.
+          * - :py:attr:`~has_nonzero_terms`
+            - Whether any of the aspheric terms are non-zero.
+          * - :py:attr:`~cx1`
+            - The coefficient for the :math:`x^2` term.
+          * - :py:attr:`~cx2`
+            - The coefficient for the :math:`x^4` term.
+          * - :py:attr:`~cx3`
+            - The coefficient for the :math:`x^6` term.
+          * - :py:attr:`~cx4`
+            - The coefficient for the :math:`x^8` term.
+          * - :py:attr:`~cy1`
+            - The coefficient for the :math:`y^2` term.
+          * - :py:attr:`~cy2`
+            - The coefficient for the :math:`y^4` term.
+          * - :py:attr:`~cy3`
+            - The coefficient for the :math:`y^6` term.
+          * - :py:attr:`~cy4`
+            - The coefficient for the :math:`y^8` term.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.polynomial import PolynomialSurface
+
+Property detail
+---------------
+
+.. py:property:: coeffs
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy
+
+
+   
+   A :class:`numpy.ndarray` of the polynomial coefficients.
+
+   The first row contains the :math:`x` coefficients, and the second row contains the :math:`y` coefficients. The
+   columns are ordered by increasing polynomial order, starting with the :math:`x^2` and :math:`y^2` terms and
+   ending with the :math:`x^8` and :math:`y^8` terms.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: coeffs_x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy
+
+
+   
+   A :class:`numpy.ndarray` of the :math:`x` polynomial coefficients, ordered by increasing polynomial order.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: coeffs_y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy
+
+
+   
+   A :class:`numpy.ndarray` of the :math:`y` polynomial coefficients, ordered by increasing polynomial order.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_nonzero_terms
+   :type: numpy.bool_
+
+
+   
+   Whether any of the aspheric terms are non-zero.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: cx1
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfacePolynomialCoeffParameter
+
+
+   
+   The coefficient for the :math:`x^2` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: cx2
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfacePolynomialCoeffParameter
+
+
+   
+   The coefficient for the :math:`x^4` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: cx3
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfacePolynomialCoeffParameter
+
+
+   
+   The coefficient for the :math:`x^6` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: cx4
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfacePolynomialCoeffParameter
+
+
+   
+   The coefficient for the :math:`x^8` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: cy1
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfacePolynomialCoeffParameter
+
+
+   
+   The coefficient for the :math:`y^2` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: cy2
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfacePolynomialCoeffParameter
+
+
+   
+   The coefficient for the :math:`y^4` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: cy3
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfacePolynomialCoeffParameter
+
+
+   
+   The coefficient for the :math:`y^6` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: cy4
+   :type: ansys.zemax.opticstudio.parameter.asphere_coeff.SurfacePolynomialCoeffParameter
+
+
+   
+   The coefficient for the :math:`y^8` term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: get_coeff_values() -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+   
+   Make a :class:`numpy.ndarray` of the current coefficient values, ordered by increasing polynomial order.
+
+   The first row contains the :math:`x` coefficients, and the second row contains the :math:`y` coefficients. The
+   columns are ordered by increasing polynomial order, starting with the :math:`x^2` and :math:`y^2` terms and
+   ending with the :math:`x^8` and :math:`y^8` terms.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: power(nx: int, ny: int) -> ansys.zemax.opticstudio.parameter.asphere_coeff.SurfacePolynomialCoeffParameter
+
+   
+   Get the coefficient parameter for the specified powers in x and y.
+
+
+   :Parameters:
+
+       **nx** : :class:`python:int`
+           The power of x (must be 2, 4, 6, or 8).
+
+       **ny** : :class:`python:int`
+           The power of y (must be 2, 4, 6, or 8).
+
+
+
+   :Returns:
+
+       **param** : :class:`.SurfacePolynomialCoeffParameter`
+           The coefficient parameter corresponding to the specified powers of x and y.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: sag_mask(nx: int, ny: int) -> ansys.zemax.opticstudio.utilities._type_aliases.BooleanArrayTy
+
+   
+   Boolean mask indicating valid sag points within the polynomial surface aperture.
+
+   See :meth:`.Surface.sag_mask` for parameter and return object details.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: sag(x: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str, y: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str) -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityMaybeArrayTy
+
+   
+   Sag of the polynomial surface, as measured from the vertex along the local z-axis.
+
+   See :meth:`.Surface.sag` for parameter and return object details.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: zero_coeffs()
+
+   
+   Set all polynomial coefficients to zero.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

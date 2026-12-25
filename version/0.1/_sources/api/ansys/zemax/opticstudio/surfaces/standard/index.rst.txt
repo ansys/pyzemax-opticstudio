@@ -1,0 +1,101 @@
+
+
+
+
+
+
+The ``standard.py`` module
+==========================
+
+.. py:module:: ansys.zemax.opticstudio.surfaces.standard
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: standard
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.standard.StandardData`
+            - Data associated with a sequential standard lens surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.standard.Standard`
+            - A sequential standard lens surface type.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.standard.BiconicData`
+            - Data associated with a sequential biconic lens surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.standard.BiconicSurface`
+            - A sequential biconic lens surface type.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> StandardData</api/ansys/zemax/opticstudio/surfaces/standard/StandardData>
+    <span class="nf nf-cod-symbol_class"></span> Standard</api/ansys/zemax/opticstudio/surfaces/standard/Standard>
+    <span class="nf nf-cod-symbol_class"></span> BiconicData</api/ansys/zemax/opticstudio/surfaces/standard/BiconicData>
+    <span class="nf nf-cod-symbol_class"></span> BiconicSurface</api/ansys/zemax/opticstudio/surfaces/standard/BiconicSurface>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Standard surface type and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

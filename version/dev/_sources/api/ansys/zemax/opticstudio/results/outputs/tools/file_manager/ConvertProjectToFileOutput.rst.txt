@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`ConvertProjectToFileOutput`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.file_manager.ConvertProjectToFileOutput(metadata: ConvertProjectToFileExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.generic.ToolOutput`\ [\ :py:obj:`ConvertProjectToFileExecMetadata`\ ]
+
+
+   
+   Results from the execution of Convert Project to File tool operations.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ConvertProjectToFileOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Brief description of the output.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.file_manager import ConvertProjectToFileOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Brief description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

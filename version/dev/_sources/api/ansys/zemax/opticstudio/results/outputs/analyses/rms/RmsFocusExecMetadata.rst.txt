@@ -1,0 +1,127 @@
+
+
+
+
+
+
+:class:`RmsFocusExecMetadata`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.rms.RmsFocusExecMetadata
+
+   Bases: :py:obj:`BaseRmsWithFieldKeyExecMetadata`
+
+
+   
+   RMS vs Focus analysis execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RmsFocusExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~waves`
+            - The wavelengths used in the analysis.
+          * - :py:attr:`~defocus_units`
+            - The units of the defocus values used in the RMS vs Focus analysis.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.rms import RmsFocusExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: waves
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData]
+
+   
+   The wavelengths used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: defocus_units
+   :type:  pint.facets.plain.PlainUnit
+
+   
+   The units of the defocus values used in the RMS vs Focus analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

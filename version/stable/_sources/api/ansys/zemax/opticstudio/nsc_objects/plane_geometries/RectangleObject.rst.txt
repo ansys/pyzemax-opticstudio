@@ -1,0 +1,171 @@
+
+
+
+
+
+
+:class:`RectangleObject`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.plane_geometries.RectangleObject(Row, owner: ansys.zemax.opticstudio.model_dep_base.T_Owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.nscobj.NscObject`\ [\ :py:obj:`RectangleObjectData`\ ]
+
+
+   
+   Non-sequential rectangle geometry object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RectangleObject
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~half_width_x`
+            - The half-width in the x direction.
+          * - :py:attr:`~half_width_y`
+            - The half-width in the y direction.
+          * - :py:attr:`~is_square`
+            - Whether the rectangle is a square (i.e., half-widths are equal).
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.plane_geometries import RectangleObject
+
+Property detail
+---------------
+
+.. py:property:: half_width_x
+   :type: ansys.zemax.opticstudio.parameter.sdia.HalfWidthParameter
+
+
+   
+   The half-width in the x direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: half_width_y
+   :type: ansys.zemax.opticstudio.parameter.sdia.HalfWidthParameter
+
+
+   
+   The half-width in the y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_square
+   :type: bool
+
+
+   
+   Whether the rectangle is a square (i.e., half-widths are equal).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

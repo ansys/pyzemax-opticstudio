@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``curvature.py`` module
+===========================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.solvers.curvature
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: curvature
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.curvature.SeqCurvatureParameterSolver`
+            - A parameter solver for curvature parameters on sequential surfaces.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SeqCurvatureParameterSolver</api/ansys/zemax/opticstudio/parameter/solvers/curvature/SeqCurvatureParameterSolver>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Curvature related parameter solver classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

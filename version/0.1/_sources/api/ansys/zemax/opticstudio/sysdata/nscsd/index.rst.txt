@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``nscsd.py`` module
+=======================
+
+.. py:module:: ansys.zemax.opticstudio.sysdata.nscsd
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: nscsd
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.nscsd.NscSystemData`
+            - Non-sequential mode specific system explorer wrapper.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> NscSystemData</api/ansys/zemax/opticstudio/sysdata/nscsd/NscSystemData>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+System explorer data wrappers for non-sequential mode.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

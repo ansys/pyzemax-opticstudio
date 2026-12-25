@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Access the ZOS-API &#8212; pyzemax-opticstudio</title>
+  
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/ansys-sphinx-theme.css?v=e717c1d8" />
+    <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/jupyter-sphinx.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/thebelab.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles\ansys-sphinx-theme.css?v=e717c1d8" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://www.nerdfonts.com/assets/css/webfont.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/pyzos.css?v=fd943ce0" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=18bd87630a240e9c25be"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
+
+
+  <!-- Include desired assets -->
+  <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+  
+
+  
+    <link href="../_static/css/breadcrumbs.css" rel="stylesheet" />
+  
+    <script src="../_static/documentation_options.js?v=38b66d78"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/thebelab-helper.js"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="https://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@jupyter-widgets/html-manager@^1.0.1/dist/embed-amd.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/accessing_zos_api';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://opticstudio.zemax.docs.pyansys.com/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../_static/ansys-favicon.png"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Examples" href="../examples/index.html" />
+    <link rel="prev" title="Physical optics propagation" href="physical_optics_propagation.html" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <link rel="canonical" href="https://opticstudio.zemax.docs.pyansys.com/version/stable/user_guide/accessing_zos_api.html" />
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+
+<a class="navbar-brand logo" href="https://docs.pyansys.com/">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/pyansys_logo_transparent_black.png" class="logo__image only-light" alt="pyzemax-opticstudio - Home"/>
+    <img src="../_static/pyansys_logo_transparent_white.png" class="logo__image only-dark pst-js-only" alt="pyzemax-opticstudio - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../index.html" title="pyzemax-opticstudio home">Home</a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../quickref.html">
+    Quick reference
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../contributing/index.html">
+    Contribute
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../changelog.html">
+    Release notes
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav>
+</div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+      
+        <div class="navbar-item">
+<div class="search-bar pst-js-only" id="search-bar">
+  <form class="bd-search d-flex align-items-center" action="../search.html" method="get">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" class="form-control" name="q" placeholder="Search the docs ..."
+      aria-label="Search the docs ..." autocomplete="off" autocorrect="off"
+      autocapitalize="off" spellcheck="false" />
+    <span class="search-button__kbd-shortcut">
+      <kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd>
+    </span>
+  </form>
+  
+  <div id="static-search-results" class="static-search-results" style="display:none;" tabindex="0"></div>
+  
+</div></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ansys/pyzemax-opticstudio" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+  
+
+  
+
+
+
+
+
+
+
+
+
+<div class="ast-announcement-wrap" role="region" aria-label="Announcement" hidden>
+    <div class="ast-announcement info">
+        <span class="ast-announcement-icon" aria-hidden="true"></span>
+        <span class="ast-announcement-text" id="ast-announcement-text"></span>
+        <!-- djlint:off H021-->
+        <!-- for inline styles -->
+        <a class="ast-announcement-details-btn" id="ast-announcement-details-btn"
+           href=""
+           data-ast-url=""
+           aria-label="View notifications"
+           style="display:none">View</a>
+        <!-- djlint:on -->
+        <!-- djlint:off H023-->
+        <!-- use entity reference for &times; -->
+        <button type="button" class="ast-announcement-close" id="ast-announcement-close" aria-label="Close announcement">&times;</button>
+        <!-- djlint:on -->
+    </div>
+</div>
+
+<!-- Modal overlay -->
+<!-- djlint:off H023-->
+<!-- use entity reference for &times; -->
+<div class="ast-announcement-overlay" id="ast-announcement-overlay" role="dialog" aria-modal="true" aria-label="Announcement details">
+    <div class="ast-announcement-modal info">
+        <div class="ast-announcement-modal-body"
+             data-ast-items='[]'>
+        </div>
+        <button type="button" class="ast-announcement-modal-close" id="ast-announcement-modal-close" aria-label="Close">&times;</button>
+    </div>
+</div>
+<!-- djlint:on -->
+
+<script src="../_static/js/announcement_banner.js"
+        data-base-url="../"></script>
+
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../index.html" title="pyzemax-opticstudio home">Home</a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../quickref.html">
+    Quick reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../contributing/index.html">
+    Contribute
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../changelog.html">
+    Release notes
+  </a>
+</li>
+
+  </ul>
+</nav>
+</div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="search-bar pst-js-only" id="search-bar">
+  <form class="bd-search d-flex align-items-center" action="../search.html" method="get">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" class="form-control" name="q" placeholder="Search the docs ..."
+      aria-label="Search the docs ..." autocomplete="off" autocorrect="off"
+      autocapitalize="off" spellcheck="false" />
+    <span class="search-button__kbd-shortcut">
+      <kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd>
+    </span>
+  </form>
+  
+  <div id="static-search-results" class="static-search-results" style="display:none;" tabindex="0"></div>
+  
+</div></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ansys/pyzemax-opticstudio" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="User guide">
+  <p class="bd-links__title" role="heading" aria-level="1">User guide</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="running_analyses.html">Running analyses</a></li>
+<li class="toctree-l1"><a class="reference internal" href="working_with_seq_sys.html">Work with sequential optical systems</a></li>
+<li class="toctree-l1"><a class="reference internal" href="working_with_nonseq_sys.html">Work with non-sequential optical systems</a></li>
+<li class="toctree-l1"><a class="reference internal" href="visualizing_optical_systems.html">Visualize optical systems</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tracing_rays.html">Tracing rays</a></li>
+<li class="toctree-l1"><a class="reference internal" href="physical_optics_propagation.html">Physical optics propagation</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Access the ZOS-API</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+<nav aria-label="Breadcrumb">
+  <ul class="bd-breadcrumbs">
+         
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="https://docs.pyansys.com/" class="nav-link">PyAnsys</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a
+        href="../index.html"
+        class="nav-link"
+        aria-label="Home"
+      >
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="index.html" class="nav-link">User guide</a>
+    </li>
+      
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Access the ZOS-API</span></li>
+    
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+  
+
+  
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="access-the-zos-api">
+<span id="accessing-zos-api"></span><h1>Access the ZOS-API<a class="headerlink" href="#access-the-zos-api" title="Link to this heading">#</a></h1>
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+</div>
+</div>
+<p>You usually do not need to access the raw .NET objects and interfaces that the
+ZOS-API exposes. PyZemax provides a Pythonic interface to OpticStudio and
+abstracts the complexity of using the ZOS-API directly. However, PyZemax might
+not yet wrap every ZOS-API feature. In that case, you can access the raw
+ZOS-API objects and interfaces from PyZemax as described in this section.</p>
+<div class="admonition hint">
+<p class="admonition-title">Hint</p>
+<p>Look for properties, attributes, or methods with names such as <code class="docutils literal notranslate"><span class="pre">The&lt;Thing&gt;</span></code>
+to identify objects or namespaces from the raw ZOS-API. Other PyZemax members
+generally use Python naming conventions. This guideline is a heuristic, not
+a strict rule.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>When you access raw ZOS-API objects and interfaces, PyZemax does not
+guarantee their stability or support. You might encounter unexpected
+behavior, especially if you modify the system or app through the ZOS-API.
+Such modifications can conflict with PyZemax state management and cause
+errors or crashes.</p>
+</div>
+<section id="access-zos-api-symbols">
+<h2>Access ZOS-API symbols<a class="headerlink" href="#access-zos-api-symbols" title="Link to this heading">#</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">zmx</span></code> module provides two helper functions for accessing ZOS-API symbols:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../api/ansys/zemax/opticstudio/utilities/net/index.html#net.get_zosapi_module" title="net.get_zosapi_module"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_zosapi_module()</span></code></a>: Get a reference to the ZOS-API module or one of its subnamespaces. Call this function without arguments to get the module itself.</p></li>
+<li><p><a class="reference internal" href="../api/ansys/zemax/opticstudio/utilities/net/index.html#net.get_zosapi_symbol" title="net.get_zosapi_symbol"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_zosapi_symbol()</span></code></a>: Get a reference to a ZOS-API interface or class by providing its full name as a string.</p></li>
+</ul>
+<div class="admonition hint">
+<p class="admonition-title">Hint</p>
+<p>Some ZOS-API enums use <code class="docutils literal notranslate"><span class="pre">None</span></code> as a member name. Because <code class="docutils literal notranslate"><span class="pre">None</span></code> is a
+Python reserved keyword, access these members with the
+<a class="reference internal" href="../api/ansys/zemax/opticstudio/utilities/net/index.html#net.get_zosapi_symbol" title="net.get_zosapi_symbol"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_zosapi_symbol()</span></code></a> function. For example:</p>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Specify the full name of the symbol. The leading "ZOSAPI." is implied.</span>
+<span class="n">zmx</span><span class="o">.</span><span class="n">get_zosapi_symbol</span><span class="p">(</span><span class="s2">"Editors.SolveType.None"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-none notranslate"><div class="highlight"><pre><span></span>&lt;SolveType.None: 0&gt;
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="access-the-zos-object">
+<h2>Access the ZOS object<a class="headerlink" href="#access-the-zos-object" title="Link to this heading">#</a></h2>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">zos</span><span class="o">.</span><span class="n">ZOSAPI</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-none notranslate"><div class="highlight"><pre><span></span>&lt;module 'ZOSAPI'&gt;
+</pre></div>
+</div>
+</div>
+</div>
+<p>is equivalent to the following call:</p>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">zmx</span><span class="o">.</span><span class="n">get_zosapi_module</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-none notranslate"><div class="highlight"><pre><span></span>&lt;module 'ZOSAPI'&gt;
+</pre></div>
+</div>
+</div>
+</div>
+<p>Get a reference to the <code class="docutils literal notranslate"><span class="pre">IZOSAPI_Application</span></code> object:</p>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">zos</span><span class="o">.</span><span class="n">TheApplication</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-none notranslate"><div class="highlight"><pre><span></span>&lt;ZOSAPI.IZOSAPI_Application object at 0x00000257CF354200&gt;
+</pre></div>
+</div>
+</div>
+</div>
+<p>Get a reference to the <code class="docutils literal notranslate"><span class="pre">IOpticalSystem</span></code> object for the primary system:</p>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">zos</span><span class="o">.</span><span class="n">TheSystem</span>
+<span class="c1"># Note that this is the same as:</span>
+<span class="n">zos</span><span class="o">.</span><span class="n">primary_system</span><span class="o">.</span><span class="n">TheSystem</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-none notranslate"><div class="highlight"><pre><span></span>&lt;ZOSAPI.IOpticalSystem object at 0x00000257C2611400&gt;
+</pre></div>
+</div>
+</div>
+</div>
+<p>After you obtain these attributes, access other raw ZOS-API interfaces as usual.
+See the <a class="reference external" href="https://developer.ansys.com/docs/zemax">ZOS-API documentation</a> for
+more information and examples. See the <a class="reference internal" href="../api/index.html"><span class="doc">PyZemax API reference</span></a> for documentation of the ZOS-API attributes and interfaces that
+PyZemax exposes.</p>
+</section>
+<section id="work-with-proxy-surfaces-and-objects">
+<h2>Work with proxy surfaces and objects<a class="headerlink" href="#work-with-proxy-surfaces-and-objects" title="Link to this heading">#</a></h2>
+<p>OpticStudio provides many sequential surface types and non-sequential object
+types. PyZemax does not wrap all of them yet. When you load a file containing an
+unwrapped type or add one with the <a class="reference internal" href="../api/ansys/zemax/opticstudio/opsys/base/OpticalSystem.html#OpticalSystem.append" title="OpticalSystem.append"><code class="xref py py-meth docutils literal notranslate"><span class="pre">OpticalSystem.append()</span></code></a> or
+<a class="reference internal" href="../api/ansys/zemax/opticstudio/opsys/base/OpticalSystem.html#OpticalSystem.insert" title="OpticalSystem.insert"><code class="xref py py-meth docutils literal notranslate"><span class="pre">OpticalSystem.insert()</span></code></a> method, PyZemax creates a proxy object. Use the
+<a class="reference internal" href="../api/ansys/zemax/opticstudio/surfaces/surface/ProxySurface.html#ansys.zemax.opticstudio.surfaces.surface.ProxySurface" title="ansys.zemax.opticstudio.surfaces.surface.ProxySurface"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProxySurface</span></code></a> class for unwrapped surfaces and the
+<a class="reference internal" href="../api/ansys/zemax/opticstudio/nsc_objects/nscobj/ProxyNscObject.html#ansys.zemax.opticstudio.nsc_objects.nscobj.ProxyNscObject" title="ansys.zemax.opticstudio.nsc_objects.nscobj.ProxyNscObject"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProxyNscObject</span></code></a> class for unwrapped non-sequential objects.</p>
+<p>These classes provide methods that let you access raw ZOS-API property values
+even when PyZemax does not wrap those properties. For example, PyZemax
+represents an unwrapped Q-Type Freeform surface with a <a class="reference internal" href="../api/ansys/zemax/opticstudio/surfaces/surface/ProxySurface.html#ansys.zemax.opticstudio.surfaces.surface.ProxySurface" title="ansys.zemax.opticstudio.surfaces.surface.ProxySurface"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProxySurface</span></code></a>
+object when you load it, add it to a system, or change an existing surface type:</p>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">opsys</span> <span class="o">=</span> <span class="n">zos</span><span class="o">.</span><span class="n">primary_system</span>
+
+<span class="n">qtff</span> <span class="o">=</span> <span class="n">opsys</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">zmx</span><span class="o">.</span><span class="n">SurfaceType</span><span class="o">.</span><span class="n">QTypeFreeform</span><span class="p">)</span>  <span class="c1"># qtff will be a ProxySurface</span>
+
+<span class="c1"># The base Surface properties are accessible as usual because ProxySurface inherits from Surface:</span>
+<span class="n">qtff</span><span class="o">.</span><span class="n">radius</span><span class="o">.</span><span class="n">print</span><span class="p">()</span>
+<span class="n">qtff</span><span class="o">.</span><span class="n">thickness</span><span class="o">.</span><span class="n">print</span><span class="p">()</span>
+
+<span class="c1"># However, the Q-Type Freeform specific properties are not wrapped by PyZemax, so are</span>
+<span class="c1"># not accessible as Parameter objects like normal. Instead, access them by using</span>
+<span class="c1"># the raw ZOS-API property names...</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">qtff</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> Decenter X :"</span><span class="p">,</span> <span class="n">qtff</span><span class="o">.</span><span class="n">DecenterX</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">qtff</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> Norm Radius :"</span><span class="p">,</span> <span class="n">qtff</span><span class="o">.</span><span class="n">NormRadius</span><span class="p">)</span>
+
+<span class="c1"># ... and can be set in the same way:</span>
+<span class="n">qtff</span><span class="o">.</span><span class="n">MaxPolynomialPower</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">qtff</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> Max Polynomial Power :"</span><span class="p">,</span> <span class="n">qtff</span><span class="o">.</span><span class="n">MaxPolynomialPower</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">qtff</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> A10 :"</span><span class="p">,</span> <span class="n">qtff</span><span class="o">.</span><span class="n">GetAmn</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+
+<span class="c1"># All of the additional properties can be accessed too as a dictionary of property names and values via:</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">qtff</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> Proxy Data :"</span><span class="p">,</span> <span class="n">qtff</span><span class="o">.</span><span class="n">getdata</span><span class="p">()</span><span class="o">.</span><span class="n">proxy_data</span><span class="p">)</span>
+
+<span class="c1"># The ProxySurface object can be printed too as usual for Surface objects, with any additional</span>
+<span class="c1"># properties of the raw surface included in the string in a Proxy Data entry:</span>
+<span class="n">qtff</span><span class="o">.</span><span class="n">print</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">[16:38:28] </span><span style="color: #808000; text-decoration-color: #808000">WARNING </span> Wrapper class for <span style="color: #008000; text-decoration-color: #008000">'QTypeFreeform'</span> not yet implemented, returning a ProxySurface  <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">_mapper.py:129</span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         object instead. See the documentation                                            <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">              </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="font-weight: bold">(</span><span style="color: #0000ff; text-decoration-color: #0000ff; text-decoration: underline">https://opticstudio.zemax.docs.pyansys.com/version/stable/user_guide/accessing_</span> <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">              </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="color: #0000ff; text-decoration-color: #0000ff; text-decoration: underline">zos_api.html#work-with-proxy-surfaces-and-objects)</span> for details on working with   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">              </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         these objects.                                                                   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">              </span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span><span style="color: #5f87af; text-decoration-color: #5f87af">INFO    </span> Inserted a new QTypeFreeform surface at index <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">1</span> of system <span style="color: #008000; text-decoration-color: #008000">'Primary'</span>                 <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">seq.py:1671</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">S1 Radius : inf mm
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">S1 Thickness : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span> mm
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">S1 Decenter X : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">S1 Norm Radius : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">5.0</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span><span style="color: #5fd7ff; text-decoration-color: #5fd7ff">DETAIL  </span> Set attribute <span style="color: #008000; text-decoration-color: #008000">'MaxPolynomialPower'</span> on data of proxy surface <span style="color: #008000; text-decoration-color: #008000">'S1'</span> to: <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">4</span>          <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">surface.py:1706</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">S1 Max Polynomial Power : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">4</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">S1 A10 : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">S1 Proxy Data :
+<span style="font-weight: bold">{</span><span style="color: #008000; text-decoration-color: #008000">'DecenterX'</span>: <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span>, <span style="color: #008000; text-decoration-color: #008000">'DecenterY'</span>: <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span>, <span style="color: #008000; text-decoration-color: #008000">'MaxPolynomialPower'</span>: <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">4</span>, <span style="color: #008000; text-decoration-color: #008000">'NormRadius'</span>: <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">5.0</span><span style="font-weight: bold">}</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">Surface <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">1</span>: QTypeFreeform
+    Radius     : inf mm
+    Curvature  : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span> <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">1</span>/mm
+    Conic      : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span>
+    Thickness  : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span> mm
+    Material   : <span style="color: #800080; text-decoration-color: #800080; font-style: italic">None</span>
+    Coating    : <span style="color: #800080; text-decoration-color: #800080; font-style: italic">None</span>
+    Clear SDIA : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">5.0</span> mm
+    Mech SDIA  : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">5.0</span> mm
+    Chip Zone  : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span> mm
+    TCE        : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span> <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">1</span>/MK
+    Data Type  : SurfaceType.QTypeFreeform
+    Proxy Data : <span style="color: #008000; text-decoration-color: #008000">'DecenterX'</span>: <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span>, <span style="color: #008000; text-decoration-color: #008000">'DecenterY'</span>: <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span>, <span style="color: #008000; text-decoration-color: #008000">'MaxPolynomialPower'</span>: <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">4</span>, <span style="color: #008000; text-decoration-color: #008000">'NormRadius'</span>: <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">5.0</span>
+
+    Global Position : <span style="font-weight: bold">[</span><span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span> <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span> <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span><span style="font-weight: bold">]</span> mm
+    Global Rotation : <span style="font-weight: bold">[[</span><span style="color: #008080; text-decoration-color: #008080; font-weight: bold">1.0</span>, <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span>, <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span><span style="font-weight: bold">]</span>, <span style="font-weight: bold">[</span><span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span>, <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">1.0</span>, <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span><span style="font-weight: bold">]</span>, <span style="font-weight: bold">[</span><span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span>, <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.0</span>, <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">1.0</span><span style="font-weight: bold">]]</span>
+</pre>
+</div></div>
+</div>
+<p>The same approach applies to <a class="reference internal" href="../api/ansys/zemax/opticstudio/nsc_objects/nscobj/ProxyNscObject.html#ansys.zemax.opticstudio.nsc_objects.nscobj.ProxyNscObject" title="ansys.zemax.opticstudio.nsc_objects.nscobj.ProxyNscObject"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProxyNscObject</span></code></a> instances, which provide
+access to the raw ZOS-API properties of the non-sequential objects they represent.</p>
+</section>
+<section id="use-net-helper-functions">
+<h2>Use .NET helper functions<a class="headerlink" href="#use-net-helper-functions" title="Link to this heading">#</a></h2>
+<p>Some ZOS-API methods that PyZemax does not yet wrap require .NET objects or
+interfaces as arguments. These arguments are often <code class="docutils literal notranslate"><span class="pre">IEnumerable</span></code> collections,
+which can be difficult to create in Python. The <code class="xref py py-mod docutils literal notranslate"><span class="pre">zmx.utilities.net</span></code>
+submodule provides helper functions for creating them. In most cases, use the
+<a class="reference internal" href="../api/ansys/zemax/opticstudio/utilities/net/index.html#net.make_dotnet_list" title="net.make_dotnet_list"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_dotnet_list()</span></code></a> function to create a .NET list from any number of
+arguments and pass it to the ZOS-API method. For example:</p>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Create a System.Collections.Generic.List[System.Int32] containing the integers 1, 2 and 3:</span>
+<span class="n">zmx</span><span class="o">.</span><span class="n">utilities</span><span class="o">.</span><span class="n">net</span><span class="o">.</span><span class="n">make_dotnet_list</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-none notranslate"><div class="highlight"><pre><span></span>&lt;System.Collections.Generic.List[Int32] object at 0x00000257ED043F80&gt;
+</pre></div>
+</div>
+</div>
+</div>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># If not specified, like above, the inner type of the list is inferred from the</span>
+<span class="c1"># types of the items passed in. However, dtype can be given explicitly if needed:</span>
+<span class="n">zmx</span><span class="o">.</span><span class="n">utilities</span><span class="o">.</span><span class="n">net</span><span class="o">.</span><span class="n">make_dotnet_list</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>  <span class="c1"># now a System.Collections.Generic.List[System.Double]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-none notranslate"><div class="highlight"><pre><span></span>&lt;System.Collections.Generic.List[Double] object at 0x00000257ED04D240&gt;
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="run-sequential-tolerancing">
+<h2>Run sequential tolerancing<a class="headerlink" href="#run-sequential-tolerancing" title="Link to this heading">#</a></h2>
+<p>The following example shows how to use raw ZOS-API interfaces within a PyZemax
+workflow. It translates an improved version of the Example 14 ZOS-API script
+that ships with OpticStudio:</p>
+<div class="only-light docutils container">
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+</div>
+</div>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">opsys</span> <span class="o">=</span> <span class="n">zos</span><span class="o">.</span><span class="n">load_seq_sample</span><span class="p">(</span><span class="s2">"Sequential/Objectives/Double Gauss 28 degree field.zmx"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span><span style="color: #5f87af; text-decoration-color: #5f87af">INFO    </span> Loading the lens file                                                                <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">zos.py:506</span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="color: #008000; text-decoration-color: #008000">'C:\Users\ansys\Documents\Zemax\Samples\Sequential\Objectives\Double Gauss 28 degree</span> <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">          </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="color: #008000; text-decoration-color: #008000">field.zmx'</span> into system <span style="color: #008000; text-decoration-color: #008000">'Primary'</span>                                                     <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">          </span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">[16:38:29] </span><span style="color: #5f87af; text-decoration-color: #5f87af">INFO    </span> Lens file loaded in <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">288.138</span> ms                                                       <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">zos.py:511</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-style: italic">                                              Base data in 'Primary'                                               </span>
+
+ <span style="font-weight: bold">            </span> <span style="font-weight: bold">      </span> <span style="font-weight: bold">          </span> <span style="font-weight: bold"> Radius    </span> <span style="font-weight: bold"> Curvature </span> <span style="font-weight: bold"> Thickness  </span> <span style="font-weight: bold">          </span> <span style="font-weight: bold">         </span> <span style="font-weight: bold"> Clear     </span> <span style="font-weight: bold"> Mech SDIA  </span> 
+ <span style="font-weight: bold">          # </span> <span style="font-weight: bold"> Name </span> <span style="font-weight: bold"> Type     </span> <span style="font-weight: bold"> [mm]      </span> <span style="font-weight: bold"> [1/mm]    </span> <span style="font-weight: bold"> [mm]       </span> <span style="font-weight: bold"> Material </span> <span style="font-weight: bold"> Coating </span> <span style="font-weight: bold"> SDIA [mm] </span> <span style="font-weight: bold"> [mm]       </span> 
+ ───────────────────────────────────────────────────────────────────────────────────────────────────────────────── 
+ <span style="font-weight: bold"> 0 (OBJECT) </span> <span style="font-weight: bold">   S0 </span> <span style="font-weight: bold"> Standard </span> <span style="font-weight: bold"> ∞         </span> <span style="font-weight: bold"> </span><span style="color: #221f20; text-decoration-color: #221f20; font-weight: bold">0        </span><span style="font-weight: bold"> </span> <span style="font-weight: bold"> ∞          </span> <span style="font-weight: bold">          </span> <span style="font-weight: bold"> None    </span> <span style="font-weight: bold"> ∞         </span> <span style="font-weight: bold"> ∞          </span> 
+           1     S1   Standard   <span style="color: #462924; text-decoration-color: #462924">54.153   </span>   <span style="color: #5b2f28; text-decoration-color: #5b2f28">0.018466 </span>   <span style="color: #315292; text-decoration-color: #315292">8.7467    </span>   SK2        AR        <span style="color: #bb4739; text-decoration-color: #bb4739">29.225   </span>   <span style="color: #bb4739; text-decoration-color: #bb4739">29.225    </span>  
+           2     S2   Standard   <span style="color: #953e33; text-decoration-color: #953e33">152.52   </span>   <span style="color: #322220; text-decoration-color: #322220">0.0065564</span>   <span style="color: #2c6bc9; text-decoration-color: #2c6bc9">0.5       </span>              AR        <span style="color: #a94236; text-decoration-color: #a94236">28.141   </span>   <span style="color: #bb4739; text-decoration-color: #bb4739">29.225    </span>  
+           3     S3   Standard   <span style="color: #382421; text-decoration-color: #382421">35.951   </span>   <span style="color: #7c382e; text-decoration-color: #7c382e">0.027816 </span>   <span style="color: #2f4472; text-decoration-color: #2f4472">14        </span>   SK16       AR        <span style="color: #66322a; text-decoration-color: #66322a">24.296   </span>   <span style="color: #66322a; text-decoration-color: #66322a">24.296    </span>  
+           4     S4   Standard   ∞           <span style="color: #221f20; text-decoration-color: #221f20">0        </span>   <span style="color: #3062b5; text-decoration-color: #3062b5">3.777     </span>   F5         None      <span style="color: #362420; text-decoration-color: #362420">21.297   </span>   <span style="color: #66322a; text-decoration-color: #66322a">24.296    </span>  
+           5     S5   Standard   <span style="color: #2e211f; text-decoration-color: #2e211f">22.27    </span>   <span style="color: #bb4739; text-decoration-color: #bb4739">0.044904 </span>   <span style="color: #2f4370; text-decoration-color: #2f4370">14.253    </span>              AR        <span style="color: #2f416d; text-decoration-color: #2f416d">14.919   </span>   <span style="color: #66322a; text-decoration-color: #66322a">24.296    </span>  
+ <span style="font-style: italic">   6 (STOP) </span> <span style="font-style: italic">   S6 </span> <span style="font-style: italic"> Standard </span> <span style="font-style: italic"> ∞         </span> <span style="font-style: italic"> </span><span style="color: #221f20; text-decoration-color: #221f20; font-style: italic">0        </span><span style="font-style: italic"> </span> <span style="font-style: italic"> </span><span style="color: #30487b; text-decoration-color: #30487b; font-style: italic">12.428    </span><span style="font-style: italic"> </span> <span style="font-style: italic">          </span> <span style="font-style: italic"> None    </span> <span style="font-style: italic"> </span><span style="color: #2c6bc9; text-decoration-color: #2c6bc9; font-style: italic">10.229   </span><span style="font-style: italic"> </span> <span style="font-style: italic"> </span><span style="color: #2c6bc9; text-decoration-color: #2c6bc9; font-style: italic">10.229    </span><span style="font-style: italic"> </span> 
+           7     S7   Standard   <span style="color: #2c3757; text-decoration-color: #2c3757">-25.685  </span>   <span style="color: #2c6bc9; text-decoration-color: #2c6bc9">-0.038933</span>   <span style="color: #3062b5; text-decoration-color: #3062b5">3.777     </span>   F5         AR        <span style="color: #315190; text-decoration-color: #315190">13.188   </span>   <span style="color: #212229; text-decoration-color: #212229">18.93     </span>  
+           8     S8   Standard   ∞           <span style="color: #221f20; text-decoration-color: #221f20">0        </span>   <span style="color: #314c85; text-decoration-color: #314c85">10.834    </span>   SK16       None      <span style="color: #2a3451; text-decoration-color: #2a3451">16.468   </span>   <span style="color: #212229; text-decoration-color: #212229">18.93     </span>  
+           9     S9   Standard   <span style="color: #304576; text-decoration-color: #304576">-36.98   </span>   <span style="color: #315190; text-decoration-color: #315190">-0.027041</span>   <span style="color: #2c6bc9; text-decoration-color: #2c6bc9">0.5       </span>              AR        <span style="color: #212229; text-decoration-color: #212229">18.93    </span>   <span style="color: #212229; text-decoration-color: #212229">18.93     </span>  
+          10    S10   Standard   <span style="color: #bb4739; text-decoration-color: #bb4739">196.42   </span>   <span style="color: #2e211f; text-decoration-color: #2e211f">0.0050912</span>   <span style="color: #31589f; text-decoration-color: #31589f">6.8582    </span>   SK16       AR        <span style="color: #362420; text-decoration-color: #362420">21.311   </span>   <span style="color: #3b2521; text-decoration-color: #3b2521">21.646    </span>  
+          11    S11   Standard   <span style="color: #2c6bc9; text-decoration-color: #2c6bc9">-67.148  </span>   <span style="color: #2c3757; text-decoration-color: #2c3757">-0.014893</span>   <span style="color: #bb4739; text-decoration-color: #bb4739">57.315    </span>              AR        <span style="color: #3b2521; text-decoration-color: #3b2521">21.646   </span>   <span style="color: #3b2521; text-decoration-color: #3b2521">21.646    </span>  
+ <span style="font-weight: bold"> 12 (IMAGE) </span> <span style="font-weight: bold">  S12 </span> <span style="font-weight: bold"> Standard </span> <span style="font-weight: bold"> ∞         </span> <span style="font-weight: bold"> </span><span style="color: #221f20; text-decoration-color: #221f20; font-weight: bold">0        </span><span style="font-weight: bold"> </span> <span style="font-weight: bold"> ∞          </span> <span style="font-weight: bold">          </span> <span style="font-weight: bold"> None    </span> <span style="font-weight: bold"> </span><span style="color: #6b332b; text-decoration-color: #6b332b; font-weight: bold">24.571   </span><span style="font-weight: bold"> </span> <span style="font-weight: bold"> </span><span style="color: #6b332b; text-decoration-color: #6b332b; font-weight: bold">24.571    </span><span style="font-weight: bold"> </span> 
+
+</pre>
+</div></div>
+</div>
+</div>
+<div class="only-dark docutils container">
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+</div>
+</div>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">opsys</span> <span class="o">=</span> <span class="n">zos</span><span class="o">.</span><span class="n">load_seq_sample</span><span class="p">(</span><span class="s2">"Sequential/Objectives/Double Gauss 28 degree field.zmx"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span><span style="color: #5f87af; text-decoration-color: #5f87af">INFO    </span> Loading the lens file                                                                <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">zos.py:506</span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="color: #008000; text-decoration-color: #008000">'C:\Users\ansys\Documents\Zemax\Samples\Sequential\Objectives\Double Gauss 28 degree</span> <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">          </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="color: #008000; text-decoration-color: #008000">field.zmx'</span> into system <span style="color: #008000; text-decoration-color: #008000">'Primary'</span>                                                     <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">          </span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span><span style="color: #5f87af; text-decoration-color: #5f87af">INFO    </span> Lens file loaded in <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">162.300</span> ms                                                       <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">zos.py:511</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-style: italic">                                              Base data in 'Primary'                                               </span>
+
+ <span style="font-weight: bold">            </span> <span style="font-weight: bold">      </span> <span style="font-weight: bold">          </span> <span style="font-weight: bold"> Radius    </span> <span style="font-weight: bold"> Curvature </span> <span style="font-weight: bold"> Thickness  </span> <span style="font-weight: bold">          </span> <span style="font-weight: bold">         </span> <span style="font-weight: bold"> Clear     </span> <span style="font-weight: bold"> Mech SDIA  </span> 
+ <span style="font-weight: bold">          # </span> <span style="font-weight: bold"> Name </span> <span style="font-weight: bold"> Type     </span> <span style="font-weight: bold"> [mm]      </span> <span style="font-weight: bold"> [1/mm]    </span> <span style="font-weight: bold"> [mm]       </span> <span style="font-weight: bold"> Material </span> <span style="font-weight: bold"> Coating </span> <span style="font-weight: bold"> SDIA [mm] </span> <span style="font-weight: bold"> [mm]       </span> 
+ ───────────────────────────────────────────────────────────────────────────────────────────────────────────────── 
+ <span style="font-weight: bold"> 0 (OBJECT) </span> <span style="font-weight: bold">   S0 </span> <span style="font-weight: bold"> Standard </span> <span style="font-weight: bold"> ∞         </span> <span style="font-weight: bold"> </span><span style="color: #f7f6f6; text-decoration-color: #f7f6f6; font-weight: bold">0        </span><span style="font-weight: bold"> </span> <span style="font-weight: bold"> ∞          </span> <span style="font-weight: bold">          </span> <span style="font-weight: bold"> None    </span> <span style="font-weight: bold"> ∞         </span> <span style="font-weight: bold"> ∞          </span> 
+           1     S1   Standard   <span style="color: #fce5e1; text-decoration-color: #fce5e1">54.153   </span>   <span style="color: #fddbd6; text-decoration-color: #fddbd6">0.018466 </span>   <span style="color: #9cdeee; text-decoration-color: #9cdeee">8.7467    </span>   SK2        AR        <span style="color: #feb1a7; text-decoration-color: #feb1a7">29.225   </span>   <span style="color: #feb1a7; text-decoration-color: #feb1a7">29.225    </span>  
+           2     S2   Standard   <span style="color: #ffc1b8; text-decoration-color: #ffc1b8">152.52   </span>   <span style="color: #fbeeec; text-decoration-color: #fbeeec">0.0065564</span>   <span style="color: #6bd3ea; text-decoration-color: #6bd3ea">0.5       </span>              AR        <span style="color: #feb9af; text-decoration-color: #feb9af">28.141   </span>   <span style="color: #feb1a7; text-decoration-color: #feb1a7">29.225    </span>  
+           3     S3   Standard   <span style="color: #fbebe9; text-decoration-color: #fbebe9">35.951   </span>   <span style="color: #feccc5; text-decoration-color: #feccc5">0.027816 </span>   <span style="color: #b4e4f1; text-decoration-color: #b4e4f1">14        </span>   SK16       AR        <span style="color: #fed6d0; text-decoration-color: #fed6d0">24.296   </span>   <span style="color: #fed6d0; text-decoration-color: #fed6d0">24.296    </span>  
+           4     S4   Standard   ∞           <span style="color: #f7f6f6; text-decoration-color: #f7f6f6">0        </span>   <span style="color: #7fd7ec; text-decoration-color: #7fd7ec">3.777     </span>   F5         None      <span style="color: #fbecea; text-decoration-color: #fbecea">21.297   </span>   <span style="color: #fed6d0; text-decoration-color: #fed6d0">24.296    </span>  
+           5     S5   Standard   <span style="color: #faf0ef; text-decoration-color: #faf0ef">22.27    </span>   <span style="color: #feb1a7; text-decoration-color: #feb1a7">0.044904 </span>   <span style="color: #b6e5f1; text-decoration-color: #b6e5f1">14.253    </span>              AR        <span style="color: #b8e6f1; text-decoration-color: #b8e6f1">14.919   </span>   <span style="color: #fed6d0; text-decoration-color: #fed6d0">24.296    </span>  
+ <span style="font-style: italic">   6 (STOP) </span> <span style="font-style: italic">   S6 </span> <span style="font-style: italic"> Standard </span> <span style="font-style: italic"> ∞         </span> <span style="font-style: italic"> </span><span style="color: #f7f6f6; text-decoration-color: #f7f6f6; font-style: italic">0        </span><span style="font-style: italic"> </span> <span style="font-style: italic"> </span><span style="color: #aee3f0; text-decoration-color: #aee3f0; font-style: italic">12.428    </span><span style="font-style: italic"> </span> <span style="font-style: italic">          </span> <span style="font-style: italic"> None    </span> <span style="font-style: italic"> </span><span style="color: #6bd3ea; text-decoration-color: #6bd3ea; font-style: italic">10.229   </span><span style="font-style: italic"> </span> <span style="font-style: italic"> </span><span style="color: #6bd3ea; text-decoration-color: #6bd3ea; font-style: italic">10.229    </span><span style="font-style: italic"> </span> 
+           7     S7   Standard   <span style="color: #c9eaf3; text-decoration-color: #c9eaf3">-25.685  </span>   <span style="color: #6bd3ea; text-decoration-color: #6bd3ea">-0.038933</span>   <span style="color: #7fd7ec; text-decoration-color: #7fd7ec">3.777     </span>   F5         AR        <span style="color: #9ddeee; text-decoration-color: #9ddeee">13.188   </span>   <span style="color: #eef5f7; text-decoration-color: #eef5f7">18.93     </span>  
+           8     S8   Standard   ∞           <span style="color: #f7f6f6; text-decoration-color: #f7f6f6">0        </span>   <span style="color: #a6e0ef; text-decoration-color: #a6e0ef">10.834    </span>   SK16       None      <span style="color: #ceecf4; text-decoration-color: #ceecf4">16.468   </span>   <span style="color: #eef5f7; text-decoration-color: #eef5f7">18.93     </span>  
+           9     S9   Standard   <span style="color: #b2e4f1; text-decoration-color: #b2e4f1">-36.98   </span>   <span style="color: #9ddeee; text-decoration-color: #9ddeee">-0.027041</span>   <span style="color: #6bd3ea; text-decoration-color: #6bd3ea">0.5       </span>              AR        <span style="color: #eef5f7; text-decoration-color: #eef5f7">18.93    </span>   <span style="color: #eef5f7; text-decoration-color: #eef5f7">18.93     </span>  
+          10    S10   Standard   <span style="color: #feb1a7; text-decoration-color: #feb1a7">196.42   </span>   <span style="color: #faf0ef; text-decoration-color: #faf0ef">0.0050912</span>   <span style="color: #91dbed; text-decoration-color: #91dbed">6.8582    </span>   SK16       AR        <span style="color: #fbecea; text-decoration-color: #fbecea">21.311   </span>   <span style="color: #fceae7; text-decoration-color: #fceae7">21.646    </span>  
+          11    S11   Standard   <span style="color: #6bd3ea; text-decoration-color: #6bd3ea">-67.148  </span>   <span style="color: #c9eaf3; text-decoration-color: #c9eaf3">-0.014893</span>   <span style="color: #feb1a7; text-decoration-color: #feb1a7">57.315    </span>              AR        <span style="color: #fceae7; text-decoration-color: #fceae7">21.646   </span>   <span style="color: #fceae7; text-decoration-color: #fceae7">21.646    </span>  
+ <span style="font-weight: bold"> 12 (IMAGE) </span> <span style="font-weight: bold">  S12 </span> <span style="font-weight: bold"> Standard </span> <span style="font-weight: bold"> ∞         </span> <span style="font-weight: bold"> </span><span style="color: #f7f6f6; text-decoration-color: #f7f6f6; font-weight: bold">0        </span><span style="font-weight: bold"> </span> <span style="font-weight: bold"> ∞          </span> <span style="font-weight: bold">          </span> <span style="font-weight: bold"> None    </span> <span style="font-weight: bold"> </span><span style="color: #fed4ce; text-decoration-color: #fed4ce; font-weight: bold">24.571   </span><span style="font-weight: bold"> </span> <span style="font-weight: bold"> </span><span style="color: #fed4ce; text-decoration-color: #fed4ce; font-weight: bold">24.571    </span><span style="font-weight: bold"> </span> 
+
+</pre>
+</div></div>
+</div>
+</div>
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input code_cell docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Set up Tolerance Wizard and run it</span>
+<span class="n">tWiz</span> <span class="o">=</span> <span class="n">opsys</span><span class="o">.</span><span class="n">TheSystem</span><span class="o">.</span><span class="n">TDE</span><span class="o">.</span><span class="n">SEQToleranceWizard</span>
+
+<span class="c1"># Specify surface tolerances</span>
+<span class="n">tWiz</span><span class="o">.</span><span class="n">SurfaceRadius</span> <span class="o">=</span> <span class="mf">0.1</span>
+<span class="n">tWiz</span><span class="o">.</span><span class="n">SurfaceThickness</span> <span class="o">=</span> <span class="mf">0.1</span>
+<span class="n">tWiz</span><span class="o">.</span><span class="n">SurfaceDecenterX</span> <span class="o">=</span> <span class="mf">0.1</span>
+<span class="n">tWiz</span><span class="o">.</span><span class="n">SurfaceDecenterY</span> <span class="o">=</span> <span class="mf">0.1</span>
+<span class="n">tWiz</span><span class="o">.</span><span class="n">SurfaceTiltX</span> <span class="o">=</span> <span class="mf">0.2</span>
+<span class="n">tWiz</span><span class="o">.</span><span class="n">SurfaceTiltY</span> <span class="o">=</span> <span class="mf">0.2</span>
+<span class="c1"># Specify element tolerances</span>
+<span class="n">tWiz</span><span class="o">.</span><span class="n">ElementDecenterX</span> <span class="o">=</span> <span class="mf">0.1</span>
+<span class="n">tWiz</span><span class="o">.</span><span class="n">ElementDecenterY</span> <span class="o">=</span> <span class="mf">0.1</span>
+<span class="n">tWiz</span><span class="o">.</span><span class="n">ElementTiltXDegrees</span> <span class="o">=</span> <span class="mf">0.2</span>
+<span class="n">tWiz</span><span class="o">.</span><span class="n">ElementTiltYDegrees</span> <span class="o">=</span> <span class="mf">0.2</span>
+<span class="c1"># Specify tolerances not to be used</span>
+<span class="n">tWiz</span><span class="o">.</span><span class="n">IsSurfaceSandAIrregularityUsed</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="n">tWiz</span><span class="o">.</span><span class="n">IsIndexUsed</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="n">tWiz</span><span class="o">.</span><span class="n">IsIndexAbbePercentageUsed</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="n">tWiz</span><span class="o">.</span><span class="n">OK</span><span class="p">()</span>
+
+<span class="n">tolerance_dir</span> <span class="o">=</span> <span class="n">zos</span><span class="o">.</span><span class="n">samples_dir</span> <span class="o">/</span> <span class="s2">"API"</span> <span class="o">/</span> <span class="s2">"Python"</span> <span class="o">/</span> <span class="s2">"e14_seq_tolerance"</span>
+<span class="n">opsys</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">tolerance_dir</span> <span class="o">/</span> <span class="s2">"Double Gauss.zmx"</span><span class="p">)</span>
+
+<span class="c1"># Set up Tolerancing analysis and run it</span>
+<span class="n">tol</span> <span class="o">=</span> <span class="n">opsys</span><span class="o">.</span><span class="n">tools</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+    <span class="n">zmx</span><span class="o">.</span><span class="n">ToolType</span><span class="o">.</span><span class="n">Tolerancing</span><span class="p">,</span>
+    <span class="c1"># Select Sensitivity mode</span>
+    <span class="n">SetupMode</span><span class="o">=</span><span class="n">zmx</span><span class="o">.</span><span class="n">get_zosapi_symbol</span><span class="p">(</span><span class="s2">"Tools.Tolerancing.SetupModes.Sensitivity"</span><span class="p">),</span>
+    <span class="c1"># Select Criterion and related settings</span>
+    <span class="n">Criterion</span><span class="o">=</span><span class="n">zmx</span><span class="o">.</span><span class="n">get_zosapi_symbol</span><span class="p">(</span><span class="s2">"Tools.Tolerancing.Criterions.RMSSpotRadius"</span><span class="p">),</span>
+    <span class="n">CriterionSampling</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+    <span class="n">CriterionComp</span><span class="o">=</span><span class="n">zmx</span><span class="o">.</span><span class="n">get_zosapi_symbol</span><span class="p">(</span><span class="s2">"Tools.Tolerancing.CriterionComps.OptimizeAll_DLS"</span><span class="p">),</span>
+    <span class="n">CriterionCycle</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">CriterionField</span><span class="o">=</span><span class="n">zmx</span><span class="o">.</span><span class="n">get_zosapi_symbol</span><span class="p">(</span><span class="s2">"Tools.Tolerancing.CriterionFields.UserDefined"</span><span class="p">),</span>
+    <span class="c1"># Select number of MC runs and files to save</span>
+    <span class="n">NumberOfRuns</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+    <span class="n">NumberToSave</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">[16:38:31] </span><span style="color: #808000; text-decoration-color: #808000">WARNING </span> File <span style="color: #008000; text-decoration-color: #008000">'C:\Users\ansys\Documents\Zemax\Samples\API\Python\e14_seq_tolerance\Double </span>  <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">base.py:1271</span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="color: #008000; text-decoration-color: #008000">Gauss.zmx'</span> already exists, this will be overwritten.                               <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span><span style="color: #5f87af; text-decoration-color: #5f87af">INFO    </span> Saving the system <span style="color: #008000; text-decoration-color: #008000">'Primary'</span> to the file:                                           <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">base.py:1283</span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="color: #008000; text-decoration-color: #008000">'C:\Users\ansys\Documents\Zemax\Samples\API\Python\e14_seq_tolerance\Double </span>       <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="color: #008000; text-decoration-color: #008000">Gauss.zmx'</span>                                                                         <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span><span style="color: #5f87af; text-decoration-color: #5f87af">INFO    </span> Save completed in <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">16.185</span> ms                                                        <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">base.py:1287</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span><span style="color: #5f87af; text-decoration-color: #5f87af">INFO    </span> Running a Tolerancing on system <span style="color: #008000; text-decoration-color: #008000">'Primary'</span>                                           <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">tool.py:182</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">[16:38:35] </span><span style="color: #5f87af; text-decoration-color: #5f87af">INFO    </span> Tolerancing on system <span style="color: #008000; text-decoration-color: #008000">'Primary'</span> completed in <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">3.274</span> s                                <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">tool.py:216</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span><span style="color: #5fd7ff; text-decoration-color: #5fd7ff">DETAIL  </span> Meta-data from Tolerancing execution:                                              <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">task.py:1177</span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>             Tolerancing Execution                                                          <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 OpticStudio Version : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">2027</span> R1.<span style="color: #008080; text-decoration-color: #008080; font-weight: bold">00</span>                                           <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 OpticStudio License : Enterprise Edition                                   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Lens File           :                                                      <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="color: #008000; text-decoration-color: #008000">'C:\Users\ansys\Documents\Zemax\Samples\API\Python\e14_seq_tolerance\Double </span>       <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="color: #008000; text-decoration-color: #008000">Gauss.zmx'</span>                                                                         <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 System Title        : <span style="color: #008000; text-decoration-color: #008000">'DOUBLE GAUSS'</span>                                       <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 System Author       : <span style="color: #008000; text-decoration-color: #008000">''</span>                                                   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 System Description  : <span style="color: #008000; text-decoration-color: #008000">'DOUBLE GAUSS'</span>                                       <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Time to Execute     : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">3.274</span> s                                              <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+</pre>
+</div></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Load one of the generated Monte Carlo files as a new system</span>
+<span class="k">with</span> <span class="n">zos</span><span class="o">.</span><span class="n">load_new_system</span><span class="p">(</span><span class="n">tolerance_dir</span> <span class="o">/</span> <span class="s2">"MC_T0001.zmx"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"MC1"</span><span class="p">)</span> <span class="k">as</span> <span class="n">opsys_tol</span><span class="p">:</span>
+    <span class="c1"># Plot the MTF of the nominal and toleranced systems side-by-side for comparison</span>
+    <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">ax_nominal</span><span class="p">,</span> <span class="n">ax_tol</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">constrained_layout</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="n">fig</span><span class="o">.</span><span class="n">sca</span><span class="p">(</span><span class="n">ax_nominal</span><span class="p">)</span>
+    <span class="n">opsys</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_fft_mtf</span><span class="p">(</span><span class="n">max_freq</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+        <span class="n">fig</span><span class="o">=</span><span class="n">fig</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"cet_isolum"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Nominal System"</span><span class="p">,</span> <span class="n">show</span><span class="o">=</span><span class="kc">False</span>
+    <span class="p">)</span>
+
+    <span class="n">fig</span><span class="o">.</span><span class="n">sca</span><span class="p">(</span><span class="n">ax_tol</span><span class="p">)</span>
+    <span class="n">opsys_tol</span><span class="o">.</span><span class="n">analyses</span><span class="o">.</span><span class="n">run_fft_mtf</span><span class="p">(</span><span class="n">max_freq</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+        <span class="n">fig</span><span class="o">=</span><span class="n">fig</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"cet_isolum"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Toleranced System - MC Run 1"</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+<div class="only-light docutils container">
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+</div>
+</div>
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+<div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span><span style="color: #5f87af; text-decoration-color: #5f87af">INFO    </span> Loading the lens file                                                                <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">zos.py:727</span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="color: #008000; text-decoration-color: #008000">'C:\Users\ansys\Documents\Zemax\Samples\API\Python\e14_seq_tolerance\MC_T0001.zmx'</span>   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">          </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         into a new system.                                                                   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">          </span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">[16:38:36] </span><span style="color: #5f87af; text-decoration-color: #5f87af">INFO    </span> Lens file loaded into system with name <span style="color: #008000; text-decoration-color: #008000">'MC1a'</span> in <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">239.935</span> ms                          <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">zos.py:746</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-style: italic">                                                Base data in 'MC1a'                                                </span>
+
+ <span style="font-weight: bold">            </span> <span style="font-weight: bold">      </span> <span style="font-weight: bold">           </span> <span style="font-weight: bold"> Radius    </span> <span style="font-weight: bold"> Curvature </span> <span style="font-weight: bold"> Thickness </span> <span style="font-weight: bold">          </span> <span style="font-weight: bold">         </span> <span style="font-weight: bold"> Clear     </span> <span style="font-weight: bold"> Mech SDIA  </span> 
+ <span style="font-weight: bold">          # </span> <span style="font-weight: bold"> Name </span> <span style="font-weight: bold"> Type      </span> <span style="font-weight: bold"> [mm]      </span> <span style="font-weight: bold"> [1/mm]    </span> <span style="font-weight: bold"> [mm]      </span> <span style="font-weight: bold"> Material </span> <span style="font-weight: bold"> Coating </span> <span style="font-weight: bold"> SDIA [mm] </span> <span style="font-weight: bold"> [mm]       </span> 
+ ───────────────────────────────────────────────────────────────────────────────────────────────────────────────── 
+ <span style="font-weight: bold"> 0 (OBJECT) </span> <span style="font-weight: bold">   S0 </span> <span style="font-weight: bold"> Standard  </span> <span style="font-weight: bold"> ∞         </span> <span style="font-weight: bold"> </span><span style="color: #221f20; text-decoration-color: #221f20; font-weight: bold">0        </span><span style="font-weight: bold"> </span> <span style="font-weight: bold"> ∞         </span> <span style="font-weight: bold">          </span> <span style="font-weight: bold"> None    </span> <span style="font-weight: bold"> ∞         </span> <span style="font-weight: bold"> ∞          </span> 
+           1     S1   Coordinat   -           -           <span style="color: #2f4472; text-decoration-color: #2f4472">0        </span>   -          -         -           -           
+                      eBreak                                                                                       
+           2     S2   Irregular   <span style="color: #221f20; text-decoration-color: #221f20">54.156   </span>   <span style="color: #5b2f28; text-decoration-color: #5b2f28">0.018465 </span>   <span style="color: #29314a; text-decoration-color: #29314a">8.7854   </span>   SK2        AR        <span style="color: #b64539; text-decoration-color: #b64539">29.225   </span>   <span style="color: #b64539; text-decoration-color: #b64539">29.225    </span>  
+           3     S3   Irregular   <span style="color: #221f20; text-decoration-color: #221f20">152.52   </span>   <span style="color: #322220; text-decoration-color: #322220">0.0065564</span>   <span style="color: #31579d; text-decoration-color: #31579d">-8.7854  </span>              AR        <span style="color: #a24135; text-decoration-color: #a24135">28.141   </span>   <span style="color: #b64539; text-decoration-color: #b64539">29.225    </span>  
+           4     S4   Coordinat   -           -           <span style="color: #29314a; text-decoration-color: #29314a">8.7854   </span>   -          -         -           -           
+                      eBreak                                                                                       
+           5     S5   Standard    ∞           <span style="color: #221f20; text-decoration-color: #221f20">0        </span>   <span style="color: #2f426f; text-decoration-color: #2f426f">0.43371  </span>              None      <span style="color: #bb4739; text-decoration-color: #bb4739">29.504   </span>   <span style="color: #bb4739; text-decoration-color: #bb4739">29.504    </span>  
+           6     S6   Coordinat   -           -           <span style="color: #2f4472; text-decoration-color: #2f4472">0        </span>   -          -         -           -           
+                      eBreak                                                                                       
+           7     S7   Irregular   <span style="color: #221f20; text-decoration-color: #221f20">35.955   </span>   <span style="color: #7c382e; text-decoration-color: #7c382e">0.027812 </span>   <span style="color: #232633; text-decoration-color: #232633">13.958   </span>   SK16       AR        <span style="color: #613129; text-decoration-color: #613129">24.296   </span>   <span style="color: #613129; text-decoration-color: #613129">24.296    </span>  
+           8     S8   Irregular   <span style="color: #953e33; text-decoration-color: #953e33">1.1654e+0</span>   <span style="color: #221f20; text-decoration-color: #221f20">8.5808e-0</span>   <span style="color: #2d3b60; text-decoration-color: #2d3b60">3.7564   </span>   F5         None      <span style="color: #332320; text-decoration-color: #332320">21.297   </span>   <span style="color: #613129; text-decoration-color: #613129">24.296    </span>  
+                                  <span style="color: #953e33; text-decoration-color: #953e33">6        </span>   <span style="color: #221f20; text-decoration-color: #221f20">7        </span>                                                            
+           9     S9   Irregular   <span style="color: #221f20; text-decoration-color: #221f20">22.301   </span>   <span style="color: #bb4739; text-decoration-color: #bb4739">0.04484  </span>   <span style="color: #2c6bc9; text-decoration-color: #2c6bc9">-17.714  </span>              AR        <span style="color: #2f426f; text-decoration-color: #2f426f">14.919   </span>   <span style="color: #613129; text-decoration-color: #613129">24.296    </span>  
+          10    S10   Coordinat   -           -           <span style="color: #202025; text-decoration-color: #202025">17.714   </span>   -          -         -           -           
+                      eBreak                                                                                       
+          11    S11   Standard    ∞           <span style="color: #221f20; text-decoration-color: #221f20">0        </span>   <span style="color: #232631; text-decoration-color: #232631">14.312   </span>              None      <span style="color: #242837; text-decoration-color: #242837">18.089   </span>   <span style="color: #242837; text-decoration-color: #242837">18.089    </span>  
+ <span style="font-style: italic">  12 (STOP) </span> <span style="font-style: italic">  S12 </span> <span style="font-style: italic"> Standard  </span> <span style="font-style: italic"> ∞         </span> <span style="font-style: italic"> </span><span style="color: #221f20; text-decoration-color: #221f20; font-style: italic">0        </span><span style="font-style: italic"> </span> <span style="font-style: italic"> </span><span style="color: #252939; text-decoration-color: #252939; font-style: italic">12.42    </span><span style="font-style: italic"> </span> <span style="font-style: italic">          </span> <span style="font-style: italic"> None    </span> <span style="font-style: italic"> </span><span style="color: #2c6bc9; text-decoration-color: #2c6bc9; font-style: italic">10.211   </span><span style="font-style: italic"> </span> <span style="font-style: italic"> </span><span style="color: #2c6bc9; text-decoration-color: #2c6bc9; font-style: italic">10.211    </span><span style="font-style: italic"> </span> 
+          13    S13   Coordinat   -           -           <span style="color: #2f4472; text-decoration-color: #2f4472">0        </span>   -          -         -           -           
+                      eBreak                                                                                       
+          14    S14   Irregular   <span style="color: #2c3859; text-decoration-color: #2c3859">-25.752  </span>   <span style="color: #2c6bc9; text-decoration-color: #2c6bc9">-0.038831</span>   <span style="color: #2d3b60; text-decoration-color: #2d3b60">3.8239   </span>   F5         AR        <span style="color: #315190; text-decoration-color: #315190">13.188   </span>   <span style="color: #21232c; text-decoration-color: #21232c">18.93     </span>  
+          15    S15   Irregular   <span style="color: #bb4739; text-decoration-color: #bb4739">1.5195e+0</span>   <span style="color: #221f20; text-decoration-color: #221f20">6.5812e-0</span>   <span style="color: #272d41; text-decoration-color: #272d41">10.784   </span>   SK16       None      <span style="color: #2b3552; text-decoration-color: #2b3552">16.468   </span>   <span style="color: #21232c; text-decoration-color: #21232c">18.93     </span>  
+                                  <span style="color: #bb4739; text-decoration-color: #bb4739">6        </span>   <span style="color: #221f20; text-decoration-color: #221f20">7        </span>                                                            
+          16    S16   Irregular   <span style="color: #304576; text-decoration-color: #304576">-37.023  </span>   <span style="color: #315190; text-decoration-color: #315190">-0.02701 </span>   <span style="color: #2f64ba; text-decoration-color: #2f64ba">-14.608  </span>              AR        <span style="color: #21232c; text-decoration-color: #21232c">18.93    </span>   <span style="color: #21232c; text-decoration-color: #21232c">18.93     </span>  
+          17    S17   Coordinat   -           -           <span style="color: #232631; text-decoration-color: #232631">14.608   </span>   -          -         -           -           
+                      eBreak                                                                                       
+          18    S18   Standard    ∞           <span style="color: #221f20; text-decoration-color: #221f20">0        </span>   <span style="color: #2f426f; text-decoration-color: #2f426f">0.55725  </span>              None      <span style="color: #2f221f; text-decoration-color: #2f221f">21.033   </span>   <span style="color: #2f221f; text-decoration-color: #2f221f">21.033    </span>  
+          19    S19   Coordinat   -           -           <span style="color: #2f4472; text-decoration-color: #2f4472">0        </span>   -          -         -           -           
+                      eBreak                                                                                       
+          20    S20   Irregular   <span style="color: #221f20; text-decoration-color: #221f20">196.42   </span>   <span style="color: #2e211f; text-decoration-color: #2e211f">0.0050912</span>   <span style="color: #2a3451; text-decoration-color: #2a3451">6.8732   </span>   SK16       AR        <span style="color: #332320; text-decoration-color: #332320">21.311   </span>   <span style="color: #382421; text-decoration-color: #382421">21.646    </span>  
+          21    S21   Irregular   <span style="color: #2c6bc9; text-decoration-color: #2c6bc9">-67.172  </span>   <span style="color: #2c3859; text-decoration-color: #2c3859">-0.014887</span>   <span style="color: #315292; text-decoration-color: #315292">-6.8732  </span>              AR        <span style="color: #382421; text-decoration-color: #382421">21.646   </span>   <span style="color: #382421; text-decoration-color: #382421">21.646    </span>  
+          22    S22   Coordinat   -           -           <span style="color: #2a3451; text-decoration-color: #2a3451">6.8732   </span>   -          -         -           -           
+                      eBreak                                                                                       
+          23    S23   Standard    ∞           <span style="color: #221f20; text-decoration-color: #221f20">0        </span>   <span style="color: #bb4739; text-decoration-color: #bb4739">57.136   </span>              None      <span style="color: #402722; text-decoration-color: #402722">22.142   </span>   <span style="color: #402722; text-decoration-color: #402722">22.142    </span>  
+ <span style="font-weight: bold"> 24 (IMAGE) </span> <span style="font-weight: bold">  S24 </span> <span style="font-weight: bold"> Standard  </span> <span style="font-weight: bold"> ∞         </span> <span style="font-weight: bold"> </span><span style="color: #221f20; text-decoration-color: #221f20; font-weight: bold">0        </span><span style="font-weight: bold"> </span> <span style="font-weight: bold"> ∞         </span> <span style="font-weight: bold">          </span> <span style="font-weight: bold"> None    </span> <span style="font-weight: bold"> </span><span style="color: #6f342c; text-decoration-color: #6f342c; font-weight: bold">25.096   </span><span style="font-weight: bold"> </span> <span style="font-weight: bold"> </span><span style="color: #6f342c; text-decoration-color: #6f342c; font-weight: bold">25.096    </span><span style="font-weight: bold"> </span> 
+
+<span style="font-style: italic">                                        CoordinateBreak data in 'MC1a'                                        </span>
+
+ <span style="font-weight: bold">  # </span> <span style="font-weight: bold"> Name </span> <span style="font-weight: bold"> Decenter X [mm] </span> <span style="font-weight: bold"> Decenter Y [mm] </span> <span style="font-weight: bold"> Tilt about X [deg] </span> <span style="font-weight: bold"> Tilt about Y [deg] </span> <span style="font-weight: bold"> Order            </span> 
+ ──────────────────────────────────────────────────────────────────────────────────────────────────────────── 
+   1     S1   <span style="color: #31589f; text-decoration-color: #31589f">-0.073073      </span>   <span style="color: #2f221f; text-decoration-color: #2f221f">0.0074241      </span>   <span style="color: #242837; text-decoration-color: #242837">-0.069291         </span>   <span style="color: #2b3654; text-decoration-color: #2b3654">-0.10476          </span>   decenter -&gt; tilt  
+   4     S4   <span style="color: #9a3f34; text-decoration-color: #9a3f34">0.073073       </span>   <span style="color: #242836; text-decoration-color: #242836">-0.0074241     </span>   <span style="color: #79372d; text-decoration-color: #79372d">0.069291          </span>   <span style="color: #b94639; text-decoration-color: #b94639">0.10476           </span>   tilt -&gt; decenter  
+   6     S6   <span style="color: #2c3859; text-decoration-color: #2c3859">-0.03792       </span>   <span style="color: #282e44; text-decoration-color: #282e44">-0.011933      </span>   <span style="color: #5b2f28; text-decoration-color: #5b2f28">0.035453          </span>   <span style="color: #74362c; text-decoration-color: #74362c">0.03911           </span>   decenter -&gt; tilt  
+  10    S10   <span style="color: #5d2f28; text-decoration-color: #5d2f28">0.03792        </span>   <span style="color: #3c2622; text-decoration-color: #3c2622">0.011933       </span>   <span style="color: #231f20; text-decoration-color: #231f20">-0.035453         </span>   <span style="color: #271f1e; text-decoration-color: #271f1e">-0.03911          </span>   tilt -&gt; decenter  
+  13    S13   <span style="color: #2c3859; text-decoration-color: #2c3859">-0.037798      </span>   <span style="color: #2a3451; text-decoration-color: #2a3451">-0.015736      </span>   <span style="color: #2c3859; text-decoration-color: #2c3859">-0.10732          </span>   <span style="color: #5e3028; text-decoration-color: #5e3028">0.018829          </span>   decenter -&gt; tilt  
+  17    S17   <span style="color: #5b2f28; text-decoration-color: #5b2f28">0.037798       </span>   <span style="color: #482924; text-decoration-color: #482924">0.015736       </span>   <span style="color: #9c3f34; text-decoration-color: #9c3f34">0.10732           </span>   <span style="color: #3b2521; text-decoration-color: #3b2521">-0.018829         </span>   tilt -&gt; decenter  
+  19    S19   <span style="color: #943e32; text-decoration-color: #943e32">0.069466       </span>   <span style="color: #2d3c61; text-decoration-color: #2d3c61">-0.021046      </span>   <span style="color: #262b3e; text-decoration-color: #262b3e">-0.077702         </span>   <span style="color: #a24135; text-decoration-color: #a24135">0.08273           </span>   decenter -&gt; tilt  
+  22    S22   <span style="color: #315497; text-decoration-color: #315497">-0.069466      </span>   <span style="color: #572e27; text-decoration-color: #572e27">0.021046       </span>   <span style="color: #80392f; text-decoration-color: #80392f">0.077702          </span>   <span style="color: #262b3e; text-decoration-color: #262b3e">-0.08273          </span>   tilt -&gt; decenter  
+
+<span style="font-style: italic">                                 Irregular data in 'MC1a'                                  </span>
+
+ <span style="font-weight: bold">  # </span> <span style="font-weight: bold"> Name </span> <span style="font-weight: bold"> Decenter X [mm] </span> <span style="font-weight: bold"> Decenter Y [mm] </span> <span style="font-weight: bold"> Tilt about X [deg] </span> <span style="font-weight: bold"> Tilt about Y [deg] </span> 
+ ───────────────────────────────────────────────────────────────────────────────────────── 
+   2     S2   <span style="color: #2c6bc9; text-decoration-color: #2c6bc9">-0.094821      </span>   <span style="color: #211f21; text-decoration-color: #211f21">0.0005905      </span>   <span style="color: #305ead; text-decoration-color: #305ead">-0.19153          </span>   <span style="color: #29314a; text-decoration-color: #29314a">-0.094953         </span>  
+   3     S3   <span style="color: #332320; text-decoration-color: #332320">0.012767       </span>   <span style="color: #2f221f; text-decoration-color: #2f221f">0.0076182      </span>   <span style="color: #71352c; text-decoration-color: #71352c">0.060095          </span>   <span style="color: #3f2622; text-decoration-color: #3f2622">-0.013111         </span>  
+   7     S7   <span style="color: #8d3c31; text-decoration-color: #8d3c31">0.066194       </span>   <span style="color: #66322a; text-decoration-color: #66322a">0.025721       </span>   <span style="color: #211f22; text-decoration-color: #211f22">-0.04124          </span>   <span style="color: #261f1e; text-decoration-color: #261f1e">-0.041073         </span>  
+   8     S8   <span style="color: #282e44; text-decoration-color: #282e44">-0.025555      </span>   <span style="color: #bb4739; text-decoration-color: #bb4739">0.052543       </span>   <span style="color: #bb4739; text-decoration-color: #bb4739">0.14119           </span>   <span style="color: #613129; text-decoration-color: #613129">0.021141          </span>  
+   9     S9   <span style="color: #6b332b; text-decoration-color: #6b332b">0.046136       </span>   <span style="color: #211f22; text-decoration-color: #211f22">-0.00013531    </span>   <span style="color: #314e89; text-decoration-color: #314e89">-0.15643          </span>   <span style="color: #a54236; text-decoration-color: #a54236">0.08732           </span>  
+  14    S14   <span style="color: #332320; text-decoration-color: #332320">0.012511       </span>   <span style="color: #2c6bc9; text-decoration-color: #2c6bc9">-0.050124      </span>   <span style="color: #30487b; text-decoration-color: #30487b">-0.14128          </span>   <span style="color: #231f20; text-decoration-color: #231f20">-0.047696         </span>  
+  15    S15   <span style="color: #512c26; text-decoration-color: #512c26">0.030851       </span>   <span style="color: #315292; text-decoration-color: #315292">-0.034901      </span>   <span style="color: #2c6bc9; text-decoration-color: #2c6bc9">-0.21753          </span>   <span style="color: #bb4739; text-decoration-color: #bb4739">0.10693           </span>  
+  16    S16   <span style="color: #252a3b; text-decoration-color: #252a3b">-0.020254      </span>   <span style="color: #242836; text-decoration-color: #242836">-0.0075422     </span>   <span style="color: #552d27; text-decoration-color: #552d27">0.028751          </span>   <span style="color: #2f64ba; text-decoration-color: #2f64ba">-0.19315          </span>  
+  20    S20   <span style="color: #bb4739; text-decoration-color: #bb4739">0.09172        </span>   <span style="color: #68322a; text-decoration-color: #68322a">0.026102       </span>   <span style="color: #30487d; text-decoration-color: #30487d">-0.14386          </span>   <span style="color: #271f1e; text-decoration-color: #271f1e">-0.039847         </span>  
+  21    S21   <span style="color: #552d27; text-decoration-color: #552d27">0.033008       </span>   <span style="color: #923d32; text-decoration-color: #923d32">0.039914       </span>   <span style="color: #22242d; text-decoration-color: #22242d">-0.058115         </span>   <span style="color: #2c6bc9; text-decoration-color: #2c6bc9">-0.20595          </span>  
+
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">[16:38:38] </span><span style="color: #5f87af; text-decoration-color: #5f87af">INFO    </span> Running a FftMtf analysis on system <span style="color: #008000; text-decoration-color: #008000">'Primary'</span>                                   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">analysis.py:192</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span><span style="color: #5f87af; text-decoration-color: #5f87af">INFO    </span> FftMtf analysis on system <span style="color: #008000; text-decoration-color: #008000">'Primary'</span> completed in <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">111.426</span> ms                     <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">analysis.py:209</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span><span style="color: #5fd7ff; text-decoration-color: #5fd7ff">DETAIL  </span> Meta-data from FftMtf execution:                                                   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">task.py:1177</span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>             Polychromatic MTF at Surface: <span style="color: #008000; text-decoration-color: #008000">'S12'</span> <span style="font-weight: bold">(</span>IMAGE<span style="font-weight: bold">)</span>                                    <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 OpticStudio Version     : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">2027</span> R1.<span style="color: #008080; text-decoration-color: #008080; font-weight: bold">00</span>                                       <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 OpticStudio License     : Enterprise Edition                               <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Lens File               :                                                  <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="color: #008000; text-decoration-color: #008000">'C:\Users\ansys\Documents\Zemax\Samples\API\Python\e14_seq_tolerance\Double </span>       <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="color: #008000; text-decoration-color: #008000">Gauss.zmx'</span>                                                                         <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 System Title            : <span style="color: #008000; text-decoration-color: #008000">'DOUBLE GAUSS'</span>                                   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 System Author           : <span style="color: #008000; text-decoration-color: #008000">''</span>                                               <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 System Description      : <span style="color: #008000; text-decoration-color: #008000">'DOUBLE GAUSS'</span>                                   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Time to Execute         : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">111.426</span> ms                                       <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Fields                  : <span style="color: #008000; text-decoration-color: #008000">'F1'</span>: <span style="font-weight: bold">(</span>x, y<span style="font-weight: bold">)</span> = <span style="font-weight: bold">(</span><span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.000</span> deg, <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.000</span> deg<span style="font-weight: bold">)</span>, <span style="color: #008000; text-decoration-color: #008000">'F2'</span>: <span style="font-weight: bold">(</span>x, <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         y<span style="font-weight: bold">)</span> = <span style="font-weight: bold">(</span><span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.000</span> deg, <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">10.000</span> deg<span style="font-weight: bold">)</span>, <span style="color: #008000; text-decoration-color: #008000">'F3'</span>: <span style="font-weight: bold">(</span>x, y<span style="font-weight: bold">)</span> = <span style="font-weight: bold">(</span><span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.000</span> deg, <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">14.000</span> deg<span style="font-weight: bold">)</span>               <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Wavelengths             : <span style="color: #008000; text-decoration-color: #008000">'W1'</span>: <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.486</span> μm, <span style="color: #008000; text-decoration-color: #008000">'W2'</span>: <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.588</span> μm, <span style="color: #008000; text-decoration-color: #008000">'W3'</span>: <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.656</span> μm   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Polarization            : off                                              <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Spatial Frequency Units : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">1</span>/mm                                             <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Surface                 : Surface <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">12</span>, <span style="color: #008000; text-decoration-color: #008000">'S12'</span> <span style="font-weight: bold">(</span>IMAGE<span style="font-weight: bold">)</span> <span style="font-weight: bold">[</span>Standard<span style="font-weight: bold">]</span>: r = inf    <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         mm, z = inf mm, material = <span style="color: #800080; text-decoration-color: #800080; font-style: italic">None</span>                                                    <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Response Type           : Modulation                                       <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Diff. Lim. Data         : off                                              <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span><span style="color: #5f87af; text-decoration-color: #5f87af">INFO    </span> Running a FftMtf analysis on system <span style="color: #008000; text-decoration-color: #008000">'MC1a'</span>                                      <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">analysis.py:192</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">[16:38:39] </span><span style="color: #5f87af; text-decoration-color: #5f87af">INFO    </span> FftMtf analysis on system <span style="color: #008000; text-decoration-color: #008000">'MC1a'</span> completed in <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">316.527</span> ms                        <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">analysis.py:209</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span><span style="color: #5fd7ff; text-decoration-color: #5fd7ff">DETAIL  </span> Meta-data from FftMtf execution:                                                   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">task.py:1177</span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>             Polychromatic MTF at Surface: <span style="color: #008000; text-decoration-color: #008000">'S24'</span> <span style="font-weight: bold">(</span>IMAGE<span style="font-weight: bold">)</span>                                    <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 OpticStudio Version     : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">2027</span> R1.<span style="color: #008080; text-decoration-color: #008080; font-weight: bold">00</span>                                       <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 OpticStudio License     : Enterprise Edition                               <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Lens File               :                                                  <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="color: #008000; text-decoration-color: #008000">'C:\Users\ansys\Documents\Zemax\Samples\API\Python\e14_seq_tolerance\MC_T0001.zmx'</span> <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 System Title            : <span style="color: #008000; text-decoration-color: #008000">'DOUBLE GAUSS'</span>                                   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 System Author           : <span style="color: #008000; text-decoration-color: #008000">''</span>                                               <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 System Description      : <span style="color: #008000; text-decoration-color: #008000">'DOUBLE GAUSS'</span>                                   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Time to Execute         : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">316.527</span> ms                                       <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Fields                  : <span style="color: #008000; text-decoration-color: #008000">'F1'</span>: <span style="font-weight: bold">(</span>x, y<span style="font-weight: bold">)</span> = <span style="font-weight: bold">(</span><span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.000</span> deg, <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.000</span> deg<span style="font-weight: bold">)</span>, <span style="color: #008000; text-decoration-color: #008000">'F2'</span>: <span style="font-weight: bold">(</span>x, <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         y<span style="font-weight: bold">)</span> = <span style="font-weight: bold">(</span><span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.000</span> deg, <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">10.000</span> deg<span style="font-weight: bold">)</span>, <span style="color: #008000; text-decoration-color: #008000">'F3'</span>: <span style="font-weight: bold">(</span>x, y<span style="font-weight: bold">)</span> = <span style="font-weight: bold">(</span><span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.000</span> deg, <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">14.000</span> deg<span style="font-weight: bold">)</span>               <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Wavelengths             : <span style="color: #008000; text-decoration-color: #008000">'W1'</span>: <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.486</span> μm, <span style="color: #008000; text-decoration-color: #008000">'W2'</span>: <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.588</span> μm, <span style="color: #008000; text-decoration-color: #008000">'W3'</span>: <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.656</span> μm   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Polarization            : off                                              <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Spatial Frequency Units : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">1</span>/mm                                             <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Surface                 : Surface <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">24</span>, <span style="color: #008000; text-decoration-color: #008000">'S24'</span> <span style="font-weight: bold">(</span>IMAGE<span style="font-weight: bold">)</span> <span style="font-weight: bold">[</span>Standard<span style="font-weight: bold">]</span>: r = inf    <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         mm, z = inf mm, material = <span style="color: #800080; text-decoration-color: #800080; font-style: italic">None</span>                                                    <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Response Type           : Modulation                                       <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Diff. Lim. Data         : off                                              <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+</pre>
+</div><img alt="../_images/accessing_zos_api_15_9.png" src="../_images/accessing_zos_api_15_9.png" />
+</div>
+</div>
+</div>
+<div class="only-dark docutils container">
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+</div>
+</div>
+<div class="jupyter_cell docutils container">
+<div class="cell_output docutils container">
+<div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">[16:38:40] </span><span style="color: #5f87af; text-decoration-color: #5f87af">INFO    </span> Loading the lens file                                                                <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">zos.py:727</span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="color: #008000; text-decoration-color: #008000">'C:\Users\ansys\Documents\Zemax\Samples\API\Python\e14_seq_tolerance\MC_T0001.zmx'</span>   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">          </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         into a new system.                                                                   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">          </span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">[16:38:41] </span><span style="color: #5f87af; text-decoration-color: #5f87af">INFO    </span> Lens file loaded into system with name <span style="color: #008000; text-decoration-color: #008000">'MC1b'</span> in <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">236.843</span> ms                          <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">zos.py:746</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-style: italic">                                                Base data in 'MC1b'                                                </span>
+
+ <span style="font-weight: bold">            </span> <span style="font-weight: bold">      </span> <span style="font-weight: bold">           </span> <span style="font-weight: bold"> Radius    </span> <span style="font-weight: bold"> Curvature </span> <span style="font-weight: bold"> Thickness </span> <span style="font-weight: bold">          </span> <span style="font-weight: bold">         </span> <span style="font-weight: bold"> Clear     </span> <span style="font-weight: bold"> Mech SDIA  </span> 
+ <span style="font-weight: bold">          # </span> <span style="font-weight: bold"> Name </span> <span style="font-weight: bold"> Type      </span> <span style="font-weight: bold"> [mm]      </span> <span style="font-weight: bold"> [1/mm]    </span> <span style="font-weight: bold"> [mm]      </span> <span style="font-weight: bold"> Material </span> <span style="font-weight: bold"> Coating </span> <span style="font-weight: bold"> SDIA [mm] </span> <span style="font-weight: bold"> [mm]       </span> 
+ ───────────────────────────────────────────────────────────────────────────────────────────────────────────────── 
+ <span style="font-weight: bold"> 0 (OBJECT) </span> <span style="font-weight: bold">   S0 </span> <span style="font-weight: bold"> Standard  </span> <span style="font-weight: bold"> ∞         </span> <span style="font-weight: bold"> </span><span style="color: #f7f6f6; text-decoration-color: #f7f6f6; font-weight: bold">0        </span><span style="font-weight: bold"> </span> <span style="font-weight: bold"> ∞         </span> <span style="font-weight: bold">          </span> <span style="font-weight: bold"> None    </span> <span style="font-weight: bold"> ∞         </span> <span style="font-weight: bold"> ∞          </span> 
+           1     S1   Coordinat   -           -           <span style="color: #b4e4f1; text-decoration-color: #b4e4f1">0        </span>   -          -         -           -           
+                      eBreak                                                                                       
+           2     S2   Irregular   <span style="color: #f7f6f6; text-decoration-color: #f7f6f6">54.156   </span>   <span style="color: #fddbd6; text-decoration-color: #fddbd6">0.018465 </span>   <span style="color: #d3edf4; text-decoration-color: #d3edf4">8.7854   </span>   SK2        AR        <span style="color: #feb4a9; text-decoration-color: #feb4a9">29.225   </span>   <span style="color: #feb4a9; text-decoration-color: #feb4a9">29.225    </span>  
+           3     S3   Irregular   <span style="color: #f7f6f6; text-decoration-color: #f7f6f6">152.52   </span>   <span style="color: #fbeeec; text-decoration-color: #fbeeec">0.0065564</span>   <span style="color: #93dced; text-decoration-color: #93dced">-8.7854  </span>              AR        <span style="color: #febcb2; text-decoration-color: #febcb2">28.141   </span>   <span style="color: #feb4a9; text-decoration-color: #feb4a9">29.225    </span>  
+           4     S4   Coordinat   -           -           <span style="color: #d3edf4; text-decoration-color: #d3edf4">8.7854   </span>   -          -         -           -           
+                      eBreak                                                                                       
+           5     S5   Standard    ∞           <span style="color: #f7f6f6; text-decoration-color: #f7f6f6">0        </span>   <span style="color: #b7e5f1; text-decoration-color: #b7e5f1">0.43371  </span>              None      <span style="color: #feb1a7; text-decoration-color: #feb1a7">29.504   </span>   <span style="color: #feb1a7; text-decoration-color: #feb1a7">29.504    </span>  
+           6     S6   Coordinat   -           -           <span style="color: #b4e4f1; text-decoration-color: #b4e4f1">0        </span>   -          -         -           -           
+                      eBreak                                                                                       
+           7     S7   Irregular   <span style="color: #f7f6f6; text-decoration-color: #f7f6f6">35.955   </span>   <span style="color: #feccc5; text-decoration-color: #feccc5">0.027812 </span>   <span style="color: #e5f3f6; text-decoration-color: #e5f3f6">13.958   </span>   SK16       AR        <span style="color: #fed8d2; text-decoration-color: #fed8d2">24.296   </span>   <span style="color: #fed8d2; text-decoration-color: #fed8d2">24.296    </span>  
+           8     S8   Irregular   <span style="color: #ffc1b8; text-decoration-color: #ffc1b8">1.1654e+0</span>   <span style="color: #f7f6f6; text-decoration-color: #f7f6f6">8.5808e-0</span>   <span style="color: #c3e9f2; text-decoration-color: #c3e9f2">3.7564   </span>   F5         None      <span style="color: #fbedeb; text-decoration-color: #fbedeb">21.297   </span>   <span style="color: #fed8d2; text-decoration-color: #fed8d2">24.296    </span>  
+                                  <span style="color: #ffc1b8; text-decoration-color: #ffc1b8">6        </span>   <span style="color: #f7f6f6; text-decoration-color: #f7f6f6">7        </span>                                                            
+           9     S9   Irregular   <span style="color: #f7f6f6; text-decoration-color: #f7f6f6">22.301   </span>   <span style="color: #feb1a7; text-decoration-color: #feb1a7">0.04484  </span>   <span style="color: #6bd3ea; text-decoration-color: #6bd3ea">-17.714  </span>              AR        <span style="color: #b7e5f1; text-decoration-color: #b7e5f1">14.919   </span>   <span style="color: #fed8d2; text-decoration-color: #fed8d2">24.296    </span>  
+          10    S10   Coordinat   -           -           <span style="color: #f1f6f7; text-decoration-color: #f1f6f7">17.714   </span>   -          -         -           -           
+                      eBreak                                                                                       
+          11    S11   Standard    ∞           <span style="color: #f7f6f6; text-decoration-color: #f7f6f6">0        </span>   <span style="color: #e6f3f7; text-decoration-color: #e6f3f7">14.312   </span>              None      <span style="color: #e2f2f6; text-decoration-color: #e2f2f6">18.089   </span>   <span style="color: #e2f2f6; text-decoration-color: #e2f2f6">18.089    </span>  
+ <span style="font-style: italic">  12 (STOP) </span> <span style="font-style: italic">  S12 </span> <span style="font-style: italic"> Standard  </span> <span style="font-style: italic"> ∞         </span> <span style="font-style: italic"> </span><span style="color: #f7f6f6; text-decoration-color: #f7f6f6; font-style: italic">0        </span><span style="font-style: italic"> </span> <span style="font-style: italic"> </span><span style="color: #e0f1f6; text-decoration-color: #e0f1f6; font-style: italic">12.42    </span><span style="font-style: italic"> </span> <span style="font-style: italic">          </span> <span style="font-style: italic"> None    </span> <span style="font-style: italic"> </span><span style="color: #6bd3ea; text-decoration-color: #6bd3ea; font-style: italic">10.211   </span><span style="font-style: italic"> </span> <span style="font-style: italic"> </span><span style="color: #6bd3ea; text-decoration-color: #6bd3ea; font-style: italic">10.211    </span><span style="font-style: italic"> </span> 
+          13    S13   Coordinat   -           -           <span style="color: #b4e4f1; text-decoration-color: #b4e4f1">0        </span>   -          -         -           -           
+                      eBreak                                                                                       
+          14    S14   Irregular   <span style="color: #c8eaf3; text-decoration-color: #c8eaf3">-25.752  </span>   <span style="color: #6bd3ea; text-decoration-color: #6bd3ea">-0.038831</span>   <span style="color: #c3e9f2; text-decoration-color: #c3e9f2">3.8239   </span>   F5         AR        <span style="color: #9ddeee; text-decoration-color: #9ddeee">13.188   </span>   <span style="color: #ebf5f7; text-decoration-color: #ebf5f7">18.93     </span>  
+          15    S15   Irregular   <span style="color: #feb1a7; text-decoration-color: #feb1a7">1.5195e+0</span>   <span style="color: #f7f6f6; text-decoration-color: #f7f6f6">6.5812e-0</span>   <span style="color: #daf0f5; text-decoration-color: #daf0f5">10.784   </span>   SK16       None      <span style="color: #cdebf4; text-decoration-color: #cdebf4">16.468   </span>   <span style="color: #ebf5f7; text-decoration-color: #ebf5f7">18.93     </span>  
+                                  <span style="color: #feb1a7; text-decoration-color: #feb1a7">6        </span>   <span style="color: #f7f6f6; text-decoration-color: #f7f6f6">7        </span>                                                            
+          16    S16   Irregular   <span style="color: #b2e4f1; text-decoration-color: #b2e4f1">-37.023  </span>   <span style="color: #9ddeee; text-decoration-color: #9ddeee">-0.02701 </span>   <span style="color: #7ad6eb; text-decoration-color: #7ad6eb">-14.608  </span>              AR        <span style="color: #ebf5f7; text-decoration-color: #ebf5f7">18.93    </span>   <span style="color: #ebf5f7; text-decoration-color: #ebf5f7">18.93     </span>  
+          17    S17   Coordinat   -           -           <span style="color: #e6f3f7; text-decoration-color: #e6f3f7">14.608   </span>   -          -         -           -           
+                      eBreak                                                                                       
+          18    S18   Standard    ∞           <span style="color: #f7f6f6; text-decoration-color: #f7f6f6">0        </span>   <span style="color: #b7e5f1; text-decoration-color: #b7e5f1">0.55725  </span>              None      <span style="color: #fbf0ee; text-decoration-color: #fbf0ee">21.033   </span>   <span style="color: #fbf0ee; text-decoration-color: #fbf0ee">21.033    </span>  
+          19    S19   Coordinat   -           -           <span style="color: #b4e4f1; text-decoration-color: #b4e4f1">0        </span>   -          -         -           -           
+                      eBreak                                                                                       
+          20    S20   Irregular   <span style="color: #f7f6f6; text-decoration-color: #f7f6f6">196.42   </span>   <span style="color: #faf0ef; text-decoration-color: #faf0ef">0.0050912</span>   <span style="color: #ceecf4; text-decoration-color: #ceecf4">6.8732   </span>   SK16       AR        <span style="color: #fbedeb; text-decoration-color: #fbedeb">21.311   </span>   <span style="color: #fbebe9; text-decoration-color: #fbebe9">21.646    </span>  
+          21    S21   Irregular   <span style="color: #6bd3ea; text-decoration-color: #6bd3ea">-67.172  </span>   <span style="color: #c8eaf3; text-decoration-color: #c8eaf3">-0.014887</span>   <span style="color: #9cdeee; text-decoration-color: #9cdeee">-6.8732  </span>              AR        <span style="color: #fbebe9; text-decoration-color: #fbebe9">21.646   </span>   <span style="color: #fbebe9; text-decoration-color: #fbebe9">21.646    </span>  
+          22    S22   Coordinat   -           -           <span style="color: #ceecf4; text-decoration-color: #ceecf4">6.8732   </span>   -          -         -           -           
+                      eBreak                                                                                       
+          23    S23   Standard    ∞           <span style="color: #f7f6f6; text-decoration-color: #f7f6f6">0        </span>   <span style="color: #feb1a7; text-decoration-color: #feb1a7">57.136   </span>              None      <span style="color: #fce7e4; text-decoration-color: #fce7e4">22.142   </span>   <span style="color: #fce7e4; text-decoration-color: #fce7e4">22.142    </span>  
+ <span style="font-weight: bold"> 24 (IMAGE) </span> <span style="font-weight: bold">  S24 </span> <span style="font-weight: bold"> Standard  </span> <span style="font-weight: bold"> ∞         </span> <span style="font-weight: bold"> </span><span style="color: #f7f6f6; text-decoration-color: #f7f6f6; font-weight: bold">0        </span><span style="font-weight: bold"> </span> <span style="font-weight: bold"> ∞         </span> <span style="font-weight: bold">          </span> <span style="font-weight: bold"> None    </span> <span style="font-weight: bold"> </span><span style="color: #fed2cb; text-decoration-color: #fed2cb; font-weight: bold">25.096   </span><span style="font-weight: bold"> </span> <span style="font-weight: bold"> </span><span style="color: #fed2cb; text-decoration-color: #fed2cb; font-weight: bold">25.096    </span><span style="font-weight: bold"> </span> 
+
+<span style="font-style: italic">                                        CoordinateBreak data in 'MC1b'                                        </span>
+
+ <span style="font-weight: bold">  # </span> <span style="font-weight: bold"> Name </span> <span style="font-weight: bold"> Decenter X [mm] </span> <span style="font-weight: bold"> Decenter Y [mm] </span> <span style="font-weight: bold"> Tilt about X [deg] </span> <span style="font-weight: bold"> Tilt about Y [deg] </span> <span style="font-weight: bold"> Order            </span> 
+ ──────────────────────────────────────────────────────────────────────────────────────────────────────────── 
+   1     S1   <span style="color: #91dbed; text-decoration-color: #91dbed">-0.073073      </span>   <span style="color: #fbf0ee; text-decoration-color: #fbf0ee">0.0074241      </span>   <span style="color: #e2f2f6; text-decoration-color: #e2f2f6">-0.069291         </span>   <span style="color: #ccebf3; text-decoration-color: #ccebf3">-0.10476          </span>   decenter -&gt; tilt  
+   4     S4   <span style="color: #febfb6; text-decoration-color: #febfb6">0.073073       </span>   <span style="color: #e3f2f6; text-decoration-color: #e3f2f6">-0.0074241     </span>   <span style="color: #fecec6; text-decoration-color: #fecec6">0.069291          </span>   <span style="color: #feb2a7; text-decoration-color: #feb2a7">0.10476           </span>   tilt -&gt; decenter  
+   6     S6   <span style="color: #c8eaf3; text-decoration-color: #c8eaf3">-0.03792       </span>   <span style="color: #d8eff5; text-decoration-color: #d8eff5">-0.011933      </span>   <span style="color: #fddbd6; text-decoration-color: #fddbd6">0.035453          </span>   <span style="color: #fed0c9; text-decoration-color: #fed0c9">0.03911           </span>   decenter -&gt; tilt  
+  10    S10   <span style="color: #fedad5; text-decoration-color: #fedad5">0.03792        </span>   <span style="color: #fce9e6; text-decoration-color: #fce9e6">0.011933       </span>   <span style="color: #f7f6f6; text-decoration-color: #f7f6f6">-0.035453         </span>   <span style="color: #f9f3f3; text-decoration-color: #f9f3f3">-0.03911          </span>   tilt -&gt; decenter  
+  13    S13   <span style="color: #c8eaf3; text-decoration-color: #c8eaf3">-0.037798      </span>   <span style="color: #ceecf4; text-decoration-color: #ceecf4">-0.015736      </span>   <span style="color: #c8eaf3; text-decoration-color: #c8eaf3">-0.10732          </span>   <span style="color: #fedad4; text-decoration-color: #fedad4">0.018829          </span>   decenter -&gt; tilt  
+  17    S17   <span style="color: #fddbd6; text-decoration-color: #fddbd6">0.037798       </span>   <span style="color: #fce4e0; text-decoration-color: #fce4e0">0.015736       </span>   <span style="color: #febfb5; text-decoration-color: #febfb5">0.10732           </span>   <span style="color: #fceae7; text-decoration-color: #fceae7">-0.018829         </span>   tilt -&gt; decenter  
+  19    S19   <span style="color: #ffc2b9; text-decoration-color: #ffc2b9">0.069466       </span>   <span style="color: #c1e8f2; text-decoration-color: #c1e8f2">-0.021046      </span>   <span style="color: #ddf0f5; text-decoration-color: #ddf0f5">-0.077702         </span>   <span style="color: #febcb2; text-decoration-color: #febcb2">0.08273           </span>   decenter -&gt; tilt  
+  22    S22   <span style="color: #97ddee; text-decoration-color: #97ddee">-0.069466      </span>   <span style="color: #fdddd8; text-decoration-color: #fdddd8">0.021046       </span>   <span style="color: #fecac3; text-decoration-color: #fecac3">0.077702          </span>   <span style="color: #ddf0f5; text-decoration-color: #ddf0f5">-0.08273          </span>   tilt -&gt; decenter  
+
+<span style="font-style: italic">                                 Irregular data in 'MC1b'                                  </span>
+
+ <span style="font-weight: bold">  # </span> <span style="font-weight: bold"> Name </span> <span style="font-weight: bold"> Decenter X [mm] </span> <span style="font-weight: bold"> Decenter Y [mm] </span> <span style="font-weight: bold"> Tilt about X [deg] </span> <span style="font-weight: bold"> Tilt about Y [deg] </span> 
+ ───────────────────────────────────────────────────────────────────────────────────────── 
+   2     S2   <span style="color: #6bd3ea; text-decoration-color: #6bd3ea">-0.094821      </span>   <span style="color: #f5f6f7; text-decoration-color: #f5f6f7">0.0005905      </span>   <span style="color: #85d8ec; text-decoration-color: #85d8ec">-0.19153          </span>   <span style="color: #d3edf4; text-decoration-color: #d3edf4">-0.094953         </span>  
+   3     S3   <span style="color: #fbedeb; text-decoration-color: #fbedeb">0.012767       </span>   <span style="color: #fbf0ee; text-decoration-color: #fbf0ee">0.0076182      </span>   <span style="color: #fed1ca; text-decoration-color: #fed1ca">0.060095          </span>   <span style="color: #fce8e5; text-decoration-color: #fce8e5">-0.013111         </span>  
+   7     S7   <span style="color: #ffc5bc; text-decoration-color: #ffc5bc">0.066194       </span>   <span style="color: #fed6d0; text-decoration-color: #fed6d0">0.025721       </span>   <span style="color: #f4f6f7; text-decoration-color: #f4f6f7">-0.04124          </span>   <span style="color: #f9f4f3; text-decoration-color: #f9f4f3">-0.041073         </span>  
+   8     S8   <span style="color: #d8eff5; text-decoration-color: #d8eff5">-0.025555      </span>   <span style="color: #feb1a7; text-decoration-color: #feb1a7">0.052543       </span>   <span style="color: #feb1a7; text-decoration-color: #feb1a7">0.14119           </span>   <span style="color: #fed8d2; text-decoration-color: #fed8d2">0.021141          </span>  
+   9     S9   <span style="color: #fed4ce; text-decoration-color: #fed4ce">0.046136       </span>   <span style="color: #f4f6f7; text-decoration-color: #f4f6f7">-0.00013531    </span>   <span style="color: #a3e0ef; text-decoration-color: #a3e0ef">-0.15643          </span>   <span style="color: #febab1; text-decoration-color: #febab1">0.08732           </span>  
+  14    S14   <span style="color: #fbedeb; text-decoration-color: #fbedeb">0.012511       </span>   <span style="color: #6bd3ea; text-decoration-color: #6bd3ea">-0.050124      </span>   <span style="color: #aee3f0; text-decoration-color: #aee3f0">-0.14128          </span>   <span style="color: #f7f6f6; text-decoration-color: #f7f6f6">-0.047696         </span>  
+  15    S15   <span style="color: #fde0db; text-decoration-color: #fde0db">0.030851       </span>   <span style="color: #9cdeee; text-decoration-color: #9cdeee">-0.034901      </span>   <span style="color: #6bd3ea; text-decoration-color: #6bd3ea">-0.21753          </span>   <span style="color: #feb1a7; text-decoration-color: #feb1a7">0.10693           </span>  
+  16    S16   <span style="color: #dff1f6; text-decoration-color: #dff1f6">-0.020254      </span>   <span style="color: #e3f2f6; text-decoration-color: #e3f2f6">-0.0075422     </span>   <span style="color: #fdded9; text-decoration-color: #fdded9">0.028751          </span>   <span style="color: #7ad6eb; text-decoration-color: #7ad6eb">-0.19315          </span>  
+  20    S20   <span style="color: #feb1a7; text-decoration-color: #feb1a7">0.09172        </span>   <span style="color: #fed5cf; text-decoration-color: #fed5cf">0.026102       </span>   <span style="color: #ace2f0; text-decoration-color: #ace2f0">-0.14386          </span>   <span style="color: #f9f3f3; text-decoration-color: #f9f3f3">-0.039847         </span>  
+  21    S21   <span style="color: #fdded9; text-decoration-color: #fdded9">0.033008       </span>   <span style="color: #ffc3ba; text-decoration-color: #ffc3ba">0.039914       </span>   <span style="color: #eaf4f7; text-decoration-color: #eaf4f7">-0.058115         </span>   <span style="color: #6bd3ea; text-decoration-color: #6bd3ea">-0.20595          </span>  
+
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">[16:38:43] </span><span style="color: #5f87af; text-decoration-color: #5f87af">INFO    </span> Running a FftMtf analysis on system <span style="color: #008000; text-decoration-color: #008000">'Primary'</span>                                   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">analysis.py:192</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span><span style="color: #5f87af; text-decoration-color: #5f87af">INFO    </span> FftMtf analysis on system <span style="color: #008000; text-decoration-color: #008000">'Primary'</span> completed in <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">108.504</span> ms                     <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">analysis.py:209</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span><span style="color: #5fd7ff; text-decoration-color: #5fd7ff">DETAIL  </span> Meta-data from FftMtf execution:                                                   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">task.py:1177</span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>             Polychromatic MTF at Surface: <span style="color: #008000; text-decoration-color: #008000">'S12'</span> <span style="font-weight: bold">(</span>IMAGE<span style="font-weight: bold">)</span>                                    <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 OpticStudio Version     : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">2027</span> R1.<span style="color: #008080; text-decoration-color: #008080; font-weight: bold">00</span>                                       <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 OpticStudio License     : Enterprise Edition                               <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Lens File               :                                                  <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="color: #008000; text-decoration-color: #008000">'C:\Users\ansys\Documents\Zemax\Samples\API\Python\e14_seq_tolerance\Double </span>       <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="color: #008000; text-decoration-color: #008000">Gauss.zmx'</span>                                                                         <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 System Title            : <span style="color: #008000; text-decoration-color: #008000">'DOUBLE GAUSS'</span>                                   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 System Author           : <span style="color: #008000; text-decoration-color: #008000">''</span>                                               <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 System Description      : <span style="color: #008000; text-decoration-color: #008000">'DOUBLE GAUSS'</span>                                   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Time to Execute         : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">108.504</span> ms                                       <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Fields                  : <span style="color: #008000; text-decoration-color: #008000">'F1'</span>: <span style="font-weight: bold">(</span>x, y<span style="font-weight: bold">)</span> = <span style="font-weight: bold">(</span><span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.000</span> deg, <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.000</span> deg<span style="font-weight: bold">)</span>, <span style="color: #008000; text-decoration-color: #008000">'F2'</span>: <span style="font-weight: bold">(</span>x, <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         y<span style="font-weight: bold">)</span> = <span style="font-weight: bold">(</span><span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.000</span> deg, <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">10.000</span> deg<span style="font-weight: bold">)</span>, <span style="color: #008000; text-decoration-color: #008000">'F3'</span>: <span style="font-weight: bold">(</span>x, y<span style="font-weight: bold">)</span> = <span style="font-weight: bold">(</span><span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.000</span> deg, <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">14.000</span> deg<span style="font-weight: bold">)</span>               <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Wavelengths             : <span style="color: #008000; text-decoration-color: #008000">'W1'</span>: <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.486</span> μm, <span style="color: #008000; text-decoration-color: #008000">'W2'</span>: <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.588</span> μm, <span style="color: #008000; text-decoration-color: #008000">'W3'</span>: <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.656</span> μm   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Polarization            : off                                              <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Spatial Frequency Units : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">1</span>/mm                                             <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Surface                 : Surface <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">12</span>, <span style="color: #008000; text-decoration-color: #008000">'S12'</span> <span style="font-weight: bold">(</span>IMAGE<span style="font-weight: bold">)</span> <span style="font-weight: bold">[</span>Standard<span style="font-weight: bold">]</span>: r = inf    <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         mm, z = inf mm, material = <span style="color: #800080; text-decoration-color: #800080; font-style: italic">None</span>                                                    <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Response Type           : Modulation                                       <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Diff. Lim. Data         : off                                              <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span><span style="color: #5f87af; text-decoration-color: #5f87af">INFO    </span> Running a FftMtf analysis on system <span style="color: #008000; text-decoration-color: #008000">'MC1b'</span>                                      <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">analysis.py:192</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span><span style="color: #5f87af; text-decoration-color: #5f87af">INFO    </span> FftMtf analysis on system <span style="color: #008000; text-decoration-color: #008000">'MC1b'</span> completed in <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">303.175</span> ms                        <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">analysis.py:209</span>
+</pre>
+</div><div class="output text_html"><pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span><span style="color: #5fd7ff; text-decoration-color: #5fd7ff">DETAIL  </span> Meta-data from FftMtf execution:                                                   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">task.py:1177</span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>             Polychromatic MTF at Surface: <span style="color: #008000; text-decoration-color: #008000">'S24'</span> <span style="font-weight: bold">(</span>IMAGE<span style="font-weight: bold">)</span>                                    <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 OpticStudio Version     : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">2027</span> R1.<span style="color: #008080; text-decoration-color: #008080; font-weight: bold">00</span>                                       <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 OpticStudio License     : Enterprise Edition                               <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Lens File               :                                                  <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         <span style="color: #008000; text-decoration-color: #008000">'C:\Users\ansys\Documents\Zemax\Samples\API\Python\e14_seq_tolerance\MC_T0001.zmx'</span> <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 System Title            : <span style="color: #008000; text-decoration-color: #008000">'DOUBLE GAUSS'</span>                                   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 System Author           : <span style="color: #008000; text-decoration-color: #008000">''</span>                                               <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 System Description      : <span style="color: #008000; text-decoration-color: #008000">'DOUBLE GAUSS'</span>                                   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Time to Execute         : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">303.175</span> ms                                       <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Fields                  : <span style="color: #008000; text-decoration-color: #008000">'F1'</span>: <span style="font-weight: bold">(</span>x, y<span style="font-weight: bold">)</span> = <span style="font-weight: bold">(</span><span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.000</span> deg, <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.000</span> deg<span style="font-weight: bold">)</span>, <span style="color: #008000; text-decoration-color: #008000">'F2'</span>: <span style="font-weight: bold">(</span>x, <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         y<span style="font-weight: bold">)</span> = <span style="font-weight: bold">(</span><span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.000</span> deg, <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">10.000</span> deg<span style="font-weight: bold">)</span>, <span style="color: #008000; text-decoration-color: #008000">'F3'</span>: <span style="font-weight: bold">(</span>x, y<span style="font-weight: bold">)</span> = <span style="font-weight: bold">(</span><span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.000</span> deg, <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">14.000</span> deg<span style="font-weight: bold">)</span>               <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Wavelengths             : <span style="color: #008000; text-decoration-color: #008000">'W1'</span>: <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.486</span> μm, <span style="color: #008000; text-decoration-color: #008000">'W2'</span>: <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.588</span> μm, <span style="color: #008000; text-decoration-color: #008000">'W3'</span>: <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">0.656</span> μm   <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Polarization            : off                                              <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Spatial Frequency Units : <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">1</span>/mm                                             <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Surface                 : Surface <span style="color: #008080; text-decoration-color: #008080; font-weight: bold">24</span>, <span style="color: #008000; text-decoration-color: #008000">'S24'</span> <span style="font-weight: bold">(</span>IMAGE<span style="font-weight: bold">)</span> <span style="font-weight: bold">[</span>Standard<span style="font-weight: bold">]</span>: r = inf    <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>         mm, z = inf mm, material = <span style="color: #800080; text-decoration-color: #800080; font-style: italic">None</span>                                                    <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Response Type           : Modulation                                       <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+<span style="color: #7fbfbf; text-decoration-color: #7fbfbf">           </span>                 Diff. Lim. Data         : off                                              <span style="color: #7f7f7f; text-decoration-color: #7f7f7f">            </span>
+</pre>
+</div><img alt="../_images/accessing_zos_api_17_9.png" src="../_images/accessing_zos_api_17_9.png" />
+</div>
+</div>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#access-zos-api-symbols">Access ZOS-API symbols</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#access-the-zos-object">Access the ZOS object</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#work-with-proxy-surfaces-and-objects">Work with proxy surfaces and objects</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#use-net-helper-functions">Use .NET helper functions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-sequential-tolerancing">Run sequential tolerancing</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <ul class="this-page-menu">
+      <li><a href="../_sources/user_guide/accessing_zos_api.rst.txt"
+            rel="nofollow">Show Source</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be"></script>
+
+
+  <!-- Include desired assets -->
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.7/require.min.js"></script>
+
+<script>
+// Passing the search options to the search.js file
+const SEARCH_OPTIONS = JSON.parse('{"includeMatches": true, "includeScore": true, "keys": [{"name": "section", "weight": 3}, {"name": "title", "weight": 3}, {"name": "text", "weight": 1}, {"name": "objectID", "weight": 0.5}], "limit": 10, "threshold": 0.2}');
+const SEARCH_FILE = "../_static/search.json";
+const ADVANCE_SEARCH_PATH = "../search.html";
+const EXTRA_SOURCES = JSON.parse('""');
+</script>
+
+
+<script src="../_static/js/search.js"></script>
+
+  
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<!--
+  Theme Version Footer
+  Displays the Sphinx theme version and the last updated date.
+  Accessibility and semantic improvements included.
+-->
+<footer class="theme-version" aria-label="Theme version and last update">
+  <span>
+    
+      Built with the
+      <a href="https://sphinxdocs.ansys.com/version/stable/index.html" target="_blank" rel="noopener noreferrer">
+        Ansys Sphinx Theme
+      </a>
+      1.12.1.
+    
+  </span>
+  <br />
+  <span>Last updated on <time id="ast_build_date"></time></span>
+</footer>
+<script>
+  // Set the last updated date in a readable format
+  (function() {
+    var options = { day: "numeric", month: "long", year: "numeric" };
+    var ast_lastModifiedDate = new Date(document.lastModified);
+    var ast_build_date = ast_lastModifiedDate.toLocaleDateString("en-US", options);
+    var dateElem = document.getElementById("ast_build_date");
+    if (dateElem) {
+      dateElem.textContent = ast_build_date;
+    }
+  })();
+</script></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`NscDrawExplicitRayTraceOptions`
+=======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.opsys.nsc.NscDrawExplicitRayTraceOptions(explicit_rays: Union[ansys.zemax.opticstudio.tools.arghelpers.ExplicitNscRays, ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy], *, use_polarization: bool = False, enable_splitting: bool = False, enable_scattering: bool = False, ray_filter: str | None = None)
+
+   Bases: :py:obj:`NscDrawRayTraceOptions`
+
+
+   
+   Options for the automatic ray trace visualization in :meth:`.NscSystem.draw` when using explicit rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscDrawExplicitRayTraceOptions
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~explicit_rays`
+            - The explicit rays to use in the ray trace.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.opsys.nsc import NscDrawExplicitRayTraceOptions
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: explicit_rays
+   :type:  ansys.zemax.opticstudio.tools.arghelpers.ExplicitNscRays
+
+   
+   The explicit rays to use in the ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

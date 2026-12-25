@@ -1,0 +1,249 @@
+
+
+
+
+
+
+The ``base.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.base
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: base
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+            - Base class for task execution meta-data.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.base.Output`
+            - Base class for storing any kind of results.
+
+
+
+
+
+    .. tab-item:: Functions
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~export_json_outputs`
+            - Export a sequence of :class:`.Output` objects to a file in JSON format.
+
+
+          * - :py:obj:`~import_json_outputs`
+            - Load a JSON file potentially containing multiple output objects.
+
+
+          * - :py:obj:`~load_output`
+            - Load a file containing an output object.
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_ExecMetaData`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BaseExecMetadata</api/ansys/zemax/opticstudio/results/outputs/base/BaseExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> Output</api/ansys/zemax/opticstudio/results/outputs/base/Output>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Base output object and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:function:: export_json_outputs(filename: str | pathlib.Path, outputs: Iterable[Output] | dict[str, Output], **kwargs)
+
+   
+   Export a sequence of :class:`.Output` objects to a file in JSON format.
+
+
+   :Parameters:
+
+       **filename** : :class:`python:str` | :obj:`pathlib.Path`
+           Name, optionally including path, of file to save to. If the filename
+           does not have the extension ".json", then this is automatically added to it.
+
+       **outputs** : :obj:`Iterable`\[:class:`.Output`] | :class:`python:dict`\[:class:`python:str`, :class:`.Output`]
+           A sequence of output objects to serialize to JSON format. If a dict
+           is given, then the keys are the names of each output entry in
+           the resulting JSON file; otherwise, the :attr:`.Output.name` of each
+           output object is used for these.
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Arguments to forward to :func:`json.dump`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: import_json_outputs(filename: str | pathlib.Path) -> list[Output]
+
+   
+   Load a JSON file potentially containing multiple output objects.
+
+   All objects loaded from ``filename`` which are of type :class:`.Output` are
+   present in the list returned from this function. Any other data in the
+   file is effectively ignored.
+
+   .. hint::
+
+       Use :class:`.OutputSolution` on the result of this function call to
+       generate a :class:`.OutputSolution` object containing all the loaded
+       outputs categorized by their types.
+
+   :Parameters:
+
+       **filename** : :class:`python:str` | :obj:`pathlib.Path`
+           Name, optionally including path, of file to load from. If the filename
+           does not have the extension ".json", then this is automatically added to it.
+
+
+
+   :Returns:
+
+       **outs** : :class:`python:list`\[:class:`.Output`]
+           The output objects loaded from the file.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: load_output(filename: str | pathlib.Path, searchname: str | None = None) -> Output
+
+   
+   Load a file containing an output object.
+
+   The mappings for the extension of ``filename`` to the de-serialization format
+   used are given here:
+
+   - ".json": output loaded from JSON representation
+   - ".pkl" | "": output loaded from pickle (binary) format
+
+   :Parameters:
+
+       **filename** : :class:`python:str` | :obj:`pathlib.Path`
+           Name, optionally including path, of file to load from.
+
+       **searchname** : :class:`python:str` | :data:`python:None`
+           Optional output name to search for if the file contains multiple
+           output objects.
+           
+           Default: None
+
+
+
+   :Returns:
+
+       **out** : :class:`.Output`
+           The output object loaded from the file.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:data:: logger
+
+.. py:data:: T_ExecMetaData
+
+
+

@@ -1,0 +1,110 @@
+
+
+
+
+
+
+:class:`LongitudinalAberrationAnalysis`
+=======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.longitudinal.LongitudinalAberrationAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.longitudinal.LongitudinalAberrationOutput`\ ]
+
+
+   
+   A sequential mode Longitudinal Aberration analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: LongitudinalAberrationAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the Longitudinal Aberration analysis with the specified settings.
+
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.longitudinal import LongitudinalAberrationAnalysis
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.longitudinal.LongitudinalAberrationOutput
+
+   
+   Execute the Longitudinal Aberration analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+
+
+   :Returns:
+
+       **out** : :class:`.LongitudinalAberrationOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

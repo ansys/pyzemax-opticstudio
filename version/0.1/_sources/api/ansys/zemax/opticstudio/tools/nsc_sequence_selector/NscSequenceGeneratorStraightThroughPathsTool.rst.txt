@@ -1,0 +1,281 @@
+
+
+
+
+
+
+:class:`NscSequenceGeneratorStraightThroughPathsTool`
+=====================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.nsc_sequence_selector.NscSequenceGeneratorStraightThroughPathsTool(opsys=None)
+
+   Bases: :py:obj:`NscSequenceGeneratorToolBase`
+
+
+   
+   A class representing straight-through paths generation mode of the Sequence Selector tool.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscSequenceGeneratorStraightThroughPathsTool
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the sequence generation with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the sequence generation settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~end_with_detector`
+            - Whether to only generate sequences that end with a detector.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.nsc_sequence_selector import NscSequenceGeneratorStraightThroughPathsTool
+
+Property detail
+---------------
+
+.. py:property:: end_with_detector
+   :type: bool
+
+
+   
+   Whether to only generate sequences that end with a detector.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, clear_existing: bool = True, enable_auto_grouping: bool | None = None, add_to_group: str | None = None, end_with_detector: bool | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.tools.nsc_sequence_selector.NscSequenceGenerationOutput
+
+   
+   Execute the sequence generation with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the sequence generation tool progress.
+           
+           Default: False
+
+       **clear_existing** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to clear existing sequences and groups before generation.
+           
+           Default: True
+
+       **enable_auto_grouping** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to automatically group the generated sequences.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **add_to_group** : :class:`python:str`
+           The name of an existing group to add generated sequences to. If the specified group does not
+           exist, a new group with the specified name is created and the generated sequences are
+           added to it.
+           
+           If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting is ignored.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **end_with_detector** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to only generate sequences that end with a detector.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.NscSequenceGenerationOutput`
+           The output of the sequence generation execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, enable_auto_grouping: bool | None = None, add_to_group: str | None = None, end_with_detector: bool | None = None, **_) -> ansys.zemax.opticstudio.task.SettingsView
+
+   
+   Specify / retrieve values for the sequence generation settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **enable_auto_grouping** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to automatically group the generated sequences.
+           
+           Default: None, meaning this setting is not updated.
+
+       **add_to_group** : :class:`python:str`
+           The name of an existing group to add generated sequences to. If the specified group does not
+           exist, a new group with the specified name is created and the generated sequences are
+           added to it.
+           
+           If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting is ignored.
+           
+           Default: None, meaning this setting is not updated.
+
+       **end_with_detector** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to only generate sequences that end with a detector.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, enable_auto_grouping: bool | None = None, add_to_group: str | None = None, end_with_detector: bool | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.SettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **enable_auto_grouping** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to automatically group the generated sequences.
+           
+           Default: None, meaning this setting is not updated.
+
+       **add_to_group** : :class:`python:str`
+           The name of an existing group to add generated sequences to. If the specified group does not
+           exist, a new group with the specified name is created and the generated sequences are
+           added to it.
+           
+           If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting is ignored.
+           
+           Default: None, meaning this setting is not updated.
+
+       **end_with_detector** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to only generate sequences that end with a detector.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

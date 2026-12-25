@@ -1,0 +1,101 @@
+
+
+
+
+
+
+The ``standard.py`` module
+==========================
+
+.. py:module:: ansys.zemax.opticstudio.nsc_objects.standard
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: standard
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.standard.StandardSurfaceObjectData`
+            - Data associated with a standard surface non-sequential object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.standard.StandardSurfaceObject`
+            - A standard surface non-sequential object type.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.standard.StandardLensObjectData`
+            - Data associated with a standard lens non-sequential object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.standard.StandardLensObject`
+            - A standard lens non-sequential object type.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> StandardSurfaceObjectData</api/ansys/zemax/opticstudio/nsc_objects/standard/StandardSurfaceObjectData>
+    <span class="nf nf-cod-symbol_class"></span> StandardSurfaceObject</api/ansys/zemax/opticstudio/nsc_objects/standard/StandardSurfaceObject>
+    <span class="nf nf-cod-symbol_class"></span> StandardLensObjectData</api/ansys/zemax/opticstudio/nsc_objects/standard/StandardLensObjectData>
+    <span class="nf nf-cod-symbol_class"></span> StandardLensObject</api/ansys/zemax/opticstudio/nsc_objects/standard/StandardLensObject>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Standard lens non-sequential object types.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

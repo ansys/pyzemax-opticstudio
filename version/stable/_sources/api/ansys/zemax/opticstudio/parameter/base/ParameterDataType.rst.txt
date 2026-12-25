@@ -1,0 +1,93 @@
+
+
+
+
+
+
+:class:`ParameterDataType`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.base.ParameterDataType
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   
+   Enumeration of supported parameter data types.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ParameterDataType
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~Integer`
+            - 
+          * - :py:attr:`~Double`
+            - 
+          * - :py:attr:`~String`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.base import ParameterDataType
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: Integer
+   :value: 0
+
+
+.. py:attribute:: Double
+   :value: 1
+
+
+.. py:attribute:: String
+   :value: 2
+
+
+
+
+
+

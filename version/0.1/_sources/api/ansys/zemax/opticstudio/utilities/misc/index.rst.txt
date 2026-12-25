@@ -1,0 +1,391 @@
+
+
+
+
+
+
+The ``misc.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.utilities.misc
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: misc
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.utilities.misc.classproperty`
+            - Decorator for defining class-level properties.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+            - A simple base class for allowing an object to be printed in different styles.
+
+
+
+
+
+    .. tab-item:: Functions
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~batched`
+            - Backport of itertools.batched for Python < 3.12.
+
+
+          * - :py:obj:`~filter_none_to_dict`
+            - Make a dict from keyword arguments, with any ``None``-valued args being excluded.
+
+
+          * - :py:obj:`~get_key`
+            - Retrieve the key of a dict corresponding to a ``value``.
+
+
+          * - :py:obj:`~is_iterable`
+            - Check for whether an object is iterable.
+
+
+          * - :py:obj:`~is_path_like`
+            - Check if the input string has a path component.
+
+
+          * - :py:obj:`~has_path`
+            - Check if an input string has a path component before the filename.
+
+
+          * - :py:obj:`~random_system_name`
+            - Generate a random system name.
+
+
+          * - :py:obj:`~timed_op`
+            - Call a function and return how long it took to execute in seconds.
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_FuncReturn`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> classproperty</api/ansys/zemax/opticstudio/utilities/misc/classproperty>
+    <span class="nf nf-cod-symbol_class"></span> PrintableBase</api/ansys/zemax/opticstudio/utilities/misc/PrintableBase>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Miscellaneous utility functions and classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:function:: batched(iterable: Iterable[_T], n: int) -> Iterator[tuple[_T, ...]]
+
+   
+   Backport of itertools.batched for Python < 3.12.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: filter_none_to_dict(**kwargs) -> dict[str, Any]
+
+   
+   Make a dict from keyword arguments, with any ``None``-valued args being excluded.
+
+
+   :Parameters:
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           The keyword arguments to turn into a dict.
+
+
+
+   :Returns:
+
+       **d** : :class:`python:dict`
+           A dict of the keyword arguments, with ``None``-valued arguments excluded.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: get_key(d: dict, value: Any | collections.abc.Callable[[Any], bool], default=None)
+
+   
+   Retrieve the key of a dict corresponding to a ``value``.
+
+   The ``value`` can also be a unary predicate, taking in the value type and returning
+   a bool. In any case, this function returns the first key for which ``value``
+   matches an entry in ``d.values()``; or ``default`` if there are no matches.
+
+   :Parameters:
+
+       **d** : :class:`python:dict`
+           The dictionary to search.
+
+       **value** : :obj:`Any` | :obj:`Callable`\[[:obj:`Any`], :ref:`bool <python:bltin-boolean-values>`]
+           Either a value to match, or a unary predicate to call on each value.
+
+       **default: Any, optional**
+           The default to return if there are no value matches.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: is_iterable(obj)
+
+   
+   Check for whether an object is iterable.
+
+   Note that strings are treated as non-iterable objects
+   when performing this check.
+
+
+
+
+   :Returns:
+
+       **flag** : :ref:`bool <python:bltin-boolean-values>`
+           True if ``obj`` is iterable (and not a string), False otherwise.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: is_path_like(s: str | pathlib.Path) -> bool
+
+   
+   Check if the input string has a path component.
+
+
+   :Parameters:
+
+       **s** : :class:`python:str` | :obj:`pathlib.Path`
+           An input string to check for path-like format.
+
+
+
+   :Returns:
+
+       **flag** : :ref:`bool <python:bltin-boolean-values>`
+           True if ``s`` has a path component, False otherwise.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: has_path(file: str | pathlib.Path) -> bool
+
+   
+   Check if an input string has a path component before the filename.
+
+
+   :Parameters:
+
+       **file** : :class:`python:str` | :obj:`pathlib.Path`
+           An input filename / filepath. Note this doesn't have to exist.
+
+
+
+   :Returns:
+
+       **flag** : :ref:`bool <python:bltin-boolean-values>`
+           True if ``file`` has a path component, False otherwise.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: random_system_name() -> str
+
+   
+   Generate a random system name.
+
+
+
+
+
+   :Returns:
+
+       **name** : :class:`python:str`
+           A random system name.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: timed_op(func: collections.abc.Callable[..., T_FuncReturn], **kwargs) -> tuple[ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy, T_FuncReturn]
+
+   
+   Call a function and return how long it took to execute in seconds.
+
+
+   :Parameters:
+
+       **func** : :obj:`Callable`
+           A function to execute and time.
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Optional keyword arguments to forward to ``func``.
+
+
+
+   :Returns:
+
+       **timed_result** : :class:`python:tuple`\[:class:`pint.Quantity`, :obj:`Any`]
+           The time, in seconds, to execute ``func``, and the return value of this function call.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:data:: logger
+
+.. py:data:: T_FuncReturn
+
+
+

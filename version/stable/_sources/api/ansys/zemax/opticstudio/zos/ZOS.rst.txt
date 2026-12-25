@@ -1,0 +1,1386 @@
+
+
+
+
+
+
+:class:`ZOS`
+============
+
+
+.. py:class:: ansys.zemax.opticstudio.zos.ZOS(TheApplication: Any, version: ansys.zemax.opticstudio.versioning.AZOSVersion)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   The main point of interaction, this class represents the OpticStudio instance as a Python wrapper.
+
+   Construction of this object occurs automatically when calling :func:`.launch_zos`. Manual
+   instantiation of classes of this type should never be required nor desired.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+
+.. py:currentmodule:: ZOS
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~close`
+            - Close the current connection to this Ansys Zemax OpticStudio application.
+          * - :py:attr:`~close_all_analyses`
+            - Close all open analyses for all optical systems.
+          * - :py:attr:`~find_sample`
+            - Return the closest matching sample file.
+          * - :py:attr:`~find_samples`
+            - Find sample files recursively, ordered from closest to least similar.
+          * - :py:attr:`~get_open_analyses`
+            - Get all open analyses for each optical system.
+          * - :py:attr:`~get_open_tools`
+            - Get all open tools for each optical system.
+          * - :py:attr:`~get_system`
+            - Get the optical system by name or index.
+          * - :py:attr:`~load`
+            - Load a lens system file into ``opsys`` (defaults as :attr:`.ZOS.primary_system`).
+          * - :py:attr:`~load_sample`
+            - Load a lens system file from the Zemax/Samples directory into ``opsys``.
+          * - :py:attr:`~load_seq_sample`
+            - Load a sequential lens system file from the Zemax/Samples directory into ``opsys``.
+          * - :py:attr:`~load_nsc_sample`
+            - Load a non-sequential lens system file from the Zemax/Samples directory into ``opsys``.
+          * - :py:attr:`~load_new_system`
+            - Load a lens system (.zmx) file into a new optical system.
+          * - :py:attr:`~load_new_sample_system`
+            - Load a lens system file from the Zemax/Samples directory into a new optical system.
+          * - :py:attr:`~make_new_system`
+            - Construct a new empty optical system in the specified mode.
+          * - :py:attr:`~remove_system`
+            - Remove an optical system by name or index.
+          * - :py:attr:`~reset_system`
+            - Reset the specified optical system to a default state in its current mode.
+          * - :py:attr:`~unlock_ui`
+            - Unlock the OpticStudio user interface.
+          * - :py:attr:`~lock_ui`
+            - Lock the OpticStudio user interface.
+          * - :py:attr:`~ui_unlocked`
+            - Context manager to temporarily unlock the OpticStudio UI.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~analyses`
+            - An interface to open and run analyses on any existing optical system.
+          * - :py:attr:`~connection_type`
+            - Mode of connection to the API and application.
+          * - :py:attr:`~data_dir`
+            - The path to the Zemax Data directory of the OpticStudio installation.
+          * - :py:attr:`~is_subscription_license`
+            - Whether the license is of subscription type.
+          * - :py:attr:`~license_type`
+            - Type or status of the Ansys Zemax OpticStudio instance license.
+          * - :py:attr:`~metadata`
+            - Meta-data associated with the running application.
+          * - :py:attr:`~num_systems`
+            - The number of open optical systems.
+          * - :py:attr:`~optical_systems`
+            - A dict of each optical system name mapping to the :class:`.OpticalSystem` itself.
+          * - :py:attr:`~primary_system`
+            - The primary optical system.
+          * - :py:attr:`~samples_dir`
+            - The path to the Samples directory of the OpticStudio installation.
+          * - :py:attr:`~objects_dir`
+            - The path to the Objects directory of the OpticStudio installation.
+          * - :py:attr:`~tools`
+            - An interface to open and run tools on any existing optical system.
+          * - :py:attr:`~version`
+            - The version of the Ansys Zemax OpticStudio instance.
+          * - :py:attr:`~TheApplication`
+            - A reference to the underlying application object.
+          * - :py:attr:`~TheSystem`
+            - A reference to the underlying ``IOpticalSystem`` instance of the :attr:`.ZOS.primary_system`.
+          * - :py:attr:`~ZOSAPI`
+            - A handle to the underlying ``ZOSAPI`` namespace / module.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__del__`
+            - Shuts down the ZOS application on deletion.
+          * - :py:attr:`~__enter__`
+            - Context-manager entry point, returns this instance.
+          * - :py:attr:`~__exit__`
+            - Context-manager exit point, closes connection to application.
+          * - :py:attr:`~__str__`
+            - Make a string of meta-data associated with the running OpticStudio instance.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.zos import ZOS
+
+Property detail
+---------------
+
+.. py:property:: analyses
+
+   
+   An interface to open and run analyses on any existing optical system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: connection_type
+   :type: ansys.zemax.opticstudio.enums.conn.ZOSConnectionType
+
+
+   
+   Mode of connection to the API and application.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: data_dir
+   :type: pathlib.Path
+
+
+   
+   The path to the Zemax Data directory of the OpticStudio installation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_subscription_license
+   :type: bool
+
+
+   
+   Whether the license is of subscription type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: license_type
+   :type: ansys.zemax.opticstudio.enums.conn.LicenseType
+
+
+   
+   Type or status of the Ansys Zemax OpticStudio instance license.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: metadata
+   :type: ZOSApplicationMetadata
+
+
+   
+   Meta-data associated with the running application.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_systems
+   :type: int
+
+
+   
+   The number of open optical systems.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: optical_systems
+   :type: dict[str, ansys.zemax.opticstudio.opsys.SeqSystem | ansys.zemax.opticstudio.opsys.NscSystem]
+
+
+   
+   A dict of each optical system name mapping to the :class:`.OpticalSystem` itself.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: primary_system
+   :type: ansys.zemax.opticstudio.opsys.SeqSystem | ansys.zemax.opticstudio.opsys.NscSystem
+
+
+   
+   The primary optical system.
+
+   This is a :class:`.SeqSystem` instance if the system mode is
+   sequential, otherwise it is a :class:`.NscSystem` object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: samples_dir
+   :type: pathlib.Path
+
+
+   
+   The path to the Samples directory of the OpticStudio installation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: objects_dir
+   :type: pathlib.Path
+
+
+   
+   The path to the Objects directory of the OpticStudio installation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: tools
+
+   
+   An interface to open and run tools on any existing optical system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: version
+   :type: ansys.zemax.opticstudio.versioning.AZOSVersion
+
+
+   
+   The version of the Ansys Zemax OpticStudio instance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheApplication
+
+   
+   A reference to the underlying application object.
+
+   Type: ``ZOSAPI.IZOSAPI_Application``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheSystem
+
+   
+   A reference to the underlying ``IOpticalSystem`` instance of the :attr:`.ZOS.primary_system`.
+
+   Type: ``ZOSAPI.IOpticalSystem``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ZOSAPI
+
+   
+   A handle to the underlying ``ZOSAPI`` namespace / module.
+
+   Type: ``ZOSAPI``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __del__()
+
+   
+   Shuts down the ZOS application on deletion.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __enter__()
+
+   
+   Context-manager entry point, returns this instance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __exit__(*exc)
+
+   
+   Context-manager exit point, closes connection to application.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string of meta-data associated with the running OpticStudio instance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: close()
+
+   
+   Close the current connection to this Ansys Zemax OpticStudio application.
+
+   Calling this method is identical to calling :func:`.close_zos`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: close_all_analyses() -> int
+
+   
+   Close all open analyses for all optical systems.
+
+
+
+
+
+   :Returns:
+
+       **num_closed** : :class:`python:int`
+           The number of analyses which were successfully closed.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: find_sample(pattern: str) -> pathlib.Path
+
+   
+   Return the closest matching sample file.
+
+
+   :Parameters:
+
+       **pattern** : :class:`python:str`
+           A case-insensitive glob pattern, as accepted by :meth:`.ZOS.find_samples`.
+
+
+
+   :Returns:
+
+       **sample** : :obj:`pathlib.Path`
+           The first path yielded by :meth:`.ZOS.find_samples`.
+
+
+
+
+   :Raises:
+
+       **ex_f** : :obj:`FileNotFoundError`
+           If no sample file matches the pattern.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: find_samples(pattern: str) -> collections.abc.Iterator[pathlib.Path]
+
+   
+   Find sample files recursively, ordered from closest to least similar.
+
+
+   :Parameters:
+
+       **pattern** : :class:`python:str`
+           A case-insensitive glob pattern relative to :attr:`.ZOS.samples_dir`,
+           such as ``"*gauss*.zmx"``. Directory components are supported.
+           If the pattern does not end in ``".zmx"`` (ignoring case), ``"*.zmx"``
+           is appended, reusing any trailing wildcard.
+
+
+
+
+   :Yields:
+
+       **sample** : :obj:`pathlib.Path`
+           Paths to matching files, excluding directories.
+
+
+
+
+
+
+
+   .. rubric:: Notes
+
+   Matches are ranked by descending :class:`difflib.SequenceMatcher` similarity
+   between the case-folded filename and the filename component of the normalized
+   pattern, including its wildcard characters. Ties are ordered by case-folded path.
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_open_analyses() -> collections.defaultdict[str, list[ansys.zemax.opticstudio.analyses.Analysis]]
+
+   
+   Get all open analyses for each optical system.
+
+
+
+
+
+   :Returns:
+
+       **open_analyses** : :obj:`defaultdict`\[:class:`python:str`, :class:`python:list`\[:class:`.Analysis`]]
+           A dictionary mapping optical system names to a list of all open analysis
+           instances for that system.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_open_tools() -> collections.defaultdict[str, list[ansys.zemax.opticstudio.tools.Tool]]
+
+   
+   Get all open tools for each optical system.
+
+
+
+
+
+   :Returns:
+
+       **open_tools** : :obj:`defaultdict`\[:class:`python:str`, :class:`python:list`\[:class:`.Tool`]]
+           A dictionary mapping optical system names to a list of all open tool
+           instances for that system.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_system(key: str | int) -> ansys.zemax.opticstudio.opsys.SeqSystem | ansys.zemax.opticstudio.opsys.NscSystem
+
+   
+   Get the optical system by name or index.
+
+
+   :Parameters:
+
+       **key** : :class:`python:str` | :class:`python:int`
+           The :attr:`.OpticalSystem.name` of the system, or an index which corresponds
+           to the order in which the system was opened (e.g., 1 if it was the first new
+           system opened, after the primary system).
+           
+           Note that `key = 0` always returns the :attr:`.ZOS.primary_system`.
+
+
+
+   :Returns:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem`
+           The retrieved optical system.
+
+
+
+
+   :Raises:
+
+       **ex_t** : :obj:`TypeError`
+           If ``key`` is not of integral or string type.
+
+       **ex_k** : :obj:`KeyError`
+           If ``key`` is a string and no open system with corresponding name exists.
+
+       **ex_v** : :obj:`ValueError`
+           If ``key`` is not in range [0, :attr:`.ZOS.num_systems`).
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: load(filename: str | pathlib.Path, opsys: str | int | ansys.zemax.opticstudio.opsys.SeqSystem | ansys.zemax.opticstudio.opsys.NscSystem | None = None, no_analyses: bool = False) -> ansys.zemax.opticstudio.opsys.SeqSystem | ansys.zemax.opticstudio.opsys.NscSystem
+
+   
+   Load a lens system file into ``opsys`` (defaults as :attr:`.ZOS.primary_system`).
+
+
+   :Parameters:
+
+       **filename** : :class:`python:str` | :obj:`pathlib.Path`
+           The name of the lens file (if in current working directory), or path to it. This
+           path can include directories in either Windows or *nix form.
+
+       **opsys** : :class:`python:str` | :class:`python:int` | :class:`.SeqSystem` | :class:`.NscSystem`
+           The optical system to load into. If a string or integer is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name or index.
+           
+           Default: None, such that :attr:`.ZOS.primary_system` is used.
+
+       **no_analyses** : :ref:`bool <python:bltin-boolean-values>`
+           If True, any analyses present in the loaded file are closed immediately after loading.
+           
+           Default: False.
+
+
+
+   :Returns:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem`
+           The loaded optical system, which is the same object as the parameter ``opsys``.
+
+
+
+
+   :Raises:
+
+       **ex_f** : :obj:`FileNotFoundError`
+           If the specified file could not be found.
+
+       **ex_r** : :obj:`RuntimeError`
+           If the specified file could not be loaded.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: load_sample(filename: str | pathlib.Path, opsys: str | int | ansys.zemax.opticstudio.opsys.SeqSystem | ansys.zemax.opticstudio.opsys.NscSystem | None = None, **kwargs) -> ansys.zemax.opticstudio.opsys.SeqSystem | ansys.zemax.opticstudio.opsys.NscSystem
+
+   
+   Load a lens system file from the Zemax/Samples directory into ``opsys``.
+
+
+   :Parameters:
+
+       **filename** : :class:`python:str` | :obj:`pathlib.Path`
+           The name (including relative path) to the sample file to load.
+
+       **opsys** : :class:`python:str` | :class:`python:int` | :class:`.SeqSystem` | :class:`.NscSystem`
+           The optical system to load into. If a string or integer is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name or index.
+           
+           Default: None, such that :attr:`.ZOS.primary_system` is used.
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Additional keyword arguments to pass to :meth:`.ZOS.load`.
+
+
+
+   :Returns:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem`
+           The loaded optical system, which is the same object as the parameter ``opsys``.
+
+
+
+
+   :Raises:
+
+       **ex_f** : :obj:`FileNotFoundError`
+           If the specified file could not be found.
+
+       **ex_r** : :obj:`RuntimeError`
+           If the specified file could not be loaded.
+
+
+
+
+
+
+   .. rubric:: Examples
+
+   To load the file "<ZemaxData>/Samples/Sequential/Objectives/Doublet.zmx", one can simply do:
+
+   .. code:: python
+
+       import ansys.zemax.opticstudio as zmx
+
+       zos = zmx.launch_zos()
+       zos.load_sample("Sequential/Objectives/Doublet.zmx")
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: load_seq_sample(filename: str | pathlib.Path, opsys: str | int | ansys.zemax.opticstudio.opsys.SeqSystem | None = None, **kwargs) -> ansys.zemax.opticstudio.opsys.SeqSystem
+
+   
+   Load a sequential lens system file from the Zemax/Samples directory into ``opsys``.
+
+
+   :Parameters:
+
+       **filename** : :class:`python:str` | :obj:`pathlib.Path`
+           The name (including relative path) to the sample file to load.
+
+       **opsys** : :class:`python:str` | :class:`python:int` | :class:`.SeqSystem`
+           The optical system to load into. If a string or integer is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name or index.
+           
+           Default: None, such that :attr:`.ZOS.primary_system` is used.
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Additional keyword arguments to pass to :meth:`.ZOS.load`.
+
+
+
+   :Returns:
+
+       **opsys** : :class:`.SeqSystem`
+           The loaded optical system, which is the same object as the parameter ``opsys``.
+
+
+
+
+   :Raises:
+
+       **ex_f** : :obj:`FileNotFoundError`
+           If the specified file could not be found.
+
+       **ex_r** : :obj:`RuntimeError`
+           If the specified file could not be loaded.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: load_nsc_sample(filename: str | pathlib.Path, opsys: str | int | ansys.zemax.opticstudio.opsys.NscSystem | None = None, **kwargs) -> ansys.zemax.opticstudio.opsys.NscSystem
+
+   
+   Load a non-sequential lens system file from the Zemax/Samples directory into ``opsys``.
+
+
+   :Parameters:
+
+       **filename** : :class:`python:str` | :obj:`pathlib.Path`
+           The name (including relative path) to the sample file to load.
+
+       **opsys** : :class:`python:str` | :class:`python:int` | :class:`.NscSystem`
+           The optical system to load into. If a string or integer is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name or index.
+           
+           Default: None, such that :attr:`.ZOS.primary_system` is used.
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Additional keyword arguments to pass to :meth:`.ZOS.load`.
+
+
+
+   :Returns:
+
+       **opsys** : :class:`.NscSystem`
+           The loaded optical system, which is the same object as the parameter ``opsys``.
+
+
+
+
+   :Raises:
+
+       **ex_f** : :obj:`FileNotFoundError`
+           If the specified file could not be found.
+
+       **ex_r** : :obj:`RuntimeError`
+           If the specified file could not be loaded.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: load_new_system(filename: str | pathlib.Path, name: str, no_analyses: bool = False) -> ansys.zemax.opticstudio.opsys.SeqSystem | ansys.zemax.opticstudio.opsys.NscSystem
+
+   
+   Load a lens system (.zmx) file into a new optical system.
+
+
+   :Parameters:
+
+       **filename** : :class:`python:str` | :obj:`pathlib.Path`
+           The name of the lens file (if in current working directory), or path to it. This
+           path can include directories in either Windows or *nix form.
+
+       **name** : :class:`python:str`
+           Name to assign to the optical system. This allows you to retrieve
+           the system from this class via :meth:`.ZOS.get_system`.
+
+       **no_analyses** : :ref:`bool <python:bltin-boolean-values>`
+           If True, any analyses present in the loaded file are closed immediately after loading.
+           
+           Default: False.
+
+
+
+   :Returns:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem`
+           The newly loaded optical system. You can also access this system using
+           its name via :meth:`.ZOS.get_system`.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: load_new_sample_system(filename: str | pathlib.Path, name: str, **kwargs) -> ansys.zemax.opticstudio.opsys.SeqSystem | ansys.zemax.opticstudio.opsys.NscSystem
+
+   
+   Load a lens system file from the Zemax/Samples directory into a new optical system.
+
+
+   :Parameters:
+
+       **filename** : :class:`python:str` | :obj:`pathlib.Path`
+           The name (including relative path) to the sample file to load.
+
+       **name** : :class:`python:str`
+           Name to assign to the optical system. This allows you to retrieve
+           the system from this class via :meth:`.ZOS.get_system`.
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Additional keyword arguments to pass to :meth:`.ZOS.load_new_system`.
+
+
+
+   :Returns:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem`
+           The newly loaded optical system. You can also access this system using
+           its name via :meth:`.ZOS.get_system`.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make_new_system(mode: Literal['seq'], name: str) -> ansys.zemax.opticstudio.opsys.SeqSystem
+               make_new_system(mode: Literal['nsc'], name: str) -> ansys.zemax.opticstudio.opsys.NscSystem
+
+   
+   Construct a new empty optical system in the specified mode.
+
+
+   :Parameters:
+
+       **mode** : {"seq", "nsc"}
+           The system type mode.
+
+       **name** : :class:`python:str`
+           Name to assign to the optical system. This allows you to retrieve
+           the system from this class via :meth:`.ZOS.get_system`.
+
+
+
+   :Returns:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem`
+           The newly constructed optical system.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: remove_system(key: str | int)
+
+   
+   Remove an optical system by name or index.
+
+   This is exactly equivalent to:
+
+   .. code:: python
+
+       zos.get_system(key).close()
+
+   .. warning::
+
+       Attempting to close the :attr:`.ZOS.primary_system` results in
+       a ``RuntimeError`` being raised, with no further effects.
+
+   :Parameters:
+
+       **key** : :class:`python:str` | :class:`python:int`
+           The :attr:`.OpticalSystem.name` of the system, or an index which corresponds
+           to the order in which the system was opened (e.g., 1 if it was the first new
+           system opened, after the primary system).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: reset_system(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | ansys.zemax.opticstudio.opsys.NscSystem | str | int | None = ..., *, mode: Literal['seq']) -> ansys.zemax.opticstudio.opsys.SeqSystem
+               reset_system(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | ansys.zemax.opticstudio.opsys.NscSystem | str | int | None = ..., *, mode: Literal['nsc']) -> ansys.zemax.opticstudio.opsys.NscSystem
+               reset_system(opsys: ansys.zemax.opticstudio.opsys.SeqSystem | ansys.zemax.opticstudio.opsys.NscSystem | str | int | None = ..., mode: None = None) -> ansys.zemax.opticstudio.opsys.SeqSystem | ansys.zemax.opticstudio.opsys.NscSystem
+
+   
+   Reset the specified optical system to a default state in its current mode.
+
+
+   :Parameters:
+
+       **opsys** : :class:`python:str` | :class:`python:int` | :class:`.SeqSystem` | :class:`.NscSystem`
+           The optical system to reset. If a string or integer is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name or index.
+           
+           Default: None, such that :attr:`.ZOS.primary_system` is used.
+
+       **mode** : {"seq", "nsc"} | :data:`python:None`
+           The system type mode to reset to.
+           
+           Default: None, such that current mode of ``opsys`` is used.
+
+
+
+   :Returns:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem`
+           The reset optical system.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: unlock_ui()
+
+   
+   Unlock the OpticStudio user interface.
+
+   .. note::
+
+       This method can only be called when OpticStudio is running in interactive mode.
+
+
+
+
+
+
+
+
+   :Raises:
+
+       :obj:`RuntimeError`
+           If the method is called when OpticStudio is not running in interactive mode, or
+           if the attempt to unlock the UI fails.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: lock_ui()
+
+   
+   Lock the OpticStudio user interface.
+
+   .. note::
+
+       This method can only be called when OpticStudio is running in interactive mode.
+
+
+
+
+
+
+
+
+   :Raises:
+
+       :obj:`RuntimeError`
+           If the method is called when OpticStudio is not running in interactive mode, or
+           if the attempt to lock the UI fails.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: ui_unlocked()
+
+   
+   Context manager to temporarily unlock the OpticStudio UI.
+
+   .. hint::
+
+       Use this context manager when you need to perform operations that require the UI to be unlocked,
+       and ensures that the UI is locked again after the operations are completed. This may be useful
+       for agentic workflows in which the agent(s) need to interact with the UI directly.
+
+       The following pattern can be used:
+
+       .. code-block:: python
+
+           with zos.ui_unlocked():
+               # Execute python-based agentic workflow which drives the UI directly
+               pass
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

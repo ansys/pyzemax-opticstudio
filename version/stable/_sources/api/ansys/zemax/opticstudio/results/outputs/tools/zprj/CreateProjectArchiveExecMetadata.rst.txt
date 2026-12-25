@@ -1,0 +1,153 @@
+
+
+
+
+
+
+:class:`CreateProjectArchiveExecMetadata`
+=========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.zprj.CreateProjectArchiveExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Create Zemax Project Archive execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: CreateProjectArchiveExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~zprj_file`
+            - The path to the generated Zemax Project Archive file.
+          * - :py:attr:`~use_data_compression`
+            - Whether data compression was used for the archive.
+          * - :py:attr:`~overwrite`
+            - Whether an existing project archive file was overwritten.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.zprj import CreateProjectArchiveExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: zprj_file
+   :type:  pathlib.Path
+
+   
+   The path to the generated Zemax Project Archive file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: use_data_compression
+   :type:  bool
+
+   
+   Whether data compression was used for the archive.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: overwrite
+   :type:  bool
+
+   
+   Whether an existing project archive file was overwritten.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

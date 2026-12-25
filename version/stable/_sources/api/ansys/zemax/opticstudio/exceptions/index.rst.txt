@@ -1,0 +1,78 @@
+
+
+
+
+
+
+The ``exceptions.py`` module
+============================
+
+.. py:module:: ansys.zemax.opticstudio.exceptions
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: exceptions
+.. tab-set::
+
+
+
+
+
+
+    .. tab-item:: Exceptions
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.exceptions.UnsupportedAttributeError`
+            - An error raised when an attribute is not supported by the current object.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-md-lightning_bolt"></span> UnsupportedAttributeError</api/ansys/zemax/opticstudio/exceptions/UnsupportedAttributeError>
+
+
+
+
+
+
+
+Description
+-----------
+
+Exceptions specific to PyZemax.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

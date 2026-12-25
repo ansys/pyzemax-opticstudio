@@ -1,0 +1,412 @@
+
+
+
+
+
+
+:class:`MaterialCatalog`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.sysdata.materials.MaterialCatalog(name: str, owner)
+
+   
+   A single catalog of materials.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+
+
+
+.. py:currentmodule:: MaterialCatalog
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~activate`
+            - Activate this catalog, adding it to the system.
+          * - :py:attr:`~deactivate`
+            - Deactivate this catalog, removing it from the system.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~is_active`
+            - Whether this catalog is active, that is if it has been added to the system.
+          * - :py:attr:`~name`
+            - Name of the catalog.
+          * - :py:attr:`~owner`
+            - The :class:`.MaterialCatalogs` instance which owns this catalog.
+          * - :py:attr:`~materials`
+            - Get a tuple of all the material names defined in the catalog.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__getitem__`
+            - Get the material at the specified integral ``index``.
+          * - :py:attr:`~__contains__`
+            - Check if this catalog contains the specified ``material``.
+          * - :py:attr:`~__iter__`
+            - Enable iterator support via a generator over all material names.
+          * - :py:attr:`~__reversed__`
+            - Enable iterator support via a generator over all material names in reverse order.
+          * - :py:attr:`~__len__`
+            - Get the number of materials defined in the catalog.
+          * - :py:attr:`~__str__`
+            - Make a string representation of the catalog data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.sysdata.materials import MaterialCatalog
+
+Property detail
+---------------
+
+.. py:property:: is_active
+   :type: bool
+
+
+   
+   Whether this catalog is active, that is if it has been added to the system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: name
+   :type: str
+
+
+   
+   Name of the catalog.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: owner
+   :type: MaterialCatalogs
+
+
+   
+   The :class:`.MaterialCatalogs` instance which owns this catalog.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: materials
+   :type: tuple[str, ...]
+
+
+   
+   Get a tuple of all the material names defined in the catalog.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __getitem__(index: int) -> str
+
+   
+   Get the material at the specified integral ``index``.
+
+
+   :Parameters:
+
+       **index** : :class:`python:int`
+           Integral index of the material to retrieve, in the range [0, number of materials in catalog).
+
+
+
+   :Returns:
+
+       **material** : :class:`python:str`
+           Name of the material at the specified index.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __contains__(material: str) -> bool
+
+   
+   Check if this catalog contains the specified ``material``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __iter__() -> Generator[str, None, None]
+
+   
+   Enable iterator support via a generator over all material names.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __reversed__() -> Generator[str, None, None]
+
+   
+   Enable iterator support via a generator over all material names in reverse order.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __len__() -> int
+
+   
+   Get the number of materials defined in the catalog.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the catalog data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: activate()
+
+   
+   Activate this catalog, adding it to the system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: deactivate()
+
+   
+   Deactivate this catalog, removing it from the system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,153 @@
+
+
+
+
+
+
+:class:`SessionMetadata`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.session.SessionMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.data.BaseFrozenData`
+
+
+   
+   Meta-data associated with the PyZemax session.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SessionMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~platform_version`
+            - Platform version of the running environment.
+          * - :py:attr:`~python_version`
+            - Python version of the running environment.
+          * - :py:attr:`~pyzemax_version`
+            - PyZemax version of the running environment.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.session import SessionMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: platform_version
+   :type:  str
+
+   
+   Platform version of the running environment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: python_version
+   :type:  packaging.version.Version
+
+   
+   Python version of the running environment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: pyzemax_version
+   :type:  packaging.version.Version
+
+   
+   PyZemax version of the running environment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

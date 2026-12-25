@@ -1,0 +1,448 @@
+
+
+
+
+
+
+:class:`RmsWavelengthAnalysis`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.rms.RmsWavelengthAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`BaseRmsAnalysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.rms.RmsWavelengthOutput`\ ]
+
+
+   
+   A sequential mode RMS vs Wavelength analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RmsWavelengthAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the RMS vs Wavelength analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the RMS vs Wavelength analysis settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~field`
+            - Field used in the calculation.
+          * - :py:attr:`~wave_density`
+            - Density / sampling of the wave values.
+          * - :py:attr:`~show_diff_lim`
+            - Whether diffraction limited data is computed.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.rms import RmsWavelengthAnalysis
+
+Property detail
+---------------
+
+.. py:property:: field
+   :type: ansys.zemax.opticstudio.sysdata.field.Field | Literal['all']
+
+
+   
+   Field used in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wave_density
+   :type: _TY_WAVE_DENS
+
+
+   
+   Density / sampling of the wave values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: show_diff_lim
+   :type: bool
+
+
+   
+   Whether diffraction limited data is computed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | Literal['all'] | None = None, data_type: Literal['wavefront', 'spot', 'xspot', 'yspot', 'strehl'] | None = None, wave_density: _TY_WAVE_DENS | None = None, ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None, refer_to: Literal['chief', 'centroid'] | None = None, method: Literal['gauss_quad', 'rect_array'] | None = None, show_diff_lim: bool | None = None, use_pol: bool | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.rms.RmsWavelengthOutput
+
+   
+   Execute the RMS vs Wavelength analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | {"all"}
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+               - the string "all" to indicate all fields should be used
+           
+           Default: None, such that the current value of this setting is used.
+
+       **data_type** : {"wavefront", "spot", "xspot", "yspot", "strehl"}
+           Type of RMS data to compute.
+           
+           If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
+           primary wavelength of the system.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **wave_density** : :class:`python:int`
+           An integer multiple of 5 in [5, 100], representing the number of points between the minimum and
+           maximum defined system wavelengths (see :attr:`.SystemWavelengths.minimum` and
+           :attr:`.SystemWavelengths.maximum`).
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ray_density** : :class:`python:str` | :class:`python:int`
+           If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+           to be traced. Can be any integer value in [1, 20].
+           
+           If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+           "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
+           "16384x16384".
+           
+           Default: None, such that the current value of this setting is used.
+
+       **refer_to** : {"chief", "centroid"}
+           Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
+           is used for reference. For polychromatic calculations, the primary wavelength of the system is
+           used for reference. Both reference methods subtract out wavefront piston. The centroid reference
+           mode also subtracts out the tilt of the wavefront.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **method** : {"gauss_quad", "rect_array"}
+           Either Gaussian Quadrature or Rectangular Array.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **show_diff_lim** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to also compute the diffraction-limited response.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.RmsWavelengthOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | Literal['all'] | None = None, data_type: Literal['wavefront', 'spot', 'xspot', 'yspot', 'strehl'] | None = None, wave_density: _TY_WAVE_DENS | None = None, ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None, refer_to: Literal['chief', 'centroid'] | None = None, method: Literal['gauss_quad', 'rect_array'] | None = None, show_diff_lim: bool | None = None, use_pol: bool | None = None, **_) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Specify / retrieve values for the RMS vs Wavelength analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | {"all"}
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+               - the string "all" to indicate all fields should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **data_type** : {"wavefront", "spot", "xspot", "yspot", "strehl"}
+           Type of RMS data to compute.
+           
+           If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
+           primary wavelength of the system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **wave_density** : :class:`python:int`
+           An integer multiple of 5 in [5, 100], representing the number of points between the minimum and
+           maximum defined system wavelengths (see :attr:`.SystemWavelengths.minimum` and
+           :attr:`.SystemWavelengths.maximum`).
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_density** : :class:`python:str` | :class:`python:int`
+           If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+           to be traced. Can be any integer value in [1, 20].
+           
+           If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+           "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
+           "16384x16384".
+           
+           Default: None, meaning this setting is not updated.
+
+       **refer_to** : {"chief", "centroid"}
+           Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
+           is used for reference. For polychromatic calculations, the primary wavelength of the system is
+           used for reference. Both reference methods subtract out wavefront piston. The centroid reference
+           mode also subtracts out the tilt of the wavefront.
+           
+           Default: None, meaning this setting is not updated.
+
+       **method** : {"gauss_quad", "rect_array"}
+           Either Gaussian Quadrature or Rectangular Array.
+           
+           Default: None, meaning this setting is not updated.
+
+       **show_diff_lim** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to also compute the diffraction-limited response.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | Literal['all'] | None = None, data_type: Literal['wavefront', 'spot', 'xspot', 'yspot', 'strehl'] | None = None, wave_density: _TY_WAVE_DENS | None = None, ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None, refer_to: Literal['chief', 'centroid'] | None = None, method: Literal['gauss_quad', 'rect_array'] | None = None, show_diff_lim: bool | None = None, use_pol: bool | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | {"all"}
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+               - the string "all" to indicate all fields should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **data_type** : {"wavefront", "spot", "xspot", "yspot", "strehl"}
+           Type of RMS data to compute.
+           
+           If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
+           primary wavelength of the system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **wave_density** : :class:`python:int`
+           An integer multiple of 5 in [5, 100], representing the number of points between the minimum and
+           maximum defined system wavelengths (see :attr:`.SystemWavelengths.minimum` and
+           :attr:`.SystemWavelengths.maximum`).
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_density** : :class:`python:str` | :class:`python:int`
+           If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+           to be traced. Can be any integer value in [1, 20].
+           
+           If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+           "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
+           "16384x16384".
+           
+           Default: None, meaning this setting is not updated.
+
+       **refer_to** : {"chief", "centroid"}
+           Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
+           is used for reference. For polychromatic calculations, the primary wavelength of the system is
+           used for reference. Both reference methods subtract out wavefront piston. The centroid reference
+           mode also subtracts out the tilt of the wavefront.
+           
+           Default: None, meaning this setting is not updated.
+
+       **method** : {"gauss_quad", "rect_array"}
+           Either Gaussian Quadrature or Rectangular Array.
+           
+           Default: None, meaning this setting is not updated.
+
+       **show_diff_lim** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to also compute the diffraction-limited response.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

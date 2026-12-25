@@ -1,0 +1,157 @@
+
+
+
+
+
+
+:class:`DetectorColorViewerOutput`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.detector.DetectorColorViewerOutput(TheResults, metadata: DetectorViewerExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseDetectorViewerOutput`
+
+
+   
+   Color-detector scalar/RGB maps or flux-versus-wavelength results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: DetectorColorViewerOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~rgb_data`
+            - True-color pixels in [0, 1], with shape ``(ny, nx, 3)``.
+          * - :py:attr:`~wavelengths`
+            - Spectral wavelength-bin centers in micrometers.
+          * - :py:attr:`~flux`
+            - Flux per wavelength bin, not flux density per unit wavelength.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.detector import DetectorColorViewerOutput
+
+Property detail
+---------------
+
+.. py:property:: rgb_data
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   True-color pixels in [0, 1], with shape ``(ny, nx, 3)``.
+
+   Available only for ``show_as="true color"``. The last axis is R, G, B.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wavelengths
+   :type: DoubleArrayQuantityTy
+
+
+   
+   Spectral wavelength-bin centers in micrometers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: flux
+   :type: DoubleArrayQuantityTy
+
+
+   
+   Flux per wavelength bin, not flux density per unit wavelength.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

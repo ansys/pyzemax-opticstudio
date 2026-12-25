@@ -1,0 +1,125 @@
+
+
+
+
+
+
+The ``global_search.py`` module
+===============================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.tools.optimize.global_search
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: global_search
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.optimize.global_search.GlobalSearchDesignCandidate`
+            - A design candidate saved during a global search optimization execution.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.optimize.global_search.StructuredGlobalSearchDesignCandidateArray`
+            - Structured array of design candidate design data.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.optimize.global_search.GlobalSearchDesignCandidatesViewer`
+            - A viewer for designs saved during a global search optimization execution.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.optimize.global_search.GlobalSearchOptimizationExecMetadata`
+            - Global search optimization execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.optimize.global_search.GlobalSearchOptimizationOutput`
+            - Results from the execution of :meth:`.GlobalSearchOptimizationTool.run`.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> GlobalSearchDesignCandidate</api/ansys/zemax/opticstudio/results/outputs/tools/optimize/global_search/GlobalSearchDesignCandidate>
+    <span class="nf nf-cod-symbol_class"></span> StructuredGlobalSearchDesignCandidateArray</api/ansys/zemax/opticstudio/results/outputs/tools/optimize/global_search/StructuredGlobalSearchDesignCandidateArray>
+    <span class="nf nf-cod-symbol_class"></span> GlobalSearchDesignCandidatesViewer</api/ansys/zemax/opticstudio/results/outputs/tools/optimize/global_search/GlobalSearchDesignCandidatesViewer>
+    <span class="nf nf-cod-symbol_class"></span> GlobalSearchOptimizationExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/optimize/global_search/GlobalSearchOptimizationExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> GlobalSearchOptimizationOutput</api/ansys/zemax/opticstudio/results/outputs/tools/optimize/global_search/GlobalSearchOptimizationOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Result classes for Global Search Optimization tool executions.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

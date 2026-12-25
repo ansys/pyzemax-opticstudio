@@ -1,0 +1,274 @@
+
+
+
+
+
+
+:class:`SeqSystemData`
+======================
+
+
+.. py:class:: ansys.zemax.opticstudio.sysdata.seqsd.SeqSystemData(TheSystemData, opsys: ansys.zemax.opticstudio.opsys.seq.SeqSystem)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.sysdata.base.SystemData`
+
+
+   
+   Sequential mode specific system explorer wrapper.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: SeqSystemData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~aperture`
+            - Get the system aperture object.
+          * - :py:attr:`~fields`
+            - Get the system fields object.
+          * - :py:attr:`~opsys`
+            - The :class:`.SeqSystem` which owns this system data object.
+          * - :py:attr:`~polarization`
+            - Get the system polarization object.
+          * - :py:attr:`~ray_aiming`
+            - Get the system ray aiming settings object.
+          * - :py:attr:`~is_afocal`
+            - Whether the system is in afocal imaging mode.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the sequential system explorer data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.sysdata.seqsd import SeqSystemData
+
+Property detail
+---------------
+
+.. py:property:: aperture
+   :type: ansys.zemax.opticstudio.sysdata.aperture.SystemAperture
+
+
+   
+   Get the system aperture object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: fields
+   :type: ansys.zemax.opticstudio.sysdata.field.SystemFields
+
+
+   
+   Get the system fields object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: opsys
+   :type: ansys.zemax.opticstudio.opsys.seq.SeqSystem
+
+
+   
+   The :class:`.SeqSystem` which owns this system data object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: polarization
+   :type: ansys.zemax.opticstudio.sysdata.polarization.SeqSystemPolarization
+
+
+   
+   Get the system polarization object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ray_aiming
+   :type: ansys.zemax.opticstudio.sysdata.rayaiming.SystemRayAimingSettings
+
+
+   
+   Get the system ray aiming settings object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_afocal
+   :type: bool
+
+
+   
+   Whether the system is in afocal imaging mode.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the sequential system explorer data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

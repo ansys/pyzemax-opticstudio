@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SEQTransmissionVsAngleOutput`
+=====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.coatings.SEQTransmissionVsAngleOutput(TheResults, metadata, *args, **kwargs)
+
+   Bases: :py:obj:`TransmissionVsAngleOutput`\ [\ :py:obj:`SEQRTAAngleExecMetadata`\ ]
+
+
+   
+   Output class for SEQ Transmission vs Angle analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.coatings import SEQTransmissionVsAngleOutput
+
+
+
+
+

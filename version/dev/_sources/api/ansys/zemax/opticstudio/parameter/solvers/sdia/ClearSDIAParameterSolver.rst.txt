@@ -1,0 +1,262 @@
+
+
+
+
+
+
+:class:`ClearSDIAParameterSolver`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.sdia.ClearSDIAParameterSolver(owner: Parameter[T_ParValueType, Self])
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.BaseParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]
+
+
+   
+   A parameter solver for the clear semi-diameter (SDIA) parameter on sequential surfaces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ClearSDIAParameterSolver
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~solve`
+            - Solve the clear semi-diameter parameter.
+          * - :py:attr:`~make_fixed`
+            - Make the parameter fixed.
+          * - :py:attr:`~pickup_from`
+            - Pickup the clear semi-diameter parameter value from another numeric parameter.
+          * - :py:attr:`~apply_macro`
+            - Apply a ZPL macro to the parameter.
+          * - :py:attr:`~automatic`
+            - Automatically solve the clear semi-diameter parameter.
+          * - :py:attr:`~maximum`
+            - Solve the clear semi-diameter parameter to the maximum auto value across all configurations.
+
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.sdia import ClearSDIAParameterSolver
+
+
+
+Method detail
+-------------
+
+.. py:method:: solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Fixed, 'Fixed']) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.SurfacePickup, 'Pickup', 'pickup', 'SurfacePickup'], *, pickup_param: NumericParameter[T_NumericValueType] = ..., scale_factor: float | None = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.ZPLMacro, 'ZPLMacro', 'ZPL', 'Macro', 'zpl', 'macro'], *, filename: pathlib.Path | str = ...) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Automatic, 'Automatic']) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Maximum, 'Maximum']) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the clear semi-diameter parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make_fixed() -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Make the parameter fixed.
+
+
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of making the parameter fixed.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: pickup_from(from_param: NumericParameter[T_NumericValueType], scale_factor: float = 1.0) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Pickup the clear semi-diameter parameter value from another numeric parameter.
+
+
+   :Parameters:
+
+       **from_param** : :class:`.NumericParameter`
+           The numeric parameter to pickup the value from.
+
+       **scale_factor** : :class:`python:float`
+           The scale factor to apply when picking up the value.
+           
+           Default: 1.0
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of picking up the clear semi-diameter parameter value from the specified parameter.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: apply_macro(macro_file: pathlib.Path | str) -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Apply a ZPL macro to the parameter.
+
+
+   :Parameters:
+
+       **macro_file** : :obj:`pathlib.Path` | :class:`python:str`
+           The path to the ZPL macro file to apply.
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of applying the ZPL macro.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: automatic() -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Automatically solve the clear semi-diameter parameter.
+
+
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of automatically solving the clear semi-diameter parameter.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: maximum() -> ansys.zemax.opticstudio.parameter.solvers.base.ParameterSolveResults[pint.facets.plain.PlainQuantity[float]]
+
+   
+   Solve the clear semi-diameter parameter to the maximum auto value across all configurations.
+
+
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of solving the clear semi-diameter parameter to the maximum auto value.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

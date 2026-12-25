@@ -1,0 +1,312 @@
+
+
+
+
+
+
+:class:`NscRayTraceZRDOutput`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace.NscRayTraceZRDOutput(metadata: NscRayTraceGenZRDExecMetadata, opsys, *args, **kwargs)
+
+   Bases: :py:obj:`NscRayTraceOutput`\ [\ :py:obj:`NscRayTraceGenZRDExecMetadata`\ ]
+
+
+   
+   Specialization of :class:`.NscRayTraceOutput` when the ray trace produced a ZRD file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscRayTraceZRDOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~delete_zrd`
+            - Delete the :attr:`.NscRayTraceZRDOutput.zrd_file` from disk.
+          * - :py:attr:`~open_zrd`
+            - Read the :attr:`.NscRayTraceZRDOutput.zrd_file` in a context-managed block.
+          * - :py:attr:`~read_all_rays`
+            - Read all the rays from the :attr:`.NscRayTraceZRDOutput.zrd_file`.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~zrd_file`
+            - Path to the ZRD file on disk.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace import NscRayTraceZRDOutput
+
+Property detail
+---------------
+
+.. py:property:: zrd_file
+   :type: pathlib.Path
+
+
+   
+   Path to the ZRD file on disk.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: delete_zrd() -> bool
+
+   
+   Delete the :attr:`.NscRayTraceZRDOutput.zrd_file` from disk.
+
+
+
+
+
+   :Returns:
+
+       **success** : :ref:`bool <python:bltin-boolean-values>`
+           Whether the file existed and was successfully deleted.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_zrd(show_progress: bool = False) -> Generator[ansys.zemax.opticstudio.results.outputs.tools.zrd.ZRDResultsReader, None, None]
+
+   
+   Read the :attr:`.NscRayTraceZRDOutput.zrd_file` in a context-managed block.
+
+   This is a convenience method which automatically opens, and manages, a new
+   :class:`.RayDatabaseReaderTool`, sets its :attr:`.RayDatabaseReaderTool.zrd_file`
+   setting to the ZRD file associated with this object, then yields the return of
+   :meth:`RayDatabaseReaderTool.run`.
+
+   As such, one can then read the rays from a generated ZRD file with this simple
+   pattern:
+
+   .. code:: python
+
+       # Run a NSC Ray Trace, producing a ZRD file with default name, then
+       # read rays from this file using the open_zrd method of this class
+       with opsys.tools.run_nsc_ray_trace(rayfile=True).open_zrd() as zrd_handler:
+           rays_at_det = [] # we may want to collect all the rays which hit a detector
+
+           # Read the ZRD file in blocks, e.g. 1E4 rays at a time in this case
+           while ray_block := zrd_handler.read(block_size=10000):
+               segs = ray_block.data # get segment data for all 1E4 rays as one block
+
+               # Create a filtered block of segment data, e.g.:
+               segs_at_det = segs[segs.hit_obj = detector.number]
+
+               # Find the rays in the block which contain segments that hit the detector
+               rays_at_det.extend(ray_block.each_ray_where(lambda d: d.hit_obj == detector.number))
+   Parameters
+   ----------
+   show_progress : bool
+       Whether to display a progress bar of the ray database reader tool progress.
+
+       Default: False
+
+
+
+
+
+   :Yields:
+
+       **reader** : :class:`.ZRDResultsReader`
+           A context-managed ZRD results reader for the associated ZRD file.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: read_all_rays(show_progress: bool = False) -> ansys.zemax.opticstudio.results.outputs.tools.zrd._Ty_StructuredZRDRayData
+
+   
+   Read all the rays from the :attr:`.NscRayTraceZRDOutput.zrd_file`.
+
+   .. warning::
+
+       This attempts to read *all* the rays into memory at once. If the ZRD file is very
+       large then this may fail or result in a degradation in system performance.
+
+       Consider using :meth:`.ZRDResultsReader.read` instead for very large files, where you
+       can specify the number of rays or amount of memory to read per call to this method.
+
+   :Parameters:
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the ray database reader tool progress.
+           
+           Default: False
+
+
+
+   :Returns:
+
+       **data** : :class:`.StructuredMultiRayCollection`
+           An object containing all of the ray data.
+
+
+
+
+
+
+
+
+
+
+   .. rubric:: Examples
+
+   Run a NSC Ray Trace, generating a default ZRD file, then read this file and get all
+   the rays which hit a detector with x, y values greater than zero:
+
+   .. code:: python
+
+       # Get the first detector object in the system
+       det = opsys.find(lambda obj: obj.is_detector)
+
+       # Execute a NSC Ray Trace, auto-generating a ZRD file with the default name
+       rays = opsys.tools.run_nsc_ray_trace(rayfile=True).read_all_rays()
+
+       # Retrieve a block of the full segment data for each ray which satisfies the
+       # condition (applied to all segments) given to rays_where...
+       filtered_rays = rays.rays_where(
+           # ... which, in this case, is: hits detector, and has (x,y) values above zero
+           lambda d: (d.hit_obj == det.number) & (d.x > 0) & (d.y > 0)
+       )
+
+   Execute a NSC Ray Trace, generating a ZRD file, then read this file and obtain
+   the segments which hit the detector in order to plot a quiver-spot diagram:
+
+   .. code:: python
+
+       import numpy as np
+       import matplotlib.cm as cm
+       import matplotlib.colors as colors
+       import matplotlib.pyplot as plt
+
+       # ...
+
+       # Get the first detector object in the system
+       det = opsys.find(lambda obj: obj.is_detector)
+
+       # Execute a NSC Ray Trace, generating a ZRD file named "my_zrd_file.ZRD"
+       rays = opsys.tools.run_nsc_ray_trace(
+           # and specify format_type as "UFD" for Uncompressed Full Data ZRD format
+           rayfile=zmx.ZRDFileOption("my_zrd_file", format_type="UFD"))
+       ).read_all_rays()
+       segs = rays.data # get all the segment data as one block
+
+       # Obtain only the segments which hit the detector
+       segs_at_det = segments[segments.hit_obj == det.number]
+
+       # To plot a quiver-spot diagram we need (x,y) and (l,m) data:
+       x_det = segs_at_det.x
+       y_det = segs_at_det.y
+       l_det = segs_at_det.l
+       m_det = segs_at_det.m
+
+       M = np.hypot(l_det, m_det) # compute magnitude of (l,m) vector to use as color data
+
+       # Now plot the results. Note we use the .m property of x_det and y_det as these
+       # are Quantity objects, so .m gets us the magnitude as a numpy array...
+       plt.quiver(x_det.m, y_det.m, l_det, m_det, M, angles="xy", scale_units="xy", scale=1)
+
+       plt.gca().set_aspect("equal")
+       # ... and the .u property gets us the units of these quantities
+       plt.xlabel(f"x [{x_det.u:~P}]")
+       plt.ylabel(f"y [{y_det.u:~P}]")
+       plt.grid(alpha=0.5)
+
+       # Make a colorbar using the (l,m) magnitude values
+       sm = cm.ScalarMappable(cmap=cm.viridis, norm=colors.Normalize(np.min(M), np.max(M)))
+       cbar = plt.colorbar(sm, ax=plt.gca())
+       cbar.set_label(r"$|(l,m)|$")
+
+       plt.show()
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

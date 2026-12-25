@@ -1,0 +1,111 @@
+
+
+
+
+
+
+The ``task.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.task
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: task
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.task.SettingsView`
+            - View of the settings of a task object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.task.ConfigSettingsView`
+            - View of the settings of a task, with additional handling for loading `.cfg` files.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.task.Task`
+            - Base logic for :class:`.Analysis` and :class:`.Tool`.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SettingsView</api/ansys/zemax/opticstudio/task/SettingsView>
+    <span class="nf nf-cod-symbol_class"></span> ConfigSettingsView</api/ansys/zemax/opticstudio/task/ConfigSettingsView>
+    <span class="nf nf-cod-symbol_class"></span> Task</api/ansys/zemax/opticstudio/task/Task>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Base logic and generic setting views for analyses and tools.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``waves.py`` module
+=======================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.waves
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: waves
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.waves.SystemWavelengthParameter`
+            - A parameter representing a system wavelength.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.waves.SystemWavelengthWeightParameter`
+            - A parameter representing a dimensionless relative weight value.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SystemWavelengthParameter</api/ansys/zemax/opticstudio/parameter/waves/SystemWavelengthParameter>
+    <span class="nf nf-cod-symbol_class"></span> SystemWavelengthWeightParameter</api/ansys/zemax/opticstudio/parameter/waves/SystemWavelengthWeightParameter>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Wavelength related parameter classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

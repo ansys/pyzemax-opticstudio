@@ -1,0 +1,315 @@
+
+
+
+
+
+
+:class:`AtmosphericSurface`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.atmospheric.AtmosphericSurface(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.Surface`\ [\ :py:obj:`AtmosphericData`\ ]
+
+
+   
+   A sequential atmospheric surface type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: AtmosphericSurface
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~sag`
+            - Sag of the atmospheric surface, which is geometrically flat.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~zenith`
+            - Observed zenith angle.
+          * - :py:attr:`~height`
+            - Observer height above sea level.
+          * - :py:attr:`~temperature`
+            - Ambient observer temperature.
+          * - :py:attr:`~pressure`
+            - Atmospheric pressure at the observer.
+          * - :py:attr:`~humidity`
+            - Relative humidity at the observer.
+          * - :py:attr:`~latitude`
+            - Observer latitude.
+          * - :py:attr:`~is_absolute`
+            - Whether the atmospheric refraction remains absolute instead of referenced to the primary wavelength.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.atmospheric import AtmosphericSurface
+
+Property detail
+---------------
+
+.. py:property:: zenith
+   :type: ansys.zemax.opticstudio.parameter.atmospheric.ZenithParameter
+
+
+   
+   Observed zenith angle.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: height
+   :type: ansys.zemax.opticstudio.parameter.atmospheric.AtmosphericHeightParameter
+
+
+   
+   Observer height above sea level.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: temperature
+   :type: ansys.zemax.opticstudio.parameter.atmospheric.AtmosphericTemperatureParameter
+
+
+   
+   Ambient observer temperature.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pressure
+   :type: ansys.zemax.opticstudio.parameter.atmospheric.AtmosphericPressureParameter
+
+
+   
+   Atmospheric pressure at the observer.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: humidity
+   :type: ansys.zemax.opticstudio.parameter.atmospheric.AtmosphericHumidityParameter
+
+
+   
+   Relative humidity at the observer.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: latitude
+   :type: ansys.zemax.opticstudio.parameter.atmospheric.AtmosphericLatitudeParameter
+
+
+   
+   Observer latitude.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_absolute
+   :type: bool
+
+
+   
+   Whether the atmospheric refraction remains absolute instead of referenced to the primary wavelength.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: sag(x: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str, y: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str) -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityMaybeArrayTy
+
+   
+   Sag of the atmospheric surface, which is geometrically flat.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,101 @@
+
+
+
+
+
+
+The ``fieldcur.py`` module
+==========================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.analyses.fieldcur
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: fieldcur
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.fieldcur.FieldCurvatureAndDistortionExecMetadata`
+            - Execution metadata for field curvature and distortion analyses.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.fieldcur.FieldCurvatureResults`
+            - Structured field curvature results.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.fieldcur.DistortionResults`
+            - Structured distortion results.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.fieldcur.FieldCurvatureAndDistortionOutput`
+            - Field curvature and distortion analysis results.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> FieldCurvatureAndDistortionExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/fieldcur/FieldCurvatureAndDistortionExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> FieldCurvatureResults</api/ansys/zemax/opticstudio/results/outputs/analyses/fieldcur/FieldCurvatureResults>
+    <span class="nf nf-cod-symbol_class"></span> DistortionResults</api/ansys/zemax/opticstudio/results/outputs/analyses/fieldcur/DistortionResults>
+    <span class="nf nf-cod-symbol_class"></span> FieldCurvatureAndDistortionOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/fieldcur/FieldCurvatureAndDistortionOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Field curvature and distortion output results.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

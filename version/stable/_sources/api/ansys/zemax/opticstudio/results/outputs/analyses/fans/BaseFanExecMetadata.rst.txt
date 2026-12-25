@@ -1,0 +1,127 @@
+
+
+
+
+
+
+:class:`BaseFanExecMetadata`
+============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.fans.BaseFanExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Base metadata for Fan analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseFanExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~fields`
+            - The fields used in the fan analysis.
+          * - :py:attr:`~waves`
+            - The wavelengths used in the fan analysis.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.fans import BaseFanExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: fields
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.field.FieldData]
+
+   
+   The fields used in the fan analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: waves
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData]
+
+   
+   The wavelengths used in the fan analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

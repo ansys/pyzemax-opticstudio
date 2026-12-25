@@ -1,0 +1,125 @@
+
+
+
+
+
+
+The ``rms.py`` module
+=====================
+
+.. py:module:: ansys.zemax.opticstudio.analyses.rms
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: rms
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.rms.BaseRmsAnalysis`
+            - Base class for RMS analysis types.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.rms.RmsFieldAnalysis`
+            - A sequential mode RMS vs Field analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.rms.RmsWavelengthAnalysis`
+            - A sequential mode RMS vs Wavelength analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.rms.RmsFocusAnalysis`
+            - A sequential mode RMS vs Focus analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.rms.RmsFieldMapAnalysis`
+            - A sequential mode RMS vs Field Map analysis.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BaseRmsAnalysis</api/ansys/zemax/opticstudio/analyses/rms/BaseRmsAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> RmsFieldAnalysis</api/ansys/zemax/opticstudio/analyses/rms/RmsFieldAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> RmsWavelengthAnalysis</api/ansys/zemax/opticstudio/analyses/rms/RmsWavelengthAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> RmsFocusAnalysis</api/ansys/zemax/opticstudio/analyses/rms/RmsFocusAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> RmsFieldMapAnalysis</api/ansys/zemax/opticstudio/analyses/rms/RmsFieldMapAnalysis>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+RMS analysis classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

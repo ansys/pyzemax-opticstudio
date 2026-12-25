@@ -1,0 +1,101 @@
+
+
+
+
+
+
+The ``apertures.py`` module
+===========================
+
+.. py:module:: ansys.zemax.opticstudio.enums.apertures
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: apertures
+.. tab-set::
+
+
+
+
+
+    .. tab-item:: Enums
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.apertures.SystemApertureType`
+            - Sequential mode system aperture types.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.apertures.ApodizationType`
+            - Sequential mode system apodization types.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.apertures.PupilApodizationType`
+            - Sequential mode pupil apodization types.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType`
+            - Sequential mode surface aperture types.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_enum"></span> SystemApertureType</api/ansys/zemax/opticstudio/enums/apertures/SystemApertureType>
+    <span class="nf nf-cod-symbol_enum"></span> ApodizationType</api/ansys/zemax/opticstudio/enums/apertures/ApodizationType>
+    <span class="nf nf-cod-symbol_enum"></span> PupilApodizationType</api/ansys/zemax/opticstudio/enums/apertures/PupilApodizationType>
+    <span class="nf nf-cod-symbol_enum"></span> SurfaceApertureType</api/ansys/zemax/opticstudio/enums/apertures/SurfaceApertureType>
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Enums for apertures.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

@@ -1,0 +1,196 @@
+
+
+
+
+
+
+:class:`BatchRayTraceResults`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.BatchRayTraceResults(TheData, metadata: BatchRayTraceExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`Generic`\ [\ :py:obj:`T_Intercept`\ ], :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.generic.ToolOutput`\ [\ :py:obj:`BatchRayTraceExecMetadata`\ ]
+
+
+   
+   Results from a sequential batch ray trace tool run.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: BatchRayTraceResults
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get`
+            - Get the ray intercept data for a given wavelength, returning None if the wavelength is not found.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data`
+            - The ray intercept data for each wave, organized in a dictionary keyed by wavelength names.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__getitem__`
+            - Get the ray intercept data for a given wavelength.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace import BatchRayTraceResults
+
+Property detail
+---------------
+
+.. py:property:: data
+   :type: dict[str, StructuredBatchRayTraceData[T_Intercept]]
+
+
+   
+   The ray intercept data for each wave, organized in a dictionary keyed by wavelength names.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __getitem__(key: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str) -> StructuredBatchRayTraceData[T_Intercept]
+
+   
+   Get the ray intercept data for a given wavelength.
+
+
+   :Parameters:
+
+       **key** : :class:`.Wavelength` | :class:`python:str`
+           The wavelength to get the ray trace data for. Can be specified as a :class:`.Wavelength` object
+           or as a string matching one of the wavelength names. If the key is "*", then the data for the
+           first wavelength in the results is returned.
+
+
+
+   :Returns:
+
+       **data** : :class:`.StructuredBatchRayTraceData`
+           The ray intercept data for the specified wavelength.
+
+
+
+
+   :Raises:
+
+       :obj:`KeyError`
+           If the specified wavelength is not found in the results.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get(key: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str) -> StructuredBatchRayTraceData[T_Intercept] | None
+
+   
+   Get the ray intercept data for a given wavelength, returning None if the wavelength is not found.
+
+
+   :Parameters:
+
+       **key** : :class:`.Wavelength` | :class:`python:str`
+           The wavelength to get the ray trace data for. Can be specified as a :class:`.Wavelength` object
+           or as a string matching one of the wavelength names. If the key is "*", then the data for the
+           first wavelength in the results is returned.
+
+
+
+   :Returns:
+
+       **data** : :class:`.StructuredBatchRayTraceData`
+           The ray intercept data for the specified wavelength. If the specified wavelength is not found in
+           the results then None is returned.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

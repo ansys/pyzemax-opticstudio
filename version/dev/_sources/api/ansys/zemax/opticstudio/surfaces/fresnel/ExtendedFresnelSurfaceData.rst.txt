@@ -1,0 +1,389 @@
+
+
+
+
+
+
+:class:`ExtendedFresnelSurfaceData`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.fresnel.ExtendedFresnelSurfaceData(*, a1: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, a2: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, a3: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, a4: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, a5: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, a6: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, a7: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, a8: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, num_facet_terms: int = 0, facet_curv: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, facet_conic: ansys.zemax.opticstudio.utilities._type_aliases.RealValueOrQuantityTy = 0.0, facet_coeffs: Ty_AsphereCoeffs | None = None, radius: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = math.inf, conic: ansys.zemax.opticstudio.utilities._type_aliases.RealValueOrQuantityTy = 0.0, thickness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, material: str = '', coating: str = '', clear_sdia: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tce: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.SurfaceData`
+
+
+   
+   Data associated with an Extended Fresnel lens surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ExtendedFresnelSurfaceData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~a1`
+            - First even aspheric coefficient (r² term).
+          * - :py:attr:`~a2`
+            - Second even aspheric coefficient (r⁴ term).
+          * - :py:attr:`~a3`
+            - Third even aspheric coefficient (r⁶ term).
+          * - :py:attr:`~a4`
+            - Fourth even aspheric coefficient (r⁸ term).
+          * - :py:attr:`~a5`
+            - Fifth even aspheric coefficient (r¹⁰ term).
+          * - :py:attr:`~a6`
+            - Sixth even aspheric coefficient (r¹² term).
+          * - :py:attr:`~a7`
+            - Seventh even aspheric coefficient (r¹⁴ term).
+          * - :py:attr:`~a8`
+            - Eighth even aspheric coefficient (r¹⁶ term).
+          * - :py:attr:`~num_facet_terms`
+            - Number of facet polynomial terms.
+          * - :py:attr:`~facet_curv`
+            - Curvature of the facet surface.
+          * - :py:attr:`~facet_conic`
+            - Conic constant of the facet surface.
+          * - :py:attr:`~facet_coeffs`
+            - Facet polynomial coefficients for the lens surface.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.fresnel import ExtendedFresnelSurfaceData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: a1
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   First even aspheric coefficient (r² term).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: a2
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Second even aspheric coefficient (r⁴ term).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: a3
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Third even aspheric coefficient (r⁶ term).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: a4
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Fourth even aspheric coefficient (r⁸ term).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: a5
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Fifth even aspheric coefficient (r¹⁰ term).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: a6
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Sixth even aspheric coefficient (r¹² term).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: a7
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Seventh even aspheric coefficient (r¹⁴ term).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: a8
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Eighth even aspheric coefficient (r¹⁶ term).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: num_facet_terms
+   :type:  int
+   :value: 0
+
+
+   
+   Number of facet polynomial terms.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: facet_curv
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Curvature of the facet surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: facet_conic
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Conic constant of the facet surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: facet_coeffs
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   Facet polynomial coefficients for the lens surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

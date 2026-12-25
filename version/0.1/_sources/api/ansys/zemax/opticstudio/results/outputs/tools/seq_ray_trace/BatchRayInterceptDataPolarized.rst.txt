@@ -1,0 +1,153 @@
+
+
+
+
+
+
+:class:`BatchRayInterceptDataPolarized`
+=======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.BatchRayInterceptDataPolarized
+
+   Bases: :py:obj:`BatchRayInterceptDataBasic`
+
+
+   
+   Data for a single ray intercept from a polarized batch ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BatchRayInterceptDataPolarized
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~ex`
+            - The x-component of the electric field for the ray intercept.
+          * - :py:attr:`~ey`
+            - The y-component of the electric field for the ray intercept.
+          * - :py:attr:`~ez`
+            - The z-component of the electric field for the ray intercept.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace import BatchRayInterceptDataPolarized
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: ex
+   :type:  numpy.complex128
+
+   
+   The x-component of the electric field for the ray intercept.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: ey
+   :type:  numpy.complex128
+
+   
+   The y-component of the electric field for the ray intercept.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: ez
+   :type:  numpy.complex128
+
+   
+   The z-component of the electric field for the ray intercept.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

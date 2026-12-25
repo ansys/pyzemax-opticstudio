@@ -1,0 +1,135 @@
+
+
+
+
+
+
+The ``tracing.py`` module
+=========================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.tools.tracing
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: tracing
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.tracing.RaySegmentCommon`
+            - Basic segment data held by all rays.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.tracing.StructuredRaySegmentArray`
+            - A sub-class of a structured :class:`numpy.ndarray` representing collections of ray segment data.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.tracing.StructuredMultiRayCollection`
+            - A wrapper around a structured :class:`numpy.ndarray` holding ray data.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~T_Segment`
+            - 
+
+
+          * - :py:obj:`~T_ArrayQuantity`
+            - 
+
+
+          * - :py:obj:`~T_Array`
+            - 
+
+
+          * - :py:obj:`~T_ComplexArray`
+            - 
+
+
+          * - :py:obj:`~T_SegmentArray`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> RaySegmentCommon</api/ansys/zemax/opticstudio/results/outputs/tools/tracing/RaySegmentCommon>
+    <span class="nf nf-cod-symbol_class"></span> StructuredRaySegmentArray</api/ansys/zemax/opticstudio/results/outputs/tools/tracing/StructuredRaySegmentArray>
+    <span class="nf nf-cod-symbol_class"></span> StructuredMultiRayCollection</api/ansys/zemax/opticstudio/results/outputs/tools/tracing/StructuredMultiRayCollection>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Common results containers for ray tracing results.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: T_Segment
+
+.. py:data:: T_ArrayQuantity
+
+.. py:data:: T_Array
+
+.. py:data:: T_ComplexArray
+
+.. py:data:: T_SegmentArray
+
+
+

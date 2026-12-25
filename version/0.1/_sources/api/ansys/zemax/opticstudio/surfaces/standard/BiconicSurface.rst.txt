@@ -1,0 +1,315 @@
+
+
+
+
+
+
+:class:`BiconicSurface`
+=======================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.standard.BiconicSurface(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.Surface`\ [\ :py:obj:`BiconicData`\ ]
+
+
+   
+   A sequential biconic lens surface type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BiconicSurface
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~sag`
+            - Sag of the biconic surface, as measured from the vertex along the local z-axis.
+          * - :py:attr:`~sag_mask`
+            - Boolean mask indicating valid sag points within the standard surface aperture.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~conic_x`
+            - Conic constant value in x-direction.
+          * - :py:attr:`~conic_y`
+            - Conic constant value in y-direction.
+          * - :py:attr:`~radius_x`
+            - Radius of curvature in x-direction.
+          * - :py:attr:`~radius_y`
+            - Radius of curvature in y-direction.
+          * - :py:attr:`~curv_x`
+            - Curvature in x-direction.
+          * - :py:attr:`~curv_y`
+            - Curvature in y-direction.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.standard import BiconicSurface
+
+Property detail
+---------------
+
+.. py:property:: conic_x
+   :type: ansys.zemax.opticstudio.parameter.radius.ConicParameter
+
+
+   
+   Conic constant value in x-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: conic_y
+   :type: ansys.zemax.opticstudio.parameter.radius.ConicParameter
+
+
+   
+   Conic constant value in y-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: radius_x
+   :type: ansys.zemax.opticstudio.parameter.radius.SeqRadiusOfCurvParameter
+
+
+   
+   Radius of curvature in x-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: radius_y
+   :type: ansys.zemax.opticstudio.parameter.radius.SeqRadiusOfCurvParameter
+
+
+   
+   Radius of curvature in y-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: curv_x
+   :type: ansys.zemax.opticstudio.parameter.radius.SeqCurvatureAuxParameter
+
+
+   
+   Curvature in x-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: curv_y
+   :type: ansys.zemax.opticstudio.parameter.radius.SeqCurvatureAuxParameter
+
+
+   
+   Curvature in y-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: sag(x: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str, y: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str) -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityMaybeArrayTy
+
+   
+   Sag of the biconic surface, as measured from the vertex along the local z-axis.
+
+   See :meth:`.Surface.sag` for parameter and return object details.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: sag_mask(nx: int, ny: int) -> ansys.zemax.opticstudio.utilities._type_aliases.BooleanArrayTy
+
+   
+   Boolean mask indicating valid sag points within the standard surface aperture.
+
+   See :meth:`.Surface.sag_mask` for parameter and return object details.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`DiodeWidthParameter`
+============================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.sources.DiodeWidthParameter(axis: Literal['x', 'y'], *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.LensQuantityParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]\ ]
+
+
+   
+   A parameter representing the half-width of a source diode emitting region.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: DiodeWidthParameter
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~axis`
+            - The axis, either 'x' or 'y'.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.sources import DiodeWidthParameter
+
+Property detail
+---------------
+
+.. py:property:: axis
+   :type: Literal['x', 'y']
+
+
+   
+   The axis, either 'x' or 'y'.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

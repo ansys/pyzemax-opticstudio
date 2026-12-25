@@ -1,0 +1,466 @@
+
+
+
+
+
+
+:class:`BaseNscSurfaceSagAnalysis`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.nscsurf.BaseNscSurfaceSagAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.analyses.analysis.T_Out`\ ]
+
+
+   
+   A non-sequential mode surface sag analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseNscSurfaceSagAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~obj`
+            - Object number.
+          * - :py:attr:`~face`
+            - Selected face of :attr:`NscSurfaceSagAnalysis.obj`.
+          * - :py:attr:`~sampling`
+            - Resolution of probe ray grid used to sample the selected face.
+          * - :py:attr:`~rotation`
+            - Rotation of the sampling grid as a :class:`pint.Quantity` in degrees.
+          * - :py:attr:`~offset`
+            - Offset to apply to all sag data values as a :class:`pint.Quantity` in lens units.
+          * - :py:attr:`~width`
+            - Width of the sampling grid as a :class:`pint.Quantity` in lens units.
+          * - :py:attr:`~xdec`
+            - Decenter in x of the sampling grid as a :class:`pint.Quantity` in lens units.
+          * - :py:attr:`~ydec`
+            - Decenter in y of the sampling grid as a :class:`pint.Quantity` in lens units.
+          * - :py:attr:`~keep_tilt`
+            - Whether to preserve the object's original x and y tilts.
+          * - :py:attr:`~remove`
+            - Option for removing some type of value from the sag data.
+          * - :py:attr:`~bfs_option`
+            - Criterion for BFS fitting, only used when `remove == "bfs"`.
+          * - :py:attr:`~bfs_reverse`
+            - Whether to flip the sign on the radius of the best fit sphere when doing minimum volume removal.
+          * - :py:attr:`~probe_offset`
+            - Offset of the probe ray (from the vertex of measured face) as a :class:`pint.Quantity`.
+          * - :py:attr:`~keep_zrd`
+            - Whether to keep the ZRD file generated when tracing the probe rays.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.nscsurf import BaseNscSurfaceSagAnalysis
+
+Property detail
+---------------
+
+.. py:property:: obj
+   :type: ansys.zemax.opticstudio.nsc_objects.NscObject
+
+
+   
+   Object number.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: face
+   :type: ansys.zemax.opticstudio.nsc_objects.NscObjectFace
+
+
+   
+   Selected face of :attr:`NscSurfaceSagAnalysis.obj`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sampling
+   :type: _TY_SAMPLING
+
+
+   
+   Resolution of probe ray grid used to sample the selected face.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: rotation
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Rotation of the sampling grid as a :class:`pint.Quantity` in degrees.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: offset
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Offset to apply to all sag data values as a :class:`pint.Quantity` in lens units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: width
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Width of the sampling grid as a :class:`pint.Quantity` in lens units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xdec
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Decenter in x of the sampling grid as a :class:`pint.Quantity` in lens units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ydec
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Decenter in y of the sampling grid as a :class:`pint.Quantity` in lens units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: keep_tilt
+   :type: bool
+
+
+   
+   Whether to preserve the object's original x and y tilts.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: remove
+   :type: Literal['base', 'bfs', 'average', 'min'] | None
+
+
+   
+   Option for removing some type of value from the sag data.
+
+   When setting, this can be any of:
+
+   - ``False`` / "None": switches off removal option.
+   - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
+   - "bfs": removes the sag values of a sphere fitted to the selected object face, using the criterion identified
+   via ``bfs_option``.
+   - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
+   - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: bfs_option
+   :type: Literal['vol', 'rms', 'rms + offset']
+
+
+   
+   Criterion for BFS fitting, only used when `remove == "bfs"`.
+
+   When setting, this can be any of:
+
+   - "vol": minimum volume best-fit-sphere removal.
+   - "rms": minimum rms best-fit-sphere removal.
+   - "rms + offset": minimum rms with variable offset best-fit-sphere removal.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: bfs_reverse
+   :type: bool
+
+
+   
+   Whether to flip the sign on the radius of the best fit sphere when doing minimum volume removal.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: probe_offset
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Offset of the probe ray (from the vertex of measured face) as a :class:`pint.Quantity`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: keep_zrd
+   :type: bool
+
+
+   
+   Whether to keep the ZRD file generated when tracing the probe rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

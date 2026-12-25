@@ -1,0 +1,156 @@
+
+
+
+
+
+
+:class:`RayFanOutput`
+=====================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.fans.RayFanOutput(TheResults, metadata: RayFanExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseFanOutput`\ [\ :py:obj:`RayFanExecMetadata`\ ]
+
+
+   
+   Analysis results class for OPD Fan analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RayFanOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of the output.
+          * - :py:attr:`~ylabel`
+            - Labels for the y-axes.
+          * - :py:attr:`~units_y`
+            - Units of the y data.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.fans import RayFanOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ylabel
+   :type: tuple[str, str]
+
+
+   
+   Labels for the y-axes.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_y
+   :type: ansys.zemax.opticstudio.Unit
+
+
+   
+   Units of the y data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

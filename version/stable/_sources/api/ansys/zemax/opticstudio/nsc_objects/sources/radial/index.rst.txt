@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``radial.py`` module
+========================
+
+.. py:module:: ansys.zemax.opticstudio.nsc_objects.sources.radial
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: radial
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.radial.SourceRadialObjectData`
+            - Data associated with a non-sequential source radial object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.radial.SourceRadialObject`
+            - A source radial non-sequential object type.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SourceRadialObjectData</api/ansys/zemax/opticstudio/nsc_objects/sources/radial/SourceRadialObjectData>
+    <span class="nf nf-cod-symbol_class"></span> SourceRadialObject</api/ansys/zemax/opticstudio/nsc_objects/sources/radial/SourceRadialObject>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Radial source type and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

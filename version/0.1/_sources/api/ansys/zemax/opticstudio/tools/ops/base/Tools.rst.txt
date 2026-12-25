@@ -1,0 +1,1601 @@
+
+
+
+
+
+
+:class:`Tools`
+==============
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.ops.base.Tools
+
+   
+   An interface through which to open and run tools on any open optical system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: Tools
+
+Overview
+--------
+
+.. tab-set::
+
+
+   .. tab-item:: Constructors
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~open`
+            - Open a new tool of the specified type.
+          * - :py:attr:`~run`
+            - Execute a new tool of the specified type, with settings given via keyword arguments.
+          * - :py:attr:`~run_export_to_cad`
+            - Execute a new Export CAD tool with the specified settings.
+          * - :py:attr:`~run_export_to_speos_whitebox`
+            - Execute a new Export to Speos Whitebox tool with the specified settings.
+          * - :py:attr:`~run_file_manager`
+            - Execute a new File Manager tool with the specified settings.
+          * - :py:attr:`~run_project_to_file_converter`
+            - Execute a new Project to File Converter tool with the specified settings.
+          * - :py:attr:`~run_zar_creator`
+            - Execute a new Zemax Archive Creator tool with the specified settings.
+          * - :py:attr:`~run_zar_restorer`
+            - Execute a new Zemax Archive Restorer tool with the specified settings.
+          * - :py:attr:`~run_create_zprj_tool`
+            - Execute a new Create ZPRJ tool with the specified settings.
+          * - :py:attr:`~run_restore_zprj_tool`
+            - Execute a new Restore ZPRJ tool with the specified settings.
+          * - :py:attr:`~run_shaded_model_visualization_export`
+            - Execute a new shaded model visualization export tool with the specified settings.
+          * - :py:attr:`~run_local_optimization`
+            - Execute a new Local Optimization tool with the specified settings.
+          * - :py:attr:`~run_hammer_optimization`
+            - Execute a new Hammer Optimization tool with the specified settings.
+          * - :py:attr:`~run_global_optimization`
+            - Execute a new Global Search Optimization tool with the specified settings.
+
+
+
+
+
+   .. tab-item:: Static methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~open_export_to_cad`
+            - Open a new Export CAD tool.
+          * - :py:attr:`~open_export_to_speos_whitebox`
+            - Open a new Export to Speos Whitebox tool.
+          * - :py:attr:`~open_file_manager`
+            - Open a new File Manager tool.
+          * - :py:attr:`~open_project_to_file_converter`
+            - Open a new Project to File Converter tool.
+          * - :py:attr:`~open_zar_creator`
+            - Open a new Zemax Archive Creator tool.
+          * - :py:attr:`~open_zar_restorer`
+            - Open a new Zemax Archive Restorer tool.
+          * - :py:attr:`~open_create_zprj_tool`
+            - Open a new Create ZPRJ tool.
+          * - :py:attr:`~open_restore_zprj_tool`
+            - Open a new Restore ZPRJ tool.
+          * - :py:attr:`~open_shaded_model_visualization_export`
+            - Open a new Shaded Model Visualization Export tool.
+          * - :py:attr:`~open_local_optimization`
+            - Open a new Local Optimization tool.
+          * - :py:attr:`~open_hammer_optimization`
+            - Open a new Hammer Optimization tool.
+          * - :py:attr:`~open_global_optimization`
+            - Open a new Global Search Optimization tool.
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.ops.base import Tools
+
+
+
+Method detail
+-------------
+
+.. py:method:: open(tool_type: ansys.zemax.opticstudio.enums.tools.ToolType | str, opsys: T_SystemType | str | None = None)
+   :classmethod:
+
+
+   
+   Open a new tool of the specified type.
+
+   Use :meth:`.Tool.close` to close the returned tool object once you
+   are finished with it. Alternatively, and the recommended way, call this method
+   using a context manager (i.e. the ``with`` statement), which ensures that the tool is
+   properly closed after use, even if exceptions are raised while using the tool.
+
+   .. note::
+
+       This is a generic, catch-all method for opening any tool type; returning
+       a base :class:`.Tool` instance. If a specific method exists for the tool
+       type you need, then you should use that as it provides a more
+       tailored API for that tool. For example, to open a NSC Ray Trace tool you
+       should use :meth:`.NscTools.open_nsc_ray_trace` instead of calling this
+       method with the corresponding type specified.
+
+   :Parameters:
+
+       **tool_type** : :class:`.ToolType` | :class:`python:str`
+           The type of tool to open.
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **tool** : :class:`.Tool`
+           The newly instantiated tool object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run(tool_type: ansys.zemax.opticstudio.enums.tools.ToolType | str, opsys: T_SystemType | str | None = None, **kwargs)
+   :classmethod:
+
+
+   
+   Execute a new tool of the specified type, with settings given via keyword arguments.
+
+   .. note::
+
+       This is a generic, catch-all method for running any tool type. If a specific method
+       exists for the tool type you need, then you should use that as it provides a more
+       tailored API for that tool. For example, to run a NSC Ray Trace tool you
+       should call :meth:`.NscTools.run_nsc_ray_trace` instead of calling this method with
+       the corresponding type specified.
+
+   :Parameters:
+
+       **tool_type** : :class:`.ToolType` | :class:`python:str`
+           The type of tool to open.
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Settings to pass to the tool before execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_export_to_cad(opsys: T_SystemType | str | None = None) -> ansys.zemax.opticstudio.tools.export_to_cad.ExportToCADTool
+   :staticmethod:
+
+
+   
+   Open a new Export CAD tool.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **tool** : :class:`.ExportToCADTool`
+           The newly instantiated tool object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_export_to_cad(opsys: T_SystemType | str | None = None, name: str | None = None, *, show_progress: bool = False, output_file: pathlib.Path | str = 'default', file_type: Literal['step', 'iges', 'sat', 'stl'] = 'step', configuration_mode: Literal['current', 'single', 'all-by-file', 'all-by-layer', 'all-at-once'] = 'current', configuration: int | None = None, first_comp: ansys.zemax.opticstudio.surfaces.Surface | ansys.zemax.opticstudio.nsc_objects.NscObject | str | int | Literal['auto'] = 'auto', last_comp: ansys.zemax.opticstudio.surfaces.Surface | ansys.zemax.opticstudio.nsc_objects.NscObject | str | int | Literal['auto'] = 'auto', wavelength: int | Literal['all'] = 'all', field: int | Literal['all'] = 'all', num_rays: int = 32, ray_pattern: Literal['xy-fan', 'x-fan', 'y-fan', 'ring', 'list', 'random', 'grid', 'solid-ring', 'solid-beam'] = 'xy-fan', ray_layer: int = 1, lens_layer: int = 0, delete_vignetted: bool = True, surfaces_as_solids: bool = True, export_dummy_surfaces: bool = False, dummy_thickness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0, spline_segments: int = 32, tolerance: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0001, angular_tolerance: Literal['low', 'medium', 'high', 'presentation'] = 'medium', split_nsc_rays: bool = False, scatter_nsc_rays: bool = False, use_polarization: bool = False, ray_filter: str = '', auto_name_faces: bool = False, file_version: str = 'current', export_ray_footprint: bool = False, ray_footprint_layer: int = 0, export_chief_ray: bool = False) -> ansys.zemax.opticstudio.results.outputs.tools.export_to_cad.ExportToCADOutput
+   :classmethod:
+
+
+   
+   Execute a new Export CAD tool with the specified settings.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the tool progress.
+           
+           Default: False
+
+       **output_file** : :obj:`pathlib.Path` | :class:`python:str`
+           The path of the exported CAD file. If set to ``"default"``, the output file is based on the
+           current system file path. If no file extension is specified, the extension is determined from
+           ``file_type``.
+           
+           Default: "default"
+
+       **file_type** : {'step', 'iges', 'sat', 'stl'}
+           The output CAD file type.
+           
+           Default: "step"
+
+       **configuration_mode** : {'current', 'single', 'all-by-file', 'all-by-layer', 'all-at-once'}
+           The configuration export mode. If ``configuration_mode`` is ``'single'``, ``configuration`` must also be
+           specified. If ``configuration`` is specified without ``configuration_mode``, single-configuration mode is
+           used.
+           
+           Default: "current"
+
+       **configuration** : :class:`python:int`
+           The configuration number to export when using single-configuration mode.
+           
+           Default: None
+
+       **first_comp** : :class:`.Surface` | :class:`.NscObject` | :class:`python:str` | :class:`python:int` | {'auto'}
+           The first component to export. For sequential systems this corresponds to the first surface. For
+           non-sequential systems this corresponds to the first object.
+           
+           Default: "auto"
+
+       **last_comp** : :class:`.Surface` | :class:`.NscObject` | :class:`python:str` | :class:`python:int` | {'auto'}
+           The last component to export. For sequential systems this corresponds to the last surface. For
+           non-sequential systems this corresponds to the last object.
+           
+           Default: "auto"
+
+       **wavelength** : :class:`python:int` | {'all'}
+           The wavelength to export.
+           
+           Default: "all"
+
+       **field** : :class:`python:int` | {'all'}
+           The field to export.
+           
+           Default: "all"
+
+       **num_rays** : :class:`python:int`
+           The number of rays to export.
+           
+           Default: 32
+
+       **ray_pattern** : {'xy-fan', 'x-fan', 'y-fan', 'ring', 'list', 'random', 'grid', 'solid-ring', 'solid-beam'}
+           The ray pattern to export.
+           
+           Default: "xy-fan"
+
+       **ray_layer** : :class:`python:int`
+           Layer of the output file to place rays.
+           
+           Default: 1
+
+       **lens_layer** : :class:`python:int`
+           Layer of the output file to place lenses.
+           
+           Default: 0
+
+       **delete_vignetted** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to delete vignetted rays.
+           
+           Default: True
+
+       **surfaces_as_solids** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to export sequential surfaces as solids.
+           
+           Default: True
+
+       **export_dummy_surfaces** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to export dummy surfaces.
+           
+           Default: False
+
+       **dummy_thickness** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The thickness of dummy surfaces to export. If a value is specified without units, it is assumed to be in
+           the :attr:`.OpticalSystem.lens_units` of the system associated with this tool instance.
+           
+           Default: 1.0
+
+       **spline_segments** : :class:`python:int`
+           The number of segments to use when exporting spline entities.
+           
+           Default: 32
+
+       **tolerance** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The approximate accuracy of the exported objects in lens units. If a value is specified without units, it
+           is assumed to be in the :attr:`.OpticalSystem.lens_units` of the system associated with this tool instance.
+           
+           Default: 1e-4
+
+       **angular_tolerance** : {'low', 'medium', 'high', 'presentation'}
+           The approximate angular accuracy of the exported objects.
+           
+           Default: "medium"
+
+       **split_nsc_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to split non-sequential rays.
+           
+           Default: False
+
+       **scatter_nsc_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to scatter non-sequential rays.
+           
+           Default: False
+
+       **use_polarization** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use polarization.
+           
+           Default: False
+
+       **ray_filter** : :class:`python:str`
+           The non-sequential ray filter to apply.
+           
+           Default: ""
+
+       **auto_name_faces** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to automatically name faces.
+           
+           Default: False
+
+       **file_version** : :class:`python:str`
+           The file version to use for the exported CAD file.
+           
+           Default: "current"
+
+       **export_ray_footprint** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to export the ray footprint.
+           
+           Default: False
+
+       **ray_footprint_layer** : :class:`python:int`
+           The layer of the output file to place the ray footprint.
+           
+           Default: 0
+
+       **export_chief_ray** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to export the chief ray.
+           
+           Default: False
+
+
+
+   :Returns:
+
+       **out** : :class:`.ExportToCADOutput`
+           The output object containing information about the exported CAD file.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_export_to_speos_whitebox(opsys: T_SystemType | str | None = None) -> ansys.zemax.opticstudio.tools.export_to_speos_whitebox.ExportToSpeosWhiteboxTool
+   :staticmethod:
+
+
+   
+   Open a new Export to Speos Whitebox tool.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **tool** : :class:`.ExportToSpeosWhiteboxTool`
+           The newly instantiated tool object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_export_to_speos_whitebox(opsys: T_SystemType | str | None = None, name: str | None = None, *, show_progress: bool = False, output_file: pathlib.Path | str = 'default') -> ansys.zemax.opticstudio.results.outputs.tools.export_to_speos_whitebox.ExportToSpeosWhiteboxOutput
+   :classmethod:
+
+
+   
+   Execute a new Export to Speos Whitebox tool with the specified settings.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar during execution.
+           
+           Default: False
+
+       **output_file** : :obj:`pathlib.Path` | :class:`python:str`
+           Output file path for the exported Whitebox model. If set to ``"default"``, the output file is set to
+           the current system file path with a ``.ODX`` extension.
+           
+           Default: "default"
+
+
+
+   :Returns:
+
+       **out** : :class:`.ExportToSpeosWhiteboxOutput`
+           Output object containing execution metadata and file helpers.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_file_manager(opsys: T_SystemType | str | None = None) -> ansys.zemax.opticstudio.tools.file_manager.FileManager
+   :staticmethod:
+
+
+   
+   Open a new File Manager tool.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **tool** : :class:`.FileManager`
+           The newly instantiated File Manager tool object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_file_manager(opsys: T_SystemType | str | None = None, name: str | None = None, *, show_progress: bool = False, all_to: Literal['project', 'root'] = 'project') -> ansys.zemax.opticstudio.results.outputs.tools.file_manager.FileManagerOutput
+   :classmethod:
+
+
+   
+   Execute a new File Manager tool with the specified settings.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str` | :data:`python:None`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str`
+           Name for the output.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the tool progress.
+           
+           Default: False
+
+       **all_to** : {'project', 'root'}
+           Whether to set all files to the project or root source before execution.
+           
+           Default: "project"
+
+
+
+   :Returns:
+
+       **out** : :class:`.FileManagerOutput`
+           The output object containing information about the file management operation.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_project_to_file_converter(opsys: T_SystemType | str | None = None) -> ansys.zemax.opticstudio.tools.file_manager.ProjectToFileConverter
+   :staticmethod:
+
+
+   
+   Open a new Project to File Converter tool.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **tool** : :class:`.ProjectToFileConverter`
+           The newly instantiated Project to File Converter tool object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_project_to_file_converter(opsys: T_SystemType | str | None = None, name: str | None = None, *, show_progress: bool = False, output_folder: str | pathlib.Path | None = None, overwrite: Literal['all', 'none'] = 'none') -> ansys.zemax.opticstudio.results.outputs.tools.file_manager.ConvertProjectToFileOutput
+   :classmethod:
+
+
+   
+   Execute a new Project to File Converter tool with the specified settings.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str` | :data:`python:None`
+           Name for the output.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the progress.
+           
+           Default: False
+
+       **output_folder** : :class:`python:str` | :obj:`pathlib.Path` | :data:`python:None`
+           The folder to save the output files.
+           
+           Default: None
+
+       **overwrite** : {'all', 'none'}
+           Whether to overwrite existing files during conversion.
+           
+           Default: "none"
+
+
+
+   :Returns:
+
+       **out** : :class:`.ConvertProjectToFileOutput`
+           The output object containing information about the conversion operation.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_zar_creator(opsys: T_SystemType | str | None = None) -> ansys.zemax.opticstudio.tools.zar.CreateZARTool
+   :staticmethod:
+
+
+   
+   Open a new Zemax Archive Creator tool.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **tool** : :class:`.CreateZARTool`
+           The newly instantiated Zemax Archive Creator tool object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_zar_creator(opsys: T_SystemType | str | None = None, name: str | None = None, *, show_progress: bool = False, zar_file: str | pathlib.Path | None = None, use_data_compression: bool = True, overwrite: bool = False) -> ansys.zemax.opticstudio.results.outputs.tools.zar.CreateArchiveOutput
+   :classmethod:
+
+
+   
+   Execute a new Zemax Archive Creator tool with the specified settings.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str` | :data:`python:None`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the tool progress.
+           
+           Default: False
+
+       **zar_file** : :class:`python:str` | :obj:`pathlib.Path`
+           Path to the Zemax Archive file to create.
+           
+           Default: None
+
+       **use_data_compression** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use data compression in the Zemax Archive file.
+           
+           Default: True
+
+       **overwrite** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to overwrite the existing Zemax Archive file.
+           
+           Default: False
+
+
+
+   :Returns:
+
+       :class:`.CreateArchiveOutput`
+           The output associated with the Create Zemax Archive execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_zar_restorer(opsys: T_SystemType | str | None = None) -> ansys.zemax.opticstudio.tools.zar.RestoreZARTool
+   :staticmethod:
+
+
+   
+   Open a new Zemax Archive Restorer tool.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **tool** : :class:`.RestoreZARTool`
+           The newly instantiated Zemax Archive Restorer tool object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_zar_restorer(opsys: T_SystemType | str | None = None, name: str | None = None, *, show_progress: bool = False, zar_file: str | pathlib.Path | None = None, output_folder: str | pathlib.Path | None = None, to_project_directory: bool | None = False, overwrite_all: bool = False) -> ansys.zemax.opticstudio.results.outputs.tools.zar.RestoreArchiveOutput
+   :classmethod:
+
+
+   
+   Execute a new Zemax Archive Restorer tool with the specified settings.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str`
+           Name for the output.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the tool progress.
+           
+           Default: False
+
+       **zar_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The Zemax Archive file to restore from.
+           
+           Default: None
+
+       **output_folder** : :class:`python:str` | :obj:`pathlib.Path`
+           The output folder for restored files.
+           
+           Default: None
+
+       **to_project_directory** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to restore files to the project directory.
+           
+           Default: False
+
+       **overwrite_all** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to overwrite existing files during restore.
+           
+           Default: False
+
+
+
+   :Returns:
+
+       :class:`.RestoreArchiveOutput`
+           The output associated with the Restore Zemax Archive execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_create_zprj_tool(opsys: T_SystemType | str | None = None) -> ansys.zemax.opticstudio.tools.zprj.CreateZPRJTool
+   :staticmethod:
+
+
+   
+   Open a new Create ZPRJ tool.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **tool** : :class:`.CreateZPRJTool`
+           The newly instantiated Create ZPRJ tool object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_create_zprj_tool(opsys: T_SystemType | str | None = None, name: str | None = None, *, show_progress: bool = False, zprj_file: str | pathlib.Path | None = None, use_data_compression: bool = True, overwrite: bool = False) -> ansys.zemax.opticstudio.results.outputs.tools.zprj.CreateProjectArchiveOutput
+   :classmethod:
+
+
+   
+   Execute a new Create ZPRJ tool with the specified settings.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str`
+           Name for the output.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the tool progress.
+           
+           Default: False
+
+       **zprj_file** : :class:`python:str` | :obj:`pathlib.Path`
+           Path to the Zemax Project Archive file to create.
+           
+           Default: None
+
+       **use_data_compression** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use data compression in the Zemax Project Archive file.
+           
+           Default: True
+
+       **overwrite** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to overwrite the existing Zemax Project Archive file.
+           
+           Default: False
+
+
+
+   :Returns:
+
+       :class:`.CreateProjectArchiveOutput`
+           The output associated with the Create Zemax Project Archive execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_restore_zprj_tool(opsys: T_SystemType | str | None = None) -> ansys.zemax.opticstudio.tools.zprj.RestoreZPRJTool
+   :staticmethod:
+
+
+   
+   Open a new Restore ZPRJ tool.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **tool** : :class:`.RestoreZPRJTool`
+           The newly instantiated Restore ZPRJ tool object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_restore_zprj_tool(opsys: T_SystemType | str | None = None, name: str | None = None, *, show_progress: bool = False, zprj_file: str | pathlib.Path | None = None, output_folder: str | pathlib.Path | None = None, overwrite: Literal['all', 'none'] = 'none') -> ansys.zemax.opticstudio.results.outputs.tools.zprj.RestoreProjectArchiveOutput
+   :classmethod:
+
+
+   
+   Execute a new Restore ZPRJ tool with the specified settings.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str`
+           Name for the output.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the tool progress.
+           
+           Default: False
+
+       **zprj_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The Zemax Project Archive file path.
+           
+           Default: None
+
+       **output_folder** : :class:`python:str` | :obj:`pathlib.Path`
+           The output folder where the files are restored.
+           
+           Default: None
+
+       **overwrite** : {'all', 'none'}
+           Whether to overwrite existing files during extraction.
+           
+           Default: "none"
+
+
+
+   :Returns:
+
+       **out** : :class:`.RestoreProjectArchiveOutput`
+           The output object containing information about the extraction operation.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_shaded_model_visualization_export(opsys: T_SystemType | str | None = None) -> ansys.zemax.opticstudio.tools.shaded_model_visualization_export.ShadedModelVisualizationExportTool
+   :staticmethod:
+
+
+   
+   Open a new Shaded Model Visualization Export tool.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **tool** : :class:`.ShadedModelVisualizationExportTool`
+           The newly instantiated tool object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_shaded_model_visualization_export(opsys: T_SystemType | str | None = None, name: str | None = None, *, show_progress: bool = False, start_surface: ansys.zemax.opticstudio.surfaces.Surface | str | int | Literal['all'] = 'all', end_surface: ansys.zemax.opticstudio.surfaces.Surface | str | int | Literal['all'] = 'all', object_number: int | str | Literal['all'] = 'all') -> ansys.zemax.opticstudio.results.outputs.tools.shaded_model_visualization_export.ShadedModelVisualizationExportOutput
+   :classmethod:
+
+
+   
+   Execute a new shaded model visualization export tool with the specified settings.
+
+   .. hint::
+
+       You should typically use the :meth:`.SeqSystem.draw` and :meth:`.NscSystem.draw` methods for visualizing
+       the optical system, instead of calling this tool directly. See :ref:`visualizing_optical_systems` for
+       more information and examples.
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str` | :data:`python:None`
+           Optional name to assign to the output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar during execution.
+           
+           Default: False
+
+       **start_surface** : :class:`.Surface` | :class:`python:str` | :class:`python:int` | {"all"}
+           The first surface of the lens group to be included in the shaded model visualization export.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[3]``)
+               - a string representing the surface name (for example, "front")
+               - an integer surface number (0-based indexing)
+               - the string "all" to indicate all surfaces should be used
+           
+           Default: "all", such that all surfaces are included by default.
+
+       **end_surface** : :class:`.Surface` | :class:`python:str` | :class:`python:int` | {"all"}
+           The last surface of the lens group to be included in the shaded model visualization export.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+               - a string representing the surface name (for example, "back")
+               - an integer surface number (0-based indexing)
+               - the string "all" to indicate all surfaces should be used
+           
+           Default: "all", such that all surfaces are included by default.
+
+       **object_number** : :class:`python:int` | :class:`python:str` | {"all"}
+           The object index to include in the output triangles. Use the string "all" to indicate all
+           objects should be used.
+           
+           Default: "all", such that all objects are included by default.
+
+
+
+   :Returns:
+
+       **out** : :class:`.ShadedModelVisualizationExportOutput`
+           The output of the shaded model visualization export execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_local_optimization(opsys: T_SystemType | str | None = None) -> ansys.zemax.opticstudio.tools.optimize.local.LocalOptimizationTool
+   :staticmethod:
+
+
+   
+   Open a new Local Optimization tool.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **tool** : :class:`.LocalOptimizationTool`
+           The newly instantiated Local Optimization tool object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_local_optimization(opsys: T_SystemType | str | None = None, name: str | None = None, *, show_progress: bool = ..., algorithm: ansys.zemax.opticstudio.tools.optimize.local._TY_OPT_ALG_TYPE = ..., cycles: Literal['auto', '1', '5', '10', '50'] | int = 'auto', num_cores: int | Literal['auto'] = ...) -> ansys.zemax.opticstudio.results.outputs.tools.optimize.local.LocalOptimizationOutput
+               run_local_optimization(opsys: T_SystemType | str | None = None, name: str | None = None, *, show_progress: bool = ..., algorithm: ansys.zemax.opticstudio.tools.optimize.local._TY_OPT_ALG_TYPE = ..., duration: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = ..., num_cores: int | Literal['auto'] = ...) -> ansys.zemax.opticstudio.results.outputs.tools.optimize.local.LocalOptimizationOutput
+   :classmethod:
+
+
+   
+   Execute a new Local Optimization tool with the specified settings.
+
+   .. hint::
+
+       It is recommended to use the :meth:`.OpticalSystem.optimize` method instead of calling
+       this tool method directly.
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str` | :data:`python:None`
+           Optional name to assign to the output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar during execution.
+           
+           Default: False
+
+       **algorithm** : {"damped :obj:`least` squares", "dls", "orthogonal descent", "od"}
+           The optimization algorithm to use.
+           
+           Default: "damped least squares"
+
+       **cycles** : {"auto", "1", "5", "10", "50", "inf", "infinite"} | :class:`python:int`
+           The number of optimization cycles to perform.
+           
+           Default: "auto"
+
+       **duration** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The maximum duration of the optimization as a value convertible to a real scalar
+           quantity in units of time. Only one of ``cycles`` or ``duration`` may be specified; if both
+           are given, then ``cycles`` is ignored.
+           
+           If a value is specified without units, it is assumed to be in seconds.
+           
+           Default: None
+
+       **num_cores** : :class:`python:int` | "auto"
+           The number of CPU cores to use for optimization.
+           
+           Default: "auto"
+
+
+
+   :Returns:
+
+       **out** : :class:`.LocalOptimizationOutput`
+           The output of the local optimization execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_hammer_optimization(opsys: T_SystemType | str | None = None) -> ansys.zemax.opticstudio.tools.optimize.hammer.HammerOptimizationTool
+   :staticmethod:
+
+
+   
+   Open a new Hammer Optimization tool.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **tool** : :class:`.HammerOptimizationTool`
+           The newly instantiated Hammer Optimization tool object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_hammer_optimization(opsys: T_SystemType | str | None = None, name: str | None = None, *, show_progress: bool = False, algorithm: ansys.zemax.opticstudio.tools.optimize.local._TY_OPT_ALG_TYPE = 'damped least squares', num_cores: int | Literal['auto'] = 'auto', duration: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = '10 s') -> ansys.zemax.opticstudio.results.outputs.tools.optimize.local.HammerOptimizationOutput
+   :classmethod:
+
+
+   
+   Execute a new Hammer Optimization tool with the specified settings.
+
+   .. hint::
+
+       It is recommended to use the :meth:`.OpticalSystem.hammer` method instead of calling
+       this tool method directly.
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str` | :data:`python:None`
+           Optional name to assign to the output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar during execution.
+           
+           Default: False
+
+       **algorithm** : {"damped :obj:`least` squares", "dls", "orthogonal descent", "od"}
+           The optimization algorithm to use.
+           
+           Default: "damped least squares"
+
+       **num_cores** : :class:`python:int` | "auto"
+           The number of CPU cores to use for optimization.
+           
+           Default: "auto"
+
+       **duration** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The maximum duration of the optimization as a value convertible to a real scalar
+           quantity in units of time.
+           
+           If a value is specified without units, it is assumed to be in seconds.
+           
+           Default: "10 s"
+
+
+
+   :Returns:
+
+       **out** : :class:`.HammerOptimizationOutput`
+           The output of the hammer optimization execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_global_optimization(opsys: T_SystemType | str | None = None) -> ansys.zemax.opticstudio.tools.optimize.global_search.GlobalSearchOptimizationTool
+   :staticmethod:
+
+
+   
+   Open a new Global Search Optimization tool.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **tool** : :class:`.GlobalSearchOptimizationTool`
+           The newly instantiated Global Search Optimization tool object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_global_optimization(opsys: T_SystemType | str | None = None, name: str | None = None, *, show_progress: bool = True, algorithm: ansys.zemax.opticstudio.tools.optimize.local._TY_OPT_ALG_TYPE = 'damped least squares', num_cores: int | Literal['auto'] = 'auto', num_designs: int = 10, filtering: ansys.zemax.opticstudio.tools.optimize.global_search._TY_FILTERING_LEVEL = 'medium', output_path: pathlib.Path | str = 'default', duration: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = '1 min', load_best_design: bool = True) -> ansys.zemax.opticstudio.results.outputs.tools.optimize.global_search.GlobalSearchOptimizationOutput
+   :classmethod:
+
+
+   
+   Execute a new Global Search Optimization tool with the specified settings.
+
+   .. hint::
+
+       It is recommended to use the :meth:`.OpticalSystem.global_search` method instead of calling
+       this tool method directly.
+
+   :Parameters:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the tool on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str` | :data:`python:None`
+           Optional name to assign to the output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar during execution.
+           
+           Default: True
+
+       **algorithm** : {"damped :obj:`least` squares", "dls", "orthogonal descent", "od"}
+           The optimization algorithm to use.
+           
+           Default: "damped least squares"
+
+       **num_cores** : :class:`python:int` | "auto"
+           The number of CPU cores to use for optimization.
+           
+           Default: "auto"
+
+       **num_designs** : :class:`python:int`
+           The number of designs to generate during the global search optimization.
+           
+           Default: 10
+
+       **filtering** : {"off", "low", "medium", "high", "very high"}
+           The level of filtering to apply to the generated designs during the global search optimization.
+           
+           Default: "medium"
+
+       **output_path** : :obj:`pathlib.Path` | :class:`python:str`
+           The folder to save the generated designs to.
+           
+           Default: "default", such that the designs are saved to the same folder as the lens file.
+
+       **duration** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The maximum duration of the optimization as a value convertible to a real scalar
+           quantity in units of time.
+           
+           If a value is specified without units, it is assumed to be in seconds.
+           
+           Default: "1 min"
+
+       **load_best_design** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to load the best design found during the optimization into the optical system
+           after the optimization is complete.
+           
+           Default: True
+
+
+
+   :Returns:
+
+       **out** : :class:`.GlobalSearchOptimizationOutput`
+           The output of the global search optimization execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

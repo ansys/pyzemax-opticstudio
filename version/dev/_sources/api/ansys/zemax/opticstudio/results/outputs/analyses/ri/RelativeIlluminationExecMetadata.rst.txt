@@ -1,0 +1,335 @@
+
+
+
+
+
+
+:class:`RelativeIlluminationExecMetadata`
+=========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.ri.RelativeIlluminationExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Relative illumination analysis execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RelativeIlluminationExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~wave`
+            - The wavelength used in the analysis.
+          * - :py:attr:`~scan_type`
+            - The type of scan performed in the analysis.
+          * - :py:attr:`~ray_density`
+            - The density of rays used in the analysis.
+          * - :py:attr:`~field_density`
+            - The density of the field used in the analysis.
+          * - :py:attr:`~used_pol`
+            - Whether polarization was used in the analysis.
+          * - :py:attr:`~remove_vignetting`
+            - Whether the vignetting factor was removed in the analysis.
+          * - :py:attr:`~field_units`
+            - The units of the field used in the analysis.
+          * - :py:attr:`~max_field_x`
+            - The maximum field value in the x direction.
+          * - :py:attr:`~max_field_y`
+            - The maximum field value in the y direction.
+          * - :py:attr:`~field_normalization_type`
+            - The type of field normalization used in the analysis.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.ri import RelativeIlluminationExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: wave
+   :type:  ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData
+
+   
+   The wavelength used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: scan_type
+   :type:  Literal['+y', '+x', '-y', '-x', '+Elevation', '-Elevation', '+Azimuth', '-Azimuth']
+
+   
+   The type of scan performed in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: ray_density
+   :type:  int
+
+   
+   The density of rays used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: field_density
+   :type:  int
+
+   
+   The density of the field used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: used_pol
+   :type:  bool
+
+   
+   Whether polarization was used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: remove_vignetting
+   :type:  bool
+
+   
+   Whether the vignetting factor was removed in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: field_units
+   :type:  pint.facets.plain.PlainUnit
+
+   
+   The units of the field used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: max_field_x
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The maximum field value in the x direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: max_field_y
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The maximum field value in the y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: field_normalization_type
+   :type:  Literal['radial', 'rectangular']
+
+   
+   The type of field normalization used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

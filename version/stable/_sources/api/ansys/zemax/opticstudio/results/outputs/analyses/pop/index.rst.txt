@@ -1,0 +1,118 @@
+
+
+
+
+
+
+The ``pop.py`` module
+=====================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.analyses.pop
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: pop
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.pop.PhysicalOpticsPropagationExecMetadata`
+            - Settings and system context for a POP execution.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.pop.PopFiberCouplingData`
+            - System transmission, receiver overlap, and their combined coupling efficiency.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.pop.PopPilotBeamData`
+            - Pilot beam size, waist radius, waist-relative position, and Rayleigh range.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.pop.PhysicalOpticsPropagationOutput`
+            - POP grid, beam statistics, fiber coupling, and pilot beam information.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> PhysicalOpticsPropagationExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/pop/PhysicalOpticsPropagationExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> PopFiberCouplingData</api/ansys/zemax/opticstudio/results/outputs/analyses/pop/PopFiberCouplingData>
+    <span class="nf nf-cod-symbol_class"></span> PopPilotBeamData</api/ansys/zemax/opticstudio/results/outputs/analyses/pop/PopPilotBeamData>
+    <span class="nf nf-cod-symbol_class"></span> PhysicalOpticsPropagationOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/pop/PhysicalOpticsPropagationOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Owned results from normal and high-sampling physical optics propagation.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

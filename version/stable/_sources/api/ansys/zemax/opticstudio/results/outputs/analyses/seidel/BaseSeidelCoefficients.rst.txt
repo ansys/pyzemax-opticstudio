@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`BaseSeidelCoefficients`
+===============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.seidel.BaseSeidelCoefficients
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.data.BaseFrozenData`
+
+
+   
+   Base class for Seidel coefficients data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseSeidelCoefficients
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~surf`
+            - The surface number associated with the Seidel coefficients.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.seidel import BaseSeidelCoefficients
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: surf
+   :type:  numpy.int32
+
+   
+   The surface number associated with the Seidel coefficients.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

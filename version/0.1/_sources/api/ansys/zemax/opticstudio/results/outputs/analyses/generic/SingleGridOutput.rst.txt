@@ -1,0 +1,138 @@
+
+
+
+
+
+
+:class:`SingleGridOutput`
+=========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.generic.SingleGridOutput(TheResults, analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, *args, **kwargs)
+
+   Bases: :py:obj:`MultiGridOutput`
+
+
+   
+   Output specialization for analysis results holding a single :class:`.DataGrid`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SingleGridOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get`
+            - Get the :class:`.DataGrid`.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~grid`
+            - The :class:`.DataSeries` object produced from the results.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.generic import SingleGridOutput
+
+Property detail
+---------------
+
+.. py:property:: grid
+   :type: ansys.zemax.opticstudio.results.outputs.analyses.containers.DataGrid
+
+
+   
+   The :class:`.DataSeries` object produced from the results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: get(*_) -> ansys.zemax.opticstudio.results.outputs.analyses.containers.DataGrid
+
+   
+   Get the :class:`.DataGrid`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

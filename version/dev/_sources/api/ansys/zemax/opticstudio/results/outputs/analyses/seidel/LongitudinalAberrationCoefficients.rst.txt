@@ -1,0 +1,335 @@
+
+
+
+
+
+
+:class:`LongitudinalAberrationCoefficients`
+===========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.seidel.LongitudinalAberrationCoefficients
+
+   Bases: :py:obj:`BaseSeidelCoefficients`
+
+
+   
+   Longitudinal aberration coefficients for a single surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: LongitudinalAberrationCoefficients
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~spherical`
+            - The spherical aberration coefficient.
+          * - :py:attr:`~coma_sagittal`
+            - The sagittal coma aberration coefficient.
+          * - :py:attr:`~coma_tangential`
+            - The tangential coma aberration coefficient.
+          * - :py:attr:`~astigmatism`
+            - The astigmatism aberration coefficient.
+          * - :py:attr:`~field_curvature_petzval`
+            - The Petzval field curvature aberration coefficient.
+          * - :py:attr:`~field_curvature_sagittal`
+            - The sagittal field curvature aberration coefficient.
+          * - :py:attr:`~field_curvature_tangential`
+            - The tangential field curvature aberration coefficient.
+          * - :py:attr:`~distortion`
+            - The distortion aberration coefficient.
+          * - :py:attr:`~axial_color`
+            - The axial color aberration coefficient.
+          * - :py:attr:`~lateral_color`
+            - The lateral color aberration coefficient.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.seidel import LongitudinalAberrationCoefficients
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: spherical
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The spherical aberration coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: coma_sagittal
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The sagittal coma aberration coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: coma_tangential
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The tangential coma aberration coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: astigmatism
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The astigmatism aberration coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: field_curvature_petzval
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The Petzval field curvature aberration coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: field_curvature_sagittal
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The sagittal field curvature aberration coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: field_curvature_tangential
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The tangential field curvature aberration coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: distortion
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The distortion aberration coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: axial_color
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The axial color aberration coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: lateral_color
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleQuantityTy
+
+   
+   The lateral color aberration coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

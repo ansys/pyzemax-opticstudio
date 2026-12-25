@@ -1,0 +1,496 @@
+
+
+
+
+
+
+:class:`StandardSpotOutput`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.spot.StandardSpotOutput(TheResults, metadata: StandardSpotExecMetadata, batch_trace_results: dict[str, ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.BatchRayTraceResults], *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.generic.AnalysisOutput`\ [\ :py:obj:`StandardSpotExecMetadata`\ ]
+
+
+   
+   Analysis results class for Standard Spot analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+.. py:currentmodule:: StandardSpotOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get`
+            - Retrieve the spot result info for a given field and wavelength.
+          * - :py:attr:`~plot`
+            - Plot the spot diagram results on a single figure.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of the standard spot output.
+          * - :py:attr:`~spot_info`
+            - The spot result information for each computed field and wavelength name pair.
+          * - :py:attr:`~weighted_geo_spot_size`
+            - The weighted geometric spot size over all fields and wavelengths.
+          * - :py:attr:`~weighted_rms_spot_size`
+            - The weighted RMS spot size over all fields and wavelengths.
+          * - :py:attr:`~units_x`
+            - Units for the x coordinate.
+          * - :py:attr:`~units_y`
+            - Units for the y coordinate.
+          * - :py:attr:`~TheSpotData`
+            - The underlying ZOS-API spot data result matrix object.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the spot result data.
+          * - :py:attr:`~__getitem__`
+            - Get spot result info by field and / or wavelength.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.spot import StandardSpotOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of the standard spot output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: spot_info
+   :type: dict[tuple[str, str], SpotResultInfo]
+
+
+   
+   The spot result information for each computed field and wavelength name pair.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: weighted_geo_spot_size
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The weighted geometric spot size over all fields and wavelengths.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: weighted_rms_spot_size
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The weighted RMS spot size over all fields and wavelengths.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_x
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units for the x coordinate.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_y
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units for the y coordinate.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheSpotData
+   :type: Any
+
+
+   
+   The underlying ZOS-API spot data result matrix object.
+
+   Type: ``ZOSAPI.Analysis.Data.IAR_SpotDataResultMatrix``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the spot result data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getitem__(key: tuple[ansys.zemax.opticstudio.sysdata.field.Field | str, ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str]) -> SpotResultInfo
+               __getitem__(key: ansys.zemax.opticstudio.sysdata.field.Field | ansys.zemax.opticstudio.sysdata.wavelength.Wavelength) -> tuple[SpotResultInfo, ...]
+
+   
+   Get spot result info by field and / or wavelength.
+
+
+   :Parameters:
+
+       **key** : :class:`python:tuple`\[:class:`.Field` | :class:`python:str`, :class:`.Wavelength` | :class:`python:str`] | :class:`.Field` | :class:`.Wavelength`
+           The key to retrieve the spot result info. Can be either a tuple of (field, wave)
+           or a single field or wavelength. If a single field is provided, returns results
+           for all wavelengths corresponding to that field. If a single wavelength is provided,
+           returns results for all fields corresponding to that wavelength.
+
+
+
+   :Returns:
+
+       **out** : :class:`.SpotResultInfo` | :class:`python:tuple`\[:class:`.SpotResultInfo`, ...]
+           The spot result info for the given key. If a single field and wavelength are provided,
+           a single SpotResultInfo object is returned. If only a field or wavelength is provided,
+           a tuple of SpotResultInfo objects is returned corresponding to all results for that
+           field or wavelength.
+
+
+
+
+   :Raises:
+
+       :obj:`KeyError`
+           If the key is not found in the spot result info.
+
+       :obj:`TypeError`
+           If the key is not of the expected type.
+
+       :obj:`ValueError`
+           If the key is a tuple but does not contain exactly two elements, or if either element of the tuple is None.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get(key: tuple[ansys.zemax.opticstudio.sysdata.field.Field | str | None, ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | None]) -> SpotResultInfo
+               get(key: ansys.zemax.opticstudio.sysdata.field.Field | ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | None) -> tuple[SpotResultInfo, ...]
+
+   
+   Retrieve the spot result info for a given field and wavelength.
+
+
+   :Parameters:
+
+       **key** : :class:`python:tuple`\[:class:`.Field` | :class:`python:str`, :class:`.Wavelength` | :class:`python:str`] | :class:`.Field` | :class:`.Wavelength`
+           The key to retrieve the spot result info. Can be either a tuple of (field, wave)
+           or a single field or wavelength. If a single field is provided, returns results
+           for all wavelengths corresponding to that field. If a single wavelength is provided,
+           returns results for all fields corresponding to that wavelength.
+
+
+
+   :Returns:
+
+       **out** : :class:`.SpotResultInfo` | :class:`python:tuple`\[:class:`.SpotResultInfo`, ...]
+           The spot result info for the given key. If a single field and wavelength are provided,
+           a single SpotResultInfo object is returned. If only a field or wavelength is provided,
+           a tuple of SpotResultInfo objects is returned corresponding to all results for that
+           field or wavelength.
+           
+           If the key is not found in the spot result info, or if the key is not of the expected type,
+           None is returned.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: plot(fig: Optional[matplotlib.figure.Figure] = None, header: str | bool = True, title: str | bool = True, show: bool = True, cmap: Optional[Union[str, matplotlib.colors.Colormap]] = None, split: Literal['field', 'field + wave', 'wave + field'] | None = 'field', show_reference: bool = False, marker: str | dict[str, str] = '.', markersize: float | dict[str, float] = 1.0, tight_autoscale: bool = True, **_) -> tuple[matplotlib.figure.Figure, Union[matplotlib.axes.Axes, Sequence[matplotlib.axes.Axes]]]
+
+   
+   Plot the spot diagram results on a single figure.
+
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure` | :data:`python:None`
+           A pre-existing figure to plot the results onto. The current axis of this figure is used.
+           
+           Default: None, such that a new figure is created.
+
+       **header** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Figure super-title, or flag indicating whether to use default header.
+           
+           Default: True, such that the default header is used.
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Axes title string, or flag indicating whether to use default title.
+           
+           Default: True, such that the default title is used.
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the resulting figure. This argument is effectively ignored when
+           in an IPython environment such as a Jupyter Notebook, as plots are automatically
+           shown anyway after the execution of a cell.
+           
+           Default: True
+
+       **cmap** : :class:`python:str` | :class:`matplotlib.colors.Colormap` | :data:`python:None`
+           Name of a colormap, or a colormap object itself. This is sampled from
+           to plot the individual wavelength data traces.
+           
+           Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+       **split** : {'field', 'field + wave', 'wave + field'} | :data:`python:None`
+           Whether to split the results into multiple subplots. If 'field', creates a subplot for each field,
+           with rays for all wavelengths overlaid on each field's subplot. If 'field + wave', creates a subplot
+           for each field and wavelength combination. If 'wave + field', creates a subplot for each wavelength
+           and field combination. If None, plots all rays for all fields and wavelengths on a single plot.
+           
+           Default: 'field'
+
+       **show_reference** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to show reference coordinate point for each wavelength in the plot. Not applicable
+           if the analysis was run using direction cosines.
+           
+           Default: False
+
+       **marker** : :class:`python:str` | :class:`python:dict`\[:class:`python:str`, :class:`python:str`]
+           The marker style to use for the rays corresponding to each wavelength. Can be a single
+           marker style string, or a dictionary mapping wavelength names to marker styles. If a
+           dictionary is provided but does not contain an entry for a given wavelength, the marker
+           specified by the `'*'` key is used if present; otherwise, the default marker `'.'`
+           is used.
+           
+           Default: ``'.'`` (point marker)
+
+       **markersize** : :class:`python:float` | :class:`python:dict`\[:class:`python:str`, :class:`python:float`]
+           The marker size to use for the rays corresponding to each wavelength. Can be a single
+           marker size value, or a dictionary mapping wavelength names to marker sizes. If a
+           dictionary is provided but does not contain an entry for a given wavelength, the marker
+           size specified by the `'*'` key is used if present; otherwise, the default marker
+           size is used.
+           
+           Default: ``1.0`` (point marker size)
+
+
+
+   :Returns:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           The figure object.
+
+       **axes** : :class:`matplotlib.axes.Axes` | :obj:`Sequence`\[:class:`matplotlib.axes.Axes`]
+           The corresponding axes object(s).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,526 @@
+
+
+
+
+
+
+:class:`ShadedModelVisualizationExportOutput`
+=============================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.shaded_model_visualization_export.ShadedModelVisualizationExportOutput(metadata: ShadedModelVisualizationExportExecMetadata, coords: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy, normals: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy, surface_index: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy, object_index: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.generic.ToolOutput`\ [\ :py:obj:`ShadedModelVisualizationExportExecMetadata`\ ]
+
+
+   
+   Output for shaded model visualization export tool executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ShadedModelVisualizationExportOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~pvplot`
+            - Plot the shaded model visualization export output using PyVista.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Description of the output.
+          * - :py:attr:`~num_triangles`
+            - Number of triangles in this output.
+          * - :py:attr:`~coords`
+            - Triangle coordinates as a ``(N, 3, 3)`` array ordered by ``[triangle, vertex, xyz]``.
+          * - :py:attr:`~normals`
+            - Vertex normals as a ``(N, 3, 3)`` array ordered by ``[triangle, vertex, xyz]``.
+          * - :py:attr:`~surface_index`
+            - Surface index at each triangle vertex as a ``(N, 3)`` array.
+          * - :py:attr:`~object_index`
+            - Object index at each triangle vertex as a ``(N, 3)`` array.
+          * - :py:attr:`~triangle_surface_index`
+            - Surface index per triangle as a ``(N,)`` array.
+          * - :py:attr:`~triangle_object_index`
+            - Object index per triangle as a ``(N,)`` array.
+          * - :py:attr:`~vertex_coords`
+            - Flattened vertex coordinates as a ``(3N, 3)`` array.
+          * - :py:attr:`~vertex_normals`
+            - Flattened vertex normals as a ``(3N, 3)`` array.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.shaded_model_visualization_export import ShadedModelVisualizationExportOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_triangles
+   :type: int
+
+
+   
+   Number of triangles in this output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: coords
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   Triangle coordinates as a ``(N, 3, 3)`` array ordered by ``[triangle, vertex, xyz]``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: normals
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   Vertex normals as a ``(N, 3, 3)`` array ordered by ``[triangle, vertex, xyz]``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: surface_index
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+
+
+   
+   Surface index at each triangle vertex as a ``(N, 3)`` array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: object_index
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+
+
+   
+   Object index at each triangle vertex as a ``(N, 3)`` array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: triangle_surface_index
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+
+
+   
+   Surface index per triangle as a ``(N,)`` array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: triangle_object_index
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+
+
+   
+   Object index per triangle as a ``(N,)`` array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: vertex_coords
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   Flattened vertex coordinates as a ``(3N, 3)`` array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: vertex_normals
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   Flattened vertex normals as a ``(3N, 3)`` array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: pvplot(plotter: Optional[pyvista.Plotter] = None, title: str | bool = True, color: Optional[str] = 'grey', color_by: Optional[Literal['surface', 'object']] = None, cmap: Optional[Union[str, matplotlib.colors.Colormap]] = None, surface_opacity: float | dict[int, float] | None = None, rays: Optional[Union[ansys.zemax.opticstudio.results.outputs.tools.tracing.StructuredMultiRayCollection, ansys.zemax.opticstudio.results.outputs.tools.tracing.StructuredRaySegmentArray, Mapping[int, Union[ansys.zemax.opticstudio.results.outputs.tools.tracing.StructuredMultiRayCollection, ansys.zemax.opticstudio.results.outputs.tools.tracing.StructuredRaySegmentArray]], Sequence[Union[ansys.zemax.opticstudio.results.outputs.tools.tracing.StructuredRaySegmentArray, ansys.zemax.opticstudio.results.outputs.tools.tracing.StructuredMultiRayCollection]]]] = None, ray_color: str = 'gold', ray_color_by: Optional[Literal['segment', 'wavelength', 'source']] = None, ray_cmap: Optional[Union[str, matplotlib.colors.Colormap]] = None, ray_opacity: float = 0.85, ray_line_width: float = 1.5, ray_render_lines_as_tubes: bool = True, ray_tube_radius: float | None = None, ray_split_on_level_reset: bool = True, ray_max: int | None = None, mark_ray_intercepts: bool | Literal['only'] = False, show_edges: bool = False, smooth_shading: bool = True, show_scalar_bar: bool = True, lighting: bool = True, off_screen: bool | None = None, show: bool = True, jupyter_backend: Optional[pyvista.jupyter.JupyterBackendOptions] = None, **kwargs) -> pyvista.Plotter
+
+   
+   Plot the shaded model visualization export output using PyVista.
+
+
+   :Parameters:
+
+       **plotter** : :class:`pyvista.Plotter`, :obj:`optional`
+           The plotter instance to use for visualization. If None, a new plotter is created.
+           
+           Default: None
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           The title of the plot. If True, uses the system title or file name.
+           
+           Default: True
+
+       **color** : :class:`python:str` | :data:`python:None`
+           The color to use for the surface meshes. Ignored if ``color_by`` is specified.
+           
+           Default: "gray"
+
+       **color_by** : {"object"} | :data:`python:None`
+           The attribute to color surface meshes by.
+           
+           Default: None, which colors all meshes the same color specified by ``color``.
+
+       **cmap** : :class:`python:str` | :class:`matplotlib.colors.Colormap` | :data:`python:None`
+           The colormap to use for surface mesh coloring. Ignored if ``color_by`` is None. The default
+           colormap is defined by the underlying plotting library.
+           
+           Default: None
+
+       **surface_opacity** : :class:`python:float` | :class:`python:dict`\[:class:`python:int`, :class:`python:float`] | :data:`python:None`
+           The opacity of the surfaces.
+           
+           - If a float, this opacity is applied to all objects.
+           - If a dict, keys are object numbers and values are per-object opacity fractions.
+               The key ``-1`` acts as a default for objects not explicitly listed.
+           
+           Default: 0.85
+
+       **rays** : ray-like :obj:`data` or :obj:`ray` :obj:`trace` :obj:`options`
+           The rays to visualize. This can be either:
+           
+           - A single :class:`StructuredMultiRayCollection` or :class:`StructuredRaySegmentArray`.
+           - A sequence of :class:`StructuredMultiRayCollection` or :class:`StructuredRaySegmentArray` objects, for
+             visualizing multiple ray sets in the same plot.
+           - A :class:`NscDrawRayTraceOptions` object, which specifies options for performing an automatic ray trace
+             to obtain rays for visualization.
+           - A boolean, where True means to perform an automatic ray trace with default options (equivalent to
+             using a :class:`NscDrawRayTraceOptions` object with default values) and False means to not visualize
+             any rays.
+           
+           Default: True, which means to perform an automatic ray trace with default options.
+
+       **ray_color** : :class:`python:str`
+           The color of the rays. Ignored if ``ray_color_by`` is specified.
+           
+           Default: "gold", though this is ignored if ``ray_color_by`` is not changed from the default "segment".
+
+       **ray_color_by** : {"segment", "wavelength", "source"} | :data:`python:None`
+           The attribute to color rays by.
+           
+           Default: "segment", which colors rays by their individual segments, resulting in rays which change color
+           at each surface interaction.
+
+       **ray_cmap** : :class:`python:str` | :class:`matplotlib.colors.Colormap` | :data:`python:None`
+           The colormap to use for rays. Ignored if ``ray_color_by`` is None. The default colormap is defined
+           by the underlying plotting library.
+           
+           Default: None
+
+       **ray_opacity** : :class:`python:float`
+           The opacity of the rays.
+           
+           Default: 1.0
+
+       **ray_line_width** : :class:`python:float`
+           The line width of the rays.
+           
+           Default: 1.0
+
+       **ray_render_lines_as_tubes** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to render rays as tubes.
+           
+           Default: False
+
+       **ray_tube_radius** : :class:`python:float` | :data:`python:None`
+           The radius of the ray tubes.
+           
+           Default: None
+
+       **ray_split_on_level_reset** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to split rays on level reset.
+           
+           Default: False
+
+       **ray_max** : :class:`python:int` | :data:`python:None`
+           The maximum number of rays to visualize.
+           
+           Default: None
+
+       **mark_ray_intercepts** : :ref:`bool <python:bltin-boolean-values>` | "only" = :data:`python:False`
+           Whether to mark ray intercept points on the shaded model mesh. If there are no
+           rays then this option is ignored.
+           
+           - ``False``: draw only the ray line segments.
+           - ``True``: draw both ray line segments and intercept points.
+           - ``"only"``: draw only intercept points.
+           
+           Default: False
+
+       **show_edges** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to show edges.
+           
+           Default: False
+
+       **smooth_shading** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use smooth shading.
+           
+           Default: True
+
+       **show_scalar_bar** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to show the scalar bar.
+           
+           Default: True
+
+       **lighting** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use lighting.
+           
+           Default: True
+
+       **off_screen** : :ref:`bool <python:bltin-boolean-values>` | :data:`python:None`
+           Whether to render off-screen. If ``None``, uses PyVista's global off-screen
+           setting (for example, set via the ``PYVISTA_OFF_SCREEN`` environment variable).
+           
+           Default: None
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to show the plot.
+           
+           Default: True
+
+       **\*\*kwargs**
+           Additional keyword arguments.
+
+
+
+   :Returns:
+
+       **pl** : :class:`pyvista.Plotter`
+           The plotter instance used for visualization.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

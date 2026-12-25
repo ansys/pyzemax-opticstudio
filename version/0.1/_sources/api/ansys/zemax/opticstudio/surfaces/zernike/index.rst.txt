@@ -1,0 +1,104 @@
+
+
+
+
+
+
+The ``zernike.py`` module
+=========================
+
+.. py:module:: ansys.zemax.opticstudio.surfaces.zernike
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: zernike
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.zernike.ZernikeStandardSagData`
+            - Data associated with a Zernike Standard Sag surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.zernike.ZernikeStandardSag`
+            - A sequential Zernike Standard Sag surface.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~Ty_ZernikeCoeffs`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> ZernikeStandardSagData</api/ansys/zemax/opticstudio/surfaces/zernike/ZernikeStandardSagData>
+    <span class="nf nf-cod-symbol_class"></span> ZernikeStandardSag</api/ansys/zemax/opticstudio/surfaces/zernike/ZernikeStandardSag>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Zernike sequential surface types and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: Ty_ZernikeCoeffs
+
+
+

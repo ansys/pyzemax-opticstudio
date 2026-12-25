@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`FftMtfVsFieldExecMetadata`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.mtf.FftMtfVsFieldExecMetadata
+
+   Bases: :py:obj:`BaseMtfVsFieldExecMetadata`
+
+
+   
+   FFT MTF versus field analysis execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.mtf import FftMtfVsFieldExecMetadata
+
+
+
+
+

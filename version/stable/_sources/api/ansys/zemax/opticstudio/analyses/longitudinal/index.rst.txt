@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``longitudinal.py`` module
+==============================
+
+.. py:module:: ansys.zemax.opticstudio.analyses.longitudinal
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: longitudinal
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.longitudinal.LongitudinalAberrationAnalysis`
+            - A sequential mode Longitudinal Aberration analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> LongitudinalAberrationAnalysis</api/ansys/zemax/opticstudio/analyses/longitudinal/LongitudinalAberrationAnalysis>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Longitudinal aberration analysis classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

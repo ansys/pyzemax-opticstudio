@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`GeometricMtfOutput`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.mtf.GeometricMtfOutput(TheResults, metadata: GeometricMtfExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseMtfOutput`\ [\ :py:obj:`GeometricMtfExecMetadata`\ ]
+
+
+   
+   Analysis results class for Geometric MTF analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: GeometricMtfOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of what this Geometric MTF output represents.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.mtf import GeometricMtfOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of what this Geometric MTF output represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

@@ -1,0 +1,147 @@
+
+
+
+
+
+
+The ``refs.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.utilities.refs
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: refs
+.. tab-set::
+
+
+
+
+
+
+
+    .. tab-item:: Functions
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~get_owning_opsys`
+            - Get the :class:`.OpticalSystem` which ultimately owns ``obj``, recursively.
+
+
+          * - :py:obj:`~resolve_opsys`
+            - Resolve an optical system from a string name or return the provided optical system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Helpful tools for ownership references.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:function:: get_owning_opsys(obj: Any) -> Union[ansys.zemax.opticstudio.opsys.SeqSystem, ansys.zemax.opticstudio.opsys.NscSystem]
+
+   
+   Get the :class:`.OpticalSystem` which ultimately owns ``obj``, recursively.
+
+   This recursively processes the ``owner`` attribute of ``obj`` until an attribute
+   ``opsys`` (which must be of type :class:`.OpticalSystem`) is found. If there are
+   no more owners and an ``opsys`` attribute hasn't been found, an ``AttributeError``
+   is raised.
+
+   :Parameters:
+
+       **obj** : :obj:`Any`
+           The object to retrieve the optical system owner for.
+
+
+
+   :Returns:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem`
+           The owning optical system of ``obj``.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: resolve_opsys(opsys: Optional[Union[str, ansys.zemax.opticstudio.opsys.SeqSystem, ansys.zemax.opticstudio.opsys.NscSystem]] = None) -> Union[ansys.zemax.opticstudio.opsys.SeqSystem, ansys.zemax.opticstudio.opsys.NscSystem]
+
+   
+   Resolve an optical system from a string name or return the provided optical system.
+
+
+   :Parameters:
+
+       **opsys** : :class:`python:str` | :class:`.SeqSystem` | :class:`.NscSystem`
+           The optical system to resolve. If a string is provided, it is interpreted as the name of the optical system.
+           
+           Default: None, which retrieves the primary system.
+
+
+
+   :Returns:
+
+       **opsys** : :class:`.SeqSystem` | :class:`.NscSystem`
+           The resolved optical system.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+

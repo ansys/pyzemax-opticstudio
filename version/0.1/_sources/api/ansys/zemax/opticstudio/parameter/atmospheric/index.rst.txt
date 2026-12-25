@@ -1,0 +1,115 @@
+
+
+
+
+
+
+The ``atmospheric.py`` module
+=============================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.atmospheric
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: atmospheric
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.atmospheric.ZenithParameter`
+            - A zenith angle parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.atmospheric.AtmosphericHeightParameter`
+            - An observer height parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.atmospheric.AtmosphericTemperatureParameter`
+            - An ambient temperature parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.atmospheric.AtmosphericPressureParameter`
+            - An atmospheric pressure parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.atmospheric.AtmosphericHumidityParameter`
+            - A relative humidity parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.atmospheric.AtmosphericLatitudeParameter`
+            - An observer latitude parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> ZenithParameter</api/ansys/zemax/opticstudio/parameter/atmospheric/ZenithParameter>
+    <span class="nf nf-cod-symbol_class"></span> AtmosphericHeightParameter</api/ansys/zemax/opticstudio/parameter/atmospheric/AtmosphericHeightParameter>
+    <span class="nf nf-cod-symbol_class"></span> AtmosphericTemperatureParameter</api/ansys/zemax/opticstudio/parameter/atmospheric/AtmosphericTemperatureParameter>
+    <span class="nf nf-cod-symbol_class"></span> AtmosphericPressureParameter</api/ansys/zemax/opticstudio/parameter/atmospheric/AtmosphericPressureParameter>
+    <span class="nf nf-cod-symbol_class"></span> AtmosphericHumidityParameter</api/ansys/zemax/opticstudio/parameter/atmospheric/AtmosphericHumidityParameter>
+    <span class="nf nf-cod-symbol_class"></span> AtmosphericLatitudeParameter</api/ansys/zemax/opticstudio/parameter/atmospheric/AtmosphericLatitudeParameter>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Atmospheric surface parameter classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

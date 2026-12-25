@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`SeqShadedModelExportOutput`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.seq_layout_export.SeqShadedModelExportOutput(metadata: SeqShadedModelExportExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.layout_export.LayoutExportOutput`\ [\ :py:obj:`SeqShadedModelExportExecMetadata`\ ]
+
+
+   
+   Output for sequential shaded model export tool executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SeqShadedModelExportOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Description of the output.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.seq_layout_export import SeqShadedModelExportOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

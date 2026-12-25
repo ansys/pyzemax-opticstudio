@@ -1,0 +1,101 @@
+
+
+
+
+
+
+The ``irregular.py`` module
+===========================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.irregular
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: irregular
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.irregular.IrregularSphericalParameter`
+            - Spherical aberration coefficient parameter for an Irregular surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.irregular.IrregularAstigmatismParameter`
+            - Astigmatism coefficient parameter for an Irregular surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.irregular.IrregularComaParameter`
+            - Coma coefficient parameter for an Irregular surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.irregular.IrregularAngleParameter`
+            - Orientation angle parameter for an Irregular surface.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> IrregularSphericalParameter</api/ansys/zemax/opticstudio/parameter/irregular/IrregularSphericalParameter>
+    <span class="nf nf-cod-symbol_class"></span> IrregularAstigmatismParameter</api/ansys/zemax/opticstudio/parameter/irregular/IrregularAstigmatismParameter>
+    <span class="nf nf-cod-symbol_class"></span> IrregularComaParameter</api/ansys/zemax/opticstudio/parameter/irregular/IrregularComaParameter>
+    <span class="nf nf-cod-symbol_class"></span> IrregularAngleParameter</api/ansys/zemax/opticstudio/parameter/irregular/IrregularAngleParameter>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Irregular surface parameter classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

@@ -1,0 +1,272 @@
+
+
+
+
+
+
+The ``ansys.zemax.opticstudio`` library
+=======================================
+
+.. py:module:: ansys.zemax.opticstudio
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: opticstudio
+.. tab-set::
+
+    .. tab-item:: Subpackages
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses`
+            - Analysis classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums`
+            - Pythonic enums corresponding to ZOS-API equivalents.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects`
+            - Non-sequential object wrappers and tools.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.opsys`
+            - Optical system wrapper classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter`
+            - Parameters of a system.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results`
+            - Classes and functions representing results.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces`
+            - Sequential surface wrappers and tools.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata`
+            - System explorer data wrapper classes and related tools.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools`
+            - Optical system tool classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.utilities`
+            - Utility classes and functions.
+
+
+
+    .. tab-item:: Submodules
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.__version__`
+            - Holds the version string of PyZemax.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.component`
+            - Base objects for components of an optical system.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.editor_row_base`
+            - Base classes and logic for editor row-like objects.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.env`
+            - Control environment settings for PyZemax.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.exceptions`
+            - Exceptions specific to PyZemax.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.launcher`
+            - Functions for launching the app and creating necessary wrapper objects.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.model_dep_base`
+            - Base classes for model-dependent objects.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.seqspecs`
+            - User-facing specification objects for sequential-system construction workflows.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.session`
+            - Logic relating to the creation of a connection to the ZOS-API.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.task`
+            - Base logic and generic setting views for analyses and tools.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.typing`
+            - Common types exposed by PyZemax, to be used for type hinting to enhance API usage.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.versioning`
+            - Useful version related handling for Ansys Zemax OpticStudio version number formats.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.visualize`
+            - Visualization utilities for OpticStudio systems.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.zos`
+            - Wrappers around the OpticStudio instance.
+
+
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~__version__`
+            - 
+
+
+          * - :py:obj:`~ureg`
+            - 
+
+
+          * - :py:obj:`~Quantity`
+            - 
+
+
+          * - :py:obj:`~Unit`
+            - 
+
+
+
+    .. tab-item:: Constants
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~LOGGER`
+            - 
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-md-package"></span> analyses</api/ansys/zemax/opticstudio/analyses/index>
+    <span class="nf nf-md-package"></span> enums</api/ansys/zemax/opticstudio/enums/index>
+    <span class="nf nf-md-package"></span> nsc_objects</api/ansys/zemax/opticstudio/nsc_objects/index>
+    <span class="nf nf-md-package"></span> opsys</api/ansys/zemax/opticstudio/opsys/index>
+    <span class="nf nf-md-package"></span> parameter</api/ansys/zemax/opticstudio/parameter/index>
+    <span class="nf nf-md-package"></span> results</api/ansys/zemax/opticstudio/results/index>
+    <span class="nf nf-md-package"></span> surfaces</api/ansys/zemax/opticstudio/surfaces/index>
+    <span class="nf nf-md-package"></span> sysdata</api/ansys/zemax/opticstudio/sysdata/index>
+    <span class="nf nf-md-package"></span> tools</api/ansys/zemax/opticstudio/tools/index>
+    <span class="nf nf-md-package"></span> utilities</api/ansys/zemax/opticstudio/utilities/index>
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-fa-file"></span> __version__</api/ansys/zemax/opticstudio/__version__/index>
+    <span class="nf nf-fa-file"></span> component</api/ansys/zemax/opticstudio/component/index>
+    <span class="nf nf-fa-file"></span> editor_row_base</api/ansys/zemax/opticstudio/editor_row_base/index>
+    <span class="nf nf-fa-file"></span> env</api/ansys/zemax/opticstudio/env/index>
+    <span class="nf nf-fa-file"></span> exceptions</api/ansys/zemax/opticstudio/exceptions/index>
+    <span class="nf nf-fa-file"></span> launcher</api/ansys/zemax/opticstudio/launcher/index>
+    <span class="nf nf-fa-file"></span> model_dep_base</api/ansys/zemax/opticstudio/model_dep_base/index>
+    <span class="nf nf-fa-file"></span> seqspecs</api/ansys/zemax/opticstudio/seqspecs/index>
+    <span class="nf nf-fa-file"></span> session</api/ansys/zemax/opticstudio/session/index>
+    <span class="nf nf-fa-file"></span> task</api/ansys/zemax/opticstudio/task/index>
+    <span class="nf nf-fa-file"></span> typing</api/ansys/zemax/opticstudio/typing/index>
+    <span class="nf nf-fa-file"></span> versioning</api/ansys/zemax/opticstudio/versioning/index>
+    <span class="nf nf-fa-file"></span> visualize</api/ansys/zemax/opticstudio/visualize/index>
+    <span class="nf nf-fa-file"></span> zos</api/ansys/zemax/opticstudio/zos/index>
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+
+A package wrapping the Ansys Zemax OpticStudio API (ZOS-API).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: LOGGER
+
+.. py:data:: __version__
+   :value: '?.?.?'
+
+
+.. py:data:: ureg
+
+.. py:data:: Quantity
+
+.. py:data:: Unit
+
+
+

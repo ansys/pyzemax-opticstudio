@@ -1,0 +1,129 @@
+
+
+
+
+
+
+:class:`BaseRTAWavelengthOutput`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.coatings.BaseRTAWavelengthOutput(TheResults, analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, metadata: T_BaseExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseRTAOutput`\ [\ :py:obj:`T_RTAWavelengthExecMetadata`\ ]
+
+
+   
+   The base output class for RTAWavelength analyses.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseRTAWavelengthOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~xlabel`
+            - Label for the x-axis.
+          * - :py:attr:`~units_x`
+            - Unit for the x-axis.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.coatings import BaseRTAWavelengthOutput
+
+Property detail
+---------------
+
+.. py:property:: xlabel
+   :type: str
+
+
+   
+   Label for the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_x
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Unit for the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

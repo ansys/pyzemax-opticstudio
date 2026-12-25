@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SourceArrayRectSpacingXParameter`
+=========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.sources.SourceArrayRectSpacingXParameter(*args, **kwargs)
+
+   Bases: :py:obj:`_SourceArrayParameterMixin`, :py:obj:`ansys.zemax.opticstudio.parameter.base.LensQuantityParameter`
+
+
+   
+   Parameter representing the spacing of sources in the X direction of a rectangular source array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.sources import SourceArrayRectSpacingXParameter
+
+
+
+
+

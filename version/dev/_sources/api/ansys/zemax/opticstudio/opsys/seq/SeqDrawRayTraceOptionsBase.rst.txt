@@ -1,0 +1,230 @@
+
+
+
+
+
+
+:class:`SeqDrawRayTraceOptionsBase`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.opsys.seq.SeqDrawRayTraceOptionsBase
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.data.BaseFrozenData`
+
+
+   
+   Base options for the automatic ray trace visualization in :meth:`.SeqSystem.draw`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: SeqDrawRayTraceOptionsBase
+
+Overview
+--------
+
+.. tab-set::
+
+   .. tab-item:: Abstract methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~generate_pupil_arrays`
+            - Generate the pupil coordinate arrays for the ray trace pattern.
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~field`
+            - Field for the ray trace, or 'all' for all fields.
+          * - :py:attr:`~wave`
+            - Wavelength for the ray trace, or 'all' for all wavelengths, or 'primary' for the primary wavelength.
+          * - :py:attr:`~ray_trace_type`
+            - Type of the ray trace, either 'real' or 'paraxial'.
+          * - :py:attr:`~use_polarization`
+            - Whether to use polarization in the ray trace.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.opsys.seq import SeqDrawRayTraceOptionsBase
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: field
+   :type:  ansys.zemax.opticstudio.sysdata.field.Field | Literal['all']
+   :value: 'all'
+
+
+   
+   Field for the ray trace, or 'all' for all fields.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: wave
+   :type:  ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | Literal['all', 'primary']
+   :value: 'primary'
+
+
+   
+   Wavelength for the ray trace, or 'all' for all wavelengths, or 'primary' for the primary wavelength.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: ray_trace_type
+   :type:  Literal['real', 'paraxial']
+   :value: 'real'
+
+
+   
+   Type of the ray trace, either 'real' or 'paraxial'.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: use_polarization
+   :type:  bool
+   :value: False
+
+
+   
+   Whether to use polarization in the ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Method detail
+-------------
+
+.. py:method:: generate_pupil_arrays() -> tuple[ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy, ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy]
+   :abstractmethod:
+
+
+   
+   Generate the pupil coordinate arrays for the ray trace pattern.
+
+
+
+
+
+   :Returns:
+
+       :class:`python:tuple`\[:class:`numpy.ndarray`, :class:`numpy.ndarray`]
+           The x and y coordinate arrays of the pupil for the ray trace pattern.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

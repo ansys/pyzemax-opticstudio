@@ -1,0 +1,153 @@
+
+
+
+
+
+
+:class:`RayFanExecMetadata`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.fans.RayFanExecMetadata
+
+   Bases: :py:obj:`BaseFanExecMetadata`
+
+
+   
+   Ray Aberration Fan analysis execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RayFanExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~surf_info`
+            - Information about the surface at which the ray fan was evaluated.
+          * - :py:attr:`~tangential`
+            - The tangential component of the ray fan, either 'x' or 'y'.
+          * - :py:attr:`~sagittal`
+            - The sagittal component of the ray fan, either 'x' or 'y'.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.fans import RayFanExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: surf_info
+   :type:  ansys.zemax.opticstudio.editor_row_base.BasicEditorRowInfo
+
+   
+   Information about the surface at which the ray fan was evaluated.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: tangential
+   :type:  Literal['x', 'y']
+
+   
+   The tangential component of the ray fan, either 'x' or 'y'.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: sagittal
+   :type:  Literal['x', 'y']
+
+   
+   The sagittal component of the ray fan, either 'x' or 'y'.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

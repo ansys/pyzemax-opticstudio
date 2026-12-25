@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`FocalLengthParameter`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.thickness.FocalLengthParameter(*args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.LensQuantityParameter`
+
+
+   
+   A focal length type parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.thickness import FocalLengthParameter
+
+
+
+
+

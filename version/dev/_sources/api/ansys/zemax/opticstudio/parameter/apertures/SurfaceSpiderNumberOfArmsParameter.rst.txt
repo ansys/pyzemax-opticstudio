@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SurfaceSpiderNumberOfArmsParameter`
+===========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.apertures.SurfaceSpiderNumberOfArmsParameter(*args, **kwargs)
+
+   Bases: :py:obj:`_ApertureParameterMixin`, :py:obj:`ansys.zemax.opticstudio.parameter.base.IntegerParameter`
+
+
+   
+   A parameter representing the number of arms in a spider aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.apertures import SurfaceSpiderNumberOfArmsParameter
+
+
+
+
+

@@ -1,0 +1,183 @@
+
+
+
+
+
+
+:class:`RmsFocusOutput`
+=======================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.rms.RmsFocusOutput(TheResults, metadata: RmsFocusExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseRmsFieldKeyOutput`\ [\ :py:obj:`RmsFocusExecMetadata`\ ]
+
+
+   
+   Analysis results class for RMS vs Focus analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RmsFocusOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of what this RMS vs Focus output represents.
+          * - :py:attr:`~is_polychromatic`
+            - Whether the output represents polychromatic RMS data.
+          * - :py:attr:`~xlabel`
+            - Label for the x-axis.
+          * - :py:attr:`~units_x`
+            - Units of the x (defocus) data.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.rms import RmsFocusOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of what this RMS vs Focus output represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_polychromatic
+   :type: bool
+
+
+   
+   Whether the output represents polychromatic RMS data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xlabel
+   :type: str
+
+
+   
+   Label for the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_x
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units of the x (defocus) data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

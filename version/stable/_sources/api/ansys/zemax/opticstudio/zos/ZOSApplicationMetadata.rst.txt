@@ -1,0 +1,257 @@
+
+
+
+
+
+
+:class:`ZOSApplicationMetadata`
+===============================
+
+
+.. py:class:: ansys.zemax.opticstudio.zos.ZOSApplicationMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.data.BaseFrozenData`
+
+
+   
+   Meta-data associated with an OpticStudio application instance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ZOSApplicationMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~zos_version`
+            - The version of the OpticStudio application.
+          * - :py:attr:`~zos_license`
+            - The license type of the OpticStudio application.
+          * - :py:attr:`~instance_id`
+            - The instance ID of the OpticStudio application.
+          * - :py:attr:`~is_subscription`
+            - Indicates whether the OpticStudio application is using a subscription license.
+          * - :py:attr:`~expiration_date`
+            - The expiration date of the OpticStudio application's license.
+          * - :py:attr:`~program_dir`
+            - The program directory of the OpticStudio application.
+          * - :py:attr:`~data_dir`
+            - The data directory of the OpticStudio application.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.zos import ZOSApplicationMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: zos_version
+   :type:  ansys.zemax.opticstudio.versioning.AZOSVersion
+
+   
+   The version of the OpticStudio application.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: zos_license
+   :type:  ansys.zemax.opticstudio.enums.conn.LicenseType
+
+   
+   The license type of the OpticStudio application.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: instance_id
+   :type:  int
+
+   
+   The instance ID of the OpticStudio application.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: is_subscription
+   :type:  bool
+
+   
+   Indicates whether the OpticStudio application is using a subscription license.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: expiration_date
+   :type:  datetime.date
+
+   
+   The expiration date of the OpticStudio application's license.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: program_dir
+   :type:  pathlib.Path
+
+   
+   The program directory of the OpticStudio application.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: data_dir
+   :type:  pathlib.Path
+
+   
+   The data directory of the OpticStudio application.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

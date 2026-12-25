@@ -1,0 +1,246 @@
+
+
+
+
+
+
+:class:`SystemNotes`
+====================
+
+
+.. py:class:: ansys.zemax.opticstudio.sysdata.notes.SystemNotes(TheNotes, owner: ansys.zemax.opticstudio.sysdata.base.SystemData)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   Wrapper for system explorer notes data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: SystemNotes
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~title`
+            - Get or set the title.
+          * - :py:attr:`~notes`
+            - Get or set the notes text.
+          * - :py:attr:`~author`
+            - Get or set the author.
+          * - :py:attr:`~owner`
+            - The :class:`.SystemData` which owns this system notes object.
+          * - :py:attr:`~TheNotes`
+            - The underlying system notes object.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the system notes data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.sysdata.notes import SystemNotes
+
+Property detail
+---------------
+
+.. py:property:: title
+   :type: str
+
+
+   
+   Get or set the title.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: notes
+   :type: str
+
+
+   
+   Get or set the notes text.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: author
+   :type: str
+
+
+   
+   Get or set the author.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: owner
+   :type: ansys.zemax.opticstudio.sysdata.base.SystemData
+
+
+   
+   The :class:`.SystemData` which owns this system notes object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheNotes
+
+   
+   The underlying system notes object.
+
+   Type: ``ZOSAPI.SystemData.ISystemNotes``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the system notes data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

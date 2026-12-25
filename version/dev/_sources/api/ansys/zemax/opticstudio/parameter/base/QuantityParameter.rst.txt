@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`QuantityParameter`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.base.QuantityParameter(units: pint.facets.plain.PlainUnit | str | collections.abc.Callable[[], pint.facets.plain.PlainUnit], *args, **kwargs)
+
+   Bases: :py:obj:`NumericParameter`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ , :py:obj:`T_SolverType`\ ]
+
+
+   
+   Specialization of :class:`.NumericParameter` for a parameter with physical units.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.base import QuantityParameter
+
+
+
+
+

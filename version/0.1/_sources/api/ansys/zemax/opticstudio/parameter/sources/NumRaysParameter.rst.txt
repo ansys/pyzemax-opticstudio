@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`NumRaysParameter`
+=========================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.sources.NumRaysParameter(rays_type: str, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.IntegerParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`int`\ ]\ ]
+
+
+   
+   A number of rays type parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.sources import NumRaysParameter
+
+
+
+
+

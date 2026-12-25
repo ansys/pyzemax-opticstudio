@@ -1,0 +1,186 @@
+
+
+
+
+
+
+The ``seq_ray_trace.py`` module
+===============================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: seq_ray_trace
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.BatchRayInterceptDataBasic`
+            - Basic data for a single ray intercept from a batch ray trace.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.BatchRayInterceptDataPolarized`
+            - Data for a single ray intercept from a polarized batch ray trace.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.StructuredBatchRayTraceData`
+            - A sub-class of a structured :class:`numpy.ndarray` holding ray intercept data for each traced ray.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.BatchRayTraceExecMetadata`
+            - Execution metadata for sequential batch ray trace tool runs.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.BatchRayTraceResults`
+            - Results from a sequential batch ray trace tool run.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.FullSeqRaySegmentBasic`
+            - Basic segment data held by all sequential ray formats.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.FullSeqRaySegmentPolarized`
+            - Polarized segment data held by sequential ray formats.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.StructuredSeqSegmentData`
+            - A sub-class of a structured :class:`numpy.ndarray` representing ZRD basic segment data.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.StructuredFullSequentialUnpolarizedRayData`
+            - A wrapper around a structured :class:`numpy.ndarray` holding unpolarized sequential ray data.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.StructuredFullSequentialPolarizedRayData`
+            - A wrapper around a structured :class:`numpy.ndarray` holding polarized sequential ray data.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.FullSequentialRayPathExecMetadata`
+            - Execution metadata for stitched full sequential ray path construction.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.FullSequentialRayPathResults`
+            - Stitched full sequential ray paths assembled from per-surface batch traces.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_Intercept`
+            - 
+
+
+          * - :py:obj:`~T_Segment`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BatchRayInterceptDataBasic</api/ansys/zemax/opticstudio/results/outputs/tools/seq_ray_trace/BatchRayInterceptDataBasic>
+    <span class="nf nf-cod-symbol_class"></span> BatchRayInterceptDataPolarized</api/ansys/zemax/opticstudio/results/outputs/tools/seq_ray_trace/BatchRayInterceptDataPolarized>
+    <span class="nf nf-cod-symbol_class"></span> StructuredBatchRayTraceData</api/ansys/zemax/opticstudio/results/outputs/tools/seq_ray_trace/StructuredBatchRayTraceData>
+    <span class="nf nf-cod-symbol_class"></span> BatchRayTraceExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/seq_ray_trace/BatchRayTraceExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> BatchRayTraceResults</api/ansys/zemax/opticstudio/results/outputs/tools/seq_ray_trace/BatchRayTraceResults>
+    <span class="nf nf-cod-symbol_class"></span> FullSeqRaySegmentBasic</api/ansys/zemax/opticstudio/results/outputs/tools/seq_ray_trace/FullSeqRaySegmentBasic>
+    <span class="nf nf-cod-symbol_class"></span> FullSeqRaySegmentPolarized</api/ansys/zemax/opticstudio/results/outputs/tools/seq_ray_trace/FullSeqRaySegmentPolarized>
+    <span class="nf nf-cod-symbol_class"></span> StructuredSeqSegmentData</api/ansys/zemax/opticstudio/results/outputs/tools/seq_ray_trace/StructuredSeqSegmentData>
+    <span class="nf nf-cod-symbol_class"></span> StructuredFullSequentialUnpolarizedRayData</api/ansys/zemax/opticstudio/results/outputs/tools/seq_ray_trace/StructuredFullSequentialUnpolarizedRayData>
+    <span class="nf nf-cod-symbol_class"></span> StructuredFullSequentialPolarizedRayData</api/ansys/zemax/opticstudio/results/outputs/tools/seq_ray_trace/StructuredFullSequentialPolarizedRayData>
+    <span class="nf nf-cod-symbol_class"></span> FullSequentialRayPathExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/seq_ray_trace/FullSequentialRayPathExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> FullSequentialRayPathResults</api/ansys/zemax/opticstudio/results/outputs/tools/seq_ray_trace/FullSequentialRayPathResults>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Result classes for sequential batch ray tracing.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_Intercept
+
+.. py:data:: T_Segment
+
+
+

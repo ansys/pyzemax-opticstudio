@@ -1,0 +1,144 @@
+
+
+
+
+
+
+:class:`PositionParameterSolveSettings`
+=======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.thickness.PositionParameterSolveSettings(owner, NewSolveData=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettings`\ [\ :py:obj:`PositionParameterSolveSettingsData`\ ]
+
+
+   
+   Position parameter solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: PositionParameterSolveSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~from_surf`
+            - The reference surface for maintaining the position solve.
+          * - :py:attr:`~distance`
+            - The position solve distance target parameter.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.thickness import PositionParameterSolveSettings
+
+Property detail
+---------------
+
+.. py:property:: from_surf
+   :type: ansys.zemax.opticstudio.surfaces.surface.Surface
+
+
+   
+   The reference surface for maintaining the position solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: distance
+   :type: PositionSolveParameter
+
+
+   
+   The position solve distance target parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

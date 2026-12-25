@@ -1,0 +1,155 @@
+
+
+
+
+
+
+:class:`ExtendedCubicSplineData`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.spline.ExtendedCubicSplineData(sags: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy | ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy | list[ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy] | tuple[ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy, ...] | None = None, *, number_of_steps: int | None = None, step_size: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0, thickness: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, material: str = '', coating: str = '', clear_sdia: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, tce: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.SurfaceData`
+
+
+   
+   Data associated with an extended cubic spline surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ExtendedCubicSplineData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~number_of_steps`
+            - Number of sag sample points along the surface extent.
+          * - :py:attr:`~step_size`
+            - Distance between adjacent sag sample points.
+          * - :py:attr:`~sags`
+            - Sag values at each sample point along the surface extent.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.spline import ExtendedCubicSplineData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: number_of_steps
+   :type:  int
+   :value: 4
+
+
+   
+   Number of sag sample points along the surface extent.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: step_size
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Distance between adjacent sag sample points.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: sags
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   Sag values at each sample point along the surface extent.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

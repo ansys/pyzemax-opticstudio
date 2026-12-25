@@ -1,0 +1,101 @@
+
+
+
+
+
+
+The ``nscobjects.py`` module
+============================
+
+.. py:module:: ansys.zemax.opticstudio.enums.nscobjects
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: nscobjects
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.nscobjects.NscObjectType`
+            - Available non-sequential object types.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.nscobjects.FaceIsType`
+            - Behavior for a non-sequential object face.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.nscobjects.ObjectScatteringTypes`
+            - Scatter models available for a non-sequential object face.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.nscobjects.SourceArrayType`
+            - Array types available for a source object.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> NscObjectType</api/ansys/zemax/opticstudio/enums/nscobjects/NscObjectType>
+    <span class="nf nf-cod-symbol_class"></span> FaceIsType</api/ansys/zemax/opticstudio/enums/nscobjects/FaceIsType>
+    <span class="nf nf-cod-symbol_class"></span> ObjectScatteringTypes</api/ansys/zemax/opticstudio/enums/nscobjects/ObjectScatteringTypes>
+    <span class="nf nf-cod-symbol_class"></span> SourceArrayType</api/ansys/zemax/opticstudio/enums/nscobjects/SourceArrayType>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Enums for non-sequential objects.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

@@ -1,0 +1,266 @@
+
+
+
+
+
+
+:class:`BasePsfAnalysis`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.psf.BasePsfAnalysis(analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, opsys: Optional[Union[ansys.zemax.opticstudio.opsys.SeqSystem, ansys.zemax.opticstudio.opsys.NscSystem, str]] = None, defer_sview_init=False, existing_analysis_handle=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.analyses.analysis.T_Out`\ ]
+
+
+   
+   Base class for PSF analyses.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BasePsfAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~field`
+            - Field used in the calculation.
+          * - :py:attr:`~wave`
+            - Wavelength used in the calculation.
+          * - :py:attr:`~psf_type`
+            - Type of data.
+          * - :py:attr:`~rotation`
+            - Rotation of the PSF profile in degrees.
+          * - :py:attr:`~image_delta`
+            - Distance between points in image space.
+          * - :py:attr:`~use_pol`
+            - Whether polarization is considered in the calculation.
+          * - :py:attr:`~normalize`
+            - Whether peak intensity is normalized to unity.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.psf import BasePsfAnalysis
+
+Property detail
+---------------
+
+.. py:property:: field
+   :type: ansys.zemax.opticstudio.sysdata.field.Field
+
+
+   
+   Field used in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wave
+   :type: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | Literal['all']
+
+
+   
+   Wavelength used in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: psf_type
+   :type: _TY_PSF_TYPE
+
+
+   
+   Type of data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: rotation
+   :type: _TY_ROTATION
+
+
+   
+   Rotation of the PSF profile in degrees.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: image_delta
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Distance between points in image space.
+
+   If zero, a default spacing is used. If negative, the image delta is set to the
+   maximum allowed value and the full sampling grid is used.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_pol
+   :type: bool
+
+
+   
+   Whether polarization is considered in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: normalize
+   :type: bool
+
+
+   
+   Whether peak intensity is normalized to unity.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

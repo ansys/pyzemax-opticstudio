@@ -1,0 +1,157 @@
+
+
+
+
+
+
+:class:`SurfacePickupParameterSolveSettingsData`
+================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.base.SurfacePickupParameterSolveSettingsData(pickup_param: ansys.zemax.opticstudio.parameter.base.Parameter, scale_factor: float | None = None, offset: ansys.zemax.opticstudio.utilities._type_aliases.RealValueOrQuantityTy | None = None)
+
+   Bases: :py:obj:`BaseParameterSolveSettingsData`
+
+
+   
+   Frozen solve settings for a surface pickup solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SurfacePickupParameterSolveSettingsData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~pickup_param`
+            - The parameter from which to pick up the value for this surface pickup solve.
+          * - :py:attr:`~scale_factor`
+            - The scale factor to apply to the picked-up value for this surface pickup solve.
+          * - :py:attr:`~offset`
+            - The offset to apply to the picked-up value for this surface pickup solve.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.base import SurfacePickupParameterSolveSettingsData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: pickup_param
+   :type:  ansys.zemax.opticstudio.parameter.base.Parameter
+
+   
+   The parameter from which to pick up the value for this surface pickup solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: scale_factor
+   :type:  float | None
+   :value: None
+
+
+   
+   The scale factor to apply to the picked-up value for this surface pickup solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: offset
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealValueOrQuantityTy | None
+   :value: None
+
+
+   
+   The offset to apply to the picked-up value for this surface pickup solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

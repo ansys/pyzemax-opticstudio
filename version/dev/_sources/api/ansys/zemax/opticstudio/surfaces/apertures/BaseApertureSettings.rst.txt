@@ -1,0 +1,226 @@
+
+
+
+
+
+
+:class:`BaseApertureSettings`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.apertures.BaseApertureSettings(owner: T_Owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.model_dep_base.OpticalModelDependentBase`\ [\ :py:obj:`T_AperData`\ , :py:obj:`ansys.zemax.opticstudio.surfaces.surface.Surface`\ ]
+
+
+   
+   Base class for aperture settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseApertureSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~infer_as`
+            - Infer the aperture settings as a specific aperture type.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~aperture_type`
+            - The type of aperture.
+          * - :py:attr:`~is_read_only`
+            - Whether the aperture settings are read-only.
+          * - :py:attr:`~TheSettings`
+            - The settings for the current aperture type.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.apertures import BaseApertureSettings
+
+Property detail
+---------------
+
+.. py:property:: aperture_type
+   :type: ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType | None
+
+
+   
+   The type of aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_read_only
+   :type: bool
+
+
+   
+   Whether the aperture settings are read-only.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheSettings
+
+   
+   The settings for the current aperture type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: infer_as(aper_type: Literal[ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType.FloatingAperture, 'FloatingAperture']) -> FloatingApertureSettings
+               infer_as(aper_type: Literal[ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType.CircularAperture, 'CircularAperture']) -> CircularApertureSettings
+               infer_as(aper_type: Literal[ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType.CircularObscuration, 'CircularObscuration']) -> CircularObscurationSettings
+               infer_as(aper_type: Literal[ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType.EllipticalAperture, 'EllipticalAperture']) -> EllipticalApertureSettings
+               infer_as(aper_type: Literal[ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType.EllipticalObscuration, 'EllipticalObscuration']) -> EllipticalObscurationSettings
+               infer_as(aper_type: Literal[ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType.RectangularAperture, 'RectangularAperture']) -> RectangularApertureSettings
+               infer_as(aper_type: Literal[ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType.RectangularObscuration, 'RectangularObscuration']) -> RectangularObscurationSettings
+               infer_as(aper_type: Literal[ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType.Spider, 'Spider']) -> SpiderApertureSettings
+               infer_as(aper_type: Literal[ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType.UserAperture, 'UserAperture']) -> UserDefinedApertureSettings
+               infer_as(aper_type: Literal[ansys.zemax.opticstudio.enums.apertures.SurfaceApertureType.UserObscuration, 'UserObscuration']) -> UserDefinedObscurationSettings
+
+   
+   Infer the aperture settings as a specific aperture type.
+
+   This does not change the underlying aperture type or class of this settings object, it only returns
+   the aperture settings object itself with no modifications or any other operations. It primarily exists
+   as a convenience method for type hinting purposes.
+
+   :Parameters:
+
+       **aper_type** : :class:`.SurfaceApertureType` | :class:`python:str`
+           The aperture type to infer as.
+
+
+
+   :Returns:
+
+       **aper** : :class:`.BaseApertureSettings`
+           This aperture settings object (``self``), but with the type hint of the specific aperture
+           settings class corresponding to the given aperture type.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,149 @@
+
+
+
+
+
+
+:class:`ParaxialSurface`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.paraxial.ParaxialSurface(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.Surface`\ [\ :py:obj:`ParaxialData`\ ]
+
+
+   
+   A paraxial surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ParaxialSurface
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~focal_length`
+            - Focal length as measured in air (unity index).
+          * - :py:attr:`~opd_mode`
+            - OPD calculation mode.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.paraxial import ParaxialSurface
+
+Property detail
+---------------
+
+.. py:property:: focal_length
+   :type: ansys.zemax.opticstudio.parameter.thickness.FocalLengthParameter
+
+
+   
+   Focal length as measured in air (unity index).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: opd_mode
+   :type: ansys.zemax.opticstudio.enums.surfaces.ParaxialSurfaceOPDMode
+
+
+   
+   OPD calculation mode.
+
+   This can be any of the following:
+       - :attr:`.ParaxialSurfaceOPDMode.RealParabasalRayConjugates` or "real parabasal ray conjugates"
+       - :attr:`.ParaxialSurfaceOPDMode.PhaseIntegration` or "phase integration"
+       - :attr:`.ParaxialSurfaceOPDMode.AssumeInfiniteConjugates` or "assume infinite conjugates"
+       - :attr:`.ParaxialSurfaceOPDMode.ParaxialParabasalRayConjugates` or "paraxial parabasal ray conjugates"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

@@ -1,0 +1,94 @@
+
+
+
+
+
+
+The ``arghelpers.py`` module
+============================
+
+.. py:module:: ansys.zemax.opticstudio.tools.arghelpers
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: arghelpers
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.arghelpers.ZRDFileOption`
+            - Dataclass representing a ZRD file output to be used with :class:`.NscRayTraceTool`.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.arghelpers.SourceFileOption`
+            - Dataclass representing a source file output to be used with :class:`.NscRayTraceTool`.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.arghelpers.ExplicitNscRays`
+            - Ray starting global coordinates and direction cosines for NSC tracing.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> ZRDFileOption</api/ansys/zemax/opticstudio/tools/arghelpers/ZRDFileOption>
+    <span class="nf nf-cod-symbol_class"></span> SourceFileOption</api/ansys/zemax/opticstudio/tools/arghelpers/SourceFileOption>
+    <span class="nf nf-cod-symbol_class"></span> ExplicitNscRays</api/ansys/zemax/opticstudio/tools/arghelpers/ExplicitNscRays>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Classes and functions which can be used with making arguments to specific tools.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

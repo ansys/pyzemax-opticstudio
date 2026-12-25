@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`FftThroughFocusMtfOutput`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.mtf.FftThroughFocusMtfOutput(TheResults, metadata: FftThroughFocusMtfExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseThroughFocusMtfOutput`\ [\ :py:obj:`FftThroughFocusMtfExecMetadata`\ ]
+
+
+   
+   Analysis results class for FFT Through Focus MTF analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FftThroughFocusMtfOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of what this FFT Through Focus MTF output represents.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.mtf import FftThroughFocusMtfOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of what this FFT Through Focus MTF output represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

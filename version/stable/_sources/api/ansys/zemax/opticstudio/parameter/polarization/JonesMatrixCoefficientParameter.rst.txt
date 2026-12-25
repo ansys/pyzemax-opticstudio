@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`JonesMatrixCoefficientParameter`
+========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.polarization.JonesMatrixCoefficientParameter(element: Literal['A', 'B', 'C', 'D'], part: Literal['Real', 'Imag'], *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.DimensionlessFloatParameter`
+
+
+   
+   A scalar coefficient of a Jones matrix surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.polarization import JonesMatrixCoefficientParameter
+
+
+
+
+

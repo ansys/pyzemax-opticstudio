@@ -1,0 +1,221 @@
+
+
+
+
+
+
+:class:`LicenseType`
+====================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.conn.LicenseType
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   
+   Type or status of OpticStudio license.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: LicenseType
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~is_sufficient_for`
+            - Check whether this license type is supported by ``license``.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~rank`
+            - Ascending priority order of license types.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~Unknown`
+            - 
+          * - :py:attr:`~KeyNotWorking`
+            - 
+          * - :py:attr:`~NewLicenseNeeded`
+            - 
+          * - :py:attr:`~StandardEdition`
+            - 
+          * - :py:attr:`~ProfessionalEdition`
+            - 
+          * - :py:attr:`~PremiumEdition`
+            - 
+          * - :py:attr:`~TooManyInstances`
+            - 
+          * - :py:attr:`~NotAuthorized`
+            - 
+          * - :py:attr:`~KeyNotFound`
+            - 
+          * - :py:attr:`~KeyExpired`
+            - 
+          * - :py:attr:`~Timeout`
+            - 
+          * - :py:attr:`~InstanceConflict`
+            - 
+          * - :py:attr:`~OpticsViewer`
+            - 
+          * - :py:attr:`~OpticStudioHPCEdition`
+            - 
+          * - :py:attr:`~EnterpriseEdition`
+            - 
+          * - :py:attr:`~StudentEdition`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.conn import LicenseType
+
+Property detail
+---------------
+
+.. py:property:: rank
+
+   
+   Ascending priority order of license types.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: Unknown
+   :value: 0
+
+
+.. py:attribute:: KeyNotWorking
+
+.. py:attribute:: NewLicenseNeeded
+
+.. py:attribute:: StandardEdition
+
+.. py:attribute:: ProfessionalEdition
+
+.. py:attribute:: PremiumEdition
+
+.. py:attribute:: TooManyInstances
+
+.. py:attribute:: NotAuthorized
+
+.. py:attribute:: KeyNotFound
+
+.. py:attribute:: KeyExpired
+
+.. py:attribute:: Timeout
+
+.. py:attribute:: InstanceConflict
+
+.. py:attribute:: OpticsViewer
+
+.. py:attribute:: OpticStudioHPCEdition
+
+.. py:attribute:: EnterpriseEdition
+
+.. py:attribute:: StudentEdition
+
+
+
+Method detail
+-------------
+
+.. py:method:: is_sufficient_for(license: LicenseType) -> bool
+
+   
+   Check whether this license type is supported by ``license``.
+
+
+   :Parameters:
+
+       **license** : :class:`.LicenseType`
+           Required license level.
+
+
+
+   :Returns:
+
+       **flag** : :ref:`bool <python:bltin-boolean-values>`
+           Flag indicating whether this license matches or exceeds required ``license`` level.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

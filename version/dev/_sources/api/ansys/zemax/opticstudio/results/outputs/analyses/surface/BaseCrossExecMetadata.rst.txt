@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`BaseCrossExecMetadata`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.surface.BaseCrossExecMetadata
+
+   Bases: :py:obj:`BaseSurfaceExecMetadata`
+
+
+   
+   Base of surface-cross-related analyses.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseCrossExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~angle`
+            - The angle at which the surface-cross analysis was performed.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.surface import BaseCrossExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: angle
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The angle at which the surface-cross analysis was performed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

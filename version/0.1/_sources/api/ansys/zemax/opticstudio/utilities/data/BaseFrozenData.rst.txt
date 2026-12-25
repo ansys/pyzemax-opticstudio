@@ -1,0 +1,382 @@
+
+
+
+
+
+
+:class:`BaseFrozenData`
+=======================
+
+
+.. py:class:: ansys.zemax.opticstudio.utilities.data.BaseFrozenData
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   A base frozen dataclass providing common utility.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+
+
+
+.. py:currentmodule:: BaseFrozenData
+
+Overview
+--------
+
+.. tab-set::
+
+
+   .. tab-item:: Constructors
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~datafield_origin`
+            - Retrieve the dataclass type which first introduced a specified field.
+          * - :py:attr:`~only_class_fields`
+            - Return a tuple of the fields of this dataclass and all those of ``levels`` above.
+          * - :py:attr:`~format_name`
+            - Return a formatted string for the given field ``name``.
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~toggle_compact_str`
+            - Toggle the use of compact string formatting for this instance.
+          * - :py:attr:`~asdict`
+            - Construct a dict of the fields of this dataclass and all those of ``levels`` above.
+          * - :py:attr:`~format_value`
+            - Return a formatted string with the value of the given field ``name``.
+
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__post_init__`
+            - Post-init to set up the instance.
+          * - :py:attr:`~__str__`
+            - Make a string representation of the execution meta-data.
+          * - :py:attr:`~__eq__`
+            - Check equality of frozen data objects.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.utilities.data import BaseFrozenData
+
+
+
+Method detail
+-------------
+
+.. py:method:: __post_init__()
+
+   
+   Post-init to set up the instance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: toggle_compact_str(use_compact: bool | None = None)
+
+   
+   Toggle the use of compact string formatting for this instance.
+
+
+   :Parameters:
+
+       **use_compact** : :ref:`bool <python:bltin-boolean-values>` | :data:`python:None`
+           Whether to use compact string formatting. If None, the current state is toggled.
+           
+           Default: None
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the execution meta-data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __eq__(other) -> bool
+
+   
+   Check equality of frozen data objects.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: datafield_origin(name: str) -> type | None
+   :classmethod:
+
+
+   
+   Retrieve the dataclass type which first introduced a specified field.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name of the field to inspect.
+
+
+
+   :Returns:
+
+       **orig** : :obj:`type`
+           The dataclass type which first introduced field ``name``, or None if
+           ``name`` is not in ``cls`` or any base of ``cls``.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: only_class_fields(levels: int = 0) -> tuple[dataclasses.Field]
+   :classmethod:
+
+
+   
+   Return a tuple of the fields of this dataclass and all those of ``levels`` above.
+
+
+   :Parameters:
+
+       **levels** : :class:`python:int`
+           Number of base type levels above ``cls`` to include fields from.
+           
+           Default: 0, such that only fields from this exact dataclass instance are included.
+
+
+
+   :Returns:
+
+       **fields** : :class:`python:tuple`\[:obj:`dataclasses.Field`]
+           A tuple containing the fields of this dataclass and all those of ``levels`` above.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: asdict(levels: int = -1) -> dict[str, Any]
+
+   
+   Construct a dict of the fields of this dataclass and all those of ``levels`` above.
+
+
+   :Parameters:
+
+       **levels** : :class:`python:int`
+           Number of base type levels above `type(self)` to include fields from.
+           
+           Default: -1, such that all fields from all base dataclasses of ``self`` are included.
+
+
+
+   :Returns:
+
+       **d** : :class:`python:dict`\[:class:`python:str`, :obj:`Any`]
+           A dict mapping the names of each member to its current value.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: format_name(name: str) -> str
+   :classmethod:
+
+
+   
+   Return a formatted string for the given field ``name``.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Field name.
+
+
+
+   :Returns:
+
+       **s** : :class:`python:str`
+           The formatted field name.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: format_value(name: str, spec: str | None = None) -> str
+
+   
+   Return a formatted string with the value of the given field ``name``.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name of the field to format.
+
+       **spec** : :class:`python:str` | :data:`python:None`
+           Additional formatting specifier to apply to the value.
+           
+           Default: None
+
+
+
+   :Returns:
+
+       **s** : :class:`python:str`
+           The formatted value.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

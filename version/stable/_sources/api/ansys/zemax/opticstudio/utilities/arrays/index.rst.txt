@@ -1,0 +1,180 @@
+
+
+
+
+
+
+The ``arrays.py`` module
+========================
+
+.. py:module:: ansys.zemax.opticstudio.utilities.arrays
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: arrays
+.. tab-set::
+
+
+
+
+
+
+
+    .. tab-item:: Functions
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~check_arrays_match`
+            - Check if two :class:`numpy.ndarray` objects match exactly.
+
+
+          * - :py:obj:`~rich_tabulate_array`
+            - Create a rich table from a structured array.
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Numerical array utility functions.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:function:: check_arrays_match(x: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy, y: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy) -> bool
+
+   
+   Check if two :class:`numpy.ndarray` objects match exactly.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: rich_tabulate_array(arr: ansys.zemax.opticstudio.utilities._type_aliases.StructArrayTy, title: Optional[str] = None, column_name_overrides: Optional[dict[str, str]] = None, apply_cmap: Optional[str | dict[str, str]] = 'auto', overflow: rich.console.OverflowMethod = 'fold', show: bool = True, double_fmt: str = '.5g', **kwargs) -> rich.table.Table
+
+   
+   Create a rich table from a structured array.
+
+
+   :Parameters:
+
+       **arr** : :class:`numpy.ndarray`
+           Structured array to tabulate.
+
+       **title** : :class:`python:str` | :data:`python:None`
+           Title for the table.
+           
+           Default: None
+
+       **column_name_overrides** : :class:`python:dict`\[:class:`python:str`, :class:`python:str`] | :data:`python:None`
+           Dictionary mapping original column names to their display names in the table.
+           
+           Default: None
+
+       **apply_cmap** : :class:`python:str` | :class:`python:dict`\[:class:`python:str`, :class:`python:str`] | :data:`python:None`
+           Colormap to apply to numeric columns. Can be a single colormap name or a dictionary
+           mapping column names to colormap names.
+           
+           Default: "auto", which uses a default colormap based on the current theme.
+
+       **overflow** : {"fold", "crop", "ellipsis", "ignore"}
+           The overflow handling method for each table column.
+           
+           Default: "fold"
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to immediately display the table using :func:`rich.print`.
+           
+           Default: True
+
+       **double_fmt** : :class:`python:str`
+           Format specifier for floating point values in the table.
+           
+           Default: ".5g"
+
+       **kwargs**
+           Additional keyword arguments to pass to the :class:`rich.table.Table` constructor.
+
+
+
+   :Returns:
+
+       **table** : :class:`rich.table.Table`
+           The generated rich table object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:data:: logger
+
+
+

@@ -1,0 +1,112 @@
+
+
+
+
+
+
+The ``settings`` package
+============================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.solvers.settings
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: settings
+.. tab-set::
+
+
+    .. tab-item:: Submodules
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.base`
+            - Base parameter solver settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature`
+            - Curvature related parameter solver settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.material`
+            - Material parameter solver settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.sdia`
+            - Semi-diameter parameter solver settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.thickness`
+            - Thickness parameter solver settings.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-fa-file"></span> base</api/ansys/zemax/opticstudio/parameter/solvers/settings/base/index>
+    <span class="nf nf-fa-file"></span> curvature</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/index>
+    <span class="nf nf-fa-file"></span> material</api/ansys/zemax/opticstudio/parameter/solvers/settings/material/index>
+    <span class="nf nf-fa-file"></span> sdia</api/ansys/zemax/opticstudio/parameter/solvers/settings/sdia/index>
+    <span class="nf nf-fa-file"></span> thickness</api/ansys/zemax/opticstudio/parameter/solvers/settings/thickness/index>
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+
+Settings for parameter solvers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+

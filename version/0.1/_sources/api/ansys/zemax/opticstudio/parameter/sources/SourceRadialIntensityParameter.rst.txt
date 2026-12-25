@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`SourceRadialIntensityParameter`
+=======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.sources.SourceRadialIntensityParameter(index: int, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.DimensionlessFloatParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]\ ]
+
+
+   
+   A relative intensity type parameter for a source radial object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SourceRadialIntensityParameter
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~index`
+            - The 1-based source radial intensity point index.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.sources import SourceRadialIntensityParameter
+
+Property detail
+---------------
+
+.. py:property:: index
+   :type: int
+
+
+   
+   The 1-based source radial intensity point index.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

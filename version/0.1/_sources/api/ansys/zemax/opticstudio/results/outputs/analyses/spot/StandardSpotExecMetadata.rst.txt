@@ -1,0 +1,283 @@
+
+
+
+
+
+
+:class:`StandardSpotExecMetadata`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.spot.StandardSpotExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Standard spot analysis execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: StandardSpotExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~surf_info`
+            - Information about the surface at which the spot was evaluated.
+          * - :py:attr:`~fields`
+            - The fields used in the analysis.
+          * - :py:attr:`~waves`
+            - The wavelengths used in the analysis.
+          * - :py:attr:`~refer_to`
+            - The reference point used for the spot analysis.
+          * - :py:attr:`~used_dir_cosines`
+            - Whether direction cosines were used in the analysis.
+          * - :py:attr:`~used_pol`
+            - Whether polarization was used in the analysis.
+          * - :py:attr:`~spatial_units`
+            - The spatial units of the analysis results.
+          * - :py:attr:`~lens_units`
+            - The lens units of the underlying system that the analysis was executed on.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.spot import StandardSpotExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: surf_info
+   :type:  ansys.zemax.opticstudio.editor_row_base.BasicEditorRowInfo
+
+   
+   Information about the surface at which the spot was evaluated.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: fields
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.field.FieldData]
+
+   
+   The fields used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: waves
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData]
+
+   
+   The wavelengths used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: refer_to
+   :type:  Literal['chief', 'centroid', 'middle', 'vertex']
+
+   
+   The reference point used for the spot analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: used_dir_cosines
+   :type:  bool
+
+   
+   Whether direction cosines were used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: used_pol
+   :type:  bool
+
+   
+   Whether polarization was used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: spatial_units
+   :type:  pint.facets.plain.PlainUnit
+
+   
+   The spatial units of the analysis results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: lens_units
+   :type:  pint.facets.plain.PlainUnit
+
+   
+   The lens units of the underlying system that the analysis was executed on.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

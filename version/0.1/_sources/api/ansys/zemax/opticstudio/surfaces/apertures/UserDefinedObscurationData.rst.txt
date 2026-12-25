@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`UserDefinedObscurationData`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.apertures.UserDefinedObscurationData(filepath: pathlib.Path | str | None = None, scale_factor: ansys.zemax.opticstudio.utilities._type_aliases.RealValueOrQuantityTy = 1.0)
+
+   Bases: :py:obj:`BaseUserDefinedApertureData`
+
+
+   
+   Data class representing the frozen data for a user-defined obscuration.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.apertures import UserDefinedObscurationData
+
+
+
+
+

@@ -1,0 +1,125 @@
+
+
+
+
+
+
+The ``seqspecs.py`` module
+==========================
+
+.. py:module:: ansys.zemax.opticstudio.seqspecs
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: seqspecs
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.seqspecs.Gap`
+            - Explicit inter-surface spacing specification for sequential construction.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.seqspecs.BaseCementedLensElementSpec`
+            - Base class for cemented lens element specifications for sequential construction.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.seqspecs.SingletLensElement`
+            - Two-surface lens element specification for sequential construction.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.seqspecs.DoubletLensElement`
+            - Three-surface cemented doublet lens element specification for sequential construction.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.seqspecs.FlatStopElement`
+            - Flat stop element specification for sequential construction.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> Gap</api/ansys/zemax/opticstudio/seqspecs/Gap>
+    <span class="nf nf-cod-symbol_class"></span> BaseCementedLensElementSpec</api/ansys/zemax/opticstudio/seqspecs/BaseCementedLensElementSpec>
+    <span class="nf nf-cod-symbol_class"></span> SingletLensElement</api/ansys/zemax/opticstudio/seqspecs/SingletLensElement>
+    <span class="nf nf-cod-symbol_class"></span> DoubletLensElement</api/ansys/zemax/opticstudio/seqspecs/DoubletLensElement>
+    <span class="nf nf-cod-symbol_class"></span> FlatStopElement</api/ansys/zemax/opticstudio/seqspecs/FlatStopElement>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+User-facing specification objects for sequential-system construction workflows.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

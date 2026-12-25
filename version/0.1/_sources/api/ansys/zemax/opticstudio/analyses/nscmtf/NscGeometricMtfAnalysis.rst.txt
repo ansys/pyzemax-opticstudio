@@ -1,0 +1,373 @@
+
+
+
+
+
+
+:class:`NscGeometricMtfAnalysis`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.nscmtf.NscGeometricMtfAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.mtf.NscGeometricMtfOutput`\ ]
+
+
+   
+   A non-sequential mode Geometric MTF analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscGeometricMtfAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the NSC Geometric MTF analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the NSC Geometric MTF analysis settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~detector`
+            - Detector used in the calculation.
+          * - :py:attr:`~zrd_file`
+            - ZRD ray database file used in the calculation.
+          * - :py:attr:`~ray_filter`
+            - Ray filter applied to the ray database.
+          * - :py:attr:`~max_freq`
+            - The maximum frequency.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.nscmtf import NscGeometricMtfAnalysis
+
+Property detail
+---------------
+
+.. py:property:: detector
+   :type: ansys.zemax.opticstudio.nsc_objects.NscObject
+
+
+   
+   Detector used in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: zrd_file
+   :type: str | None
+
+
+   
+   ZRD ray database file used in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ray_filter
+   :type: str
+
+
+   
+   Ray filter applied to the ray database.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: max_freq
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The maximum frequency.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, detector: ansys.zemax.opticstudio.nsc_objects.NscObject | str | int | None = None, zrd_file: str | pathlib.Path | None = None, ray_filter: str | None = None, max_freq: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.mtf.NscGeometricMtfOutput
+
+   
+   Execute the NSC Geometric MTF analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **detector** : :class:`.NscObject` | :class:`python:str` | :class:`python:int`
+           Detector to use in the calculation.
+           
+           This can be given as:
+           
+               - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+               - a string representing the object name (for example, "Sensor")
+               - an integer object number (1-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **zrd_file** : :class:`python:str` | :obj:`pathlib.Path`
+           ZRD ray database file to use.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ray_filter** : :class:`python:str`
+           Ray filter to apply when reading the ``zrd_file``.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **max_freq** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Maximum frequency for the analysis.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.NscGeometricMtfOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, detector: ansys.zemax.opticstudio.nsc_objects.NscObject | str | int | None = None, zrd_file: str | pathlib.Path | None = None, ray_filter: str | None = None, max_freq: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, **_) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Specify / retrieve values for the NSC Geometric MTF analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **detector** : :class:`.NscObject` | :class:`python:str` | :class:`python:int`
+           Detector to use in the calculation.
+           
+           This can be given as:
+           
+               - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+               - a string representing the object name (for example, "Sensor")
+               - an integer object number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **zrd_file** : :class:`python:str` | :obj:`pathlib.Path`
+           ZRD ray database file to use.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_filter** : :class:`python:str`
+           Ray filter to apply when reading the ``zrd_file``.
+           
+           Default: None, meaning this setting is not updated.
+
+       **max_freq** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Maximum frequency for the analysis.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view of the current settings for the NSC Geometric MTF analysis.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, detector: ansys.zemax.opticstudio.nsc_objects.NscObject | str | int | None = None, zrd_file: str | pathlib.Path | None = None, ray_filter: str | None = None, max_freq: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **detector** : :class:`.NscObject` | :class:`python:str` | :class:`python:int`
+           Detector to use in the calculation.
+           
+           This can be given as:
+           
+               - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+               - a string representing the object name (for example, "Sensor")
+               - an integer object number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **zrd_file** : :class:`python:str` | :obj:`pathlib.Path`
+           ZRD ray database file to use.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_filter** : :class:`python:str`
+           Ray filter to apply when reading the ``zrd_file``.
+           
+           Default: None, meaning this setting is not updated.
+
+       **max_freq** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Maximum frequency for the analysis.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

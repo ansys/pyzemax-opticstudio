@@ -1,0 +1,242 @@
+
+
+
+
+
+
+:class:`GlassData`
+==================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.material.GlassData
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.data.BaseFrozenData`
+
+
+   
+   Data associated with a glass material.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: GlassData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~name`
+            - The name of the glass material.
+          * - :py:attr:`~catalog`
+            - The catalog in which the glass material is listed.
+          * - :py:attr:`~nd`
+            - The refractive index of the glass material at the d-line.
+          * - :py:attr:`~vd`
+            - The Abbe number of the glass material at the d-line.
+          * - :py:attr:`~dpgf`
+            - The partial dispersion of the glass material (dPgF).
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the glass data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.material import GlassData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: name
+   :type:  str
+
+   
+   The name of the glass material.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: catalog
+   :type:  str
+
+   
+   The catalog in which the glass material is listed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: nd
+   :type:  float
+
+   
+   The refractive index of the glass material at the d-line.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: vd
+   :type:  float
+
+   
+   The Abbe number of the glass material at the d-line.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: dpgf
+   :type:  float
+
+   
+   The partial dispersion of the glass material (dPgF).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the glass data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

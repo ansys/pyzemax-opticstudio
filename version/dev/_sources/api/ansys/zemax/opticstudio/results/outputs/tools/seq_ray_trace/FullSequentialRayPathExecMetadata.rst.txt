@@ -1,0 +1,231 @@
+
+
+
+
+
+
+:class:`FullSequentialRayPathExecMetadata`
+==========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.FullSequentialRayPathExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Execution metadata for stitched full sequential ray path construction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FullSequentialRayPathExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~mode`
+            - The mode used for the batch ray trace.
+          * - :py:attr:`~num_rays`
+            - The number of rays in the batch ray trace.
+          * - :py:attr:`~num_segments`
+            - The number of segments in the batch ray trace.
+          * - :py:attr:`~surfaces`
+            - The surfaces involved in the batch ray trace.
+          * - :py:attr:`~waves`
+            - The wavelength data for the batch ray trace.
+          * - :py:attr:`~lens_units`
+            - The lens units of the underlying system that the analysis was executed on.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace import FullSequentialRayPathExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: mode
+   :type:  ansys.zemax.opticstudio.enums.tracing.BatchRayTraceMode
+
+   
+   The mode used for the batch ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: num_rays
+   :type:  int
+
+   
+   The number of rays in the batch ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: num_segments
+   :type:  int
+
+   
+   The number of segments in the batch ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: surfaces
+   :type:  tuple[int, ...]
+
+   
+   The surfaces involved in the batch ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: waves
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData]
+
+   
+   The wavelength data for the batch ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: lens_units
+   :type:  pint.facets.plain.PlainUnit
+
+   
+   The lens units of the underlying system that the analysis was executed on.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

@@ -1,0 +1,264 @@
+
+
+
+
+
+
+:class:`Wavelength`
+===================
+
+
+.. py:class:: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength(Row, owner: ansys.zemax.opticstudio.model_dep_base.T_Owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.editor_row_base.EditorRowBase`\ [\ :py:obj:`WavelengthData`\ , :py:obj:`SystemWavelengths`\ ]
+
+
+   
+   A wrapped system explorer wavelength instance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: Wavelength
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~make_primary`
+            - Set this wavelength as the primary one.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~is_active`
+            - Whether the wavelength is currently enabled.
+          * - :py:attr:`~is_primary`
+            - Whether this is the primary wavelength.
+          * - :py:attr:`~wavelength`
+            - Value of the wavelength.
+          * - :py:attr:`~weight`
+            - Weight value associated with the wavelength.
+          * - :py:attr:`~TheWavelength`
+            - The underlying wavelength object.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.sysdata.wavelength import Wavelength
+
+Property detail
+---------------
+
+.. py:property:: is_active
+   :type: bool
+
+
+   
+   Whether the wavelength is currently enabled.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_primary
+   :type: bool
+
+
+   
+   Whether this is the primary wavelength.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wavelength
+   :type: ansys.zemax.opticstudio.parameter.waves.SystemWavelengthParameter
+
+
+   
+   Value of the wavelength.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: weight
+   :type: ansys.zemax.opticstudio.parameter.waves.SystemWavelengthWeightParameter
+
+
+   
+   Weight value associated with the wavelength.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheWavelength
+
+   
+   The underlying wavelength object.
+
+   Type: ``ZOSAPI.SystemData.IWavelength``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: make_primary() -> bool
+
+   
+   Set this wavelength as the primary one.
+
+
+
+
+
+   :Returns:
+
+       :ref:`bool <python:bltin-boolean-values>`
+           True if the wavelength was successfully set as primary, False otherwise.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

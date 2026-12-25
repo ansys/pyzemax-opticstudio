@@ -1,0 +1,97 @@
+
+
+
+
+
+
+The ``hammer.py`` module
+========================
+
+.. py:module:: ansys.zemax.opticstudio.tools.optimize.hammer
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: hammer
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.optimize.hammer.HammerOptimizationTool`
+            - A representation of the Hammer optimization tool from the ZOS-API.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> HammerOptimizationTool</api/ansys/zemax/opticstudio/tools/optimize/hammer/HammerOptimizationTool>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Hammer optimization tool related classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

@@ -1,0 +1,179 @@
+
+
+
+
+
+
+:class:`SurfacePhaseExecMetadata`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfacePhaseExecMetadata
+
+   Bases: :py:obj:`BaseSurfaceExecMetadata`
+
+
+   
+   The Surface Phase analysis metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SurfacePhaseExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~remove_piston`
+            - Whether the piston component is removed from the surface phase.
+          * - :py:attr:`~remove_tilt_x`
+            - Whether the tilt in the x-direction is removed from the surface phase.
+          * - :py:attr:`~remove_tilt_y`
+            - Whether the tilt in the y-direction is removed from the surface phase.
+          * - :py:attr:`~remove_power`
+            - Whether the power component is removed from the surface phase.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.surface import SurfacePhaseExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: remove_piston
+   :type:  bool
+
+   
+   Whether the piston component is removed from the surface phase.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: remove_tilt_x
+   :type:  bool
+
+   
+   Whether the tilt in the x-direction is removed from the surface phase.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: remove_tilt_y
+   :type:  bool
+
+   
+   Whether the tilt in the y-direction is removed from the surface phase.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: remove_power
+   :type:  bool
+
+   
+   Whether the power component is removed from the surface phase.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

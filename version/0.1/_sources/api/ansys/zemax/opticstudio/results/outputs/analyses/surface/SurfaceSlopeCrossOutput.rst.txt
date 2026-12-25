@@ -1,0 +1,183 @@
+
+
+
+
+
+
+:class:`SurfaceSlopeCrossOutput`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfaceSlopeCrossOutput(TheResults, metadata: SurfaceSlopeCrossExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseCrossOutput`\ [\ :py:obj:`SurfaceSlopeCrossExecMetadata`\ ]
+
+
+   
+   Surface slope cross analysis output class.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SurfaceSlopeCrossOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~y`
+            - The surface slope cross section as a :class:`numpy.ndarray`.
+          * - :py:attr:`~description`
+            - A brief description of what this surface slope output represents.
+          * - :py:attr:`~ylabel`
+            - Label for the y-axis.
+          * - :py:attr:`~units_y`
+            - Units of the surface slope data (dimensionless).
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.surface import SurfaceSlopeCrossOutput
+
+Property detail
+---------------
+
+.. py:property:: y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The surface slope cross section as a :class:`numpy.ndarray`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of what this surface slope output represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ylabel
+   :type: str
+
+
+   
+   Label for the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_y
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units of the surface slope data (dimensionless).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

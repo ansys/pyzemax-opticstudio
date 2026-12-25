@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`NscRayTraceOutput`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace.NscRayTraceOutput(metadata: T_NscRayTraceExecMetaData, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.generic.ToolOutput`\ [\ :py:obj:`T_NscRayTraceExecMetaData`\ ]
+
+
+   
+   Results from the execution of :meth:`.NscRayTraceTool.run`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscRayTraceOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Brief description of the output.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.nsc_ray_trace import NscRayTraceOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Brief description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

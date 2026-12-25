@@ -1,0 +1,210 @@
+
+
+
+
+
+
+:class:`Layout3DExportToolBase`
+===============================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.layout_export_common.Layout3DExportToolBase(tool_type: Literal[ansys.zemax.opticstudio.enums.tools.ToolType.CrossSectionExport, ansys.zemax.opticstudio.enums.tools.ToolType.Seq3DViewerExport, ansys.zemax.opticstudio.enums.tools.ToolType.SeqShadedModelExport, ansys.zemax.opticstudio.enums.tools.ToolType.Nsc3DViewerExport, ansys.zemax.opticstudio.enums.tools.ToolType.NscShadedModelExport], opsys=None)
+
+   Bases: :py:obj:`LayoutExportToolBase`
+
+
+   
+   3D view export tool base.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: Layout3DExportToolBase
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~camera_elev`
+            - The camera elevation angle for the 3D view export.
+          * - :py:attr:`~camera_azim`
+            - The camera azimuth angle for the 3D view export.
+          * - :py:attr:`~camera_roll`
+            - The camera roll angle for the 3D view export.
+          * - :py:attr:`~split_nsc_rays`
+            - Whether to split NSC rays for the 3D view export.
+          * - :py:attr:`~scatter_nsc_rays`
+            - Whether to scatter NSC rays for the 3D view export.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.layout_export_common import Layout3DExportToolBase
+
+Property detail
+---------------
+
+.. py:property:: camera_elev
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The camera elevation angle for the 3D view export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: camera_azim
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The camera azimuth angle for the 3D view export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: camera_roll
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The camera roll angle for the 3D view export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: split_nsc_rays
+   :type: bool
+
+
+   
+   Whether to split NSC rays for the 3D view export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: scatter_nsc_rays
+   :type: bool
+
+
+   
+   Whether to scatter NSC rays for the 3D view export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

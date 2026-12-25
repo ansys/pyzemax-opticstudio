@@ -1,0 +1,166 @@
+
+
+
+
+
+
+The ``fans.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.analyses.fans
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: fans
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.fans.BaseFanExecMetadata`
+            - Base metadata for Fan analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.fans.BaseFanOutput`
+            - Base class for aberration fan analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.fans.OpdFanExecMetadata`
+            - OPD Fan analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.fans.OpticalPathFanOutput`
+            - Analysis results class for OPD Fan analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.fans.PupilAberrFanExecMetadata`
+            - Pupil Aberration Fan analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.fans.PupilAberrationFanOutput`
+            - Analysis results class for Pupil Aberration Fan analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.fans.RayFanExecMetadata`
+            - Ray Aberration Fan analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.fans.RayFanOutput`
+            - Analysis results class for OPD Fan analysis executions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.fans.FullFieldAberrationExecMetadata`
+            - Full Field Aberration analysis execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.fans.FullFieldAberrationOutput`
+            - Analysis results class for Full Field Aberration analysis executions.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_FanExecMetaData`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BaseFanExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/fans/BaseFanExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> BaseFanOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/fans/BaseFanOutput>
+    <span class="nf nf-cod-symbol_class"></span> OpdFanExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/fans/OpdFanExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> OpticalPathFanOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/fans/OpticalPathFanOutput>
+    <span class="nf nf-cod-symbol_class"></span> PupilAberrFanExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/fans/PupilAberrFanExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> PupilAberrationFanOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/fans/PupilAberrationFanOutput>
+    <span class="nf nf-cod-symbol_class"></span> RayFanExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/fans/RayFanExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> RayFanOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/fans/RayFanOutput>
+    <span class="nf nf-cod-symbol_class"></span> FullFieldAberrationExecMetadata</api/ansys/zemax/opticstudio/results/outputs/analyses/fans/FullFieldAberrationExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> FullFieldAberrationOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/fans/FullFieldAberrationOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Aberration fan output classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_FanExecMetaData
+
+
+

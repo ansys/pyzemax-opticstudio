@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``color.py`` module
+=======================
+
+.. py:module:: ansys.zemax.opticstudio.analyses.color
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: color
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.color.LateralColorAnalysis`
+            - A sequential mode lateral color analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.color.ChromaticFocalShiftAnalysis`
+            - A sequential mode chromatic focal shift analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> LateralColorAnalysis</api/ansys/zemax/opticstudio/analyses/color/LateralColorAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> ChromaticFocalShiftAnalysis</api/ansys/zemax/opticstudio/analyses/color/ChromaticFocalShiftAnalysis>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Color aberration type analysis classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

@@ -1,0 +1,89 @@
+
+
+
+
+
+
+:class:`ApodizationType`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.apertures.ApodizationType
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   
+   Sequential mode system apodization types.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ApodizationType
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~Uniform`
+            - 
+          * - :py:attr:`~Gaussian`
+            - 
+          * - :py:attr:`~CosineCubed`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.apertures import ApodizationType
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: Uniform
+   :value: 0
+
+
+.. py:attribute:: Gaussian
+
+.. py:attribute:: CosineCubed
+
+
+
+
+

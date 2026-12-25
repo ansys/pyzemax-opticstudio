@@ -1,0 +1,195 @@
+
+
+
+
+
+
+:class:`SourceFileOption`
+=========================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.arghelpers.SourceFileOption(filename: str | pathlib.Path, object_num: Union[ansys.zemax.opticstudio.nsc_objects.nscobj.NscObject, str, int])
+
+   
+   Dataclass representing a source file output to be used with :class:`.NscRayTraceTool`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: SourceFileOption
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~asdict`
+            - Construct a dict representation of the dataclass.
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~filename`
+            - Name of the source file (not including the path).
+          * - :py:attr:`~object_num`
+            - Object number at which rays are saved.
+
+
+   .. tab-item:: Static methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~extract_object_num`
+            - Extract the object number, at which rays are saved, from the filename string.
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.arghelpers import SourceFileOption
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: filename
+   :type:  str
+
+   
+   Name of the source file (not including the path).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: object_num
+   :type:  int
+
+   
+   Object number at which rays are saved.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Method detail
+-------------
+
+.. py:method:: extract_object_num(filename: str | pathlib.Path) -> int | None
+   :staticmethod:
+
+
+   
+   Extract the object number, at which rays are saved, from the filename string.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: asdict()
+
+   
+   Construct a dict representation of the dataclass.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

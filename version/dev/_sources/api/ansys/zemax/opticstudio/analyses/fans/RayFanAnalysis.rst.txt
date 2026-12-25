@@ -1,0 +1,448 @@
+
+
+
+
+
+
+:class:`RayFanAnalysis`
+=======================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.fans.RayFanAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`BaseFanAnalysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.fans.RayFanOutput`\ ]
+
+
+   
+   A sequential mode Ray Aberration Fan analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RayFanAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the Ray Aberration Fan analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Ray Aberration Fan analysis settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~surf`
+            - Surface at which Ray Fan is evaluated.
+          * - :py:attr:`~tangential`
+            - Tangential fan aberration component, either 'x' or 'y'.
+          * - :py:attr:`~sagittal`
+            - Sagittal fan aberration component, either 'x' or 'y'.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.fans import RayFanAnalysis
+
+Property detail
+---------------
+
+.. py:property:: surf
+   :type: ansys.zemax.opticstudio.surfaces.Surface
+
+
+   
+   Surface at which Ray Fan is evaluated.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: tangential
+   :type: _TY_ABERR_COMP_TYPE
+
+
+   
+   Tangential fan aberration component, either 'x' or 'y'.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sagittal
+   :type: _TY_ABERR_COMP_TYPE
+
+
+   
+   Sagittal fan aberration component, either 'x' or 'y'.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | Literal['all'] | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, num_rays: int | None = None, vignette_pupil: bool | None = None, check_aper: bool | None = None, tangential: _TY_ABERR_COMP_TYPE | None = None, sagittal: _TY_ABERR_COMP_TYPE | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.fans.RayFanOutput
+
+   
+   Execute the Ray Aberration Fan analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface at which the Ray Aberration Fan is to be evaluated.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | {"all"}
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+               - the string "all" to indicate all fields should be used
+           
+           Default: None, such that the current value of this setting is used.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, such that the current value of this setting is used.
+
+       **num_rays** : :class:`python:int`
+           Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **vignette_pupil** : :ref:`bool <python:bltin-boolean-values>`
+           Whether the pupil data is scaled to the unvignetted pupil.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **check_aper** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to check if rays pass all surface apertures.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **tangential** : {"x", "y"}
+           Tangential fan aberration component.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **sagittal** : {"x", "y"}
+           Sagittal fan aberration component.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.RayFanOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | Literal['all'] | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, num_rays: int | None = None, vignette_pupil: bool | None = None, check_aper: bool | None = None, tangential: _TY_ABERR_COMP_TYPE | None = None, sagittal: _TY_ABERR_COMP_TYPE | None = None, **_) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Specify / retrieve values for the Ray Aberration Fan analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface at which the Ray Aberration Fan is to be evaluated.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | {"all"}
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+               - the string "all" to indicate all fields should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **num_rays** : :class:`python:int`
+           Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
+           
+           Default: None, meaning this setting is not updated.
+
+       **vignette_pupil** : :ref:`bool <python:bltin-boolean-values>`
+           Whether the pupil data is scaled to the unvignetted pupil.
+           
+           Default: None, meaning this setting is not updated.
+
+       **check_aper** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to check if rays pass all surface apertures.
+           
+           Default: None, meaning this setting is not updated.
+
+       **tangential** : {"x", "y"}
+           Tangential fan aberration component.
+           
+           Default: None, meaning this setting is not updated.
+
+       **sagittal** : {"x", "y"}
+           Sagittal fan aberration component.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | Literal['all'] | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, num_rays: int | None = None, vignette_pupil: bool | None = None, check_aper: bool | None = None, tangential: _TY_ABERR_COMP_TYPE | None = None, sagittal: _TY_ABERR_COMP_TYPE | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface at which the Ray Aberration Fan is to be evaluated.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | {"all"}
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+               - the string "all" to indicate all fields should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **num_rays** : :class:`python:int`
+           Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
+           
+           Default: None, meaning this setting is not updated.
+
+       **vignette_pupil** : :ref:`bool <python:bltin-boolean-values>`
+           Whether the pupil data is scaled to the unvignetted pupil.
+           
+           Default: None, meaning this setting is not updated.
+
+       **check_aper** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to check if rays pass all surface apertures.
+           
+           Default: None, meaning this setting is not updated.
+
+       **tangential** : {"x", "y"}
+           Tangential fan aberration component.
+           
+           Default: None, meaning this setting is not updated.
+
+       **sagittal** : {"x", "y"}
+           Sagittal fan aberration component.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

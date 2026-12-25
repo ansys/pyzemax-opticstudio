@@ -1,0 +1,111 @@
+
+
+
+
+
+
+:class:`ActionSystemStatusLogVerbosity`
+=======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.logs.ActionSystemStatusLogVerbosity
+
+   Bases: :py:obj:`enum.IntEnum`
+
+
+   
+   Verbosity levels for action on system status logs.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ActionSystemStatusLogVerbosity
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~Off`
+            - 
+          * - :py:attr:`~FullSystemChanges`
+            - 
+          * - :py:attr:`~StructuralChanges`
+            - 
+          * - :py:attr:`~MajorValueChanges`
+            - 
+          * - :py:attr:`~MinorValueChanges`
+            - 
+          * - :py:attr:`~All`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.logs import ActionSystemStatusLogVerbosity
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: Off
+   :value: 0
+
+
+.. py:attribute:: FullSystemChanges
+   :value: 10
+
+
+.. py:attribute:: StructuralChanges
+   :value: 20
+
+
+.. py:attribute:: MajorValueChanges
+   :value: 30
+
+
+.. py:attribute:: MinorValueChanges
+   :value: 40
+
+
+.. py:attribute:: All
+   :value: 50
+
+
+
+
+
+

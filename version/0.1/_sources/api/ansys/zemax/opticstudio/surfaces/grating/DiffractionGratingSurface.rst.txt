@@ -1,0 +1,182 @@
+
+
+
+
+
+
+:class:`DiffractionGratingSurface`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.grating.DiffractionGratingSurface(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.Surface`\ [\ :py:obj:`DiffractionGratingData`\ ]
+
+
+   
+   A diffraction grating surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: DiffractionGratingSurface
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~frequency`
+            - Groove density parameter.
+          * - :py:attr:`~spacing`
+            - Space between grating grooves parameter.
+          * - :py:attr:`~diffraction_order`
+            - Diffraction order parameter.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.grating import DiffractionGratingSurface
+
+Property detail
+---------------
+
+.. py:property:: frequency
+   :type: ansys.zemax.opticstudio.parameter.diffraction.GratingFrequencyParameter
+
+
+   
+   Groove density parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: spacing
+   :type: ansys.zemax.opticstudio.parameter.diffraction.GratingSpacingAuxParameter
+
+
+   
+   Space between grating grooves parameter.
+
+   .. note::
+
+       This is an "auxiliary" parameter, as there is no underlying cell in the
+       LDE corresponding to grating spacing. Instead, :attr:`.Parameter.TheCell` property
+       of this parameter is the same as for the :attr:`.DiffractionGratingSurface.frequency`
+       (i.e., the lines per micron cell). The :attr:`.GratingSpacingAuxParameter.value` property
+       applies the reciprocal to the value of the underlying cell to get / set the spacing from
+       the density.
+
+       In short, this parameter exists as a convenient way for you to work with
+       grating spacings instead of groove densities if you so desire.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: diffraction_order
+   :type: ansys.zemax.opticstudio.parameter.diffraction.DiffractionOrderParameter
+
+
+   
+   Diffraction order parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

@@ -1,0 +1,184 @@
+
+
+
+
+
+
+:class:`SurfaceSlopeExecMetadata`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfaceSlopeExecMetadata
+
+   Bases: :py:obj:`BaseSurfaceExecMetadata`
+
+
+   
+   The surface slope analysis metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SurfaceSlopeExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~remove_option`
+            - The sag component removed from the surface.
+          * - :py:attr:`~criterion`
+            - The criterion used for the BFS removal (if applied).
+          * - :py:attr:`~data`
+            - 
+          * - :py:attr:`~consider_off_axis_aperture`
+            - Whether off-axis aperture was considered.
+          * - :py:attr:`~reversed`
+            - Whether the surface slope BFS minimum volume removal was reversed (if applicable).
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.surface import SurfaceSlopeExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: remove_option
+   :type:  Literal['none', 'radius', 'bfs', 'base_sag', 'composite_sag']
+
+   
+   The sag component removed from the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: criterion
+   :type:  Literal['min_volume', 'min_rms', 'min_rms_with_offset']
+
+   
+   The criterion used for the BFS removal (if applied).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: data
+   :type:  Literal['tangential', 'sagittal', 'x', 'y', 'modulus']
+
+.. py:attribute:: consider_off_axis_aperture
+   :type:  bool
+
+   
+   Whether off-axis aperture was considered.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: reversed
+   :type:  bool
+
+   
+   Whether the surface slope BFS minimum volume removal was reversed (if applicable).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

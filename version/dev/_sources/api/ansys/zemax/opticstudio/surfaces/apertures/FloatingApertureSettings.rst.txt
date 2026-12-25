@@ -1,0 +1,79 @@
+
+
+
+
+
+
+:class:`FloatingApertureSettings`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.apertures.FloatingApertureSettings(owner: T_Owner)
+
+   Bases: :py:obj:`BaseApertureSettings`\ [\ :py:obj:`FloatingApertureData`\ ]
+
+
+   
+   Aperture settings for a floating aperture, which does not support decentering.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FloatingApertureSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.apertures import FloatingApertureSettings
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

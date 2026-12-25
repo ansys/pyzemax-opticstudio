@@ -1,0 +1,244 @@
+
+
+
+
+
+
+The ``curvature.py`` module
+===========================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.solvers.settings.curvature
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: curvature
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.MarginalRayAngleParameterSolveSettingsData`
+            - Frozen data class for marginal ray angle solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.MarginalRayAngleSolveParameter`
+            - A parameter representing the target value for a marginal ray angle solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.MarginalRayAngleParameterSolveSettings`
+            - Marginal ray angle parameter solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ChiefRayAngleParameterSolveSettingsData`
+            - Frozen data class for chief ray angle solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ChiefRayAngleSolveParameter`
+            - A parameter representing the target value for a chief ray angle solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ChiefRayAngleParameterSolveSettings`
+            - Chief ray angle parameter solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.MarginalRayNormalParameterSolveSettingsData`
+            - Frozen solve settings for a marginal ray normal solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.MarginalRayNormalParameterSolveSettings`
+            - Solve settings for a marginal ray normal solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ChiefRayNormalParameterSolveSettingsData`
+            - Frozen solve settings for a chief ray normal solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ChiefRayNormalParameterSolveSettings`
+            - Solve settings for a chief ray normal solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.AplanaticParameterSolveSettingsData`
+            - Frozen solve settings for an aplanatic solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.AplanaticParameterSolveSettings`
+            - Solve settings for an aplanatic solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ElementPowerParameterSolveSettingsData`
+            - Frozen data class for element power solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ElementPowerSolveParameter`
+            - A parameter representing the target value for an element power solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ElementPowerParameterSolveSettings`
+            - Element power parameter solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ConcentricSurfaceParameterSolveSettingsData`
+            - Frozen solve settings for a concentric surface solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ConcentricSurfaceParameterSolveSettings`
+            - Solve settings for a concentric surface solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ConcentricRadiusParameterSolveSettingsData`
+            - Frozen solve settings for a concentric radius solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ConcentricRadiusParameterSolveSettings`
+            - Solve settings for a concentric radius solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.FNumberParameterSolveSettingsData`
+            - Frozen data class for F-number solve settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.FNumberSolveParameter`
+            - A parameter representing the target value for an F-number solve.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.settings.curvature.FNumberParameterSolveSettings`
+            - F-number parameter solve settings.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> MarginalRayAngleParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/MarginalRayAngleParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> MarginalRayAngleSolveParameter</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/MarginalRayAngleSolveParameter>
+    <span class="nf nf-cod-symbol_class"></span> MarginalRayAngleParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/MarginalRayAngleParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> ChiefRayAngleParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/ChiefRayAngleParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> ChiefRayAngleSolveParameter</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/ChiefRayAngleSolveParameter>
+    <span class="nf nf-cod-symbol_class"></span> ChiefRayAngleParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/ChiefRayAngleParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> MarginalRayNormalParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/MarginalRayNormalParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> MarginalRayNormalParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/MarginalRayNormalParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> ChiefRayNormalParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/ChiefRayNormalParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> ChiefRayNormalParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/ChiefRayNormalParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> AplanaticParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/AplanaticParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> AplanaticParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/AplanaticParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> ElementPowerParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/ElementPowerParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> ElementPowerSolveParameter</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/ElementPowerSolveParameter>
+    <span class="nf nf-cod-symbol_class"></span> ElementPowerParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/ElementPowerParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> ConcentricSurfaceParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/ConcentricSurfaceParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> ConcentricSurfaceParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/ConcentricSurfaceParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> ConcentricRadiusParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/ConcentricRadiusParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> ConcentricRadiusParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/ConcentricRadiusParameterSolveSettings>
+    <span class="nf nf-cod-symbol_class"></span> FNumberParameterSolveSettingsData</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/FNumberParameterSolveSettingsData>
+    <span class="nf nf-cod-symbol_class"></span> FNumberSolveParameter</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/FNumberSolveParameter>
+    <span class="nf nf-cod-symbol_class"></span> FNumberParameterSolveSettings</api/ansys/zemax/opticstudio/parameter/solvers/settings/curvature/FNumberParameterSolveSettings>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Curvature related parameter solver settings.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

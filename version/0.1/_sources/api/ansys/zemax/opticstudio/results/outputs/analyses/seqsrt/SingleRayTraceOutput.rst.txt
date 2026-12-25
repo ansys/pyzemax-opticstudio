@@ -1,0 +1,294 @@
+
+
+
+
+
+
+:class:`SingleRayTraceOutput`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.seqsrt.SingleRayTraceOutput(TheResults, metadata: SingleRayTraceExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.generic.AnalysisOutput`\ [\ :py:obj:`SingleRayTraceExecMetadata`\ ]
+
+
+   
+   Analysis results class for sequential single ray trace executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: SingleRayTraceOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~plot`
+            - Plot the line segments on a 3D axis, or any combination of ray data fields on a 2D axis.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Brief description of the single ray trace analysis results.
+          * - :py:attr:`~real_ray_data`
+            - Structured array of real ray data at each surface.
+          * - :py:attr:`~paraxial_ray_data`
+            - Structured array of paraxial ray data at each surface.
+          * - :py:attr:`~marginal_chief_data`
+            - Structured array of marginal and chief ray data at each surface.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__setstate__`
+            - Restore the state of the object, ensuring that the ray data arrays are properly reconstructed.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.seqsrt import SingleRayTraceOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Brief description of the single ray trace analysis results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: real_ray_data
+   :type: StructuredSingleRayTraceRayData[SingleRayTraceCosinesRealRaySegment | SingleRayTraceTangentsRaySegment]
+
+
+   
+   Structured array of real ray data at each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: paraxial_ray_data
+   :type: StructuredSingleRayTraceRayData[SingleRayTraceCosinesParaxialRaySegment | SingleRayTraceTangentsRaySegment]
+
+
+   
+   Structured array of paraxial ray data at each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: marginal_chief_data
+   :type: StructuredSingleRayTraceRayData[SingleRayTraceYmUmYcUcRaySegment]
+
+
+   
+   Structured array of marginal and chief ray data at each surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __setstate__(state)
+
+   
+   Restore the state of the object, ensuring that the ray data arrays are properly reconstructed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: plot(fig: Optional[matplotlib.figure.Figure] = ..., header: str | bool = ..., title: str | bool = ..., show: bool = ..., cmap: Optional[Union[str, matplotlib.colors.Colormap]] = ..., plot_type: Literal['ray'] = 'ray', **_) -> tuple[matplotlib.figure.Figure, mpl_toolkits.mplot3d.Axes3D]
+               plot(fig: Optional[matplotlib.figure.Figure] = ..., header: str | bool = ..., title: str | bool = ..., show: bool = ..., cmap: Optional[Union[str, matplotlib.colors.Colormap]] = ..., plot_type: tuple[str, str] = ..., **_) -> tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]
+
+   
+   Plot the line segments on a 3D axis, or any combination of ray data fields on a 2D axis.
+
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure` | :data:`python:None`
+           A pre-existing figure to plot the results onto. The current axis of this figure is used.
+           
+           Default: None, such that a new figure is created.
+
+       **header** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Figure super-title, or flag indicating whether to use default header.
+           
+           Default: True, such that the default header is used.
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Axes title string, or flag indicating whether to use default title.
+           
+           Default: True, such that the default title is used.
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the resulting figure. This argument is effectively ignored when
+           in an IPython environment such as a Jupyter Notebook, as plots are automatically
+           shown anyway after the execution of a cell.
+           
+           Default: True
+
+       **cmap** : :class:`python:str` | :class:`matplotlib.colors.Colormap` | :data:`python:None`
+           Name of a colormap, or a colormap object itself. This is sampled from
+           to plot the individual wavelength data traces.
+           
+           Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+       **plot_type** : "ray" | :class:`python:tuple`\[:class:`python:str`, :class:`python:str`]
+           The type of plot to generate. If "ray", a 3D plot of both the real (solid) and paraxial (dashed)
+           ray paths is generated. Otherwise, if a tuple of field names, a 2D plot of the specified fields
+           against each other is generated (first element of the tuple is x-axis, second element is y-axis).
+
+
+
+   :Returns:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           The figure object.
+
+       **ax** : :class:`matplotlib.Axes3D` | :class:`matplotlib.axes.Axes`
+           The corresponding axes object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

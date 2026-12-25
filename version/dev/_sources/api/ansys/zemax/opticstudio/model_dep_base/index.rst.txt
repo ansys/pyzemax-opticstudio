@@ -1,0 +1,116 @@
+
+
+
+
+
+
+The ``model_dep_base.py`` module
+================================
+
+.. py:module:: ansys.zemax.opticstudio.model_dep_base
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: model_dep_base
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.model_dep_base.OpticalModelDependentData`
+            - Base frozen data for optical model dependent objects.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.model_dep_base.OpticalModelDependentBase`
+            - Base class for optical model dependent objects.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_ModelDependentData`
+            - 
+
+
+          * - :py:obj:`~T_Owner`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> OpticalModelDependentData</api/ansys/zemax/opticstudio/model_dep_base/OpticalModelDependentData>
+    <span class="nf nf-cod-symbol_class"></span> OpticalModelDependentBase</api/ansys/zemax/opticstudio/model_dep_base/OpticalModelDependentBase>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Base classes for model-dependent objects.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_ModelDependentData
+
+.. py:data:: T_Owner
+
+
+

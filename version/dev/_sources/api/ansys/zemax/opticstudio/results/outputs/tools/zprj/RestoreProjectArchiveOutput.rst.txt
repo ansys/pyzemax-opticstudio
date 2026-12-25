@@ -1,0 +1,237 @@
+
+
+
+
+
+
+:class:`RestoreProjectArchiveOutput`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.zprj.RestoreProjectArchiveOutput(metadata: RestoreProjectArchiveExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.generic.ToolOutput`\ [\ :py:obj:`RestoreProjectArchiveExecMetadata`\ ]
+
+
+   
+   Results from the execution of :meth:`.RestoreZPRJTool.run`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RestoreProjectArchiveOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Brief description of the output.
+          * - :py:attr:`~zprj_file`
+            - The Zemax Project Archive file that was restored.
+          * - :py:attr:`~output_folder`
+            - The output folder where the files were restored.
+          * - :py:attr:`~files_in_use`
+            - The list of file statuses for files in use.
+          * - :py:attr:`~additional_files`
+            - The list of file statuses for additional files.
+          * - :py:attr:`~all_to`
+            - The destination for all files.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.zprj import RestoreProjectArchiveOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Brief description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: zprj_file
+   :type: pathlib.Path
+
+
+   
+   The Zemax Project Archive file that was restored.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: output_folder
+   :type: pathlib.Path
+
+
+   
+   The output folder where the files were restored.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: files_in_use
+   :type: list[ansys.zemax.opticstudio.results.outputs.tools.file_manager.FileWithOverwrite]
+
+
+   
+   The list of file statuses for files in use.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: additional_files
+   :type: list[ansys.zemax.opticstudio.results.outputs.tools.file_manager.FileWithOverwrite]
+
+
+   
+   The list of file statuses for additional files.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: all_to
+   :type: str
+
+
+   
+   The destination for all files.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

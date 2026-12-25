@@ -1,0 +1,459 @@
+
+
+
+
+
+
+:class:`StructuredMultiRayCollection`
+=====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.tracing.StructuredMultiRayCollection(data: ansys.zemax.opticstudio.utilities._type_aliases.StructArrayTy, segs_per_ray: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy, wavelengths: ansys.zemax.opticstudio.utilities._type_aliases.FloatArrayQuantityTy, units_map: dict[str, pint.facets.plain.PlainUnit])
+
+   Bases: :py:obj:`Generic`\ [\ :py:obj:`T_SegmentArray`\ , :py:obj:`T_Segment`\ ]
+
+
+   
+   A wrapper around a structured :class:`numpy.ndarray` holding ray data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+.. py:currentmodule:: StructuredMultiRayCollection
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~indices_where`
+            - Retrieve unique indices of the rays for which ``func`` applied to the segments is true.
+          * - :py:attr:`~count_where`
+            - Count the number of rays for which ``func`` applied to the segments is true.
+          * - :py:attr:`~rays_where`
+            - Construct a new block consisting of rays for which ``func`` applied to the segments is true.
+          * - :py:attr:`~each_ray_where`
+            - Yield the unique ray segment blocks for which ``func`` applied to the segments is true.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data`
+            - All of the segment data for all rays as one block.
+          * - :py:attr:`~num_rays`
+            - Number of rays in the data block.
+          * - :py:attr:`~num_segs_per_ray`
+            - Number of segments per ray for each ray in the data block.
+          * - :py:attr:`~wavelengths`
+            - Wavelength of each ray in the data block.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~segment_array_type`
+            - 
+          * - :py:attr:`~segment_type`
+            - 
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__bool__`
+            - Whether this object holds any data.
+          * - :py:attr:`~__iter__`
+            - Enable iterator support via a generator over each ray data block.
+          * - :py:attr:`~__getitem__`
+            - Get the segment data block for the given ray index / slice of indices.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.tracing import StructuredMultiRayCollection
+
+Property detail
+---------------
+
+.. py:property:: data
+   :type: T_SegmentArray
+
+
+   
+   All of the segment data for all rays as one block.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_rays
+   :type: int
+
+
+   
+   Number of rays in the data block.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_segs_per_ray
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+
+
+   
+   Number of segments per ray for each ray in the data block.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wavelengths
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.FloatArrayQuantityTy
+
+
+   
+   Wavelength of each ray in the data block.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: segment_array_type
+   :type:  ClassVar[Type[StructuredRaySegmentArray]]
+
+.. py:attribute:: segment_type
+   :type:  ClassVar[Type[RaySegmentCommon]]
+
+
+
+Method detail
+-------------
+
+.. py:method:: __bool__() -> bool
+
+   
+   Whether this object holds any data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __iter__()
+
+   
+   Enable iterator support via a generator over each ray data block.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getitem__(ray_index: int | slice) -> T_SegmentArray
+
+   
+   Get the segment data block for the given ray index / slice of indices.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: indices_where(func: _Ty_SegmentPredicate[T_SegmentArray] | Sequence[_Ty_SegmentPredicate[T_SegmentArray]], unique: bool = True) -> ansys.zemax.opticstudio.utilities._type_aliases.Int64ArrayTy
+
+   
+   Retrieve unique indices of the rays for which ``func`` applied to the segments is true.
+
+
+   :Parameters:
+
+       **func** : :obj:`Callable`\[[:obj:`T_SegmentArray`], :class:`numpy.ndarray`]
+           A function, or sequence of functions, to call on the segment data, each returning
+           an array of boolean values.
+           
+           Multiple functions can be given as a sequence, resulting in segment data filtering
+           being applied procedurally - i.e., chaining the results from each call.
+
+       **unique** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to return only unique ray indices, or all ray indices for which the segment
+           data satisfies ``func``.
+           
+           Default: True
+
+
+
+   :Returns:
+
+       **indices** : :class:`numpy.ndarray`
+           The indices of the rays which contain the segment data for which ``func`` is true.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: count_where(func: _Ty_SegmentPredicate[T_SegmentArray] | Sequence[_Ty_SegmentPredicate[T_SegmentArray]]) -> int
+
+   
+   Count the number of rays for which ``func`` applied to the segments is true.
+
+   .. note::
+
+       This is exactly equivalent to calling ``indices_where(func).size``.
+
+   :Parameters:
+
+       **func** : :obj:`Callable`\[[:obj:`T_SegmentArray`], :class:`numpy.ndarray`]
+           A function, or sequence of functions, to call on the segment data, each returning
+           an array of boolean values.
+           
+           Multiple functions can be given as a sequence, resulting in segment data filtering
+           being applied procedurally - i.e., chaining the results from each call.
+
+
+
+   :Returns:
+
+       **size** : :class:`python:int`
+           Number of rays which contain the segment data for which ``func`` is true.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: rays_where(func: _Ty_SegmentPredicate[T_SegmentArray] | Sequence[_Ty_SegmentPredicate[T_SegmentArray]]) -> StructuredMultiRayCollection[T_SegmentArray, T_Segment]
+
+   
+   Construct a new block consisting of rays for which ``func`` applied to the segments is true.
+
+   .. note::
+
+       This method copies the underlying segment data to the new data block. If memory constraints
+       are a concern, then you can instead use :meth:`.StructuredMultiRayCollection.each_ray_where` to yield
+       each ray via a generator expression; each yielded ray object is then a view of the underlying
+       data in this block, instead of a copy.
+
+   :Parameters:
+
+       **func** : :obj:`Callable`\[[:obj:`T_SegmentArray`], :class:`numpy.ndarray`]
+           A function, or sequence of functions, to call on the segment data, each returning
+           an array of boolean values.
+           
+           Multiple functions can be given as a sequence, resulting in segment data filtering
+           being applied procedurally - i.e., chaining the results from each call.
+
+
+
+   :Returns:
+
+       **data** : :class:`.StructuredMultiRayCollection`
+           The block of ray data satisfying the supplied predicate(s).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: each_ray_where(func: _Ty_SegmentPredicate[T_SegmentArray] | Sequence[_Ty_SegmentPredicate[T_SegmentArray]])
+
+   
+   Yield the unique ray segment blocks for which ``func`` applied to the segments is true.
+
+
+   :Parameters:
+
+       **func** : :obj:`Callable`\[[:obj:`T_SegmentArray`], :class:`numpy.ndarray`]
+           A function, or sequence of functions, to call on the segment data, each returning
+           an array of boolean values.
+           
+           Multiple functions can be given as a sequence, resulting in segment data filtering
+           being applied procedurally - i.e., chaining the results from each call.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,193 @@
+
+
+
+
+
+
+:class:`NscSystemData`
+======================
+
+
+.. py:class:: ansys.zemax.opticstudio.sysdata.nscsd.NscSystemData(TheSystemData, opsys: ansys.zemax.opticstudio.opsys.nsc.NscSystem)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.sysdata.base.SystemData`
+
+
+   
+   Non-sequential mode specific system explorer wrapper.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: NscSystemData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~named_filters`
+            - The system named filters object.
+          * - :py:attr:`~nsc_settings`
+            - The system non-sequential mode settings object.
+          * - :py:attr:`~opsys`
+            - The :class:`.NscSystem` which owns this system data object.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the non-sequential system explorer data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.sysdata.nscsd import NscSystemData
+
+Property detail
+---------------
+
+.. py:property:: named_filters
+   :type: ansys.zemax.opticstudio.sysdata.namedfilters.SystemNamedFilters
+
+
+   
+   The system named filters object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: nsc_settings
+   :type: ansys.zemax.opticstudio.sysdata.nscsettings.SystemNSCSettings
+
+
+   
+   The system non-sequential mode settings object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: opsys
+   :type: ansys.zemax.opticstudio.opsys.nsc.NscSystem
+
+
+   
+   The :class:`.NscSystem` which owns this system data object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the non-sequential system explorer data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

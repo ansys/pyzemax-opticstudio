@@ -1,0 +1,144 @@
+
+
+
+
+
+
+:class:`SourceTubeObject`
+=========================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.tube.SourceTubeObject(Row, owner: ansys.zemax.opticstudio.opsys.nsc.NscSystem)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.sources.base.SourceObject`\ [\ :py:obj:`SourceTubeObjectData`\ ]
+
+
+   
+   A source tube non-sequential object type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SourceTubeObject
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~tube_length`
+            - Length of the source tube.
+          * - :py:attr:`~tube_radius`
+            - Radius of the source tube.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.tube import SourceTubeObject
+
+Property detail
+---------------
+
+.. py:property:: tube_length
+   :type: ansys.zemax.opticstudio.parameter.sources.TubeLengthParameter
+
+
+   
+   Length of the source tube.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: tube_radius
+   :type: ansys.zemax.opticstudio.parameter.sources.TubeRadiusParameter
+
+
+   
+   Radius of the source tube.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

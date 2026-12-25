@@ -1,0 +1,183 @@
+
+
+
+
+
+
+:class:`NscLayoutExportToolBase`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.nsc_layout_export_common.NscLayoutExportToolBase(tool_type: Literal[ansys.zemax.opticstudio.enums.tools.ToolType.CrossSectionExport, ansys.zemax.opticstudio.enums.tools.ToolType.Seq3DViewerExport, ansys.zemax.opticstudio.enums.tools.ToolType.SeqShadedModelExport, ansys.zemax.opticstudio.enums.tools.ToolType.Nsc3DViewerExport, ansys.zemax.opticstudio.enums.tools.ToolType.NscShadedModelExport], opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.layout_export_common.Layout3DExportToolBase`
+
+
+   
+   A non-sequential layout export tool base class.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscLayoutExportToolBase
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~zrd_file`
+            - The ZRD file to use for the 3D view export.
+          * - :py:attr:`~ray_filter`
+            - The setting for the ray filter in the 3D view export.
+          * - :py:attr:`~use_polarization`
+            - Whether to use polarization in the 3D view export.
+          * - :py:attr:`~color_rays_by`
+            - The setting for coloring rays in the 3D view export.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.nsc_layout_export_common import NscLayoutExportToolBase
+
+Property detail
+---------------
+
+.. py:property:: zrd_file
+   :type: pathlib.Path | None
+
+
+   
+   The ZRD file to use for the 3D view export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ray_filter
+   :type: str
+
+
+   
+   The setting for the ray filter in the 3D view export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_polarization
+   :type: bool
+
+
+   
+   Whether to use polarization in the 3D view export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: color_rays_by
+   :type: _TY_NSC_RAYS_COLOR_BY
+
+
+   
+   The setting for coloring rays in the 3D view export.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

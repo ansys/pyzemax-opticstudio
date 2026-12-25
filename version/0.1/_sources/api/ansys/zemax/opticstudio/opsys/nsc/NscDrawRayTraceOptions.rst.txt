@@ -1,0 +1,224 @@
+
+
+
+
+
+
+:class:`NscDrawRayTraceOptions`
+===============================
+
+
+.. py:class:: ansys.zemax.opticstudio.opsys.nsc.NscDrawRayTraceOptions
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.data.BaseFrozenData`
+
+
+   
+   Options for the automatic ray trace visualization in :meth:`.NscSystem.draw`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscDrawRayTraceOptions
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~num_rays_per_source`
+            - Number of rays to trace per source.
+          * - :py:attr:`~use_polarization`
+            - Whether to use polarization in the ray trace.
+          * - :py:attr:`~enable_splitting`
+            - Whether to enable ray splitting in the ray trace.
+          * - :py:attr:`~enable_scattering`
+            - Whether to enable ray scattering in the ray trace.
+          * - :py:attr:`~ray_filter`
+            - A filter to apply to the rays during the ray trace.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.opsys.nsc import NscDrawRayTraceOptions
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: num_rays_per_source
+   :type:  int | dict[str, int] | None
+   :value: None
+
+
+   
+   Number of rays to trace per source.
+
+   If specified as an integer, all sources trace that number of rays.
+
+   If specified as a dictionary, the keys should be source names and the values the number of rays for
+   each source. Include a wildcard key, "*", to specify the number of rays for all other sources not
+   explicitly listed in this dictionary. If the wildcard is not included, those excluded sources
+   trace the number of rays given by their :attr:`.SourceObject.num_layout_rays` attribute.
+
+   If set to ``None``, the default behavior is to use the :attr:`.SourceObject.num_layout_rays`
+   attribute for each source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: use_polarization
+   :type:  bool
+   :value: False
+
+
+   
+   Whether to use polarization in the ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: enable_splitting
+   :type:  bool
+   :value: False
+
+
+   
+   Whether to enable ray splitting in the ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: enable_scattering
+   :type:  bool
+   :value: False
+
+
+   
+   Whether to enable ray scattering in the ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: ray_filter
+   :type:  str | None
+   :value: None
+
+
+   
+   A filter to apply to the rays during the ray trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

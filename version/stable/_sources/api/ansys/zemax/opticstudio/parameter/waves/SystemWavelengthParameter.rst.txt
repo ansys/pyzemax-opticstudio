@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SystemWavelengthParameter`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.waves.SystemWavelengthParameter(*args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.QuantityParameter`
+
+
+   
+   A parameter representing a system wavelength.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.waves import SystemWavelengthParameter
+
+
+
+
+

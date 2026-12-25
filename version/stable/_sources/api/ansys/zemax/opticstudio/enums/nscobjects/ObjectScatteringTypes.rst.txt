@@ -1,0 +1,117 @@
+
+
+
+
+
+
+:class:`ObjectScatteringTypes`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.nscobjects.ObjectScatteringTypes
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.enums.base.VersionedEnum`
+
+
+   
+   Scatter models available for a non-sequential object face.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ObjectScatteringTypes
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~Lambertian`
+            - 
+          * - :py:attr:`~Gaussian`
+            - 
+          * - :py:attr:`~ABg`
+            - 
+          * - :py:attr:`~ABgFile`
+            - 
+          * - :py:attr:`~BSDF`
+            - 
+          * - :py:attr:`~ISScatterCatalog`
+            - 
+          * - :py:attr:`~User`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.nscobjects import ObjectScatteringTypes
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: Lambertian
+   :value: 1
+
+
+.. py:attribute:: Gaussian
+   :value: 2
+
+
+.. py:attribute:: ABg
+   :value: 3
+
+
+.. py:attribute:: ABgFile
+   :value: 4
+
+
+.. py:attribute:: BSDF
+   :value: 5
+
+
+.. py:attribute:: ISScatterCatalog
+   :value: 6
+
+
+.. py:attribute:: User
+   :value: 7
+
+
+
+
+
+

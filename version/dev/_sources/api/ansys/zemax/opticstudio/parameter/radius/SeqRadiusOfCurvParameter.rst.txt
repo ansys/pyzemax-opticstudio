@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SeqRadiusOfCurvParameter`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.radius.SeqRadiusOfCurvParameter(axis: Literal['x', 'y'] | None = None, *args, **kwargs)
+
+   Bases: :py:obj:`RadiusOfCurvParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.curvature.SeqCurvatureParameterSolver`\ ]
+
+
+   
+   A radius of curvature parameter on a sequential surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.radius import SeqRadiusOfCurvParameter
+
+
+
+
+

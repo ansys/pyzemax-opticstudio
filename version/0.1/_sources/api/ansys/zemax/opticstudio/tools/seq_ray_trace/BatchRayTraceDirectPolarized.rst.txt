@@ -1,0 +1,268 @@
+
+
+
+
+
+
+:class:`BatchRayTraceDirectPolarized`
+=====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.seq_ray_trace.BatchRayTraceDirectPolarized(opsys=None)
+
+   Bases: :py:obj:`BatchRayTraceDirectBase`
+
+
+   
+   Batch ray trace tool for polarized light using direct rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BatchRayTraceDirectPolarized
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Run the batch ray trace with the specified settings, overriding any corresponding instance settings.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~jx`
+            - The X component of the Jones vector.
+          * - :py:attr:`~jy`
+            - The Y component of the Jones vector.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.seq_ray_trace import BatchRayTraceDirectPolarized
+
+Property detail
+---------------
+
+.. py:property:: jx
+   :type: complex
+
+
+   
+   The X component of the Jones vector.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: jy
+   :type: complex
+
+
+   
+   The Y component of the Jones vector.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, ray_trace_type: Literal['real', 'paraxial'] | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, start_surf: ansys.zemax.opticstudio.surfaces.surface.Surface | str | int | None = None, end_surf: ansys.zemax.opticstudio.surfaces.surface.Surface | str | int | None = None, x: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | None = None, y: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | None = None, z: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | None = None, l: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy | None = None, m: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy | None = None, n: ansys.zemax.opticstudio.utilities._type_aliases.RealMaybeArrayTy | None = None, jx: complex | float | None = None, jy: complex | float | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.BatchRayTraceResults[ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.BatchRayInterceptDataPolarized]
+
+   
+   Run the batch ray trace with the specified settings, overriding any corresponding instance settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the ray trace progress.
+           
+           Default: False
+
+       **ray_trace_type** : {"real", "paraxial"} | :data:`python:None`
+           The type of rays to trace for the batch ray trace.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength(s) to use for the batch ray trace.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, such that the current value of this setting is used.
+
+       **start_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The first surface of the lens group to be included in the batch ray trace.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[0]``)
+               - a string representing the surface name (for example, "front")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **end_surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           The last surface of the lens group to be included in the batch ray trace.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys[9]``)
+               - a string representing the surface name (for example, "back")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **x** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :obj:`numpy.ndarray`
+           The X coordinate(s) of the ray intersection on the starting surface for the batch ray trace.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the system associated with this tool instance.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **y** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :obj:`numpy.ndarray`
+           The Y coordinate(s) of the ray intersection on the starting surface for the batch ray trace.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the system associated with this tool instance.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **z** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :obj:`numpy.ndarray`
+           The Z coordinate(s) of the ray intersection on the starting surface for the batch ray trace.
+           
+           If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+           of the system associated with this tool instance.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **l** : :class:`python:float` | :class:`python:int` | :obj:`numpy.ndarray`
+           The direction cosine(s) in X of the ray for the batch ray trace.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **m** : :class:`python:float` | :class:`python:int` | :obj:`numpy.ndarray`
+           The direction cosine(s) in Y of the ray for the batch ray trace.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **n** : :class:`python:float` | :class:`python:int` | :obj:`numpy.ndarray`
+           The direction cosine(s) in Z of the ray for the batch ray trace.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **jx** : :obj:`complex` | :class:`python:float` | :data:`python:None`
+           The X component of the Jones vector for the rays to be traced.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **jy** : :obj:`complex` | :class:`python:float` | :data:`python:None`
+           The Y component of the Jones vector for the rays to be traced.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **results** : :class:`.BatchRayTraceResults`
+           The results of the batch ray trace run, including the traced ray data and metadata about the execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

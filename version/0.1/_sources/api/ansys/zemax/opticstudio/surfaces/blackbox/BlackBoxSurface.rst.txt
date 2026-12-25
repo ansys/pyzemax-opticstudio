@@ -1,0 +1,213 @@
+
+
+
+
+
+
+:class:`BlackBoxSurface`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.blackbox.BlackBoxSurface(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.Surface`\ [\ :py:obj:`BlackBoxSurfaceData`\ ]
+
+
+   
+   A black box lens surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BlackBoxSurface
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_available_filenames`
+            - Get the available black box lens files in the current OpticStudio installation.
+          * - :py:attr:`~get_available_filepaths`
+            - Get the available black box lens file paths in the current OpticStudio installation.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~filename`
+            - Get and set the black box lens file name.
+          * - :py:attr:`~filepath`
+            - Get and set the black box lens file path.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.blackbox import BlackBoxSurface
+
+Property detail
+---------------
+
+.. py:property:: filename
+   :type: str | None
+
+
+   
+   Get and set the black box lens file name.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: filepath
+   :type: pathlib.Path | None
+
+
+   
+   Get and set the black box lens file path.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: get_available_filenames() -> Generator[str, None, None]
+
+   
+   Get the available black box lens files in the current OpticStudio installation.
+
+
+
+
+
+
+   :Yields:
+
+       **filename** : :class:`python:str`
+           The name of an available black box lens file.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_available_filepaths() -> Generator[pathlib.Path, None, None]
+
+   
+   Get the available black box lens file paths in the current OpticStudio installation.
+
+
+
+
+
+
+   :Yields:
+
+       **filepath** : :obj:`pathlib.Path`
+           The path to an available black box lens file.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

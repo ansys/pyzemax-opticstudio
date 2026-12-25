@@ -1,0 +1,201 @@
+
+
+
+
+
+
+The ``asphere.py`` module
+=========================
+
+.. py:module:: ansys.zemax.opticstudio.surfaces.asphere
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: asphere
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.asphere.BaseAsphere`
+            - Base class for aspheric surfaces.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.asphere.EvenAsphereData`
+            - Data associated with a Even Aspheric lens surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.asphere.EvenAsphere`
+            - A sequential even aspheric surface type.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.asphere.AlternateEvenAsphereData`
+            - Data associated with an Alternate Even Aspheric lens surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.asphere.AlternateEvenAsphere`
+            - A sequential alternate even aspheric surface type.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.asphere.ExtendedEvenAsphereData`
+            - Data associated with an Extended Even Aspheric lens surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.asphere.ExtendedEvenAsphere`
+            - A sequential extended even aspheric surface type.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.asphere.QTypeAsphereData`
+            - Data associated with a Q-Type Aspheric lens surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.asphere.QTypeAsphere`
+            - A sequential Q-Type aspheric surface type.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.asphere.OddAsphereData`
+            - Data associated with an Odd Aspheric lens surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.asphere.OddAsphere`
+            - A sequential odd aspheric surface type.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.asphere.AlternateOddAsphereData`
+            - Data associated with an Alternate Odd Aspheric lens surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.asphere.AlternateOddAsphere`
+            - A sequential alternate odd aspheric surface type.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.asphere.ExtendedOddAsphereData`
+            - Data associated with an Extended Odd Aspheric lens surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.asphere.ExtendedOddAsphere`
+            - A sequential extended odd aspheric surface type.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~T_Coeff`
+            - 
+
+
+          * - :py:obj:`~Ty_Coeffs`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BaseAsphere</api/ansys/zemax/opticstudio/surfaces/asphere/BaseAsphere>
+    <span class="nf nf-cod-symbol_class"></span> EvenAsphereData</api/ansys/zemax/opticstudio/surfaces/asphere/EvenAsphereData>
+    <span class="nf nf-cod-symbol_class"></span> EvenAsphere</api/ansys/zemax/opticstudio/surfaces/asphere/EvenAsphere>
+    <span class="nf nf-cod-symbol_class"></span> AlternateEvenAsphereData</api/ansys/zemax/opticstudio/surfaces/asphere/AlternateEvenAsphereData>
+    <span class="nf nf-cod-symbol_class"></span> AlternateEvenAsphere</api/ansys/zemax/opticstudio/surfaces/asphere/AlternateEvenAsphere>
+    <span class="nf nf-cod-symbol_class"></span> ExtendedEvenAsphereData</api/ansys/zemax/opticstudio/surfaces/asphere/ExtendedEvenAsphereData>
+    <span class="nf nf-cod-symbol_class"></span> ExtendedEvenAsphere</api/ansys/zemax/opticstudio/surfaces/asphere/ExtendedEvenAsphere>
+    <span class="nf nf-cod-symbol_class"></span> QTypeAsphereData</api/ansys/zemax/opticstudio/surfaces/asphere/QTypeAsphereData>
+    <span class="nf nf-cod-symbol_class"></span> QTypeAsphere</api/ansys/zemax/opticstudio/surfaces/asphere/QTypeAsphere>
+    <span class="nf nf-cod-symbol_class"></span> OddAsphereData</api/ansys/zemax/opticstudio/surfaces/asphere/OddAsphereData>
+    <span class="nf nf-cod-symbol_class"></span> OddAsphere</api/ansys/zemax/opticstudio/surfaces/asphere/OddAsphere>
+    <span class="nf nf-cod-symbol_class"></span> AlternateOddAsphereData</api/ansys/zemax/opticstudio/surfaces/asphere/AlternateOddAsphereData>
+    <span class="nf nf-cod-symbol_class"></span> AlternateOddAsphere</api/ansys/zemax/opticstudio/surfaces/asphere/AlternateOddAsphere>
+    <span class="nf nf-cod-symbol_class"></span> ExtendedOddAsphereData</api/ansys/zemax/opticstudio/surfaces/asphere/ExtendedOddAsphereData>
+    <span class="nf nf-cod-symbol_class"></span> ExtendedOddAsphere</api/ansys/zemax/opticstudio/surfaces/asphere/ExtendedOddAsphere>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Aspheric surface types and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: T_Coeff
+
+.. py:data:: Ty_Coeffs
+
+
+

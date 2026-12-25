@@ -1,0 +1,301 @@
+
+
+
+
+
+
+:class:`SpotResultInfo`
+=======================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.spot.SpotResultInfo(output: StandardSpotOutput, trace_data: ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.StructuredBatchRayTraceData, field_number: int, field_name: str, field: ansys.zemax.opticstudio.sysdata.field.FieldData, wave_number: int, wave_name: str, wave: ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   Information about spot analysis results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: SpotResultInfo
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~trace_data`
+            - The trace data corresponding to these results.
+          * - :py:attr:`~field`
+            - The field corresponding to these data.
+          * - :py:attr:`~wavelength`
+            - The wavelength corresponding to these data.
+          * - :py:attr:`~geo_spot_size`
+            - Radius of the circle, centered at the reference point, which encloses all the rays.
+          * - :py:attr:`~rms_spot_size`
+            - The root-mean-square radial size.
+          * - :py:attr:`~x_reference`
+            - Reference point x coordinate.
+          * - :py:attr:`~y_reference`
+            - Reference point y coordinate.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the spot data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.spot import SpotResultInfo
+
+Property detail
+---------------
+
+.. py:property:: trace_data
+   :type: ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.StructuredBatchRayTraceData
+
+
+   
+   The trace data corresponding to these results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: field
+   :type: ansys.zemax.opticstudio.sysdata.field.FieldData
+
+
+   
+   The field corresponding to these data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wavelength
+   :type: ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData
+
+
+   
+   The wavelength corresponding to these data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: geo_spot_size
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Radius of the circle, centered at the reference point, which encloses all the rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: rms_spot_size
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The root-mean-square radial size.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x_reference
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Reference point x coordinate.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y_reference
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Reference point y coordinate.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the spot data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

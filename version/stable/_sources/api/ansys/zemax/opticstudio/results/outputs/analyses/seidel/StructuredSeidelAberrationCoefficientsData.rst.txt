@@ -1,0 +1,174 @@
+
+
+
+
+
+
+:class:`StructuredSeidelAberrationCoefficientsData`
+===================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.seidel.StructuredSeidelAberrationCoefficientsData(shape, dtype=float, buffer=None, offset=0, strides=None, order=None)
+
+   Bases: :py:obj:`numpy.ndarray`
+
+
+   
+   Structured array of Seidel aberration coefficients for multiple surfaces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+.. py:currentmodule:: StructuredSeidelAberrationCoefficientsData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~tabulate`
+            - Create a rich table from the Seidel coefficients data.
+
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__array_finalize__`
+            - Finalize the array creation.
+          * - :py:attr:`~__getitem__`
+            - Get an item from the structured Seidel aberration coefficients array.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.seidel import StructuredSeidelAberrationCoefficientsData
+
+
+
+Method detail
+-------------
+
+.. py:method:: __array_finalize__(obj)
+
+   
+   Finalize the array creation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getitem__(key: int) -> SeidelAberrationCoefficients
+               __getitem__(key: slice) -> StructuredSeidelAberrationCoefficientsData
+               __getitem__(key: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy) -> StructuredSeidelAberrationCoefficientsData
+               __getitem__(key: Literal['surf']) -> ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy
+               __getitem__(key: Literal['spherical', 'SPHA', 'coma', 'COMA', 'astigmatism', 'ASTI', 'field_curvature', 'FCUR', 'distortion', 'DIST', 'longitudinal_color', 'CLA', 'transverse_color', 'CTR']) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   Get an item from the structured Seidel aberration coefficients array.
+
+
+   :Parameters:
+
+       **key** : :class:`python:int` | :obj:`slice` | :term:`numpy:array_like` | {"surf", "spherical", "SPHA", "coma", "COMA", "astigmatism", "ASTI",
+           "field_curvature", "FCUR", "distortion", "DIST", "longitudinal_color", "CLA", "transverse_color", "CTR"}
+           The index or field name to access.
+
+
+
+   :Returns:
+
+       :class:`.SeidelAberrationCoefficients` | :class:`.StructuredSeidelAberrationCoefficientsData`
+           | pint.Quantity | :class:`numpy.ndarray`
+           The requested item from the structured array.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: tabulate(title: str | None = None, show: bool = True, double_fmt: str = '.5g', **kwargs) -> rich.table.Table
+
+   
+   Create a rich table from the Seidel coefficients data.
+
+   See :func:`.rich_tabulate_array` for details on parameters and return value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

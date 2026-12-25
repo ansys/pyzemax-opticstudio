@@ -1,0 +1,153 @@
+
+
+
+
+
+
+:class:`PopFiberCouplingData`
+=============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.pop.PopFiberCouplingData
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.data.BaseFrozenData`
+
+
+   
+   System transmission, receiver overlap, and their combined coupling efficiency.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: PopFiberCouplingData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~system`
+            - System transmission efficiency.
+          * - :py:attr:`~receiver`
+            - Receiver overlap efficiency.
+          * - :py:attr:`~coupling`
+            - Combined coupling efficiency.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.pop import PopFiberCouplingData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: system
+   :type:  float
+
+   
+   System transmission efficiency.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: receiver
+   :type:  float
+
+   
+   Receiver overlap efficiency.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: coupling
+   :type:  float
+
+   
+   Combined coupling efficiency.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

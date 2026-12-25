@@ -1,0 +1,101 @@
+
+
+
+
+
+
+The ``spline.py`` module
+========================
+
+.. py:module:: ansys.zemax.opticstudio.surfaces.spline
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: spline
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.spline.CubicSplineData`
+            - Data associated with a cubic spline surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.spline.CubicSpline`
+            - A sequential cubic spline surface type.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.spline.ExtendedCubicSplineData`
+            - Data associated with an extended cubic spline surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.spline.ExtendedCubicSpline`
+            - A sequential extended cubic spline surface type.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> CubicSplineData</api/ansys/zemax/opticstudio/surfaces/spline/CubicSplineData>
+    <span class="nf nf-cod-symbol_class"></span> CubicSpline</api/ansys/zemax/opticstudio/surfaces/spline/CubicSpline>
+    <span class="nf nf-cod-symbol_class"></span> ExtendedCubicSplineData</api/ansys/zemax/opticstudio/surfaces/spline/ExtendedCubicSplineData>
+    <span class="nf nf-cod-symbol_class"></span> ExtendedCubicSpline</api/ansys/zemax/opticstudio/surfaces/spline/ExtendedCubicSpline>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Cubic spline surface type and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

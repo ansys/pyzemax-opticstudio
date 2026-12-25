@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`NormalizedSurfaceRadialPowerCoeffParameter`
+===================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.asphere_coeff.NormalizedSurfaceRadialPowerCoeffParameter(radial_order: int, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.LensQuantityParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]\ ]
+
+
+   
+   A normalized aspheric surface coefficient type parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NormalizedSurfaceRadialPowerCoeffParameter
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~order`
+            - The radial order associated with this term.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.asphere_coeff import NormalizedSurfaceRadialPowerCoeffParameter
+
+Property detail
+---------------
+
+.. py:property:: order
+   :type: int
+
+
+   
+   The radial order associated with this term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

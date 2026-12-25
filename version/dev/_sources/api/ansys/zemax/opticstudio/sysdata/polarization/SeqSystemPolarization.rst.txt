@@ -1,0 +1,385 @@
+
+
+
+
+
+
+:class:`SeqSystemPolarization`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.sysdata.polarization.SeqSystemPolarization(ThePolarization, owner: ansys.zemax.opticstudio.sysdata.base.SystemData)
+
+   Bases: :py:obj:`BaseSystemPolarization`
+
+
+   
+   Sequential mode specific system explorer polarization data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: SeqSystemPolarization
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~enable`
+            - Set the system to polarized.
+          * - :py:attr:`~disable`
+            - Set the system to unpolarized.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~J`
+            - Get or set the Jones vector as a complex array of two elements.
+          * - :py:attr:`~Jx`
+            - Get or set the Jones vector x component.
+          * - :py:attr:`~Jy`
+            - Get or set the Jones vector y component.
+          * - :py:attr:`~jx_magnitude`
+            - Get or set the magnitude of the Jones vector x component.
+          * - :py:attr:`~jx_phase`
+            - Get or set the phase of the Jones vector x component as a quantity in degrees.
+          * - :py:attr:`~jy_magnitude`
+            - Get or set the magnitude of the Jones vector y component.
+          * - :py:attr:`~jy_phase`
+            - Get or set the phase of the Jones vector y component as a quantity in degrees.
+          * - :py:attr:`~unpolarized`
+            - Get or set whether the system is unpolarized.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the sequential system polarization data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.sysdata.polarization import SeqSystemPolarization
+
+Property detail
+---------------
+
+.. py:property:: J
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.ComplexArrayTy
+
+
+   
+   Get or set the Jones vector as a complex array of two elements.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: Jx
+   :type: complex
+
+
+   
+   Get or set the Jones vector x component.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: Jy
+   :type: complex
+
+
+   
+   Get or set the Jones vector y component.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: jx_magnitude
+   :type: float
+
+
+   
+   Get or set the magnitude of the Jones vector x component.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: jx_phase
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Get or set the phase of the Jones vector x component as a quantity in degrees.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: jy_magnitude
+   :type: float
+
+
+   
+   Get or set the magnitude of the Jones vector y component.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: jy_phase
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Get or set the phase of the Jones vector y component as a quantity in degrees.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: unpolarized
+   :type: bool
+
+
+   
+   Get or set whether the system is unpolarized.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the sequential system polarization data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: enable()
+
+   
+   Set the system to polarized.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: disable()
+
+   
+   Set the system to unpolarized.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

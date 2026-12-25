@@ -1,0 +1,281 @@
+
+
+
+
+
+
+:class:`BaseUserDefinedApertureSettings`
+========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.apertures.BaseUserDefinedApertureSettings(owner: T_Owner)
+
+   Bases: :py:obj:`DecenterableApertureSettings`\ [\ :py:obj:`T_UDAData`\ ]
+
+
+   
+   Aperture settings for a user-defined aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseUserDefinedApertureSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_available_filenames`
+            - Get the available file names for user-defined aperture files.
+          * - :py:attr:`~get_available_filepaths`
+            - Get the available file paths for user-defined aperture files.
+          * - :py:attr:`~read_file`
+            - Read the contents of the user-defined aperture file.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~filename`
+            - The file name of the user-defined aperture file.
+          * - :py:attr:`~filepath`
+            - The file path of the user-defined aperture file, if it can be found in the available UDA directories.
+          * - :py:attr:`~scale_factor`
+            - The scale factor for the user-defined aperture.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.apertures import BaseUserDefinedApertureSettings
+
+Property detail
+---------------
+
+.. py:property:: filename
+   :type: str | None
+
+
+   
+   The file name of the user-defined aperture file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: filepath
+   :type: pathlib.Path | None
+
+
+   
+   The file path of the user-defined aperture file, if it can be found in the available UDA directories.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: scale_factor
+   :type: ansys.zemax.opticstudio.parameter.apertures.SurfaceUserDefinedApertureScaleParameter
+
+
+   
+   The scale factor for the user-defined aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: get_available_filenames() -> Generator[str, None, None]
+
+   
+   Get the available file names for user-defined aperture files.
+
+
+
+
+
+
+   :Yields:
+
+       **filename** : :class:`python:str`
+           The name of an available user-defined aperture file.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_available_filepaths() -> Generator[pathlib.Path, None, None]
+
+   
+   Get the available file paths for user-defined aperture files.
+
+
+
+
+
+
+   :Yields:
+
+       **filepath** : :obj:`pathlib.Path`
+           The path to an available user-defined aperture file.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: read_file(filepath: pathlib.Path | str | None = None) -> str
+
+   
+   Read the contents of the user-defined aperture file.
+
+
+   :Parameters:
+
+       **filepath** : :obj:`pathlib.Path` | :class:`python:str` | :data:`python:None`
+           The path to the UDA file to read. If not provided, the current file path,
+           as given by :attr:`.BaseUserDefinedApertureSettings.filepath`, is used.
+           
+           Default: None
+
+
+
+   :Returns:
+
+       **text** : :class:`python:str`
+           The contents of the user-defined aperture file.
+
+
+
+
+   :Raises:
+
+       :obj:`FileNotFoundError`
+           If the UDA file does not exist, or if ``filepath`` is not provided and there
+           is no current UDA file set.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

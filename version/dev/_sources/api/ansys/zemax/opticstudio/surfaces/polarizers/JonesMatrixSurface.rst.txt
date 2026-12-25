@@ -1,0 +1,531 @@
+
+
+
+
+
+
+:class:`JonesMatrixSurface`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.polarizers.JonesMatrixSurface(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.Surface`\ [\ :py:obj:`JonesMatrixSurfaceData`\ ]
+
+
+   
+   A Jones matrix surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: JonesMatrixSurface
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~sag`
+            - Sag of the Jones matrix surface.
+          * - :py:attr:`~sag_mask`
+            - Boolean mask indicating valid sag points within the surface aperture.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~a_real`
+            - Real part of the A Jones matrix coefficient.
+          * - :py:attr:`~a_imag`
+            - Imaginary part of the A Jones matrix coefficient.
+          * - :py:attr:`~b_real`
+            - Real part of the B Jones matrix coefficient.
+          * - :py:attr:`~b_imag`
+            - Imaginary part of the B Jones matrix coefficient.
+          * - :py:attr:`~c_real`
+            - Real part of the C Jones matrix coefficient.
+          * - :py:attr:`~c_imag`
+            - Imaginary part of the C Jones matrix coefficient.
+          * - :py:attr:`~d_real`
+            - Real part of the D Jones matrix coefficient.
+          * - :py:attr:`~d_imag`
+            - Imaginary part of the D Jones matrix coefficient.
+          * - :py:attr:`~a`
+            - Complex A Jones matrix coefficient.
+          * - :py:attr:`~b`
+            - Complex B Jones matrix coefficient.
+          * - :py:attr:`~c`
+            - Complex C Jones matrix coefficient.
+          * - :py:attr:`~d`
+            - Complex D Jones matrix coefficient.
+          * - :py:attr:`~jones_matrix`
+            - Full Jones matrix as a 2x2 complex array.
+          * - :py:attr:`~matrix`
+            - Alias for :attr:`.jones_matrix`.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.polarizers import JonesMatrixSurface
+
+Property detail
+---------------
+
+.. py:property:: a_real
+   :type: ansys.zemax.opticstudio.parameter.polarization.JonesMatrixCoefficientParameter
+
+
+   
+   Real part of the A Jones matrix coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: a_imag
+   :type: ansys.zemax.opticstudio.parameter.polarization.JonesMatrixCoefficientParameter
+
+
+   
+   Imaginary part of the A Jones matrix coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: b_real
+   :type: ansys.zemax.opticstudio.parameter.polarization.JonesMatrixCoefficientParameter
+
+
+   
+   Real part of the B Jones matrix coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: b_imag
+   :type: ansys.zemax.opticstudio.parameter.polarization.JonesMatrixCoefficientParameter
+
+
+   
+   Imaginary part of the B Jones matrix coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: c_real
+   :type: ansys.zemax.opticstudio.parameter.polarization.JonesMatrixCoefficientParameter
+
+
+   
+   Real part of the C Jones matrix coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: c_imag
+   :type: ansys.zemax.opticstudio.parameter.polarization.JonesMatrixCoefficientParameter
+
+
+   
+   Imaginary part of the C Jones matrix coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: d_real
+   :type: ansys.zemax.opticstudio.parameter.polarization.JonesMatrixCoefficientParameter
+
+
+   
+   Real part of the D Jones matrix coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: d_imag
+   :type: ansys.zemax.opticstudio.parameter.polarization.JonesMatrixCoefficientParameter
+
+
+   
+   Imaginary part of the D Jones matrix coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: a
+   :type: complex
+
+
+   
+   Complex A Jones matrix coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: b
+   :type: complex
+
+
+   
+   Complex B Jones matrix coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: c
+   :type: complex
+
+
+   
+   Complex C Jones matrix coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: d
+   :type: complex
+
+
+   
+   Complex D Jones matrix coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: jones_matrix
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.ComplexArrayTy
+
+
+   
+   Full Jones matrix as a 2x2 complex array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: matrix
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.ComplexArrayTy
+
+
+   
+   Alias for :attr:`.jones_matrix`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: sag(x: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str, y: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str) -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityMaybeArrayTy
+
+   
+   Sag of the Jones matrix surface.
+
+   Jones matrix surfaces act as flat polarization elements in the LDE, so the
+   wrapped surface presents a zero-sag profile for plotting and sampling.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: sag_mask(nx: int, ny: int) -> ansys.zemax.opticstudio.surfaces.surface.BooleanArrayTy
+
+   
+   Boolean mask indicating valid sag points within the surface aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

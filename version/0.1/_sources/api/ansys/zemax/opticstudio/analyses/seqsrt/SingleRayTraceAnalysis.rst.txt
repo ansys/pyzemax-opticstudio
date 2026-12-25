@@ -1,0 +1,538 @@
+
+
+
+
+
+
+:class:`SingleRayTraceAnalysis`
+===============================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.seqsrt.SingleRayTraceAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.seqsrt.SingleRayTraceOutput`\ ]
+
+
+   
+   A representation of the Sequential Single Ray Trace analysis from the ZOS-API.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SingleRayTraceAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the Single Ray Trace analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Single Ray Trace analysis settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~field`
+            - The field for which the ray trace is performed.
+          * - :py:attr:`~wave`
+            - Wavelength of the ray to trace.
+          * - :py:attr:`~use_global`
+            - Whether to return global or local ray coordinates.
+          * - :py:attr:`~ray_trace_type`
+            - The type of ray trace to perform.
+          * - :py:attr:`~hx`
+            - The normalized field coordinate in the x-direction for the ray trace, if applicable.
+          * - :py:attr:`~hy`
+            - The normalized field coordinate in the y-direction for the ray trace, if applicable.
+          * - :py:attr:`~px`
+            - The normalized pupil coordinate in the x-direction for the ray trace, if applicable.
+          * - :py:attr:`~py`
+            - The normalized pupil coordinate in the y-direction for the ray trace, if applicable.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.seqsrt import SingleRayTraceAnalysis
+
+Property detail
+---------------
+
+.. py:property:: field
+   :type: ansys.zemax.opticstudio.sysdata.field.Field | None
+
+
+   
+   The field for which the ray trace is performed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wave
+   :type: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength
+
+
+   
+   Wavelength of the ray to trace.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_global
+   :type: bool
+
+
+   
+   Whether to return global or local ray coordinates.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ray_trace_type
+   :type: _TY_RAY_TRACE_TYPE
+
+
+   
+   The type of ray trace to perform.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: hx
+   :type: float
+
+
+   
+   The normalized field coordinate in the x-direction for the ray trace, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: hy
+   :type: float
+
+
+   
+   The normalized field coordinate in the y-direction for the ray trace, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: px
+   :type: float
+
+
+   
+   The normalized pupil coordinate in the x-direction for the ray trace, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: py
+   :type: float
+
+
+   
+   The normalized pupil coordinate in the y-direction for the ray trace, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | Literal['arbitrary'] | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, use_global: bool | None = None, ray_trace_type: _TY_RAY_TRACE_TYPE | None = None, hx: float | None = None, hy: float | None = None, px: float | None = None, py: float | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.seqsrt.SingleRayTraceOutput
+
+   
+   Execute the Single Ray Trace analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | {"arbitrary"}
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+               - the string "arbitrary" to specify an arbitrary field point via ``hx`` and ``hy``
+           
+           Default: None, such that the current field setting is used.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int`
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+           
+           Default: None, such that the current wavelength setting is used.
+
+       **use_global** : :ref:`bool <python:bltin-boolean-values>`
+           Whether ray coordinates are given in global (vs local) coordinates.
+           
+           Default: None, such that the current setting is used.
+
+       **ray_trace_type** : {"DirectionCosines", "TangentAngle", "YmUmYcUc"}
+           The type of single ray trace calculation to perform.
+           
+           Default: None, such that the current setting is used.
+
+       **hx, hy** : :class:`python:float`
+           The normalized field point coordinates for an arbitrary field point specification. These are only
+           considered if ``field`` is set to "arbitrary" or None.
+           
+           Default: None, such that the current settings are used.
+
+       **px, py** : :class:`python:float`
+           The normalized pupil point coordinates. These are only considered if ``ray_trace_type`` is
+           set to "DirectionCosines" or "TangentAngle".
+           
+           Default: None, such that the current settings are used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.SingleRayTraceOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | Literal['arbitrary'] | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, use_global: bool | None = None, ray_trace_type: _TY_RAY_TRACE_TYPE | None = None, hx: float | None = None, hy: float | None = None, px: float | None = None, py: float | None = None, **_) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Specify / retrieve values for the Single Ray Trace analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | {"arbitrary"}
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+               - the string "arbitrary" to specify an arbitrary field point via ``hx`` and ``hy``
+           
+           Default: None, meaning this setting is not updated.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int`
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_global** : :ref:`bool <python:bltin-boolean-values>`
+           Whether ray coordinates are given in global (vs local) coordinates.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_trace_type** : {"DirectionCosines", "TangentAngle", "YmUmYcUc"}
+           The type of single ray trace calculation to perform.
+           
+           Default: None, meaning this setting is not updated.
+
+       **hx, hy** : :class:`python:float`
+           The normalized field point coordinates for an arbitrary field point specification. These are only
+           considered if ``field`` is set to "arbitrary" or None.
+           
+           Default: None, meaning this setting is not updated.
+
+       **px, py** : :class:`python:float`
+           The normalized pupil point coordinates. These are only considered if ``ray_trace_type`` is
+           set to "DirectionCosines" or "TangentAngle".
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | Literal['arbitrary'] | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, use_global: bool | None = None, ray_trace_type: _TY_RAY_TRACE_TYPE | None = None, hx: float | None = None, hy: float | None = None, px: float | None = None, py: float | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int` | {"arbitrary"}
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+               - the string "arbitrary" to specify an arbitrary field point via ``hx`` and ``hy``
+           
+           Default: None, meaning this setting is not updated.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int`
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_global** : :ref:`bool <python:bltin-boolean-values>`
+           Whether ray coordinates are given in global (vs local) coordinates.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_trace_type** : {"DirectionCosines", "TangentAngle", "YmUmYcUc"}
+           The type of single ray trace calculation to perform.
+           
+           Default: None, meaning this setting is not updated.
+
+       **hx, hy** : :class:`python:float`
+           The normalized field point coordinates for an arbitrary field point specification. These are only
+           considered if ``field`` is set to "arbitrary" or None.
+           
+           Default: None, meaning this setting is not updated.
+
+       **px, py** : :class:`python:float`
+           The normalized pupil point coordinates. These are only considered if ``ray_trace_type`` is
+           set to "DirectionCosines" or "TangentAngle".
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

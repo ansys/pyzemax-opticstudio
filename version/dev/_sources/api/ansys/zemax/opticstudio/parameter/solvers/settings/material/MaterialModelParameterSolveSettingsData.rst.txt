@@ -1,0 +1,159 @@
+
+
+
+
+
+
+:class:`MaterialModelParameterSolveSettingsData`
+================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.material.MaterialModelParameterSolveSettingsData
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettingsData`
+
+
+   
+   Data class for material model parameter solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: MaterialModelParameterSolveSettingsData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~nd`
+            - The target refractive index at the d-line for the material model solve.
+          * - :py:attr:`~vd`
+            - The target Abbe number at the d-line for the material model solve.
+          * - :py:attr:`~dpgf`
+            - The target partial dispersion (dPgF) for the material model solve.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.material import MaterialModelParameterSolveSettingsData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: nd
+   :type:  float | None
+   :value: None
+
+
+   
+   The target refractive index at the d-line for the material model solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: vd
+   :type:  float | None
+   :value: None
+
+
+   
+   The target Abbe number at the d-line for the material model solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: dpgf
+   :type:  float | None
+   :value: None
+
+
+   
+   The target partial dispersion (dPgF) for the material model solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

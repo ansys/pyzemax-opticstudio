@@ -1,0 +1,225 @@
+
+
+
+
+
+
+:class:`SourceRayObject`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.ray.SourceRayObject(Row, owner: ansys.zemax.opticstudio.opsys.nsc.NscSystem)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.sources.base.SourceObject`\ [\ :py:obj:`SourceRayObjectData`\ ]
+
+
+   
+   A ray source non-sequential object type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SourceRayObject
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~random_seed`
+            - Whether random ray positions are generated for the source.
+          * - :py:attr:`~x_cosine`
+            - The direction cosine along the x-axis.
+          * - :py:attr:`~y_cosine`
+            - The direction cosine along the y-axis.
+          * - :py:attr:`~z_cosine`
+            - The direction cosine along the z-axis.
+          * - :py:attr:`~cosines`
+            - The direction cosines along the x, y, and z axes as a :class:`numpy.ndarray`.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.ray import SourceRayObject
+
+Property detail
+---------------
+
+.. py:property:: random_seed
+   :type: bool
+
+
+   
+   Whether random ray positions are generated for the source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x_cosine
+   :type: ansys.zemax.opticstudio.parameter.sources.DirectionCosineParameter
+
+
+   
+   The direction cosine along the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y_cosine
+   :type: ansys.zemax.opticstudio.parameter.sources.DirectionCosineParameter
+
+
+   
+   The direction cosine along the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: z_cosine
+   :type: ansys.zemax.opticstudio.parameter.sources.DirectionCosineParameter
+
+
+   
+   The direction cosine along the z-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: cosines
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The direction cosines along the x, y, and z axes as a :class:`numpy.ndarray`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

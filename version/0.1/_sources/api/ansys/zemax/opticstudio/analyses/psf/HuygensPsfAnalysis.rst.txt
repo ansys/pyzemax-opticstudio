@@ -1,0 +1,451 @@
+
+
+
+
+
+
+:class:`HuygensPsfAnalysis`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.psf.HuygensPsfAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`BasePsfAnalysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.psf.HuygensPsfOutput`\ ]
+
+
+   
+   A sequential mode Huygens PSF analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: HuygensPsfAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the Huygens PSF analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Huygens PSF analysis settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~image_sampling`
+            - Resolution of ray grid used to sample the pupil.
+          * - :py:attr:`~pupil_sampling`
+            - Resolution of grid on which diffraction image intensity is computed.
+          * - :py:attr:`~use_centroid`
+            - Whether to center on the geometric image centroid, or the chief ray.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.psf import HuygensPsfAnalysis
+
+Property detail
+---------------
+
+.. py:property:: image_sampling
+   :type: _TY_SAMPLING
+
+
+   
+   Resolution of ray grid used to sample the pupil.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pupil_sampling
+   :type: _TY_SAMPLING
+
+
+   
+   Resolution of grid on which diffraction image intensity is computed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_centroid
+   :type: bool
+
+
+   
+   Whether to center on the geometric image centroid, or the chief ray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, psf_type: _TY_PSF_TYPE | None = None, image_sampling: _TY_SAMPLING | None = None, pupil_sampling: _TY_SAMPLING | None = None, rotation: _TY_ROTATION | None = None, image_delta: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, use_pol: bool | None = None, normalize: bool | None = None, use_centroid: bool | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.psf.HuygensPsfOutput
+
+   
+   Execute the Huygens PSF analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int`
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, such that the current value of this setting is used.
+
+       **psf_type** : {"intensity", "phase", "real", "imag"}
+           Type of data computed.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **image_sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+           Size of the grid on which diffraction image intensity is computed.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **pupil_sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+           Size of the ray grid used to sample the pupil.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **image_delta** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Distance between points in image space.
+           
+           If zero, a default spacing is used. If negative, the image delta is set to the
+           maximum allowed value and the full sampling grid is used.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **normalize** : :ref:`bool <python:bltin-boolean-values>`
+           Whether peak intensity is normalized to unity.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_centroid** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to center on the geometric image centroid, or the chief ray.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.HuygensPsfOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, psf_type: _TY_PSF_TYPE | None = None, image_sampling: _TY_SAMPLING | None = None, pupil_sampling: _TY_SAMPLING | None = None, rotation: _TY_ROTATION | None = None, image_delta: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, use_pol: bool | None = None, normalize: bool | None = None, use_centroid: bool | None = None, **_) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Specify / retrieve values for the Huygens PSF analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int`
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **psf_type** : {"intensity", "phase", "real", "imag"}
+           Type of data computed.
+           
+           Default: None, meaning this setting is not updated.
+
+       **image_sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+           Size of the grid on which diffraction image intensity is computed.
+           
+           Default: None, meaning this setting is not updated.
+
+       **pupil_sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+           Size of the ray grid used to sample the pupil.
+           
+           Default: None, meaning this setting is not updated.
+
+       **image_delta** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Distance between points in image space.
+           
+           If zero, a default spacing is used. If negative, the image delta is set to the
+           maximum allowed value and the full sampling grid is used.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, meaning this setting is not updated.
+
+       **normalize** : :ref:`bool <python:bltin-boolean-values>`
+           Whether peak intensity is normalized to unity.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_centroid** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to center on the geometric image centroid, or the chief ray.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, psf_type: _TY_PSF_TYPE | None = None, image_sampling: _TY_SAMPLING | None = None, pupil_sampling: _TY_SAMPLING | None = None, rotation: _TY_ROTATION | None = None, image_delta: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, use_pol: bool | None = None, normalize: bool | None = None, use_centroid: bool | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int`
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **psf_type** : {"intensity", "phase", "real", "imag"}
+           Type of data computed.
+           
+           Default: None, meaning this setting is not updated.
+
+       **image_sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+           Size of the grid on which diffraction image intensity is computed.
+           
+           Default: None, meaning this setting is not updated.
+
+       **pupil_sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+           Size of the ray grid used to sample the pupil.
+           
+           Default: None, meaning this setting is not updated.
+
+       **image_delta** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Distance between points in image space.
+           
+           If zero, a default spacing is used. If negative, the image delta is set to the
+           maximum allowed value and the full sampling grid is used.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, meaning this setting is not updated.
+
+       **normalize** : :ref:`bool <python:bltin-boolean-values>`
+           Whether peak intensity is normalized to unity.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_centroid** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to center on the geometric image centroid, or the chief ray.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

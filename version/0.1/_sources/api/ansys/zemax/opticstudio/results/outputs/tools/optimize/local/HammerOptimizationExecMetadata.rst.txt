@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`HammerOptimizationExecMetadata`
+=======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.optimize.local.HammerOptimizationExecMetadata
+
+   Bases: :py:obj:`BaseLocalOptimizationExecMetadata`
+
+
+   
+   Hammer optimization execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: HammerOptimizationExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~num_systems_evaluated`
+            - Number of optical systems evaluated during the hammer optimization.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.optimize.local import HammerOptimizationExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: num_systems_evaluated
+   :type:  int
+
+   
+   Number of optical systems evaluated during the hammer optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

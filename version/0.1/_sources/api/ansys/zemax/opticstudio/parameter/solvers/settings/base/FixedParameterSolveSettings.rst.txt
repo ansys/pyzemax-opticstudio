@@ -1,0 +1,79 @@
+
+
+
+
+
+
+:class:`FixedParameterSolveSettings`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.base.FixedParameterSolveSettings(owner, NewSolveData=None)
+
+   Bases: :py:obj:`BaseParameterSolveSettings`\ [\ :py:obj:`FixedParameterSolveSettingsData`\ ]
+
+
+   
+   Solve settings for a fixed solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FixedParameterSolveSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.base import FixedParameterSolveSettings
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

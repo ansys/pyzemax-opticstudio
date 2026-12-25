@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``ray.py`` module
+=====================
+
+.. py:module:: ansys.zemax.opticstudio.nsc_objects.sources.ray
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: ray
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.ray.SourceRayObjectData`
+            - Data associated with a non-sequential source ray object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.ray.SourceRayObject`
+            - A ray source non-sequential object type.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SourceRayObjectData</api/ansys/zemax/opticstudio/nsc_objects/sources/ray/SourceRayObjectData>
+    <span class="nf nf-cod-symbol_class"></span> SourceRayObject</api/ansys/zemax/opticstudio/nsc_objects/sources/ray/SourceRayObject>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Ray source type and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

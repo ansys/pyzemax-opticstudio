@@ -1,0 +1,413 @@
+
+
+
+
+
+
+:class:`NscQuickFocusExecMetadata`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.nsc_quick_focus.NscQuickFocusExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   NSC quick focus execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscQuickFocusExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~detector`
+            - Detector object number used in the NSC quick focus execution.
+          * - :py:attr:`~sequence`
+            - Sequence used in the NSC quick focus execution.
+          * - :py:attr:`~snap_to_sequence`
+            - The snap-to sequence used in the NSC quick focus execution.
+          * - :py:attr:`~enable_first_ray_snapping`
+            - Whether first ray snapping is enabled in the NSC quick focus execution.
+          * - :py:attr:`~criterion`
+            - Criterion used in the NSC quick focus execution.
+          * - :py:attr:`~wavelength`
+            - Wavelength used in the NSC quick focus execution.
+          * - :py:attr:`~sampling`
+            - Number of rays per source used in the NSC quick focus execution.
+          * - :py:attr:`~initial_detector_position`
+            - Initial position of the detector before the NSC quick focus execution.
+          * - :py:attr:`~initial_detector_tilt`
+            - Initial tilt of the detector before the NSC quick focus execution.
+          * - :py:attr:`~final_detector_position`
+            - Final position of the detector after the NSC quick focus execution.
+          * - :py:attr:`~final_detector_tilt`
+            - Final tilt of the detector after the NSC quick focus execution.
+          * - :py:attr:`~initial_detector_rotation`
+            - Initial rotation matrix of the detector before the NSC quick focus execution.
+          * - :py:attr:`~final_detector_rotation`
+            - Final rotation matrix of the detector after the NSC quick focus execution.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.nsc_quick_focus import NscQuickFocusExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: detector
+   :type:  int
+
+   
+   Detector object number used in the NSC quick focus execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: sequence
+   :type:  str
+
+   
+   Sequence used in the NSC quick focus execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: snap_to_sequence
+   :type:  str
+
+   
+   The snap-to sequence used in the NSC quick focus execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: enable_first_ray_snapping
+   :type:  bool
+
+   
+   Whether first ray snapping is enabled in the NSC quick focus execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: criterion
+   :type:  str
+
+   
+   Criterion used in the NSC quick focus execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: wavelength
+   :type:  int | str
+
+   
+   Wavelength used in the NSC quick focus execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: sampling
+   :type:  str
+
+   
+   Number of rays per source used in the NSC quick focus execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: initial_detector_position
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   Initial position of the detector before the NSC quick focus execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: initial_detector_tilt
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   Initial tilt of the detector before the NSC quick focus execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: final_detector_position
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   Final position of the detector after the NSC quick focus execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: final_detector_tilt
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+   
+   Final tilt of the detector after the NSC quick focus execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: initial_detector_rotation
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+   
+   Initial rotation matrix of the detector before the NSC quick focus execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: final_detector_rotation
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+   
+   Final rotation matrix of the detector after the NSC quick focus execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

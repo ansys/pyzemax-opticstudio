@@ -1,0 +1,192 @@
+
+
+
+
+
+
+The ``apertures.py`` module
+===========================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.apertures
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: apertures
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.apertures.SurfaceApertureDecenterXParameter`
+            - A parameter representing a surface aperture decenter value.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.apertures.SurfaceApertureDecenterYParameter`
+            - A parameter representing a surface aperture decenter value.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.apertures.SurfaceCircularApertureMinRadiusParameter`
+            - A parameter representing the minimum radius of a circular aperture.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.apertures.SurfaceCircularApertureMaxRadiusParameter`
+            - A parameter representing the maximum radius of a circular aperture.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.apertures.SurfaceCircularObscurationMinRadiusParameter`
+            - A parameter representing the minimum radius of a circular obscuration.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.apertures.SurfaceCircularObscurationMaxRadiusParameter`
+            - A parameter representing the maximum radius of a circular obscuration.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.apertures.SurfaceEllipticalApertureHalfWidthXParameter`
+            - A parameter representing the half-width in x of a elliptical aperture.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.apertures.SurfaceEllipticalApertureHalfWidthYParameter`
+            - A parameter representing the half-width in y of a elliptical aperture.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.apertures.SurfaceEllipticalObscurationHalfWidthXParameter`
+            - A parameter representing the half-width in x of a elliptical obscuration.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.apertures.SurfaceEllipticalObscurationHalfWidthYParameter`
+            - A parameter representing the half-width in y of a elliptical obscuration.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.apertures.SurfaceRectangularApertureHalfWidthXParameter`
+            - A parameter representing the half-width in x of a rectangular aperture.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.apertures.SurfaceRectangularApertureHalfWidthYParameter`
+            - A parameter representing the half-width in y of a rectangular aperture.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.apertures.SurfaceRectangularObscurationHalfWidthXParameter`
+            - A parameter representing the half-width in x of a rectangular obscuration.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.apertures.SurfaceRectangularObscurationHalfWidthYParameter`
+            - A parameter representing the half-width in y of a rectangular obscuration.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.apertures.SurfaceSpiderApertureArmWidthParameter`
+            - A parameter representing the width of a spider aperture arm.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.apertures.SurfaceSpiderNumberOfArmsParameter`
+            - A parameter representing the number of arms in a spider aperture.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.apertures.SurfaceUserDefinedApertureScaleParameter`
+            - A parameter representing the scale of a user-defined aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SurfaceApertureDecenterXParameter</api/ansys/zemax/opticstudio/parameter/apertures/SurfaceApertureDecenterXParameter>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceApertureDecenterYParameter</api/ansys/zemax/opticstudio/parameter/apertures/SurfaceApertureDecenterYParameter>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceCircularApertureMinRadiusParameter</api/ansys/zemax/opticstudio/parameter/apertures/SurfaceCircularApertureMinRadiusParameter>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceCircularApertureMaxRadiusParameter</api/ansys/zemax/opticstudio/parameter/apertures/SurfaceCircularApertureMaxRadiusParameter>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceCircularObscurationMinRadiusParameter</api/ansys/zemax/opticstudio/parameter/apertures/SurfaceCircularObscurationMinRadiusParameter>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceCircularObscurationMaxRadiusParameter</api/ansys/zemax/opticstudio/parameter/apertures/SurfaceCircularObscurationMaxRadiusParameter>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceEllipticalApertureHalfWidthXParameter</api/ansys/zemax/opticstudio/parameter/apertures/SurfaceEllipticalApertureHalfWidthXParameter>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceEllipticalApertureHalfWidthYParameter</api/ansys/zemax/opticstudio/parameter/apertures/SurfaceEllipticalApertureHalfWidthYParameter>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceEllipticalObscurationHalfWidthXParameter</api/ansys/zemax/opticstudio/parameter/apertures/SurfaceEllipticalObscurationHalfWidthXParameter>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceEllipticalObscurationHalfWidthYParameter</api/ansys/zemax/opticstudio/parameter/apertures/SurfaceEllipticalObscurationHalfWidthYParameter>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceRectangularApertureHalfWidthXParameter</api/ansys/zemax/opticstudio/parameter/apertures/SurfaceRectangularApertureHalfWidthXParameter>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceRectangularApertureHalfWidthYParameter</api/ansys/zemax/opticstudio/parameter/apertures/SurfaceRectangularApertureHalfWidthYParameter>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceRectangularObscurationHalfWidthXParameter</api/ansys/zemax/opticstudio/parameter/apertures/SurfaceRectangularObscurationHalfWidthXParameter>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceRectangularObscurationHalfWidthYParameter</api/ansys/zemax/opticstudio/parameter/apertures/SurfaceRectangularObscurationHalfWidthYParameter>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceSpiderApertureArmWidthParameter</api/ansys/zemax/opticstudio/parameter/apertures/SurfaceSpiderApertureArmWidthParameter>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceSpiderNumberOfArmsParameter</api/ansys/zemax/opticstudio/parameter/apertures/SurfaceSpiderNumberOfArmsParameter>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceUserDefinedApertureScaleParameter</api/ansys/zemax/opticstudio/parameter/apertures/SurfaceUserDefinedApertureScaleParameter>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Surface aperture related parameter classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

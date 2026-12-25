@@ -1,0 +1,129 @@
+
+
+
+
+
+
+:class:`AbsorptionVsAngleOutput`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.coatings.AbsorptionVsAngleOutput(TheResults, metadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseRTAAngleOutput`\ [\ :py:obj:`T_RTAAngleExecMetadata`\ ]
+
+
+   
+   Output class for SEQ Absorption vs Angle analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: AbsorptionVsAngleOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Description of the output.
+          * - :py:attr:`~ylabel`
+            - Label for the y-axis.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.coatings import AbsorptionVsAngleOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ylabel
+   :type: str
+
+
+   
+   Label for the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

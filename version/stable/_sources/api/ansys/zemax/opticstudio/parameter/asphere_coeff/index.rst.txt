@@ -1,0 +1,122 @@
+
+
+
+
+
+
+The ``asphere_coeff.py`` module
+===============================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.asphere_coeff
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: asphere_coeff
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.asphere_coeff.NormalizationRadiusParameter`
+            - A normalization radius type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.asphere_coeff.NumPolynomialTermsParameter`
+            - A parameter for the number of polynomial coefficients.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.asphere_coeff.SurfaceRadialPowerCoeffParameter`
+            - An aspheric surface coefficient type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.asphere_coeff.NormalizedSurfaceRadialPowerCoeffParameter`
+            - A normalized aspheric surface coefficient type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.asphere_coeff.ZernikeStandardCoefficientParameter`
+            - A Zernike Standard coefficient parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.asphere_coeff.SurfacePolynomialCoeffParameter`
+            - A polynomial term coefficient parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.asphere_coeff.NormalizedExtendedSurfacePolynomialCoeffParameter`
+            - A normalized extended polynomial term coefficient parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> NormalizationRadiusParameter</api/ansys/zemax/opticstudio/parameter/asphere_coeff/NormalizationRadiusParameter>
+    <span class="nf nf-cod-symbol_class"></span> NumPolynomialTermsParameter</api/ansys/zemax/opticstudio/parameter/asphere_coeff/NumPolynomialTermsParameter>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceRadialPowerCoeffParameter</api/ansys/zemax/opticstudio/parameter/asphere_coeff/SurfaceRadialPowerCoeffParameter>
+    <span class="nf nf-cod-symbol_class"></span> NormalizedSurfaceRadialPowerCoeffParameter</api/ansys/zemax/opticstudio/parameter/asphere_coeff/NormalizedSurfaceRadialPowerCoeffParameter>
+    <span class="nf nf-cod-symbol_class"></span> ZernikeStandardCoefficientParameter</api/ansys/zemax/opticstudio/parameter/asphere_coeff/ZernikeStandardCoefficientParameter>
+    <span class="nf nf-cod-symbol_class"></span> SurfacePolynomialCoeffParameter</api/ansys/zemax/opticstudio/parameter/asphere_coeff/SurfacePolynomialCoeffParameter>
+    <span class="nf nf-cod-symbol_class"></span> NormalizedExtendedSurfacePolynomialCoeffParameter</api/ansys/zemax/opticstudio/parameter/asphere_coeff/NormalizedExtendedSurfacePolynomialCoeffParameter>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Aspheric coefficient parameter classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

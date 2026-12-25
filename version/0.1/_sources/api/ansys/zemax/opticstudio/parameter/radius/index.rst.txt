@@ -1,0 +1,136 @@
+
+
+
+
+
+
+The ``radius.py`` module
+========================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.radius
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: radius
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.radius.RadiusOfCurvParameter`
+            - A radius of curvature type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.radius.SeqRadiusOfCurvParameter`
+            - A radius of curvature parameter on a sequential surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.radius.NscRadiusOfCurvParameter`
+            - A radius of curvature parameter on a non-sequential surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.radius.CurvatureAuxParameter`
+            - A curvature type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.radius.SeqCurvatureAuxParameter`
+            - A curvature parameter on a sequential surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.radius.NscCurvatureAuxParameter`
+            - A curvature parameter on a non-sequential surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.radius.CurvatureParameter`
+            - A non-auxiliary curvature type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.radius.OpticalPowerParameter`
+            - An optical power type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.radius.ConicParameter`
+            - A conic constant type parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> RadiusOfCurvParameter</api/ansys/zemax/opticstudio/parameter/radius/RadiusOfCurvParameter>
+    <span class="nf nf-cod-symbol_class"></span> SeqRadiusOfCurvParameter</api/ansys/zemax/opticstudio/parameter/radius/SeqRadiusOfCurvParameter>
+    <span class="nf nf-cod-symbol_class"></span> NscRadiusOfCurvParameter</api/ansys/zemax/opticstudio/parameter/radius/NscRadiusOfCurvParameter>
+    <span class="nf nf-cod-symbol_class"></span> CurvatureAuxParameter</api/ansys/zemax/opticstudio/parameter/radius/CurvatureAuxParameter>
+    <span class="nf nf-cod-symbol_class"></span> SeqCurvatureAuxParameter</api/ansys/zemax/opticstudio/parameter/radius/SeqCurvatureAuxParameter>
+    <span class="nf nf-cod-symbol_class"></span> NscCurvatureAuxParameter</api/ansys/zemax/opticstudio/parameter/radius/NscCurvatureAuxParameter>
+    <span class="nf nf-cod-symbol_class"></span> CurvatureParameter</api/ansys/zemax/opticstudio/parameter/radius/CurvatureParameter>
+    <span class="nf nf-cod-symbol_class"></span> OpticalPowerParameter</api/ansys/zemax/opticstudio/parameter/radius/OpticalPowerParameter>
+    <span class="nf nf-cod-symbol_class"></span> ConicParameter</api/ansys/zemax/opticstudio/parameter/radius/ConicParameter>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Radius of curvature, and related, parameter classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

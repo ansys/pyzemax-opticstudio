@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SystemWavelengthWeightParameter`
+========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.waves.SystemWavelengthWeightParameter(*args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.DimensionlessFloatParameter`
+
+
+   
+   A parameter representing a dimensionless relative weight value.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.waves import SystemWavelengthWeightParameter
+
+
+
+
+

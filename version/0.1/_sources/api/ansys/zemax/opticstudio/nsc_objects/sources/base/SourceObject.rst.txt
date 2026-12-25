@@ -1,0 +1,949 @@
+
+
+
+
+
+
+:class:`SourceObject`
+=====================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.base.SourceObject(Row, owner: ansys.zemax.opticstudio.opsys.nsc.NscSystem)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.nscobj.NscObject`\ [\ :py:obj:`T_SourceObjData`\ ], :py:obj:`abc.ABC`
+
+
+   
+   Abstract base type for a non-sequential mode source object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: SourceObject
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~change_array_settings`
+            - Change the array settings of the source.
+          * - :py:attr:`~make_rectangular_array`
+            - Create a rectangular array for the source.
+          * - :py:attr:`~make_circular_array`
+            - Create a circular array for the source.
+          * - :py:attr:`~make_hexapolar_array`
+            - Create a hexapolar array for the source.
+          * - :py:attr:`~make_hexagonal_array`
+            - Create a hexagonal array for the source.
+          * - :py:attr:`~remove_array`
+            - Remove the array settings from the source.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~is_detector`
+            - Return false as this NSC object is not of detector type.
+          * - :py:attr:`~is_source`
+            - Return true as this NSC object is of source type.
+          * - :py:attr:`~use_random_polarization`
+            - Return true if the source uses random polarization, false otherwise.
+          * - :py:attr:`~ex`
+            - The x-component of the source's electric field.
+          * - :py:attr:`~ey`
+            - The y-component of the source's electric field.
+          * - :py:attr:`~initial_phase`
+            - The initial phase of the source.
+          * - :py:attr:`~coherence_length`
+            - The coherence length of the source.
+          * - :py:attr:`~pre_propagation_distance`
+            - The pre-propagation distance of the source.
+          * - :py:attr:`~use_reverse_rays`
+            - Return true if the source uses reverse rays, false otherwise.
+          * - :py:attr:`~array_settings`
+            - The array settings of the source, or None if it is not an array source.
+          * - :py:attr:`~array_type`
+            - The array type of the source, or None if it is not an array source.
+          * - :py:attr:`~is_array`
+            - Return true if the source is an array source, false otherwise.
+          * - :py:attr:`~sampling_method`
+            - The sampling method of the source.
+          * - :py:attr:`~bulk_scatter_mode`
+            - The bulk scatter mode of the source.
+          * - :py:attr:`~num_analysis_rays`
+            - Number of analysis rays that the source produces.
+          * - :py:attr:`~num_layout_rays`
+            - Number of layout rays that the source produces.
+          * - :py:attr:`~total_num_analysis_rays`
+            - Total number of analysis rays, accounting for array settings.
+          * - :py:attr:`~total_num_layout_rays`
+            - Total number of layout rays, accounting for array settings.
+          * - :py:attr:`~power`
+            - Power of the source.
+          * - :py:attr:`~total_power`
+            - Total power of the source, accounting for array settings.
+          * - :py:attr:`~wave_number`
+            - Number of the wave source produces (or zero for randomized polychromatic).
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the source object.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.base import SourceObject
+
+Property detail
+---------------
+
+.. py:property:: is_detector
+   :type: Literal[False]
+
+
+   
+   Return false as this NSC object is not of detector type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_source
+   :type: Literal[True]
+
+
+   
+   Return true as this NSC object is of source type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_random_polarization
+   :type: bool
+
+
+   
+   Return true if the source uses random polarization, false otherwise.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ex
+   :type: complex
+
+
+   
+   The x-component of the source's electric field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ey
+   :type: complex
+
+
+   
+   The y-component of the source's electric field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: initial_phase
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The initial phase of the source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: coherence_length
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The coherence length of the source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pre_propagation_distance
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The pre-propagation distance of the source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_reverse_rays
+   :type: bool
+
+
+   
+   Return true if the source uses reverse rays, false otherwise.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: array_settings
+   :type: BaseSourceArraySettings | None
+
+
+   
+   The array settings of the source, or None if it is not an array source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: array_type
+   :type: ansys.zemax.opticstudio.enums.nscobjects.SourceArrayType | None
+
+
+   
+   The array type of the source, or None if it is not an array source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_array
+   :type: bool
+
+
+   
+   Return true if the source is an array source, false otherwise.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sampling_method
+   :type: Literal['random', 'sobol']
+
+
+   
+   The sampling method of the source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: bulk_scatter_mode
+   :type: Literal['many', 'once', 'never']
+
+
+   
+   The bulk scatter mode of the source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_analysis_rays
+   :type: ansys.zemax.opticstudio.parameter.sources.NumRaysParameter
+
+
+   
+   Number of analysis rays that the source produces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_layout_rays
+   :type: ansys.zemax.opticstudio.parameter.sources.NumRaysParameter
+
+
+   
+   Number of layout rays that the source produces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: total_num_analysis_rays
+   :type: int
+
+
+   
+   Total number of analysis rays, accounting for array settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: total_num_layout_rays
+   :type: int
+
+
+   
+   Total number of layout rays, accounting for array settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: power
+   :type: ansys.zemax.opticstudio.parameter.sources.PowerParameter
+
+
+   
+   Power of the source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: total_power
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Total power of the source, accounting for array settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wave_number
+   :type: ansys.zemax.opticstudio.parameter.sources.WavenumberParameter
+
+
+   
+   Number of the wave source produces (or zero for randomized polychromatic).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the source object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: change_array_settings(new_type: None) -> None
+               change_array_settings(new_type: Literal[ansys.zemax.opticstudio.enums.nscobjects.SourceArrayType.Rectangular, 'Rectangular'], *, nx: int | None = ..., ny: int | None = ..., dx: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ..., dy: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ...) -> RectangularSourceArraySettings
+               change_array_settings(new_type: Literal[ansys.zemax.opticstudio.enums.nscobjects.SourceArrayType.Circular, 'Circular'], *, n: int | None = ..., radius: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ...) -> CircularSourceArraySettings
+               change_array_settings(new_type: Literal[ansys.zemax.opticstudio.enums.nscobjects.SourceArrayType.Hexapolar, 'Hexapolar'], *, n_rings: int | None = ..., spacing: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ...) -> HexapolarSourceArraySettings
+               change_array_settings(new_type: Literal[ansys.zemax.opticstudio.enums.nscobjects.SourceArrayType.Hexagonal, 'Hexagonal'], *, n_rings: int | None = ..., spacing: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ...) -> HexagonalSourceArraySettings
+
+   
+   Change the array settings of the source.
+
+
+   :Parameters:
+
+       **new_type** : :class:`.SourceArrayType` | :class:`python:str` | :data:`python:None`
+           The new array type to set. Can be a :class:`.SourceArrayType` enum member, a string
+           representing the type, or None to remove the array settings.
+
+       **\*\*kwargs**
+           Additional keyword arguments to update the array settings.
+
+
+
+   :Returns:
+
+       :obj:`The` :obj:`updated` :obj:`array <numpy.ndarray>` :obj:`settings` :obj:`object`, :obj:`or` :data:`python:None` :obj:`if` :obj:`the` :obj:`array <numpy.ndarray>` :obj:`was` removed.
+           ..
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make_rectangular_array(*, nx: int = 3, ny: int = 3, dx: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0, dy: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0) -> RectangularSourceArraySettings
+
+   
+   Create a rectangular array for the source.
+
+   .. note::
+
+       This is equivalent to calling :meth:`.change_array_settings` with :obj:`SourceArrayType.Rectangular`.
+
+   :Parameters:
+
+       **nx** : :class:`python:int`
+           Number of elements in the x-direction.
+           
+           Default: 3
+
+       **ny** : :class:`python:int`
+           Number of elements in the y-direction.
+           
+           Default: 3
+
+       **dx** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Spacing between elements in the x-direction.
+           
+           Default: 1.0 (in lens units)
+
+       **dy** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Spacing between elements in the y-direction.
+           
+           Default: 1.0 (in lens units)
+
+
+
+   :Returns:
+
+       **arr_settings** : :class:`RectangularSourceArraySettings`
+           The settings of the created rectangular array.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make_circular_array(*, n: int = 6, radius: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0) -> CircularSourceArraySettings
+
+   
+   Create a circular array for the source.
+
+   .. note::
+
+       This is equivalent to calling :meth:`.change_array_settings` with :obj:`SourceArrayType.Circular`.
+
+   :Parameters:
+
+       **n** : :class:`python:int`
+           Number of elements in the circular array.
+           
+           Default: 6
+
+       **radius** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Radius of the circular array.
+           
+           Default: 1.0 (in lens units)
+
+
+
+   :Returns:
+
+       **arr_settings** : :class:`CircularSourceArraySettings`
+           The settings of the created circular array.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make_hexapolar_array(*, n_rings: int = 6, spacing: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0) -> HexapolarSourceArraySettings
+
+   
+   Create a hexapolar array for the source.
+
+   .. note::
+
+       This is equivalent to calling :meth:`.change_array_settings` with :obj:`SourceArrayType.Hexapolar`.
+
+   :Parameters:
+
+       **n_rings** : :class:`python:int`
+           Number of rings in the hexapolar array.
+           
+           Default: 6
+
+       **spacing** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Spacing between rings in the hexapolar array.
+           
+           Default: 1.0 (in lens units)
+
+
+
+   :Returns:
+
+       **arr_settings** : :class:`HexapolarSourceArraySettings`
+           The settings of the created hexapolar array.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make_hexagonal_array(*, n_rings: int = 6, spacing: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 1.0) -> HexagonalSourceArraySettings
+
+   
+   Create a hexagonal array for the source.
+
+   .. note::
+
+       This is equivalent to calling :meth:`.change_array_settings` with :obj:`SourceArrayType.Hexagonal`.
+
+   :Parameters:
+
+       **n_rings** : :class:`python:int`
+           Number of rings in the hexagonal array.
+           
+           Default: 6
+
+       **spacing** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Spacing between rings in the hexagonal array.
+           
+           Default: 1.0 (in lens units)
+
+
+
+   :Returns:
+
+       **arr_settings** : :class:`HexagonalSourceArraySettings`
+           The settings of the created hexagonal array.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: remove_array() -> None
+
+   
+   Remove the array settings from the source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

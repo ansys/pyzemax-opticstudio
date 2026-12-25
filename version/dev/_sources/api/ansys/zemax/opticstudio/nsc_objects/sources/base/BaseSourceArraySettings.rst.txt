@@ -1,0 +1,220 @@
+
+
+
+
+
+
+:class:`BaseSourceArraySettings`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.base.BaseSourceArraySettings(owner: T_Owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.model_dep_base.OpticalModelDependentBase`\ [\ :py:obj:`T_ArrayData`\ , :py:obj:`SourceObject`\ ]
+
+
+   
+   Base class for source array settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseSourceArraySettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~infer_as`
+            - Infer the source array settings as a specific source array type.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~array_type`
+            - The type of the source array.
+          * - :py:attr:`~num_sources`
+            - Return the number of sources in the array.
+          * - :py:attr:`~TheSettings`
+            - The settings for the current array type.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.base import BaseSourceArraySettings
+
+Property detail
+---------------
+
+.. py:property:: array_type
+   :type: ansys.zemax.opticstudio.enums.nscobjects.SourceArrayType | None
+
+
+   
+   The type of the source array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_sources
+   :type: int
+
+
+   
+   Return the number of sources in the array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheSettings
+
+   
+   The settings for the current array type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: infer_as(arr_type: Literal[ansys.zemax.opticstudio.enums.nscobjects.SourceArrayType.Rectangular, 'Rectangular']) -> RectangularSourceArraySettings
+               infer_as(arr_type: Literal[ansys.zemax.opticstudio.enums.nscobjects.SourceArrayType.Circular, 'Circular']) -> CircularSourceArraySettings
+               infer_as(arr_type: Literal[ansys.zemax.opticstudio.enums.nscobjects.SourceArrayType.Hexapolar, 'Hexapolar']) -> HexapolarSourceArraySettings
+               infer_as(arr_type: Literal[ansys.zemax.opticstudio.enums.nscobjects.SourceArrayType.Hexagonal, 'Hexagonal']) -> HexagonalSourceArraySettings
+
+   
+   Infer the source array settings as a specific source array type.
+
+   This does not change the underlying source array type or class of this settings object, it only returns
+   the source array settings object itself with no modifications or any other operations. It primarily exists
+   as a convenience method for type hinting purposes.
+
+   :Parameters:
+
+       **arr_type** : :class:`.SourceArrayType` | :class:`python:str`
+           The source array type to infer as.
+
+
+
+   :Returns:
+
+       **arr** : :class:`.BaseSourceArraySettings`
+           This source array settings object (``self``), but with the type hint of the specific source array
+           settings class corresponding to the given source array type.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

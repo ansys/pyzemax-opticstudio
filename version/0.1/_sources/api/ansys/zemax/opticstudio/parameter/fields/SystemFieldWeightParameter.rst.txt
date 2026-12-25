@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SystemFieldWeightParameter`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.fields.SystemFieldWeightParameter(*args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.DimensionlessFloatParameter`
+
+
+   
+   A parameter representing a dimensionless relative weight value for a system field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.fields import SystemFieldWeightParameter
+
+
+
+
+

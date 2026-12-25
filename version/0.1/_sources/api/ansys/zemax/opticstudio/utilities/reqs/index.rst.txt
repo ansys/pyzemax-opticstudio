@@ -1,0 +1,358 @@
+
+
+
+
+
+
+The ``reqs.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.utilities.reqs
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: reqs
+.. tab-set::
+
+
+
+
+
+
+
+    .. tab-item:: Functions
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~requires_package`
+            - Check if ``pkg_name`` is installed in the current environment.
+
+
+          * - :py:obj:`~suggest_package`
+            - Suggest that ``pkg_name`` is installed in the current environment.
+
+
+          * - :py:obj:`~requires_zos`
+            - Check if AZOS application instance version and license level are satisfied.
+
+
+          * - :py:obj:`~requires_zos_version`
+            - Check if AZOS application instance version is satisfied.
+
+
+          * - :py:obj:`~requires_zos_license`
+            - Check if AZOS license level is sufficient.
+
+
+          * - :py:obj:`~deprecated_from_zos_version`
+            - Check if AZOS application instance version is greater than or equal to deprecated version.
+
+
+          * - :py:obj:`~unavailable_in_zos_version`
+            - Check if AZOS application instance version is in the sequence of version arguments.
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Helper decorator functions for checking various requirements.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:function:: requires_package(pkg_name: str, opt_group: str | None = None, feature_name: str | None = None)
+
+   
+   Check if ``pkg_name`` is installed in the current environment.
+
+
+   :Parameters:
+
+       **pkg_name** : :class:`python:str`
+           Name of the package.
+
+       **opt_group** : :class:`python:str`
+           Name of the optional group that the package belongs to as
+           defined in the ansys-zemax-opticstudio package dependencies.
+
+       **feature_name** : :class:`python:str`
+           Name of the feature.
+           
+           Default: None, such that the decorated function name is used in the error message instead.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: suggest_package(pkg_name: str, reason: str | None = None)
+
+   
+   Suggest that ``pkg_name`` is installed in the current environment.
+
+
+   :Parameters:
+
+       **pkg_name** : :class:`python:str`
+           Name of the package.
+
+       **reason** : :class:`python:str`
+           Optional reason to give for why the package is suggested.
+           
+           Default: None
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: requires_zos(version: str | None = None, license: Optional[ansys.zemax.opticstudio.enums.conn.LicenseType] = None, feature_name: str | None = None)
+
+   
+   Check if AZOS application instance version and license level are satisfied.
+
+
+   :Parameters:
+
+       **version** : :class:`python:str`
+           Required OpticStudio version, in a format compatible with :class:`.AZOSVersion`.
+           
+           Default: None, such that no version check is performed.
+
+       **license** : :obj:`LicenseType`
+           Required OpticStudio license level.
+           
+           Default: None, such that no license check is performed.
+
+       **feature_name** : :class:`python:str`
+           Name of the feature.
+           
+           Default: None, such that the decorated function name is used in the error message instead.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: requires_zos_version(version: str, feature_name: str | None = None)
+
+   
+   Check if AZOS application instance version is satisfied.
+
+
+   :Parameters:
+
+       **version** : :class:`python:str`
+           Required OpticStudio version, in a format compatible with :class:`.AZOSVersion`.
+
+       **feature_name** : :class:`python:str`
+           Name of the feature.
+           
+           Default: None, such that the decorated function name is used in the error message instead.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: requires_zos_license(license: ansys.zemax.opticstudio.enums.conn.LicenseType, feature_name: str | None = None)
+
+   
+   Check if AZOS license level is sufficient.
+
+
+   :Parameters:
+
+       **license** : "LicenseType"
+           Required OpticStudio license level.
+
+       **feature_name** : :class:`python:str`
+           Name of the feature.
+           
+           Default: None, such that the decorated function name is used in the error message instead.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: deprecated_from_zos_version(version: str, feature_name: str | None = None)
+
+   
+   Check if AZOS application instance version is greater than or equal to deprecated version.
+
+
+   :Parameters:
+
+       **version** : :class:`python:str`
+           OpticStudio version from which this feature was deprecated / removed, in a format compatible
+           with :class:`.AZOSVersion`.
+
+       **feature_name** : :class:`python:str`
+           Name of the feature.
+           
+           Default: None, such that the decorated function name is used in the error message instead.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: unavailable_in_zos_version(*args: str, feature_name: str | None = None, reason: str | dict[str, str] | None = None)
+
+   
+   Check if AZOS application instance version is in the sequence of version arguments.
+
+   This can be used to decorate methods of features which cannot be used for specific AZOS
+   versions for any reason; e.g, typically due to a bug in that version creating a limitation.
+
+   :Parameters:
+
+       **args** : :class:`python:tuple`\[:class:`python:str`]
+           Sequence of AZOS version strings to limit.
+
+       **feature_name** : :class:`python:str`
+           Name of the feature.
+           
+           Default: None, such that the decorated function name is used in the error message instead.
+
+       **reason** : :class:`python:str`
+           Optional reason to give for why the feature cannot be used for this version.
+           
+           This can be given as a single string, or a dict mapping versions to their reasons if there
+           are different reasons for restricting the feature for different versions.
+           
+           Default: None
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:data:: logger
+
+
+

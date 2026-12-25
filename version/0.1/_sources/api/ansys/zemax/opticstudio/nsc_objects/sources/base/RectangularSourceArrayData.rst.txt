@@ -1,0 +1,244 @@
+
+
+
+
+
+
+:class:`RectangularSourceArrayData`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.sources.base.RectangularSourceArrayData(*, nx: int = 0, ny: int = 0, dx: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, dy: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`SourceArrayData`
+
+
+   
+   Data class for rectangular source array settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RectangularSourceArrayData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A description of the rectangular source array data.
+          * - :py:attr:`~num_sources`
+            - The total number of sources in the rectangular source array.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~nx`
+            - Number of sources in the x-direction of the rectangular source array.
+          * - :py:attr:`~ny`
+            - Number of sources in the y-direction of the rectangular source array.
+          * - :py:attr:`~dx`
+            - Spacing between sources in the x-direction of the rectangular source array.
+          * - :py:attr:`~dy`
+            - Spacing between sources in the y-direction of the rectangular source array.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.sources.base import RectangularSourceArrayData
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A description of the rectangular source array data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_sources
+   :type: int
+
+
+   
+   The total number of sources in the rectangular source array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: nx
+   :type:  int
+
+   
+   Number of sources in the x-direction of the rectangular source array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: ny
+   :type:  int
+
+   
+   Number of sources in the y-direction of the rectangular source array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: dx
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Spacing between sources in the x-direction of the rectangular source array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: dy
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   Spacing between sources in the y-direction of the rectangular source array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

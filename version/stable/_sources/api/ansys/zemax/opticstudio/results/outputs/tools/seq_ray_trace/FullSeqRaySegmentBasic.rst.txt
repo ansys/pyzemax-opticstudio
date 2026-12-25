@@ -1,0 +1,153 @@
+
+
+
+
+
+
+:class:`FullSeqRaySegmentBasic`
+===============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.FullSeqRaySegmentBasic
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.tracing.RaySegmentCommon`
+
+
+   
+   Basic segment data held by all sequential ray formats.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FullSeqRaySegmentBasic
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~l`
+            - The segments' direction cosine along the x-axis.
+          * - :py:attr:`~m`
+            - The segments' direction cosine along the y-axis.
+          * - :py:attr:`~n`
+            - The segments' direction cosine along the z-axis.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace import FullSeqRaySegmentBasic
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: l
+   :type:  numpy.float64
+
+   
+   The segments' direction cosine along the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: m
+   :type:  numpy.float64
+
+   
+   The segments' direction cosine along the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: n
+   :type:  numpy.float64
+
+   
+   The segments' direction cosine along the z-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

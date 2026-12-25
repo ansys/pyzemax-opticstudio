@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``tracing.py`` module
+=========================
+
+.. py:module:: ansys.zemax.opticstudio.enums.tracing
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: tracing
+.. tab-set::
+
+
+
+
+
+    .. tab-item:: Enums
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.tracing.RayStatus`
+            - Status of the ray segment from a NSC Ray Trace.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.tracing.BatchRayTraceMode`
+            - The type of batch ray trace to perform.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_enum"></span> RayStatus</api/ansys/zemax/opticstudio/enums/tracing/RayStatus>
+    <span class="nf nf-cod-symbol_enum"></span> BatchRayTraceMode</api/ansys/zemax/opticstudio/enums/tracing/BatchRayTraceMode>
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Enums associated with ray tracing data.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

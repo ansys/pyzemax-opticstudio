@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``files.py`` module
+=======================
+
+.. py:module:: ansys.zemax.opticstudio.enums.files
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: files
+.. tab-set::
+
+
+
+
+
+    .. tab-item:: Enums
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.enums.files.ZRDFormatType`
+            - The format of a ZRD file.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_enum"></span> ZRDFormatType</api/ansys/zemax/opticstudio/enums/files/ZRDFormatType>
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Enums for file types and formats.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

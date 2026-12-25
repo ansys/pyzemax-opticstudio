@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``detectors.py`` module
+===========================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.detectors
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: detectors
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.detectors.NumPixelsParameter`
+            - A number of pixels type parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> NumPixelsParameter</api/ansys/zemax/opticstudio/parameter/detectors/NumPixelsParameter>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Parameters associated with non-sequential detector objects.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``seq_quick_adjust.py`` module
+==================================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.tools.seq_quick_adjust
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: seq_quick_adjust
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_quick_adjust.SeqQuickAdjustExecMetadata`
+            - Sequential quick adjust execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.seq_quick_adjust.SeqQuickAdjustOutput`
+            - Results from the execution of :meth:`.SeqQuickAdjustTool.run`.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SeqQuickAdjustExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/seq_quick_adjust/SeqQuickAdjustExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> SeqQuickAdjustOutput</api/ansys/zemax/opticstudio/results/outputs/tools/seq_quick_adjust/SeqQuickAdjustOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Result classes for Sequential Quick Adjust tool executions.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

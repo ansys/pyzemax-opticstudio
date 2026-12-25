@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SourceArrayRingSpacingParameter`
+========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.sources.SourceArrayRingSpacingParameter(*args, **kwargs)
+
+   Bases: :py:obj:`_SourceArrayParameterMixin`, :py:obj:`ansys.zemax.opticstudio.parameter.base.LensQuantityParameter`
+
+
+   
+   Parameter representing the spacing of adjacent source rings in a hexapolar or hexagonal source array.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.sources import SourceArrayRingSpacingParameter
+
+
+
+
+

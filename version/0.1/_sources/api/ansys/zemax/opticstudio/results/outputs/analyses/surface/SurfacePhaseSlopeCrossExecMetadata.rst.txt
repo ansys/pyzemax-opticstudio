@@ -1,0 +1,205 @@
+
+
+
+
+
+
+:class:`SurfacePhaseSlopeCrossExecMetadata`
+===========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.surface.SurfacePhaseSlopeCrossExecMetadata
+
+   Bases: :py:obj:`BaseCrossExecMetadata`
+
+
+   
+   Surface phase slope cross analysis metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SurfacePhaseSlopeCrossExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~remove_piston`
+            - Whether the piston component is removed from the surface phase slope cross.
+          * - :py:attr:`~remove_tilt_x`
+            - Whether the tilt in the x-direction is removed from the surface phase slope cross.
+          * - :py:attr:`~remove_tilt_y`
+            - Whether the tilt in the y-direction is removed from the surface phase slope cross.
+          * - :py:attr:`~remove_power`
+            - Whether the power component is removed from the surface phase slope cross.
+          * - :py:attr:`~data`
+            - The type of data represented in the surface phase slope cross analysis.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.surface import SurfacePhaseSlopeCrossExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: remove_piston
+   :type:  bool
+
+   
+   Whether the piston component is removed from the surface phase slope cross.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: remove_tilt_x
+   :type:  bool
+
+   
+   Whether the tilt in the x-direction is removed from the surface phase slope cross.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: remove_tilt_y
+   :type:  bool
+
+   
+   Whether the tilt in the y-direction is removed from the surface phase slope cross.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: remove_power
+   :type:  bool
+
+   
+   Whether the power component is removed from the surface phase slope cross.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: data
+   :type:  str
+
+   
+   The type of data represented in the surface phase slope cross analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

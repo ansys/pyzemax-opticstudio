@@ -1,0 +1,137 @@
+
+
+
+
+
+
+:class:`FileWithOverwrite`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.file_manager.FileWithOverwrite
+
+   Bases: :py:obj:`File`
+
+
+   
+   A file with an overwrite status.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FileWithOverwrite
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~asdict`
+            - Return a JSON-serializable dict representation of this file.
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~overwrite`
+            - Indicates whether the file should be overwritten.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.file_manager import FileWithOverwrite
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: overwrite
+   :type:  bool
+
+   
+   Indicates whether the file should be overwritten.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Method detail
+-------------
+
+.. py:method:: asdict() -> dict
+
+   
+   Return a JSON-serializable dict representation of this file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

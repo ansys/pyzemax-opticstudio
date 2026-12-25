@@ -1,0 +1,153 @@
+
+
+
+
+
+
+:class:`FileManagerExecMetadata`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.file_manager.FileManagerExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Metadata for the execution of the File Manager tool.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FileManagerExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~files_in_use`
+            - List of files currently in use.
+          * - :py:attr:`~additional_files`
+            - List of additional files managed by the tool.
+          * - :py:attr:`~all_to`
+            - Destination folder for all files.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.file_manager import FileManagerExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: files_in_use
+   :type:  list[File]
+
+   
+   List of files currently in use.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: additional_files
+   :type:  list[File]
+
+   
+   List of additional files managed by the tool.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: all_to
+   :type:  str
+
+   
+   Destination folder for all files.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

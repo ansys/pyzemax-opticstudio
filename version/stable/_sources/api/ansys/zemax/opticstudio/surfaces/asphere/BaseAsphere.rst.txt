@@ -1,0 +1,300 @@
+
+
+
+
+
+
+:class:`BaseAsphere`
+====================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.asphere.BaseAsphere(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.Surface`\ [\ :py:obj:`ansys.zemax.opticstudio.surfaces.surface.T_SurfData`\ ], :py:obj:`Generic`\ [\ :py:obj:`T_Coeff`\ , :py:obj:`ansys.zemax.opticstudio.surfaces.surface.T_SurfData`\ ]
+
+
+   
+   Base class for aspheric surfaces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseAsphere
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~alpha`
+            - Get or set the aspheric coefficient parameter for the ``n``-th term.
+          * - :py:attr:`~radial_power`
+            - Get or set the aspheric coefficient parameter for :math:`r^n` term.
+          * - :py:attr:`~get_coeff_values`
+            - Make a :class:`numpy.ndarray` of the current values of each aspheric term.
+          * - :py:attr:`~sag_mask`
+            - Boolean mask indicating valid sag points within the even asphere aperture.
+          * - :py:attr:`~zero_coeffs`
+            - Set all aspheric coefficients to zero.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~coeffs`
+            - A :class:`numpy.ndarray` of references to each aspheric term.
+          * - :py:attr:`~has_nonzero_terms`
+            - Whether any of the aspheric terms are non-zero.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.asphere import BaseAsphere
+
+Property detail
+---------------
+
+.. py:property:: coeffs
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.AnyArrayTy
+
+
+   
+   A :class:`numpy.ndarray` of references to each aspheric term.
+
+   When setting this property, the value can be given as:
+       - a dictionary with keys as coefficient numbers and values as the corresponding coefficients
+       - an array containing the coefficients in order
+       - a :class:`pint.Quantity` representing the coefficients as a single array
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_nonzero_terms
+   :type: numpy.bool_
+
+
+   
+   Whether any of the aspheric terms are non-zero.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: alpha(n: int, value: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None) -> T_Coeff
+
+   
+   Get or set the aspheric coefficient parameter for the ``n``-th term.
+
+
+   :Parameters:
+
+       **n** : :class:`python:int`
+           The number of the aspheric term.
+
+       **value** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str` | :data:`python:None`
+           If provided, the new value for the specified coefficient parameter.
+           
+           Default: None, such that the coefficient is not changed.
+
+
+
+   :Returns:
+
+       **coeff_param** : :class:`.SurfaceRadialPowerCoeffParameter` | :class:`.NormalizedSurfaceRadialPowerCoeffParameter`
+           The aspheric coefficient parameter for the specified term.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: radial_power(n: int, value: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None) -> T_Coeff
+
+   
+   Get or set the aspheric coefficient parameter for :math:`r^n` term.
+
+   .. hint::
+
+       This is equivalent to :meth:`.BaseAsphere.alpha` with argument ``n//2`` for even aspheres,
+       and ``n`` for odd aspheres.
+
+   :Parameters:
+
+       **n** : :class:`python:int`
+           The radial power, which must be an even integer if this is an even asphere.
+
+       **value** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str` | :data:`python:None`
+           If provided, the new value for the specified coefficient parameter.
+           
+           Default: None, such that the coefficient is not changed.
+
+
+
+   :Returns:
+
+       **coeff_param** : :class:`.SurfaceRadialPowerCoeffParameter` | :class:`.NormalizedSurfaceRadialPowerCoeffParameter`
+           The aspheric coefficient parameter for the specified radial power.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_coeff_values() -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+   
+   Make a :class:`numpy.ndarray` of the current values of each aspheric term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: sag_mask(nx: int, ny: int) -> ansys.zemax.opticstudio.utilities._type_aliases.BooleanArrayTy
+
+   
+   Boolean mask indicating valid sag points within the even asphere aperture.
+
+   See :meth:`.Surface.sag_mask` for parameter and return object details.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: zero_coeffs()
+
+   
+   Set all aspheric coefficients to zero.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

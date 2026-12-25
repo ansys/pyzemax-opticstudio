@@ -1,0 +1,175 @@
+
+
+
+
+
+
+:class:`PhysicalOpticsPropagationExecMetadata`
+==============================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.pop.PhysicalOpticsPropagationExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Settings and system context for a POP execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: PhysicalOpticsPropagationExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_type`
+            - 
+          * - :py:attr:`~start_surf`
+            - 
+          * - :py:attr:`~end_surf`
+            - 
+          * - :py:attr:`~field`
+            - 
+          * - :py:attr:`~wave`
+            - 
+          * - :py:attr:`~x_sampling`
+            - 
+          * - :py:attr:`~y_sampling`
+            - 
+          * - :py:attr:`~surface_to_beam`
+            - 
+          * - :py:attr:`~projection`
+            - 
+          * - :py:attr:`~beam_type`
+            - 
+          * - :py:attr:`~beam_parameters`
+            - 
+          * - :py:attr:`~fiber_type`
+            - 
+          * - :py:attr:`~fiber_parameters`
+            - 
+          * - :py:attr:`~x_width`
+            - 
+          * - :py:attr:`~y_width`
+            - 
+          * - :py:attr:`~used_pol`
+            - 
+          * - :py:attr:`~separate_xy`
+            - 
+          * - :py:attr:`~lens_units`
+            - 
+          * - :py:attr:`~power_units`
+            - 
+          * - :py:attr:`~irradiance_units`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.pop import PhysicalOpticsPropagationExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_type
+   :type:  str
+
+.. py:attribute:: start_surf
+   :type:  ansys.zemax.opticstudio.editor_row_base.BasicEditorRowInfo | str
+
+.. py:attribute:: end_surf
+   :type:  ansys.zemax.opticstudio.editor_row_base.BasicEditorRowInfo
+
+.. py:attribute:: field
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.field.FieldData]
+
+.. py:attribute:: wave
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData]
+
+.. py:attribute:: x_sampling
+   :type:  int
+
+.. py:attribute:: y_sampling
+   :type:  int
+
+.. py:attribute:: surface_to_beam
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+.. py:attribute:: projection
+   :type:  str
+
+.. py:attribute:: beam_type
+   :type:  str
+
+.. py:attribute:: beam_parameters
+   :type:  dict[str, float]
+
+.. py:attribute:: fiber_type
+   :type:  str | None
+
+.. py:attribute:: fiber_parameters
+   :type:  dict[str, float] | None
+
+.. py:attribute:: x_width
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+.. py:attribute:: y_width
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+.. py:attribute:: used_pol
+   :type:  bool
+
+.. py:attribute:: separate_xy
+   :type:  bool
+
+.. py:attribute:: lens_units
+   :type:  pint.facets.plain.PlainUnit
+
+.. py:attribute:: power_units
+   :type:  pint.facets.plain.PlainUnit
+
+.. py:attribute:: irradiance_units
+   :type:  pint.facets.plain.PlainUnit
+
+
+
+
+

@@ -1,0 +1,109 @@
+
+
+
+
+
+
+The ``zrd.py`` module
+=====================
+
+.. py:module:: ansys.zemax.opticstudio.utilities.zrd
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: zrd
+.. tab-set::
+
+
+
+
+
+
+
+    .. tab-item:: Functions
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~concatenate`
+            - Join a sequence of structured ZRD data objects.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Helper functions for dealing with ZRD data objects.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:function:: concatenate(arrays: Sequence[ansys.zemax.opticstudio.results.outputs.tools.zrd._ZRDSegmentDataBasic | ansys.zemax.opticstudio.results.outputs.tools.zrd._ZRDSegmentDataCompressed | ansys.zemax.opticstudio.results.outputs.tools.zrd._ZRDSegmentDataFull]) -> ansys.zemax.opticstudio.results.outputs.tools.zrd._ZRDSegmentDataBasic | ansys.zemax.opticstudio.results.outputs.tools.zrd._ZRDSegmentDataCompressed | ansys.zemax.opticstudio.results.outputs.tools.zrd._ZRDSegmentDataFull
+
+   
+   Join a sequence of structured ZRD data objects.
+
+   Use this instead of :meth:`numpy.concatenate` to ensure that the returned object is of the same
+   type as the inner type of the sequence of data objects.
+
+   :Parameters:
+
+       **arrays** : :obj:`Sequence`\[:class:`.StructuredZRDSegmentBasicData` | :class:`.StructuredZRDSegmentData`]
+           A sequence of ZRD data objects. Note that these *must* all be of the same type, you
+           cannot combine ZRD data objects of different formats.
+
+
+
+   :Returns:
+
+       **out** : :class:`.StructuredZRDSegmentBasicData` | :class:`.StructuredZRDSegmentData`
+           The combined data.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+

@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`HuygensMtfVsFieldExecMetadata`
+======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.mtf.HuygensMtfVsFieldExecMetadata
+
+   Bases: :py:obj:`BaseMtfVsFieldExecMetadata`
+
+
+   
+   Huygens MTF versus field analysis execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: HuygensMtfVsFieldExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~image_delta`
+            - The image delta value for the Huygens MTF versus field analysis.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.mtf import HuygensMtfVsFieldExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: image_delta
+   :type:  float
+
+   
+   The image delta value for the Huygens MTF versus field analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

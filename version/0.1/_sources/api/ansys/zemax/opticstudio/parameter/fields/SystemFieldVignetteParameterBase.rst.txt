@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`SystemFieldVignetteParameterBase`
+=========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.fields.SystemFieldVignetteParameterBase(*args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.DimensionlessFloatParameter`
+
+
+   
+   Base class for system field vignetting parameters.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.fields import SystemFieldVignetteParameterBase
+
+
+
+
+

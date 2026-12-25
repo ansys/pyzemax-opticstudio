@@ -1,0 +1,354 @@
+
+
+
+
+
+
+:class:`SystemData`
+===================
+
+
+.. py:class:: ansys.zemax.opticstudio.sysdata.base.SystemData(TheSystemData, opsys: Union[ansys.zemax.opticstudio.opsys.NscSystem, ansys.zemax.opticstudio.opsys.SeqSystem])
+
+   Bases: :py:obj:`abc.ABC`, :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   Base class for wrapped system explorer data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: SystemData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~environment`
+            - Get the system environment object.
+          * - :py:attr:`~material_catalogs`
+            - Get the material catalogs object.
+          * - :py:attr:`~notes`
+            - Get the system notes object.
+          * - :py:attr:`~opsys`
+            - The :class:`.OpticalSystem` which owns this system data object.
+          * - :py:attr:`~polarization`
+            - Get the system polarization object.
+          * - :py:attr:`~wavelengths`
+            - Get the system wavelengths object.
+          * - :py:attr:`~units`
+            - Get the system units object.
+          * - :py:attr:`~files`
+            - Get the system files object.
+          * - :py:attr:`~TheData`
+            - The underlying system data object.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the system explorer data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.sysdata.base import SystemData
+
+Property detail
+---------------
+
+.. py:property:: environment
+   :type: ansys.zemax.opticstudio.sysdata.environment.SystemEnvironment
+
+
+   
+   Get the system environment object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: material_catalogs
+   :type: ansys.zemax.opticstudio.sysdata.materials.MaterialCatalogs
+
+
+   
+   Get the material catalogs object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: notes
+   :type: ansys.zemax.opticstudio.sysdata.notes.SystemNotes
+
+
+   
+   Get the system notes object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: opsys
+   :type: Union[ansys.zemax.opticstudio.opsys.NscSystem, ansys.zemax.opticstudio.opsys.SeqSystem]
+
+
+   
+   The :class:`.OpticalSystem` which owns this system data object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: polarization
+   :type: ansys.zemax.opticstudio.sysdata.polarization.BaseSystemPolarization
+
+
+   
+   Get the system polarization object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wavelengths
+   :type: ansys.zemax.opticstudio.sysdata.wavelength.SystemWavelengths
+
+
+   
+   Get the system wavelengths object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units
+   :type: ansys.zemax.opticstudio.sysdata.units.SystemUnits
+
+
+   
+   Get the system units object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: files
+   :type: ansys.zemax.opticstudio.sysdata.files.SystemFiles
+
+
+   
+   Get the system files object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheData
+
+   
+   The underlying system data object.
+
+   Type: ``ZOSAPI.SystemData.ISystemData``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the system explorer data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

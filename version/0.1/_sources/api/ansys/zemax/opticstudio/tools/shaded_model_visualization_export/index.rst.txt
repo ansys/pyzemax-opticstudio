@@ -1,0 +1,103 @@
+
+
+
+
+
+
+The ``shaded_model_visualization_export.py`` module
+===================================================
+
+.. py:module:: ansys.zemax.opticstudio.tools.shaded_model_visualization_export
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: shaded_model_visualization_export
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.shaded_model_visualization_export.ShadedModelVisualizationExportTool`
+            - A shaded model visualization export tool.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_TriArrData`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> ShadedModelVisualizationExportTool</api/ansys/zemax/opticstudio/tools/shaded_model_visualization_export/ShadedModelVisualizationExportTool>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Shaded model visualization export tool related classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_TriArrData
+
+
+

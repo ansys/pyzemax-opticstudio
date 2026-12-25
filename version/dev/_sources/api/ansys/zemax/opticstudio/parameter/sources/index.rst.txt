@@ -1,0 +1,332 @@
+
+
+
+
+
+
+The ``sources.py`` module
+=========================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.sources
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: sources
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.NumRaysParameter`
+            - A number of rays type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.PowerParameter`
+            - A power type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.GaussianBeamSizeParameter`
+            - A parameter representing the Gaussian beam radius at the 1/e^2 intensity point.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.GaussianBeamPositionParameter`
+            - A parameter representing the distance from the apparent divergence point to the source plane.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.TubeLengthParameter`
+            - A parameter representing the length of a source tube.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.TubeRadiusParameter`
+            - A parameter representing the radius of a source tube.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.FilamentLengthParameter`
+            - A parameter representing the length of a source filament.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.FilamentRadiusParameter`
+            - A parameter representing the radius of a source filament.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.FilamentTurnsParameter`
+            - A parameter representing the number of turns in a source filament.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.ChordToleranceParameter`
+            - A parameter representing the chord tolerance of a source object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.SourceImportedScaleParameter`
+            - A parameter representing the dimensionless scale factor of an imported source.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.DiodeAstigmatismParameter`
+            - A parameter representing the astigmatism offset of a source diode.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.DiodeDivergenceParameter`
+            - A parameter representing the angular divergence of a source diode.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.DiodeSuperGaussParameter`
+            - A parameter representing the angular super-Gaussian factor of a source diode.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.DiodeNumberParameter`
+            - A parameter representing the number of source diodes along an axis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.DiodeDeltaParameter`
+            - A parameter representing source diode spacing along an axis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.DiodeSigmaParameter`
+            - A parameter representing the Gaussian width of a source diode spatial distribution.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.DiodeWidthParameter`
+            - A parameter representing the half-width of a source diode emitting region.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.DiodeWidthSuperGaussParameter`
+            - A parameter representing the spatial super-Gaussian factor of a source diode.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.WavenumberParameter`
+            - A wave-number type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.SourceDistanceParameter`
+            - A parameter representing distance along the local z-axis from source point to object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.CosineExponentParameter`
+            - A parameter representing power on cosine term of cosine distribution for a source.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.GaussDistributionParameter`
+            - A parameter representing a term in a Gaussian distribution for a source.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.DirectionCosineParameter`
+            - A parameter representing a source ray direction cosine.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.ConeAngleParameter`
+            - A cone angle type parameter.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.SourceTwoAngleHalfAngleParameter`
+            - A half-angle type parameter for a source two angle object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.SourceRadialAngleParameter`
+            - An angle type parameter for a source radial object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.SourceRadialNumPointsParameter`
+            - A parameter representing the number of source radial intensity points.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.SourceRadialIntensityParameter`
+            - A relative intensity type parameter for a source radial object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.SourceArrayNumSourcesParameter`
+            - Parameter representing the number of sources in a source array.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.SourceArrayRectNumXSourcesParameter`
+            - Parameter representing the number of sources in the X direction of a rectangular source array.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.SourceArrayRectNumYSourcesParameter`
+            - Parameter representing the number of sources in the Y direction of a rectangular source array.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.SourceArrayRectSpacingXParameter`
+            - Parameter representing the spacing of sources in the X direction of a rectangular source array.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.SourceArrayRectSpacingYParameter`
+            - Parameter representing the spacing of sources in the Y direction of a rectangular source array.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.SourceArrayCircleRadiusParameter`
+            - Parameter representing the radius of a circular source array.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.SourceArrayNumSourceRingsParameter`
+            - Parameter representing the number of source rings in a hexapolar or hexagonal source array.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.sources.SourceArrayRingSpacingParameter`
+            - Parameter representing the spacing of adjacent source rings in a hexapolar or hexagonal source array.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> NumRaysParameter</api/ansys/zemax/opticstudio/parameter/sources/NumRaysParameter>
+    <span class="nf nf-cod-symbol_class"></span> PowerParameter</api/ansys/zemax/opticstudio/parameter/sources/PowerParameter>
+    <span class="nf nf-cod-symbol_class"></span> GaussianBeamSizeParameter</api/ansys/zemax/opticstudio/parameter/sources/GaussianBeamSizeParameter>
+    <span class="nf nf-cod-symbol_class"></span> GaussianBeamPositionParameter</api/ansys/zemax/opticstudio/parameter/sources/GaussianBeamPositionParameter>
+    <span class="nf nf-cod-symbol_class"></span> TubeLengthParameter</api/ansys/zemax/opticstudio/parameter/sources/TubeLengthParameter>
+    <span class="nf nf-cod-symbol_class"></span> TubeRadiusParameter</api/ansys/zemax/opticstudio/parameter/sources/TubeRadiusParameter>
+    <span class="nf nf-cod-symbol_class"></span> FilamentLengthParameter</api/ansys/zemax/opticstudio/parameter/sources/FilamentLengthParameter>
+    <span class="nf nf-cod-symbol_class"></span> FilamentRadiusParameter</api/ansys/zemax/opticstudio/parameter/sources/FilamentRadiusParameter>
+    <span class="nf nf-cod-symbol_class"></span> FilamentTurnsParameter</api/ansys/zemax/opticstudio/parameter/sources/FilamentTurnsParameter>
+    <span class="nf nf-cod-symbol_class"></span> ChordToleranceParameter</api/ansys/zemax/opticstudio/parameter/sources/ChordToleranceParameter>
+    <span class="nf nf-cod-symbol_class"></span> SourceImportedScaleParameter</api/ansys/zemax/opticstudio/parameter/sources/SourceImportedScaleParameter>
+    <span class="nf nf-cod-symbol_class"></span> DiodeAstigmatismParameter</api/ansys/zemax/opticstudio/parameter/sources/DiodeAstigmatismParameter>
+    <span class="nf nf-cod-symbol_class"></span> DiodeDivergenceParameter</api/ansys/zemax/opticstudio/parameter/sources/DiodeDivergenceParameter>
+    <span class="nf nf-cod-symbol_class"></span> DiodeSuperGaussParameter</api/ansys/zemax/opticstudio/parameter/sources/DiodeSuperGaussParameter>
+    <span class="nf nf-cod-symbol_class"></span> DiodeNumberParameter</api/ansys/zemax/opticstudio/parameter/sources/DiodeNumberParameter>
+    <span class="nf nf-cod-symbol_class"></span> DiodeDeltaParameter</api/ansys/zemax/opticstudio/parameter/sources/DiodeDeltaParameter>
+    <span class="nf nf-cod-symbol_class"></span> DiodeSigmaParameter</api/ansys/zemax/opticstudio/parameter/sources/DiodeSigmaParameter>
+    <span class="nf nf-cod-symbol_class"></span> DiodeWidthParameter</api/ansys/zemax/opticstudio/parameter/sources/DiodeWidthParameter>
+    <span class="nf nf-cod-symbol_class"></span> DiodeWidthSuperGaussParameter</api/ansys/zemax/opticstudio/parameter/sources/DiodeWidthSuperGaussParameter>
+    <span class="nf nf-cod-symbol_class"></span> WavenumberParameter</api/ansys/zemax/opticstudio/parameter/sources/WavenumberParameter>
+    <span class="nf nf-cod-symbol_class"></span> SourceDistanceParameter</api/ansys/zemax/opticstudio/parameter/sources/SourceDistanceParameter>
+    <span class="nf nf-cod-symbol_class"></span> CosineExponentParameter</api/ansys/zemax/opticstudio/parameter/sources/CosineExponentParameter>
+    <span class="nf nf-cod-symbol_class"></span> GaussDistributionParameter</api/ansys/zemax/opticstudio/parameter/sources/GaussDistributionParameter>
+    <span class="nf nf-cod-symbol_class"></span> DirectionCosineParameter</api/ansys/zemax/opticstudio/parameter/sources/DirectionCosineParameter>
+    <span class="nf nf-cod-symbol_class"></span> ConeAngleParameter</api/ansys/zemax/opticstudio/parameter/sources/ConeAngleParameter>
+    <span class="nf nf-cod-symbol_class"></span> SourceTwoAngleHalfAngleParameter</api/ansys/zemax/opticstudio/parameter/sources/SourceTwoAngleHalfAngleParameter>
+    <span class="nf nf-cod-symbol_class"></span> SourceRadialAngleParameter</api/ansys/zemax/opticstudio/parameter/sources/SourceRadialAngleParameter>
+    <span class="nf nf-cod-symbol_class"></span> SourceRadialNumPointsParameter</api/ansys/zemax/opticstudio/parameter/sources/SourceRadialNumPointsParameter>
+    <span class="nf nf-cod-symbol_class"></span> SourceRadialIntensityParameter</api/ansys/zemax/opticstudio/parameter/sources/SourceRadialIntensityParameter>
+    <span class="nf nf-cod-symbol_class"></span> SourceArrayNumSourcesParameter</api/ansys/zemax/opticstudio/parameter/sources/SourceArrayNumSourcesParameter>
+    <span class="nf nf-cod-symbol_class"></span> SourceArrayRectNumXSourcesParameter</api/ansys/zemax/opticstudio/parameter/sources/SourceArrayRectNumXSourcesParameter>
+    <span class="nf nf-cod-symbol_class"></span> SourceArrayRectNumYSourcesParameter</api/ansys/zemax/opticstudio/parameter/sources/SourceArrayRectNumYSourcesParameter>
+    <span class="nf nf-cod-symbol_class"></span> SourceArrayRectSpacingXParameter</api/ansys/zemax/opticstudio/parameter/sources/SourceArrayRectSpacingXParameter>
+    <span class="nf nf-cod-symbol_class"></span> SourceArrayRectSpacingYParameter</api/ansys/zemax/opticstudio/parameter/sources/SourceArrayRectSpacingYParameter>
+    <span class="nf nf-cod-symbol_class"></span> SourceArrayCircleRadiusParameter</api/ansys/zemax/opticstudio/parameter/sources/SourceArrayCircleRadiusParameter>
+    <span class="nf nf-cod-symbol_class"></span> SourceArrayNumSourceRingsParameter</api/ansys/zemax/opticstudio/parameter/sources/SourceArrayNumSourceRingsParameter>
+    <span class="nf nf-cod-symbol_class"></span> SourceArrayRingSpacingParameter</api/ansys/zemax/opticstudio/parameter/sources/SourceArrayRingSpacingParameter>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Parameters associated with non-sequential source objects.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

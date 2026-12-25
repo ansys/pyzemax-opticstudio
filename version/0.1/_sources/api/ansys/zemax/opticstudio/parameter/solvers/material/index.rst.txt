@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``material.py`` module
+==========================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.solvers.material
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: material
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.solvers.material.MaterialParameterSolver`
+            - A parameter solver for material parameters.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> MaterialParameterSolver</api/ansys/zemax/opticstudio/parameter/solvers/material/MaterialParameterSolver>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Material parameter solver classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

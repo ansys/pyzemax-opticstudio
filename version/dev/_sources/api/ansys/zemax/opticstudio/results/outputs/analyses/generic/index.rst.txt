@@ -1,0 +1,125 @@
+
+
+
+
+
+
+The ``generic.py`` module
+=========================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.analyses.generic
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: generic
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.generic.AnalysisOutput`
+            - Base class for storing analysis results.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.generic.MultiSeriesOutput`
+            - Output specialization for analysis results holding multiple :class:`.DataSeries`.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.generic.SingleSeriesOutput`
+            - Output specialization for analysis results holding a single :class:`.DataSeries`.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.generic.MultiGridOutput`
+            - Output specialization for analysis results holding multiple :class:`.DataGrid`.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.analyses.generic.SingleGridOutput`
+            - Output specialization for analysis results holding a single :class:`.DataGrid`.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> AnalysisOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/generic/AnalysisOutput>
+    <span class="nf nf-cod-symbol_class"></span> MultiSeriesOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/generic/MultiSeriesOutput>
+    <span class="nf nf-cod-symbol_class"></span> SingleSeriesOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/generic/SingleSeriesOutput>
+    <span class="nf nf-cod-symbol_class"></span> MultiGridOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/generic/MultiGridOutput>
+    <span class="nf nf-cod-symbol_class"></span> SingleGridOutput</api/ansys/zemax/opticstudio/results/outputs/analyses/generic/SingleGridOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Generic analysis output classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

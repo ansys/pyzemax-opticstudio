@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``convert_to_nsc.py`` module
+================================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.tools.convert_to_nsc
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: convert_to_nsc
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.convert_to_nsc.ConvertToNscExecMetadata`
+            - Sequential to non-sequential conversion execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.convert_to_nsc.ConvertToNscOutput`
+            - Results from the execution of :meth:`.ConvertToNSCTool.run`.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> ConvertToNscExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/convert_to_nsc/ConvertToNscExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> ConvertToNscOutput</api/ansys/zemax/opticstudio/results/outputs/tools/convert_to_nsc/ConvertToNscOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Result classes for sequential to non-sequential conversion tool executions.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

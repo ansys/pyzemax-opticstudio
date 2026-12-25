@@ -1,0 +1,138 @@
+
+
+
+
+
+
+The ``rectangle.py`` module
+===========================
+
+.. py:module:: ansys.zemax.opticstudio.nsc_objects.detectors.rectangle
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: rectangle
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.BaseDetectorRectangleObjectData`
+            - Data associated with a non-sequential flat detector rectangle.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.BaseDetectorRectangleObject`
+            - Base non-sequential detector rectangle object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorRectangleObjectData`
+            - Data associated with a non-sequential detector rectangle object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorRectangleObject`
+            - Base non-sequential detector rectangle object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorColorObjectData`
+            - Data associated with a non-sequential detector color object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorColorObject`
+            - Base non-sequential detector color object.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_DetRectObjData`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BaseDetectorRectangleObjectData</api/ansys/zemax/opticstudio/nsc_objects/detectors/rectangle/BaseDetectorRectangleObjectData>
+    <span class="nf nf-cod-symbol_class"></span> BaseDetectorRectangleObject</api/ansys/zemax/opticstudio/nsc_objects/detectors/rectangle/BaseDetectorRectangleObject>
+    <span class="nf nf-cod-symbol_class"></span> DetectorRectangleObjectData</api/ansys/zemax/opticstudio/nsc_objects/detectors/rectangle/DetectorRectangleObjectData>
+    <span class="nf nf-cod-symbol_class"></span> DetectorRectangleObject</api/ansys/zemax/opticstudio/nsc_objects/detectors/rectangle/DetectorRectangleObject>
+    <span class="nf nf-cod-symbol_class"></span> DetectorColorObjectData</api/ansys/zemax/opticstudio/nsc_objects/detectors/rectangle/DetectorColorObjectData>
+    <span class="nf nf-cod-symbol_class"></span> DetectorColorObject</api/ansys/zemax/opticstudio/nsc_objects/detectors/rectangle/DetectorColorObject>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Detector rectangle NSC object.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_DetRectObjData
+
+
+

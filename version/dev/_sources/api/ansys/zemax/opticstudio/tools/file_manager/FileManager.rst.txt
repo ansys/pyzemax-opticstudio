@@ -1,0 +1,675 @@
+
+
+
+
+
+
+:class:`FileManager`
+====================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.file_manager.FileManager(opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.tool.Tool`
+
+
+   
+   Tool for managing files in OpticStudio.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FileManager
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~show_current_cache`
+            - Check the current tool cache.
+          * - :py:attr:`~add_additional_file`
+            - Add a file to the list of additional files.
+          * - :py:attr:`~remove_additional_file`
+            - Remove a file from the list of additional files.
+          * - :py:attr:`~get_file`
+            - Get a file by its id from the files in use.
+          * - :py:attr:`~get_additional_file`
+            - Get a file by its id from the additional files.
+          * - :py:attr:`~get_files_in_group`
+            - Get the list of files in use for a given known folder.
+          * - :py:attr:`~set_file_to_project`
+            - Make the in use file's source to project.
+          * - :py:attr:`~set_file_to_root`
+            - Make the in use file's source to root.
+          * - :py:attr:`~set_group_to_project`
+            - Make all files in the known folder to have their source to project.
+          * - :py:attr:`~set_group_to_root`
+            - Make all files in the known folder to have their source to root.
+          * - :py:attr:`~set_all_to_project`
+            - Set all files in use to use the project source.
+          * - :py:attr:`~set_all_to_root`
+            - Set all files in use to use the root source.
+          * - :py:attr:`~run`
+            - Execute the File Manager with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the File Manager settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~num_of_files`
+            - Number of files returned by the last operation.
+          * - :py:attr:`~files_in_use`
+            - The list of files in use.
+          * - :py:attr:`~additional_files`
+            - The list of additional files.
+          * - :py:attr:`~all_to`
+            - The current file source setting across all files in use.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.file_manager import FileManager
+
+Property detail
+---------------
+
+.. py:property:: num_of_files
+   :type: int
+
+
+   
+   Number of files returned by the last operation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: files_in_use
+   :type: list[ansys.zemax.opticstudio.results.outputs.tools.file_manager.File]
+
+
+   
+   The list of files in use.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: additional_files
+   :type: list[ansys.zemax.opticstudio.results.outputs.tools.file_manager.File]
+
+
+   
+   The list of additional files.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: all_to
+   :type: str
+
+
+   
+   The current file source setting across all files in use.
+
+   Returns ``'project'`` if every file uses the project source,
+   ``'root'`` if every file uses the root source, or ``'mixed'`` otherwise.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: show_current_cache()
+
+   
+   Check the current tool cache.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: add_additional_file(file: ansys.zemax.opticstudio.results.outputs.tools.file_manager.File | pathlib.Path)
+
+   
+   Add a file to the list of additional files.
+
+
+   :Parameters:
+
+       **file** : :class:`.File` | :obj:`pathlib.Path`
+           The file to add. If a Path is provided, it is converted to a :class:`.File` with the project source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: remove_additional_file(file: ansys.zemax.opticstudio.results.outputs.tools.file_manager.File | int)
+
+   
+   Remove a file from the list of additional files.
+
+
+   :Parameters:
+
+       **file** : :class:`.File` | :class:`python:int`
+           The file or file id to remove. If an integer is provided, it is treated
+           as the file id. The file id can be found in the :attr:`.additional_files` property.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_file(file_id: int) -> ansys.zemax.opticstudio.results.outputs.tools.file_manager.File | None
+
+   
+   Get a file by its id from the files in use.
+
+
+   :Parameters:
+
+       **file_id** : :class:`python:int`
+           The id of the file to retrieve.
+
+
+
+   :Returns:
+
+       **file** : :class:`.File` | :data:`python:None`
+           The file with the given id, or ``None`` if not found.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_additional_file(file_id: int) -> ansys.zemax.opticstudio.results.outputs.tools.file_manager.File | None
+
+   
+   Get a file by its id from the additional files.
+
+
+   :Parameters:
+
+       **file_id** : :class:`python:int`
+           The id of the file to retrieve.
+
+
+
+   :Returns:
+
+       **file** : :class:`.File` | :data:`python:None`
+           The additional file with the given id, or ``None`` if not found.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_files_in_group(known_folder: ansys.zemax.opticstudio.enums.file_manager._TY_KNOWN_FOLDERS) -> list[ansys.zemax.opticstudio.results.outputs.tools.file_manager.File]
+
+   
+   Get the list of files in use for a given known folder.
+
+
+   :Parameters:
+
+       **known_folder** : :class:`python:str`
+           The known folder name identifying the group of files to retrieve.
+
+
+
+   :Returns:
+
+       **files** : :class:`python:list`\[:class:`.File`]
+           The list of files in use for the given known folder.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_file_to_project(target: ansys.zemax.opticstudio.results.outputs.tools.file_manager.File)
+               set_file_to_project(target: int)
+
+   
+   Make the in use file's source to project.
+
+   The file can be specified either by providing a :class:`.File` object,
+   or by providing the file's id as an integer.
+   The file id can be found in the :attr:`.FileManager.files_in_use` property.
+
+   :Parameters:
+
+       **target** : :class:`.File` | :class:`python:int`
+           The file or file id to set to the project source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_file_to_root(target: ansys.zemax.opticstudio.results.outputs.tools.file_manager.File)
+               set_file_to_root(target: int)
+
+   
+   Make the in use file's source to root.
+
+   The file can be specified either by providing a :class:`.File` object,
+   or by providing the file's id as an integer.
+
+   The file id can be found in the :attr:`.FileManager.files_in_use` property.
+
+   :Parameters:
+
+       **target** : :class:`.File` | :class:`python:int`
+           The file or file id to set to the root source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_group_to_project(target: ansys.zemax.opticstudio.enums.file_manager._TY_KNOWN_FOLDERS)
+
+   
+   Make all files in the known folder to have their source to project.
+
+
+   :Parameters:
+
+       **target** : :class:`python:str`
+           The known folder name identifying the group of files to update.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_group_to_root(target: ansys.zemax.opticstudio.enums.file_manager._TY_KNOWN_FOLDERS)
+
+   
+   Make all files in the known folder to have their source to root.
+
+
+   :Parameters:
+
+       **target** : :class:`python:str`
+           The known folder name identifying the group of files to update.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_all_to_project()
+
+   
+   Set all files in use to use the project source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_all_to_root()
+
+   
+   Set all files in use to use the root source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, all_to: Literal['project', 'root'] | None = None, **kwargs) -> ansys.zemax.opticstudio.results.outputs.tools.file_manager.FileManagerOutput
+
+   
+   Execute the File Manager with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the progress.
+           
+           Default: False
+
+       **all_to** : {'project', 'root'}
+           Whether to set all files to the project or root source before execution.
+           
+           Default: None, such that the current file source settings are preserved.
+
+
+
+   :Returns:
+
+       **out** : :class:`.FileManagerOutput`
+           The output object containing information about the file management operation.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, all_to: Literal['project', 'root'] | None = None, **_) -> ansys.zemax.opticstudio.task.SettingsView
+
+   
+   Specify / retrieve values for the File Manager settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **all_to** : {'project', 'root'}
+           Whether to set all files to the project or root source.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, all_to: Literal['project', 'root'] | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.SettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **all_to** : {'project', 'root'}
+           Whether to set all files to the project or root source.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

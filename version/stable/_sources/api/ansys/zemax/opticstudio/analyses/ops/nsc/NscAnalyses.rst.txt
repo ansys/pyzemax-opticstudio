@@ -1,0 +1,958 @@
+
+
+
+
+
+
+:class:`NscAnalyses`
+====================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.ops.nsc.NscAnalyses
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.ops.base.Analyses`
+
+
+   
+   An interface through which to open and run non-sequential mode analyses.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: NscAnalyses
+
+Overview
+--------
+
+.. tab-set::
+
+
+   .. tab-item:: Constructors
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run_detector_viewer`
+            - Execute a new Detector Viewer analysis with the specified settings.
+          * - :py:attr:`~run_nsc_geometric_mtf`
+            - Execute a new NSC Geometric MTF analysis with the specified settings.
+          * - :py:attr:`~run_nsc_spot`
+            - Execute a new NSC Spot analysis with the specified settings.
+          * - :py:attr:`~run_nsc_surface_sag`
+            - Execute a new NSC Surface Sag analysis with the specified settings.
+          * - :py:attr:`~run_nsc_surface_sag_cross`
+            - Execute a new NSC Surface Sag Cross analysis with the specified settings.
+
+
+
+
+
+   .. tab-item:: Static methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~open_detector_viewer`
+            - Open the viewer matching a Rectangle, Color, or Polar detector.
+          * - :py:attr:`~open_nsc_geometric_mtf`
+            - Open a new NSC Geometric MTF analysis.
+          * - :py:attr:`~open_nsc_spot`
+            - Open a new NSC Spot analysis.
+          * - :py:attr:`~open_nsc_surface_sag`
+            - Open a new NSC Surface Sag analysis.
+          * - :py:attr:`~open_nsc_surface_sag_cross`
+            - Open a new NSC Surface Sag Cross analysis.
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.ops.nsc import NscAnalyses
+
+
+
+Method detail
+-------------
+
+.. py:method:: open_detector_viewer(opsys: ansys.zemax.opticstudio.opsys.NscSystem | str | None = None, *, detector: ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorRectangleObject) -> ansys.zemax.opticstudio.analyses.detector.DetectorRectangleViewerAnalysis
+               open_detector_viewer(opsys: ansys.zemax.opticstudio.opsys.NscSystem | str | None = None, *, detector: ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorColorObject) -> ansys.zemax.opticstudio.analyses.detector.DetectorColorViewerAnalysis
+               open_detector_viewer(opsys: ansys.zemax.opticstudio.opsys.NscSystem | str | None = None, *, detector: ansys.zemax.opticstudio.nsc_objects.detectors.polar.DetectorPolarObject) -> ansys.zemax.opticstudio.analyses.detector.DetectorPolarViewerAnalysis
+               open_detector_viewer(opsys: ansys.zemax.opticstudio.opsys.NscSystem | str | None = None, *, detector: str | int | None = None) -> ansys.zemax.opticstudio.analyses.detector.DetectorRectangleViewerAnalysis | ansys.zemax.opticstudio.analyses.detector.DetectorColorViewerAnalysis | ansys.zemax.opticstudio.analyses.detector.DetectorPolarViewerAnalysis
+   :staticmethod:
+
+
+   
+   Open the viewer matching a Rectangle, Color, or Polar detector.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **detector** : :class:`.NscObject` | :class:`python:str` | :class:`python:int`
+           Detector to use in the calculation. The detector must belong to this optical system.
+           
+           This can be given as:
+           
+               - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+               - a string representing the object name (for example, "Sensor")
+               - an integer object number (1-based indexing)
+           
+           Typed Rectangle, Color, and Polar detector arguments select their corresponding
+           analysis and output types. Name/index/automatic lookup returns a union of these types.
+           
+           Default: None, such that the first supported detector in editor order is selected.
+
+
+
+   :Returns:
+
+       :class:`.DetectorRectangleViewerAnalysis` | :class:`.DetectorColorViewerAnalysis` | :class:`.DetectorPolarViewerAnalysis`
+           Open family-specific viewer. Typed detector arguments infer the exact
+           return type; name/index/automatic lookup returns this union.
+
+
+
+
+   :Raises:
+
+       :obj:`ValueError`
+           If the detector is unsupported, unavailable, or belongs to another system.
+
+       :obj:`TypeError`
+           If the system is not non-sequential.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_detector_viewer(opsys: ansys.zemax.opticstudio.opsys.NscSystem | str | None = None, name: str | None = None, *, detector: ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorRectangleObject, show_progress: bool = False, data_type: ansys.zemax.opticstudio.analyses.detector._TY_RECTANGLE_DATA = 'irradiance', show_as: ansys.zemax.opticstudio.analyses.detector._TY_MAP_DISPLAY = 'false color', smoothing: int = 0, zrd_file: str | pathlib.Path | None = None, ray_filter: str | None = None, contrast: int = 0, output_file: str | pathlib.Path | None = None, suppress_frame: bool = False) -> ansys.zemax.opticstudio.results.outputs.analyses.detector.DetectorRectangleViewerOutput
+               run_detector_viewer(opsys: ansys.zemax.opticstudio.opsys.NscSystem | str | None = None, name: str | None = None, *, detector: ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.DetectorColorObject, show_progress: bool = False, data_type: ansys.zemax.opticstudio.analyses.detector._TY_COLOR_DATA = 'irradiance', show_as: ansys.zemax.opticstudio.analyses.detector._TY_COLOR_DISPLAY = 'false color', smoothing: int = 0, zrd_file: str | pathlib.Path | None = None, ray_filter: str | None = None, contrast: int = 0, output_file: str | pathlib.Path | None = None, suppress_frame: bool = False) -> ansys.zemax.opticstudio.results.outputs.analyses.detector.DetectorColorViewerOutput
+               run_detector_viewer(opsys: ansys.zemax.opticstudio.opsys.NscSystem | str | None = None, name: str | None = None, *, detector: ansys.zemax.opticstudio.nsc_objects.detectors.polar.DetectorPolarObject, show_progress: bool = False, data_type: ansys.zemax.opticstudio.analyses.detector._TY_POLAR_DATA = 'intensity', show_as: ansys.zemax.opticstudio.analyses.detector._TY_POLAR_DISPLAY = 'false color', normalize: bool = False, smoothing: int = 0, zrd_file: str | pathlib.Path | None = None, ray_filter: str | None = None, angle_list: Sequence[int] = (0, 90)) -> ansys.zemax.opticstudio.results.outputs.analyses.detector.DetectorPolarViewerOutput
+               run_detector_viewer(opsys: ansys.zemax.opticstudio.opsys.NscSystem | str | None = None, name: str | None = None, *, detector: str | int | None = None, show_progress: bool = False, data_type: ansys.zemax.opticstudio.analyses.detector._TY_RECTANGLE_DATA | None = None, show_as: ansys.zemax.opticstudio.analyses.detector._TY_COLOR_DISPLAY | ansys.zemax.opticstudio.analyses.detector._TY_POLAR_DISPLAY = 'false color', normalize: bool | None = None, smoothing: int = 0, zrd_file: str | pathlib.Path | None = None, ray_filter: str | None = None, contrast: int | None = None, output_file: str | pathlib.Path | None = None, suppress_frame: bool | None = None, angle_list: Sequence[int] | None = None) -> DetectorRectangleViewerOutput | DetectorColorViewerOutput | DetectorPolarViewerOutput
+   :classmethod:
+
+
+   
+   Execute a new Detector Viewer analysis with the specified settings.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method is used
+           to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to request progress reporting. ZOS-API analyses do not support active progress reporting;
+           enabling this flag logs a warning.
+           
+           Default: False
+
+       **detector** : :class:`.NscObject` | :class:`python:str` | :class:`python:int`
+           Detector to use in the calculation. The detector must belong to this optical system.
+           
+           This can be given as:
+           
+               - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+               - a string representing the object name (for example, "Sensor")
+               - an integer object number (1-based indexing)
+           
+           Typed Rectangle, Color, and Polar detector arguments select their corresponding
+           analysis and output types. Name/index/automatic lookup returns a union of these types.
+           
+           Default: None, such that the first supported detector in editor order is selected.
+
+       **data_type** : :class:`python:str`
+           Physical quantity to display. Rectangle detectors accept incoherent/coherent irradiance, phase,
+           intensity, and position-/angle-space radiance; Color detectors accept irradiance or intensity; Polar
+           detectors accept intensity only.
+           
+           Default: None, selecting "irradiance" for Rectangle/Color and "intensity" for Polar detectors.
+
+       **show_as** : :class:`python:str`
+           Display mode. Use "grey scale", "inverse grey scale", "false color", or "inverse false color". Color and
+           Polar detectors also support "true color". Only Color supports "spectrum", and only Polar supports
+           "directivity full" / "directivity half".
+           
+           Default: "false color"
+
+       **normalize** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to normalize Polar directivity values using the native normalized scale. Only directivity
+           displays support True; map/image displays reject normalization. Normalized values are dimensionless.
+           
+           Default: None, selecting False for Polar detectors and omitting this setting for other detectors.
+
+       **smoothing** : :class:`python:int`
+           Number of detector smoothing passes. Must be non-negative; zero disables smoothing. Polar smoothing
+           preserves total power.
+           
+           Default: 0
+
+       **zrd_file** : :class:`python:str` | :obj:`pathlib.Path`
+           ZRD ray database to read. The file must be beside the optical system file; relative paths resolve in
+           that directory. "default" selects the ZRD matching the system filename. An empty string selects the
+           current in-memory detector data.
+           
+           Default: None, which uses the current detector data cached from the last ray trace execution.
+
+       **ray_filter** : :class:`python:str`
+           Ray filter applied when reading the selected database. A non-empty filter requires zrd_file.
+           
+           Default: None, such that no ray filter is applied.
+
+       **contrast** : :class:`python:int`
+           Native nonlinear contrast enhancement for Rectangle/Color detector maps.
+           Unavailable for spectra. Zero disables enhancement.
+           
+           Default: None, selecting 0 for Rectangle/Color detectors and omitting this setting for Polar detectors.
+
+       **output_file** : :class:`python:str` | :obj:`pathlib.Path`
+           Optional BMP, JPG, or PNG image export for Rectangle/Color detectors. An empty string disables export.
+           Image export is unavailable for spectra.
+           
+           Default: None, such that no image file is exported.
+
+       **suppress_frame** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to suppress the native Rectangle/Color detector display frame.
+           
+           Default: None, selecting False for Rectangle/Color detectors and omitting this setting for Polar
+           detectors.
+
+       **angle_list** : :obj:`Sequence`\[:class:`python:int`]
+           One to five integer azimuth angles between 0 and 360 degrees for Polar directivity. Each angle produces
+           one intensity column in the result.
+           
+           Default: None, selecting (0, 90) for Polar detectors and omitting this setting for other detectors.
+
+
+
+   :Returns:
+
+       :class:`.DetectorRectangleViewerOutput` | :class:`.DetectorColorViewerOutput` | :class:`.DetectorPolarViewerOutput`
+           An object containing the results from the analysis execution. All data is cached and remains usable
+           after the native viewer is closed.
+
+
+
+
+
+
+
+
+   .. rubric:: Notes
+
+   One-shot defaults are applied explicitly rather than inherited from saved native viewer settings. Opening or
+   running this analysis does not trace rays automatically.
+   Scalar maps always use linear scaling. Apply NumPy operations such as ``np.log10(out.z.m)`` to the
+   returned magnitudes for logarithmic values, masking non-positive values first.
+   Spectrum display requires RecordSpectralData to have been enabled before the ray trace. The viewer does not
+   change recording flags or retrace the system automatically.
+   Polar full/half directivity displays can return the same scan samples; all returned data is preserved.
+   Normalized directivity values are dimensionless.
+   Cross-section display settings are not supported. Obtain row or column data by slicing the output's
+   quantity-wrapped ``z[y, x]`` array.
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_nsc_geometric_mtf(opsys: ansys.zemax.opticstudio.opsys.NscSystem | str | None = None) -> ansys.zemax.opticstudio.analyses.nscmtf.NscGeometricMtfAnalysis
+   :staticmethod:
+
+
+   
+   Open a new NSC Geometric MTF analysis.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **analysis** : :class:`.NscGeometricMtfAnalysis`
+           The newly instantiated analysis object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_nsc_geometric_mtf(opsys: ansys.zemax.opticstudio.opsys.NscSystem | str | None = None, name: str | None = None, *, detector: ansys.zemax.opticstudio.nsc_objects.NscObject | str | int = 'auto', zrd_file: str | pathlib.Path | None = None, ray_filter: str | None = None, max_freq: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None) -> ansys.zemax.opticstudio.results.outputs.analyses.mtf.NscGeometricMtfOutput
+   :classmethod:
+
+
+   
+   Execute a new NSC Geometric MTF analysis with the specified settings.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **detector** : :class:`.NscObject` | :class:`python:str` | :class:`python:int` | {"auto"}
+           Detector to use in the calculation.
+           
+           This can be given as:
+           
+               - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+               - a string representing the object name (for example, "Sensor")
+               - an integer object number (1-based indexing)
+               - the string "auto" to let the analysis automatically select the appropriate detector
+           
+           Default: "auto", such that the analysis automatically selects the appropriate detector.
+
+       **zrd_file** : :class:`python:str` | :obj:`pathlib.Path` | :data:`python:None`
+           ZRD ray database file to use.
+           
+           Default: None, which uses the current detector data cached from the last ray trace execution.
+
+       **ray_filter** : :class:`python:str` | :data:`python:None`
+           Ray filter to apply when reading the ``zrd_file``.
+           
+           Default: None
+
+       **max_freq** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str` | :data:`python:None`
+           Maximum frequency for the analysis.
+           
+           Default: None, such that the analysis determines a suitable maximum frequency automatically.
+
+
+
+   :Returns:
+
+       **out** : :class:`.NscGeometricMtfOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_nsc_spot(opsys: ansys.zemax.opticstudio.opsys.NscSystem | str | None = None) -> ansys.zemax.opticstudio.analyses.nscspot.NscSpotAnalysis
+   :staticmethod:
+
+
+   
+   Open a new NSC Spot analysis.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **analysis** : :class:`.NscSpotAnalysis`
+           The newly instantiated analysis object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_nsc_spot(opsys: ansys.zemax.opticstudio.opsys.NscSystem | str | None = None, name: str | None = None, *, surf: ansys.zemax.opticstudio.analyses.nscspot._TY_OBJECT_FACE = 'auto', group: ansys.zemax.opticstudio.opsys.nsc.NscSequenceGroup | str | int = 1, sequence: ansys.zemax.opticstudio.analyses.nscspot._TY_SEQUENCE = 'all', wavelength: ansys.zemax.opticstudio.analyses.nscspot._TY_WAVELENGTH = 'all', ray_density: int = 500, pattern: ansys.zemax.opticstudio.analyses.nscspot._TY_PATTERN = 'dithered', refer_to: ansys.zemax.opticstudio.analyses.nscspot._TY_REFER_TO = 'centroid', use_direction_cosines: bool = False, use_pol: bool = False, scatter_rays: bool = False, split_rays: bool | Literal['auto'] = 'auto') -> ansys.zemax.opticstudio.results.outputs.analyses.nscspot.NscSpotOutput
+   :classmethod:
+
+
+   
+   Execute a new NSC Spot analysis with the specified settings.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **surf** : :class:`.NscObjectFace` | :class:`python:str` | :class:`python:tuple`\[:class:`.NscObject` | :class:`python:str` | :class:`python:int`, :class:`python:int` | :class:`python:str`]
+           Object face to analyze.
+           
+           This can be given as:
+           
+               - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
+               - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
+               - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
+           
+           Default: "auto", such that the analysis automatically selects a suitable face.
+
+       **group** : :class:`.NscSequenceGroup` | :class:`python:str` | :class:`python:int` | {"all"}
+           The sequence group to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.NscSequenceGroup` instance directly (for example, ``opsys.sequences.get_group("Direct")``)
+               - a string representing the group name (for example, "Direct")
+               - an integer group number (1-based indexing)
+           
+           If specified as "all" then all sequences in the system are used, regardless of their group membership.
+           
+           Default: 1, such that the first sequence group (which is typically the group with the highest
+           average flux if automatic grouping was applied) in the system is used.
+
+       **sequence** : :class:`.NscSequence` | :class:`python:str` | :class:`python:int` | {"all"}
+           The sequence to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.NscSequence` instance directly (for example, ``opsys.sequences[1]``)
+               - a string representing the sequence name (for example, "SEQ1")
+               - an integer sequence number (1-based indexing)
+           
+           Default: "all", such that all sequences in the group are used (or all sequences in the system
+           if group is "all").
+
+       **wavelength** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all", "source"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+           
+           Default: "all", such that all wavelengths in the system are used.
+
+       **ray_density** : :class:`python:int`
+           The number of rays to trace per source for the analysis.
+           
+           Default: 500
+
+       **pattern** : {"dithered"}
+           The ray pattern to use for the analysis.
+           
+           Default: "dithered"
+
+       **refer_to** : {"centroid", "middle", "vertex"}
+           The reference point to use for the analysis.
+           
+           Default: "centroid"
+
+       **use_direction_cosines** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use direction cosines for the analysis.
+           
+           Default: False
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization for the analysis.
+           
+           Default: False
+
+       **scatter_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to scatter rays for the analysis.
+           
+           Default: False
+
+       **split_rays** : :ref:`bool <python:bltin-boolean-values>` | {"auto"}
+           Whether to split rays for the analysis. If "auto" is specified, then splitting
+           is automatically enabled if the selected sequence(s) requires splitting.
+           
+           Default: "auto"
+
+
+
+   :Returns:
+
+       **out** : :class:`.NscSpotOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_nsc_surface_sag(opsys: ansys.zemax.opticstudio.opsys.NscSystem | str | None = None) -> ansys.zemax.opticstudio.analyses.nscsurf.NscSurfaceSagAnalysis
+   :staticmethod:
+
+
+   
+   Open a new NSC Surface Sag analysis.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **analysis** : :class:`.NscSurfaceSagAnalysis`
+           The newly instantiated analysis object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_nsc_surface_sag(opsys: ansys.zemax.opticstudio.opsys.NscSystem | str | None = None, name: str | None = None, *, surf: ansys.zemax.opticstudio.analyses.nscspot._TY_OBJECT_FACE | None = None, obj: ansys.zemax.opticstudio.nsc_objects.NscObject | str | int | None = None, face: ansys.zemax.opticstudio.nsc_objects.NscObjectFace | str | int | None = None, sampling: ansys.zemax.opticstudio.analyses.nscsurf._TY_SAMPLING = '129x129', offset: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, rotation: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, xdec: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, ydec: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, keep_tilt: bool = False, remove: Literal['base', 'bfs', 'average', 'min'] | None = None, bfs_option: Literal['vol', 'rms', 'rms + offset'] | None = None, bfs_reverse: bool | None = None, probe_offset: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, keep_zrd: bool = False) -> ansys.zemax.opticstudio.results.outputs.analyses.surface.NscSurfaceSagOutput
+   :classmethod:
+
+
+   
+   Execute a new NSC Surface Sag analysis with the specified settings.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **surf** : :class:`.NscObjectFace` | :class:`python:str` | :class:`python:tuple`\[:class:`.NscObject` | :class:`python:str` | :class:`python:int`, :class:`python:int` | :class:`python:str`]
+           Object face to analyze.
+           
+           This can be given as:
+           
+               - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
+               - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
+               - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
+           
+           If specified, ``obj`` and ``face`` are set automatically from this face and must not also be specified.
+           
+           Default: None, such that the first valid object face in the system is used.
+
+       **obj** : :class:`.NscObject` | :class:`python:str` | :class:`python:int`
+           The object to analyze.
+           
+           This can be given as:
+           
+               - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+               - a string representing the object name (for example, "Front Lens")
+               - an integer object number (1-based indexing)
+           
+           Default: None
+
+       **face** : :class:`.NscObjectFace` | :class:`python:str` | :class:`python:int` | :data:`python:None`
+           Face number, or name, of the object to analyze.
+           
+           This can be given as:
+           
+               - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
+               - a string representing the face name (for example, "1, Front Face")
+               - an integer face number (0-based indexing)
+           
+           .. hint::
+           
+               When a string is given, the face is looked-up on the object using a regular expression search
+               with caseless matching - for example, if the object has a face named "1, Front Face" then
+               ``face="front"`` matches this face.
+           
+           Default: None
+
+       **sampling** : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193"}
+           Size of the ray grid used to sample the surface sag.
+           
+           Default: "129x129"
+
+       **offset** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Offset to apply to all sag data values. The given value is converted to lens units.
+           
+           Default: 0.0
+
+       **width** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Width of the sampling grid. This is typically determined automatically from the selected object face.
+           The given value is converted to lens units.
+           
+           Default: 0.0
+
+       **rotation** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Rotation angle about local z-axis to apply to probe ray grid. The given value is converted to degrees.
+           
+           Default: 0.0
+
+       **xdec** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
+           selected object face. The given value is converted to lens units.
+           
+           Default: 0.0
+
+       **ydec** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
+           selected object face. The given value is converted to lens units.
+           
+           Default: 0.0
+
+       **keep_tilt** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to preserve the object's original x and y tilts. When unchecked (default behavior), the probe
+           ray is in the same orientation as the object.
+           
+           Default: False
+
+       **remove** : {"base", "bfs", "average", "min"}
+           Option for removing some type of value from the sag data. This can be any of:
+           
+           - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
+           - "bfs": removes the sag values of a sphere fitted to the selected object face, using the criterion
+           identified via ``bfs_option``.
+           - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
+           - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
+           
+           Default: None
+
+       **bfs_option** : {"vol", "rms", "rms + offset"}
+           Criterion for BFS fitting, only used when `remove == "bfs"`. This can be any of:
+           
+           - "vol": minimum volume best-fit-sphere removal.
+           - "rms": minimum rms best-fit-sphere removal.
+           - "rms + offset": minimum rms with variable offset best-fit-sphere removal.
+           
+           Default: None
+
+       **bfs_reverse** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to flip the sign on the radius of the best fit sphere when doing minimum volume removal.
+           
+           Default: None
+
+       **keep_zrd** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to keep the ZRD file generated when tracing the probe rays. The default behavior is for this to
+           be switched off, such that this file gets auto-deleted on completion of the analysis execution.
+           
+           Default: False
+
+
+
+   :Returns:
+
+       **out** : :class:`.NscSurfaceSagOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open_nsc_surface_sag_cross(opsys: ansys.zemax.opticstudio.opsys.NscSystem | str | None = None) -> ansys.zemax.opticstudio.analyses.nscsurf.NscSurfaceSagCrossAnalysis
+   :staticmethod:
+
+
+   
+   Open a new NSC Surface Sag Cross analysis.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+
+
+   :Returns:
+
+       **analysis** : :class:`.NscSurfaceSagCrossAnalysis`
+           The newly instantiated analysis object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run_nsc_surface_sag_cross(opsys: ansys.zemax.opticstudio.opsys.NscSystem | str | None = None, name: str | None = None, *, surf: ansys.zemax.opticstudio.analyses.nscspot._TY_OBJECT_FACE | None = None, obj: ansys.zemax.opticstudio.nsc_objects.NscObject | str | int | None = None, face: ansys.zemax.opticstudio.nsc_objects.NscObjectFace | str | int | None = None, sampling: ansys.zemax.opticstudio.analyses.nscsurf._TY_SAMPLING = '129x129', mode: Literal['x', 'y'] = 'x', offset: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, width: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, rotation: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, xdec: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, ydec: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0, keep_tilt: bool = False, remove: Literal['base', 'bfs', 'average', 'min'] | None | None = None, bfs_option: Literal['vol', 'rms', 'rms + offset'] | None = None, bfs_reverse: bool | None = None, probe_offset: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, keep_zrd: bool = False) -> ansys.zemax.opticstudio.results.outputs.analyses.surface.NscSurfaceSagCrossOutput
+   :classmethod:
+
+
+   
+   Execute a new NSC Surface Sag Cross analysis with the specified settings.
+
+
+   :Parameters:
+
+       **opsys** : :class:`.NscSystem` | :class:`python:str`
+           Optical system to open the analysis on. If a string is given, the :meth:`.ZOS.get_system` method
+           is used to look up the system by name.
+           
+           Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **surf** : :class:`.NscObjectFace` | :class:`python:str` | :class:`python:tuple`\[:class:`.NscObject` | :class:`python:str` | :class:`python:int`, :class:`python:int` | :class:`python:str`]
+           Object face to analyze.
+           
+           This can be given as:
+           
+               - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
+               - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
+               - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
+           
+           If specified, ``obj`` and ``face`` are set automatically from this face and must not also be specified.
+           
+           Default: None, such that the first valid object face in the system is used.
+
+       **obj** : :class:`.NscObject` | :class:`python:str` | :class:`python:int`
+           The object to analyze.
+           
+           This can be given as:
+           
+               - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+               - a string representing the object name (for example, "Front Lens")
+               - an integer object number (1-based indexing)
+           
+           Default: None
+
+       **face** : :class:`.NscObjectFace` | :class:`python:str` | :class:`python:int` | :data:`python:None`
+           Face number, or name, of the object to analyze.
+           
+           This can be given as:
+           
+               - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
+               - a string representing the face name (for example, "1, Front Face")
+               - an integer face number (0-based indexing)
+           
+           .. hint::
+           
+               When a string is given, the face is looked-up on the object using a regular expression search
+               with caseless matching - for example, if the object has a face named "1, Front Face" then
+               ``face="front"`` matches this face.
+           
+           Default: None
+
+       **sampling** : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193"}
+           Size of the ray grid used to sample the surface sag.
+           
+           Default: "129x129"
+
+       **mode** : {"x", "y"}
+           Axis along which to sample the surface sag.
+           
+           Default: "x"
+
+       **offset** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Offset to apply to all sag data values. The given value is converted to lens units.
+           
+           Default: 0.0
+
+       **width** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Width of the sampling grid. This is typically determined automatically from the selected object face.
+           The given value is converted to lens units.
+           
+           Default: 0.0
+
+       **rotation** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Rotation angle about local z-axis to apply to probe ray grid. The given value is converted to degrees.
+           
+           Default: 0.0
+
+       **xdec** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Decenter value in x-direction of probe ray grid. Value represents decenter from the vertex of the
+           selected object face. The given value is converted to lens units.
+           
+           Default: 0.0
+
+       **ydec** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Decenter value in y-direction of probe ray grid. Value represents decenter from the vertex of the
+           selected object face. The given value is converted to lens units.
+           
+           Default: 0.0
+
+       **keep_tilt** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to preserve the object's original x and y tilts. When unchecked (default behavior), the probe
+           ray is in the same orientation as the object.
+           
+           Default: False
+
+       **remove** : {"base", "bfs", "average", "min"}
+           Option for removing some type of value from the sag data. This can be any of:
+           
+           - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
+           - "bfs": removes the sag values of a sphere fitted to the selected object face, using the criterion
+           identified via ``bfs_option``.
+           - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
+           - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
+           
+           Default: None
+
+       **bfs_option** : {"vol", "rms", "rms + offset"}
+           Criterion for BFS fitting, only used when `remove == "bfs"`. This can be any of:
+           
+           - "vol": minimum volume best-fit-sphere removal.
+           - "rms": minimum rms best-fit-sphere removal.
+           - "rms + offset": minimum rms with variable offset best-fit-sphere removal.
+           
+           Default: None
+
+       **bfs_reverse** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to flip the sign on the radius of the best fit sphere when doing minimum volume removal.
+           
+           Default: None
+
+       **keep_zrd** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to keep the ZRD file generated when tracing the probe rays. The default behavior is for this to
+           be switched off, such that this file gets auto-deleted on completion of the analysis execution.
+           
+           Default: False
+
+
+
+   :Returns:
+
+       **out** : :class:`.NscSurfaceSagCrossOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

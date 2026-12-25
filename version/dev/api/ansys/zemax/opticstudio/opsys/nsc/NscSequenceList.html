@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>NscSequenceList &#8212; pyzemax-opticstudio</title>
+  
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../../../../_static/styles/theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+<link href="../../../../../../_static/styles/pydata-sphinx-theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/styles/ansys-sphinx-theme.css?v=e717c1d8" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/jupyter-sphinx.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/thebelab.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/styles\ansys-sphinx-theme.css?v=e717c1d8" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://www.nerdfonts.com/assets/css/webfont.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../../../../_static/pyzos.css?v=fd943ce0" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../../../../_static/scripts/fontawesome.js?digest=18bd87630a240e9c25be"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
+<link rel="preload" as="script" href="../../../../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
+
+
+  <!-- Include desired assets -->
+  <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+  
+
+  
+    <link href="../../../../../../_static/css/breadcrumbs.css" rel="stylesheet" />
+  
+    <script src="../../../../../../_static/documentation_options.js?v=e7fb764e"></script>
+    <script src="../../../../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../../../../_static/thebelab-helper.js"></script>
+    <script src="../../../../../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="https://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@jupyter-widgets/html-manager@^1.0.1/dist/embed-amd.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api/ansys/zemax/opticstudio/opsys/nsc/NscSequenceList';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://opticstudio.zemax.docs.pyansys.com/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../../../../../../_static/ansys-favicon.png"/>
+    <link rel="index" title="Index" href="../../../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../../../search.html" />
+    <link rel="next" title="The seq.py module" href="../seq/index.html" />
+    <link rel="prev" title="NscSequenceGroup" href="NscSequenceGroup.html" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.dev0" />
+  
+    
+    <script src="../../../../../../_static/searchtools.js"></script>
+    <script src="../../../../../../_static/language_data.js"></script>
+    <script src="../../../../../../searchindex.js"></script>
+  
+  <link rel="canonical" href="https://opticstudio.zemax.docs.pyansys.com/version/stable/api/ansys/zemax/opticstudio/opsys/nsc/NscSequenceList.html" />
+  <meta name="robots" content="noindex, follow" />
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+
+<a class="navbar-brand logo" href="https://docs.pyansys.com/">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../../../../_static/pyansys_logo_transparent_black.png" class="logo__image only-light" alt="pyzemax-opticstudio - Home"/>
+    <img src="../../../../../../_static/pyansys_logo_transparent_white.png" class="logo__image only-dark pst-js-only" alt="pyzemax-opticstudio - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../index.html" title="pyzemax-opticstudio home">Home</a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../quickref.html">
+    Quick reference
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="../../../../../index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../../../../contributing/index.html">
+    Contribute
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../../../../changelog.html">
+    Release notes
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav>
+</div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+      
+        <div class="navbar-item">
+<div class="search-bar pst-js-only" id="search-bar">
+  <form class="bd-search d-flex align-items-center" action="../../../../../../search.html" method="get">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" class="form-control" name="q" placeholder="Search the docs ..."
+      aria-label="Search the docs ..." autocomplete="off" autocorrect="off"
+      autocapitalize="off" spellcheck="false" />
+    <span class="search-button__kbd-shortcut">
+      <kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd>
+    </span>
+  </form>
+  
+  <div id="static-search-results" class="static-search-results" style="display:none;" tabindex="0"></div>
+  
+</div></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ansys/pyzemax-opticstudio" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+  
+
+  
+
+
+
+
+
+
+
+
+
+<div class="ast-announcement-wrap" role="region" aria-label="Announcement" hidden>
+    <div class="ast-announcement info">
+        <span class="ast-announcement-icon" aria-hidden="true"></span>
+        <span class="ast-announcement-text" id="ast-announcement-text"></span>
+        <!-- djlint:off H021-->
+        <!-- for inline styles -->
+        <a class="ast-announcement-details-btn" id="ast-announcement-details-btn"
+           href=""
+           data-ast-url=""
+           aria-label="View notifications"
+           style="display:none">View</a>
+        <!-- djlint:on -->
+        <!-- djlint:off H023-->
+        <!-- use entity reference for &times; -->
+        <button type="button" class="ast-announcement-close" id="ast-announcement-close" aria-label="Close announcement">&times;</button>
+        <!-- djlint:on -->
+    </div>
+</div>
+
+<!-- Modal overlay -->
+<!-- djlint:off H023-->
+<!-- use entity reference for &times; -->
+<div class="ast-announcement-overlay" id="ast-announcement-overlay" role="dialog" aria-modal="true" aria-label="Announcement details">
+    <div class="ast-announcement-modal info">
+        <div class="ast-announcement-modal-body"
+             data-ast-items='[]'>
+        </div>
+        <button type="button" class="ast-announcement-modal-close" id="ast-announcement-modal-close" aria-label="Close">&times;</button>
+    </div>
+</div>
+<!-- djlint:on -->
+
+<script src="../../../../../../_static/js/announcement_banner.js"
+        data-base-url="../../../../../../"></script>
+
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../index.html" title="pyzemax-opticstudio home">Home</a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../quickref.html">
+    Quick reference
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../../../../../index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../contributing/index.html">
+    Contribute
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../changelog.html">
+    Release notes
+  </a>
+</li>
+
+  </ul>
+</nav>
+</div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="search-bar pst-js-only" id="search-bar">
+  <form class="bd-search d-flex align-items-center" action="../../../../../../search.html" method="get">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" class="form-control" name="q" placeholder="Search the docs ..."
+      aria-label="Search the docs ..." autocomplete="off" autocorrect="off"
+      autocapitalize="off" spellcheck="false" />
+    <span class="search-button__kbd-shortcut">
+      <kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd>
+    </span>
+  </form>
+  
+  <div id="static-search-results" class="static-search-results" style="display:none;" tabindex="0"></div>
+  
+</div></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ansys/pyzemax-opticstudio" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="API reference">
+  <p class="bd-links__title" role="heading" aria-level="1">API reference</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="../../index.html"><span class="nf nf-md-package"></span> ansys.zemax.opticstudio</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../analyses/index.html"> <span class="nf nf-md-package"></span> analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../enums/index.html"> <span class="nf nf-md-package"></span> enums</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../nsc_objects/index.html"> <span class="nf nf-md-package"></span> nsc_objects</a></li>
+<li class="toctree-l2 current active has-children"><a class="reference internal" href="../index.html"> <span class="nf nf-md-package"></span> opsys</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../base/index.html"> <span class="nf nf-fa-file"></span> base</a></li>
+<li class="toctree-l3 current active has-children"><a class="reference internal" href="index.html"> <span class="nf nf-fa-file"></span> nsc</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="NscDrawRayTraceOptions.html"> <span class="nf nf-cod-symbol_class"></span> NscDrawRayTraceOptions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="NscDrawExplicitRayTraceOptions.html"> <span class="nf nf-cod-symbol_class"></span> NscDrawExplicitRayTraceOptions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="NscSystem.html"> <span class="nf nf-cod-symbol_class"></span> NscSystem</a></li>
+<li class="toctree-l4"><a class="reference internal" href="NscSequenceElement.html"> <span class="nf nf-cod-symbol_class"></span> NscSequenceElement</a></li>
+<li class="toctree-l4"><a class="reference internal" href="NscSequence.html"> <span class="nf nf-cod-symbol_class"></span> NscSequence</a></li>
+<li class="toctree-l4"><a class="reference internal" href="NscSequenceGroup.html"> <span class="nf nf-cod-symbol_class"></span> NscSequenceGroup</a></li>
+<li class="toctree-l4 current active"><a aria-current="page" class="current reference internal" href="#"> <span class="nf nf-cod-symbol_class"></span> NscSequenceList</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../seq/index.html"> <span class="nf nf-fa-file"></span> seq</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../../parameter/index.html"> <span class="nf nf-md-package"></span> parameter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../results/index.html"> <span class="nf nf-md-package"></span> results</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../surfaces/index.html"> <span class="nf nf-md-package"></span> surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../sysdata/index.html"> <span class="nf nf-md-package"></span> sysdata</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tools/index.html"> <span class="nf nf-md-package"></span> tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../utilities/index.html"> <span class="nf nf-md-package"></span> utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../__version__/index.html"> <span class="nf nf-fa-file"></span> __version__</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../component/index.html"> <span class="nf nf-fa-file"></span> component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../editor_row_base/index.html"> <span class="nf nf-fa-file"></span> editor_row_base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../env/index.html"> <span class="nf nf-fa-file"></span> env</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../exceptions/index.html"> <span class="nf nf-fa-file"></span> exceptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../launcher/index.html"> <span class="nf nf-fa-file"></span> launcher</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../model_dep_base/index.html"> <span class="nf nf-fa-file"></span> model_dep_base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../seqspecs/index.html"> <span class="nf nf-fa-file"></span> seqspecs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../session/index.html"> <span class="nf nf-fa-file"></span> session</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../task/index.html"> <span class="nf nf-fa-file"></span> task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../typing/index.html"> <span class="nf nf-fa-file"></span> typing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../versioning/index.html"> <span class="nf nf-fa-file"></span> versioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../visualize/index.html"> <span class="nf nf-fa-file"></span> visualize</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../zos/index.html"> <span class="nf nf-fa-file"></span> zos</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+<nav aria-label="Breadcrumb">
+  <ul class="bd-breadcrumbs">
+         
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="https://docs.pyansys.com/" class="nav-link">PyAnsys</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a
+        href="../../../../../../index.html"
+        class="nav-link"
+        aria-label="Home"
+      >
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="../../../../../index.html" class="nav-link">API reference</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="../../index.html" class="nav-link">The <code class="docutils literal notranslate"><span class="pre">ansys.zemax.opticstudio</span></code> library</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="../index.html" class="nav-link">The <code class="docutils literal notranslate"><span class="pre">opsys</span></code> package</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a href="index.html" class="nav-link">The <code class="docutils literal notranslate"><span class="pre">nsc.py</span></code> module</a>
+    </li>
+      
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis"><code class="xref py py-class docutils literal notranslate"><span class="pre">NscSequenceList</span></code></span></li>
+    
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+  
+
+  
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="nscsequencelist">
+<h1><code class="xref py py-class docutils literal notranslate"><span class="pre">NscSequenceList</span></code><a class="headerlink" href="#nscsequencelist" title="Link to this heading">#</a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="ansys.zemax.opticstudio.opsys.nsc.NscSequenceList">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ansys.zemax.opticstudio.opsys.nsc.</span></span><span class="sig-name descname"><span class="pre">NscSequenceList</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">opsys</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="NscSystem.html#ansys.zemax.opticstudio.opsys.nsc.NscSystem" title="ansys.zemax.opticstudio.opsys.nsc.NscSystem"><span class="pre">NscSystem</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ansys.zemax.opticstudio.opsys.nsc.NscSequenceList" title="Link to this definition">#</a></dt>
+<dd><p>Pythonic mutable wrapper around the NSC Sequence Selector list.</p>
+</dd></dl>
+
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">#</a></h2>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-0-content" class="sd-tab-label" for="sd-tab-item-0">
+Methods</label><div class="sd-tab-content docutils" id="sd-tab-item-0-content">
+<div class="pst-scrollable-table-container"><table class="table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.open_session" title="NscSequenceList.open_session"><code class="xref py py-attr docutils literal notranslate"><span class="pre">open_session</span></code></a></p></td>
+<td><p>Keep the underlying sequence selector tool open within a context block.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.contains_name" title="NscSequenceList.contains_name"><code class="xref py py-attr docutils literal notranslate"><span class="pre">contains_name</span></code></a></p></td>
+<td><p>Whether a sequence with the given name exists.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.index_of_name" title="NscSequenceList.index_of_name"><code class="xref py py-attr docutils literal notranslate"><span class="pre">index_of_name</span></code></a></p></td>
+<td><p>Index of sequence with matching name, or None if not present.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.get" title="NscSequenceList.get"><code class="xref py py-attr docutils literal notranslate"><span class="pre">get</span></code></a></p></td>
+<td><p>Retrieve a sequence by index or name, returning default on miss.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.find" title="NscSequenceList.find"><code class="xref py py-attr docutils literal notranslate"><span class="pre">find</span></code></a></p></td>
+<td><p>Find a sequence by name, raising KeyError if not found.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.clear_sequences" title="NscSequenceList.clear_sequences"><code class="xref py py-attr docutils literal notranslate"><span class="pre">clear_sequences</span></code></a></p></td>
+<td><p>Remove all sequences while preserving groups.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.clear_all" title="NscSequenceList.clear_all"><code class="xref py py-attr docutils literal notranslate"><span class="pre">clear_all</span></code></a></p></td>
+<td><p>Remove all sequences and groups.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.clear" title="NscSequenceList.clear"><code class="xref py py-attr docutils literal notranslate"><span class="pre">clear</span></code></a></p></td>
+<td><p>Alias for <a class="reference internal" href="#NscSequenceList.clear_sequences" title="NscSequenceList.clear_sequences"><code class="xref py py-meth docutils literal notranslate"><span class="pre">NscSequenceList.clear_sequences()</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.delete" title="NscSequenceList.delete"><code class="xref py py-attr docutils literal notranslate"><span class="pre">delete</span></code></a></p></td>
+<td><p>Delete one sequence at the given index.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.delete_many" title="NscSequenceList.delete_many"><code class="xref py py-attr docutils literal notranslate"><span class="pre">delete_many</span></code></a></p></td>
+<td><p>Delete multiple sequences by index.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.delete_range" title="NscSequenceList.delete_range"><code class="xref py py-attr docutils literal notranslate"><span class="pre">delete_range</span></code></a></p></td>
+<td><p>Delete sequences in zero-based range [start, end).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.delete_invalid_sequences" title="NscSequenceList.delete_invalid_sequences"><code class="xref py py-attr docutils literal notranslate"><span class="pre">delete_invalid_sequences</span></code></a></p></td>
+<td><p>Delete all currently invalid sequences.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.delete_incomplete_sequences" title="NscSequenceList.delete_incomplete_sequences"><code class="xref py py-attr docutils literal notranslate"><span class="pre">delete_incomplete_sequences</span></code></a></p></td>
+<td><p>Delete all currently incomplete sequences.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.delete_sequences_below_flux" title="NscSequenceList.delete_sequences_below_flux"><code class="xref py py-attr docutils literal notranslate"><span class="pre">delete_sequences_below_flux</span></code></a></p></td>
+<td><p>Delete sequences with flux values lower than <code class="docutils literal notranslate"><span class="pre">min_flux</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.rename" title="NscSequenceList.rename"><code class="xref py py-attr docutils literal notranslate"><span class="pre">rename</span></code></a></p></td>
+<td><p>Rename a sequence at the specified index.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.enable" title="NscSequenceList.enable"><code class="xref py py-attr docutils literal notranslate"><span class="pre">enable</span></code></a></p></td>
+<td><p>Enable a sequence at the specified index.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.disable" title="NscSequenceList.disable"><code class="xref py py-attr docutils literal notranslate"><span class="pre">disable</span></code></a></p></td>
+<td><p>Disable a sequence at the specified index.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.set_enabled" title="NscSequenceList.set_enabled"><code class="xref py py-attr docutils literal notranslate"><span class="pre">set_enabled</span></code></a></p></td>
+<td><p>Set sequence enabled state at index.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.replace" title="NscSequenceList.replace"><code class="xref py py-attr docutils literal notranslate"><span class="pre">replace</span></code></a></p></td>
+<td><p>Replace sequence content at index.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.add_sequence" title="NscSequenceList.add_sequence"><code class="xref py py-attr docutils literal notranslate"><span class="pre">add_sequence</span></code></a></p></td>
+<td><p>Append a new sequence and return a view to the appended entry.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.append" title="NscSequenceList.append"><code class="xref py py-attr docutils literal notranslate"><span class="pre">append</span></code></a></p></td>
+<td><p>Alias for <a class="reference internal" href="#NscSequenceList.add_sequence" title="NscSequenceList.add_sequence"><code class="xref py py-meth docutils literal notranslate"><span class="pre">NscSequenceList.add_sequence()</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.extend" title="NscSequenceList.extend"><code class="xref py py-attr docutils literal notranslate"><span class="pre">extend</span></code></a></p></td>
+<td><p>Append multiple sequences in order.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.load_sequences" title="NscSequenceList.load_sequences"><code class="xref py py-attr docutils literal notranslate"><span class="pre">load_sequences</span></code></a></p></td>
+<td><p>Load sequence data from a file, replacing current sequences.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.insert_sequences_from_file" title="NscSequenceList.insert_sequences_from_file"><code class="xref py py-attr docutils literal notranslate"><span class="pre">insert_sequences_from_file</span></code></a></p></td>
+<td><p>Insert sequence data from a file, appending to current list.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.save_sequences" title="NscSequenceList.save_sequences"><code class="xref py py-attr docutils literal notranslate"><span class="pre">save_sequences</span></code></a></p></td>
+<td><p>Save all current sequences to disk.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.offset_object_numbers" title="NscSequenceList.offset_object_numbers"><code class="xref py py-attr docutils literal notranslate"><span class="pre">offset_object_numbers</span></code></a></p></td>
+<td><p>Offset object numbers in a sequence at index.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.sort" title="NscSequenceList.sort"><code class="xref py py-attr docutils literal notranslate"><span class="pre">sort</span></code></a></p></td>
+<td><p>Sort sequences according to one of the built-in sequence-selector sort modes.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.reset_default_sequence_names" title="NscSequenceList.reset_default_sequence_names"><code class="xref py py-attr docutils literal notranslate"><span class="pre">reset_default_sequence_names</span></code></a></p></td>
+<td><p>Reset names of non-custom sequences to default format.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.reset_all_sequence_names" title="NscSequenceList.reset_all_sequence_names"><code class="xref py py-attr docutils literal notranslate"><span class="pre">reset_all_sequence_names</span></code></a></p></td>
+<td><p>Reset all sequence names to default format.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.get_group_name_at" title="NscSequenceList.get_group_name_at"><code class="xref py py-attr docutils literal notranslate"><span class="pre">get_group_name_at</span></code></a></p></td>
+<td><p>Get group name at zero-based group index.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.get_group" title="NscSequenceList.get_group"><code class="xref py py-attr docutils literal notranslate"><span class="pre">get_group</span></code></a></p></td>
+<td><p>Retrieve a sequence group wrapper by name, or default if not present.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.get_sequence_group" title="NscSequenceList.get_sequence_group"><code class="xref py py-attr docutils literal notranslate"><span class="pre">get_sequence_group</span></code></a></p></td>
+<td><p>Get a wrapped sequence group object for the named group.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.make_new_group" title="NscSequenceList.make_new_group"><code class="xref py py-attr docutils literal notranslate"><span class="pre">make_new_group</span></code></a></p></td>
+<td><p>Create a new empty sequence group.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.add_sequence_to_group" title="NscSequenceList.add_sequence_to_group"><code class="xref py py-attr docutils literal notranslate"><span class="pre">add_sequence_to_group</span></code></a></p></td>
+<td><p>Add one sequence to a named group.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.add_sequences_to_group" title="NscSequenceList.add_sequences_to_group"><code class="xref py py-attr docutils literal notranslate"><span class="pre">add_sequences_to_group</span></code></a></p></td>
+<td><p>Add multiple sequences to a named group.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.remove_sequence_from_group" title="NscSequenceList.remove_sequence_from_group"><code class="xref py py-attr docutils literal notranslate"><span class="pre">remove_sequence_from_group</span></code></a></p></td>
+<td><p>Remove one sequence from a named group.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.remove_sequences_from_group" title="NscSequenceList.remove_sequences_from_group"><code class="xref py py-attr docutils literal notranslate"><span class="pre">remove_sequences_from_group</span></code></a></p></td>
+<td><p>Remove multiple sequences from a named group.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.merge_sequence_groups" title="NscSequenceList.merge_sequence_groups"><code class="xref py py-attr docutils literal notranslate"><span class="pre">merge_sequence_groups</span></code></a></p></td>
+<td><p>Merge group B into group A.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.merge_sequence_groups_many" title="NscSequenceList.merge_sequence_groups_many"><code class="xref py py-attr docutils literal notranslate"><span class="pre">merge_sequence_groups_many</span></code></a></p></td>
+<td><p>Merge many groups into the first group name in the sequence.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.rename_group" title="NscSequenceList.rename_group"><code class="xref py py-attr docutils literal notranslate"><span class="pre">rename_group</span></code></a></p></td>
+<td><p>Rename a sequence group.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.remove_group" title="NscSequenceList.remove_group"><code class="xref py py-attr docutils literal notranslate"><span class="pre">remove_group</span></code></a></p></td>
+<td><p>Remove a named sequence group.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.remove_all_groups" title="NscSequenceList.remove_all_groups"><code class="xref py py-attr docutils literal notranslate"><span class="pre">remove_all_groups</span></code></a></p></td>
+<td><p>Remove all groups, returning the number removed.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.apply_automatic_grouping" title="NscSequenceList.apply_automatic_grouping"><code class="xref py py-attr docutils literal notranslate"><span class="pre">apply_automatic_grouping</span></code></a></p></td>
+<td><p>Apply built-in automatic grouping to all sequences.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.tabulate" title="NscSequenceList.tabulate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">tabulate</span></code></a></p></td>
+<td><p>Create a rich table of sequences in the current sequence list.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<input id="sd-tab-item-1" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-1-content" class="sd-tab-label" for="sd-tab-item-1">
+Properties</label><div class="sd-tab-content docutils" id="sd-tab-item-1-content">
+<div class="pst-scrollable-table-container"><table class="table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.opsys" title="NscSequenceList.opsys"><code class="xref py py-attr docutils literal notranslate"><span class="pre">opsys</span></code></a></p></td>
+<td><p>The <a class="reference internal" href="NscSystem.html#ansys.zemax.opticstudio.opsys.nsc.NscSystem" title="ansys.zemax.opticstudio.opsys.nsc.NscSystem"><code class="xref py py-class docutils literal notranslate"><span class="pre">NscSystem</span></code></a> which owns this sequence list.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.number_of_groups" title="NscSequenceList.number_of_groups"><code class="xref py py-attr docutils literal notranslate"><span class="pre">number_of_groups</span></code></a></p></td>
+<td><p>Get the number of currently defined groups.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.group_names" title="NscSequenceList.group_names"><code class="xref py py-attr docutils literal notranslate"><span class="pre">group_names</span></code></a></p></td>
+<td><p>Names of all currently defined groups.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.groups" title="NscSequenceList.groups"><code class="xref py py-attr docutils literal notranslate"><span class="pre">groups</span></code></a></p></td>
+<td><p>All currently defined sequence groups as wrapped objects.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.names" title="NscSequenceList.names"><code class="xref py py-attr docutils literal notranslate"><span class="pre">names</span></code></a></p></td>
+<td><p>Names of all sequences in current order.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<input id="sd-tab-item-2" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-2-content" class="sd-tab-label" for="sd-tab-item-2">
+Special methods</label><div class="sd-tab-content docutils" id="sd-tab-item-2-content">
+<div class="pst-scrollable-table-container"><table class="table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.__len__" title="NscSequenceList.__len__"><code class="xref py py-attr docutils literal notranslate"><span class="pre">__len__</span></code></a></p></td>
+<td><p>Get the number of sequences.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.__iter__" title="NscSequenceList.__iter__"><code class="xref py py-attr docutils literal notranslate"><span class="pre">__iter__</span></code></a></p></td>
+<td><p>Iterate sequence views for the current sequence list snapshot.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.__getitem__" title="NscSequenceList.__getitem__"><code class="xref py py-attr docutils literal notranslate"><span class="pre">__getitem__</span></code></a></p></td>
+<td><p>Retrieve one sequence view or a list of sequence views.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.__setitem__" title="NscSequenceList.__setitem__"><code class="xref py py-attr docutils literal notranslate"><span class="pre">__setitem__</span></code></a></p></td>
+<td><p>Replace an existing sequence at index with new sequence content.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.__delitem__" title="NscSequenceList.__delitem__"><code class="xref py py-attr docutils literal notranslate"><span class="pre">__delitem__</span></code></a></p></td>
+<td><p>Delete one or more sequences by index.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#NscSequenceList.__contains__" title="NscSequenceList.__contains__"><code class="xref py py-attr docutils literal notranslate"><span class="pre">__contains__</span></code></a></p></td>
+<td><p>Whether a sequence name or sequence view exists in this list.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#NscSequenceList.__repr__" title="NscSequenceList.__repr__"><code class="xref py py-attr docutils literal notranslate"><span class="pre">__repr__</span></code></a></p></td>
+<td><p>Make a representation of the sequence list.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="import-detail">
+<h2>Import detail<a class="headerlink" href="#import-detail" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ansys.zemax.opticstudio.opsys.nsc</span><span class="w"> </span><span class="kn">import</span> <span class="n">NscSequenceList</span>
+</pre></div>
+</div>
+</section>
+<section id="property-detail">
+<h2>Property detail<a class="headerlink" href="#property-detail" title="Link to this heading">#</a></h2>
+<dl class="py property">
+<dt class="sig sig-object py" id="NscSequenceList.opsys">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">opsys</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="NscSystem.html#ansys.zemax.opticstudio.opsys.nsc.NscSystem" title="ansys.zemax.opticstudio.opsys.nsc.NscSystem"><span class="pre">NscSystem</span></a></span><a class="headerlink" href="#NscSequenceList.opsys" title="Link to this definition">#</a></dt>
+<dd><p>The <a class="reference internal" href="NscSystem.html#ansys.zemax.opticstudio.opsys.nsc.NscSystem" title="ansys.zemax.opticstudio.opsys.nsc.NscSystem"><code class="xref py py-class docutils literal notranslate"><span class="pre">NscSystem</span></code></a> which owns this sequence list.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="NscSequenceList.number_of_groups">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">number_of_groups</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#NscSequenceList.number_of_groups" title="Link to this definition">#</a></dt>
+<dd><p>Get the number of currently defined groups.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="NscSequenceList.group_names">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">group_names</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#NscSequenceList.group_names" title="Link to this definition">#</a></dt>
+<dd><p>Names of all currently defined groups.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="NscSequenceList.groups">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">groups</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="NscSequenceGroup.html#ansys.zemax.opticstudio.opsys.nsc.NscSequenceGroup" title="ansys.zemax.opticstudio.opsys.nsc.NscSequenceGroup"><span class="pre">NscSequenceGroup</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#NscSequenceList.groups" title="Link to this definition">#</a></dt>
+<dd><p>All currently defined sequence groups as wrapped objects.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="NscSequenceList.names">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">names</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#NscSequenceList.names" title="Link to this definition">#</a></dt>
+<dd><p>Names of all sequences in current order.</p>
+</dd></dl>
+
+</section>
+<section id="method-detail">
+<h2>Method detail<a class="headerlink" href="#method-detail" title="Link to this heading">#</a></h2>
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.open_session">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">open_session</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.open_session" title="Link to this definition">#</a></dt>
+<dd><p>Keep the underlying sequence selector tool open within a context block.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.__len__">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">__len__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#NscSequenceList.__len__" title="Link to this definition">#</a></dt>
+<dd><p>Get the number of sequences.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.__iter__">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">__iter__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Iterator</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="NscSequence.html#ansys.zemax.opticstudio.opsys.nsc.NscSequence" title="ansys.zemax.opticstudio.opsys.nsc.NscSequence"><span class="pre">NscSequence</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#NscSequenceList.__iter__" title="Link to this definition">#</a></dt>
+<dd><p>Iterate sequence views for the current sequence list snapshot.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.__getitem__">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">__getitem__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="NscSequence.html#ansys.zemax.opticstudio.opsys.nsc.NscSequence" title="ansys.zemax.opticstudio.opsys.nsc.NscSequence"><span class="pre">NscSequence</span></a></span></span><a class="headerlink" href="#NscSequenceList.__getitem__" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">__getitem__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#slice" title="(in Python v3.15)"><span class="pre">slice</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="NscSequence.html#ansys.zemax.opticstudio.opsys.nsc.NscSequence" title="ansys.zemax.opticstudio.opsys.nsc.NscSequence"><span class="pre">NscSequence</span></a><span class="p"><span class="pre">]</span></span></span></span></dt>
+<dd><p>Retrieve one sequence view or a list of sequence views.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.__setitem__">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">__setitem__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">sequence</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">_Ty_SequenceSpec</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.__setitem__" title="Link to this definition">#</a></dt>
+<dd><p>Replace an existing sequence at index with new sequence content.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.__delitem__">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">__delitem__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#slice" title="(in Python v3.15)"><span class="pre">slice</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.__delitem__" title="Link to this definition">#</a></dt>
+<dd><p>Delete one or more sequences by index.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.__contains__">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">__contains__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">item</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../tools/shaded_model_visualization_export/ShadedModelVisualizationExportTool.html#ShadedModelVisualizationExportTool.object" title="ShadedModelVisualizationExportTool.object"><span class="pre">object</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="headerlink" href="#NscSequenceList.__contains__" title="Link to this definition">#</a></dt>
+<dd><p>Whether a sequence name or sequence view exists in this list.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.__repr__">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">__repr__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#NscSequenceList.__repr__" title="Link to this definition">#</a></dt>
+<dd><p>Make a representation of the sequence list.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.contains_name">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">contains_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="headerlink" href="#NscSequenceList.contains_name" title="Link to this definition">#</a></dt>
+<dd><p>Whether a sequence with the given name exists.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.index_of_name">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">index_of_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#NscSequenceList.index_of_name" title="Link to this definition">#</a></dt>
+<dd><p>Index of sequence with matching name, or None if not present.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.get">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="NscSequence.html#ansys.zemax.opticstudio.opsys.nsc.NscSequence" title="ansys.zemax.opticstudio.opsys.nsc.NscSequence"><span class="pre">NscSequence</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="NscSequence.html#ansys.zemax.opticstudio.opsys.nsc.NscSequence" title="ansys.zemax.opticstudio.opsys.nsc.NscSequence"><span class="pre">NscSequence</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#NscSequenceList.get" title="Link to this definition">#</a></dt>
+<dd><p>Retrieve a sequence by index or name, returning default on miss.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.find">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">find</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="NscSequence.html#ansys.zemax.opticstudio.opsys.nsc.NscSequence" title="ansys.zemax.opticstudio.opsys.nsc.NscSequence"><span class="pre">NscSequence</span></a></span></span><a class="headerlink" href="#NscSequenceList.find" title="Link to this definition">#</a></dt>
+<dd><p>Find a sequence by name, raising KeyError if not found.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.clear_sequences">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">clear_sequences</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.clear_sequences" title="Link to this definition">#</a></dt>
+<dd><p>Remove all sequences while preserving groups.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.clear_all">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">clear_all</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.clear_all" title="Link to this definition">#</a></dt>
+<dd><p>Remove all sequences and groups.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.clear">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">clear</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.clear" title="Link to this definition">#</a></dt>
+<dd><p>Alias for <a class="reference internal" href="#NscSequenceList.clear_sequences" title="NscSequenceList.clear_sequences"><code class="xref py py-meth docutils literal notranslate"><span class="pre">NscSequenceList.clear_sequences()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.delete">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">delete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="NscSequence.html#ansys.zemax.opticstudio.opsys.nsc.NscSequence" title="ansys.zemax.opticstudio.opsys.nsc.NscSequence"><span class="pre">NscSequence</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.delete" title="Link to this definition">#</a></dt>
+<dd><p>Delete one sequence at the given index.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.delete_many">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">delete_many</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">indices</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#NscSequenceList.delete_many" title="Link to this definition">#</a></dt>
+<dd><p>Delete multiple sequences by index.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.delete_range">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">delete_range</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#NscSequenceList.delete_range" title="Link to this definition">#</a></dt>
+<dd><p>Delete sequences in zero-based range [start, end).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.delete_invalid_sequences">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">delete_invalid_sequences</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#NscSequenceList.delete_invalid_sequences" title="Link to this definition">#</a></dt>
+<dd><p>Delete all currently invalid sequences.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.delete_incomplete_sequences">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">delete_incomplete_sequences</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#NscSequenceList.delete_incomplete_sequences" title="Link to this definition">#</a></dt>
+<dd><p>Delete all currently incomplete sequences.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.delete_sequences_below_flux">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">delete_sequences_below_flux</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">min_flux</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#NscSequenceList.delete_sequences_below_flux" title="Link to this definition">#</a></dt>
+<dd><p>Delete sequences with flux values lower than <code class="docutils literal notranslate"><span class="pre">min_flux</span></code>.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl>
+<dt><strong>min_flux</strong><span class="classifier"><a class="reference external" href="https://pint.readthedocs.io/en/stable/api/base.html#pint.Quantity" title="(in pint v0.1.dev50+gaf817a609)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pint.Quantity</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="docutils literal notranslate"><span class="pre">int</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="docutils literal notranslate"><span class="pre">str</span></code></a></span></dt><dd><p>Minimum flux threshold below which sequences are deleted.</p>
+<p>If a value is specified without units, it is assumed to be in the source units of the system.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="docutils literal notranslate"><span class="pre">int</span></code></a></dt><dd><p>Number of sequences deleted.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.rename">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">rename</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="NscSequence.html#ansys.zemax.opticstudio.opsys.nsc.NscSequence" title="ansys.zemax.opticstudio.opsys.nsc.NscSequence"><span class="pre">NscSequence</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">new_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.rename" title="Link to this definition">#</a></dt>
+<dd><p>Rename a sequence at the specified index.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.enable">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">enable</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="NscSequence.html#ansys.zemax.opticstudio.opsys.nsc.NscSequence" title="ansys.zemax.opticstudio.opsys.nsc.NscSequence"><span class="pre">NscSequence</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="headerlink" href="#NscSequenceList.enable" title="Link to this definition">#</a></dt>
+<dd><p>Enable a sequence at the specified index.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.disable">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">disable</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="NscSequence.html#ansys.zemax.opticstudio.opsys.nsc.NscSequence" title="ansys.zemax.opticstudio.opsys.nsc.NscSequence"><span class="pre">NscSequence</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="headerlink" href="#NscSequenceList.disable" title="Link to this definition">#</a></dt>
+<dd><p>Disable a sequence at the specified index.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.set_enabled">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">set_enabled</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="NscSequence.html#ansys.zemax.opticstudio.opsys.nsc.NscSequence" title="ansys.zemax.opticstudio.opsys.nsc.NscSequence"><span class="pre">NscSequence</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="headerlink" href="#NscSequenceList.set_enabled" title="Link to this definition">#</a></dt>
+<dd><p>Set sequence enabled state at index.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.replace">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">replace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="NscSequence.html#ansys.zemax.opticstudio.opsys.nsc.NscSequence" title="ansys.zemax.opticstudio.opsys.nsc.NscSequence"><span class="pre">NscSequence</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">sequence</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">_Ty_SequenceSpec</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.replace" title="Link to this definition">#</a></dt>
+<dd><p>Replace sequence content at index.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.add_sequence">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">add_sequence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sequence</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">_Ty_SequenceSpec</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="NscSequence.html#ansys.zemax.opticstudio.opsys.nsc.NscSequence" title="ansys.zemax.opticstudio.opsys.nsc.NscSequence"><span class="pre">NscSequence</span></a></span></span><a class="headerlink" href="#NscSequenceList.add_sequence" title="Link to this definition">#</a></dt>
+<dd><p>Append a new sequence and return a view to the appended entry.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.append">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">append</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sequence</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">_Ty_SequenceSpec</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="NscSequence.html#ansys.zemax.opticstudio.opsys.nsc.NscSequence" title="ansys.zemax.opticstudio.opsys.nsc.NscSequence"><span class="pre">NscSequence</span></a></span></span><a class="headerlink" href="#NscSequenceList.append" title="Link to this definition">#</a></dt>
+<dd><p>Alias for <a class="reference internal" href="#NscSequenceList.add_sequence" title="NscSequenceList.add_sequence"><code class="xref py py-meth docutils literal notranslate"><span class="pre">NscSequenceList.add_sequence()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.extend">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">extend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sequences</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">_Ty_SequenceSpec</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.extend" title="Link to this definition">#</a></dt>
+<dd><p>Append multiple sequences in order.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.load_sequences">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">load_sequences</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">pathlib.Path</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.load_sequences" title="Link to this definition">#</a></dt>
+<dd><p>Load sequence data from a file, replacing current sequences.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.insert_sequences_from_file">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">insert_sequences_from_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">pathlib.Path</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.insert_sequences_from_file" title="Link to this definition">#</a></dt>
+<dd><p>Insert sequence data from a file, appending to current list.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.save_sequences">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">save_sequences</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">pathlib.Path</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">formatted</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.save_sequences" title="Link to this definition">#</a></dt>
+<dd><p>Save all current sequences to disk.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.offset_object_numbers">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">offset_object_numbers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="NscSequence.html#ansys.zemax.opticstudio.opsys.nsc.NscSequence" title="ansys.zemax.opticstudio.opsys.nsc.NscSequence"><span class="pre">NscSequence</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_at_object</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">off</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">end_at_object</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#NscSequenceList.offset_object_numbers" title="Link to this definition">#</a></dt>
+<dd><p>Offset object numbers in a sequence at index.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.sort">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">sort</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sort_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">_Ty_SequenceSortType</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reverse</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.sort" title="Link to this definition">#</a></dt>
+<dd><p>Sort sequences according to one of the built-in sequence-selector sort modes.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl>
+<dt><strong>sort_type</strong><span class="classifier"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Literal</span></code>[</span></dt><dd><p>“flux”,
+“size”,
+“num_diffractions”,
+“ghost_order”,
+“tir_order”,
+“mean_path_length”,
+“num_rays”,
+“unique_count”,
+“image_object_number”,</p>
+</dd>
+<dt><strong>]</strong></dt><dd><p>The sort mode to apply.</p>
+</dd>
+<dt><strong>reverse</strong><span class="classifier"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bltin-boolean-values" title="(in Python v3.15)"><span class="xref std std-ref">bool</span></a></span></dt><dd><p>Whether to sort in descending order.</p>
+<p>Default: False</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.reset_default_sequence_names">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">reset_default_sequence_names</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.reset_default_sequence_names" title="Link to this definition">#</a></dt>
+<dd><p>Reset names of non-custom sequences to default format.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.reset_all_sequence_names">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">reset_all_sequence_names</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.reset_all_sequence_names" title="Link to this definition">#</a></dt>
+<dd><p>Reset all sequence names to default format.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.get_group_name_at">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">get_group_name_at</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#NscSequenceList.get_group_name_at" title="Link to this definition">#</a></dt>
+<dd><p>Get group name at zero-based group index.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.get_group">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">get_group</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="NscSequenceGroup.html#ansys.zemax.opticstudio.opsys.nsc.NscSequenceGroup" title="ansys.zemax.opticstudio.opsys.nsc.NscSequenceGroup"><span class="pre">NscSequenceGroup</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="NscSequenceGroup.html#ansys.zemax.opticstudio.opsys.nsc.NscSequenceGroup" title="ansys.zemax.opticstudio.opsys.nsc.NscSequenceGroup"><span class="pre">NscSequenceGroup</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#NscSequenceList.get_group" title="Link to this definition">#</a></dt>
+<dd><p>Retrieve a sequence group wrapper by name, or default if not present.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.get_sequence_group">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">get_sequence_group</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">group_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="NscSequenceGroup.html#ansys.zemax.opticstudio.opsys.nsc.NscSequenceGroup" title="ansys.zemax.opticstudio.opsys.nsc.NscSequenceGroup"><span class="pre">NscSequenceGroup</span></a></span></span><a class="headerlink" href="#NscSequenceList.get_sequence_group" title="Link to this definition">#</a></dt>
+<dd><p>Get a wrapped sequence group object for the named group.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.make_new_group">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">make_new_group</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">group_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.make_new_group" title="Link to this definition">#</a></dt>
+<dd><p>Create a new empty sequence group.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.add_sequence_to_group">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">add_sequence_to_group</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">group_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="NscSequence.html#ansys.zemax.opticstudio.opsys.nsc.NscSequence" title="ansys.zemax.opticstudio.opsys.nsc.NscSequence"><span class="pre">NscSequence</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.add_sequence_to_group" title="Link to this definition">#</a></dt>
+<dd><p>Add one sequence to a named group.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.add_sequences_to_group">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">add_sequences_to_group</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">group_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">indices</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.add_sequences_to_group" title="Link to this definition">#</a></dt>
+<dd><p>Add multiple sequences to a named group.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.remove_sequence_from_group">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">remove_sequence_from_group</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">group_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="NscSequence.html#ansys.zemax.opticstudio.opsys.nsc.NscSequence" title="ansys.zemax.opticstudio.opsys.nsc.NscSequence"><span class="pre">NscSequence</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.remove_sequence_from_group" title="Link to this definition">#</a></dt>
+<dd><p>Remove one sequence from a named group.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.remove_sequences_from_group">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">remove_sequences_from_group</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">group_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">indices</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.remove_sequences_from_group" title="Link to this definition">#</a></dt>
+<dd><p>Remove multiple sequences from a named group.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.merge_sequence_groups">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">merge_sequence_groups</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">group_name_a</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">group_name_b</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.merge_sequence_groups" title="Link to this definition">#</a></dt>
+<dd><p>Merge group B into group A.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.merge_sequence_groups_many">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">merge_sequence_groups_many</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">group_names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.merge_sequence_groups_many" title="Link to this definition">#</a></dt>
+<dd><p>Merge many groups into the first group name in the sequence.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.rename_group">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">rename_group</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">group_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">new_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.rename_group" title="Link to this definition">#</a></dt>
+<dd><p>Rename a sequence group.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.remove_group">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">remove_group</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">group_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.remove_group" title="Link to this definition">#</a></dt>
+<dd><p>Remove a named sequence group.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.remove_all_groups">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">remove_all_groups</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#NscSequenceList.remove_all_groups" title="Link to this definition">#</a></dt>
+<dd><p>Remove all groups, returning the number removed.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.apply_automatic_grouping">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">apply_automatic_grouping</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#NscSequenceList.apply_automatic_grouping" title="Link to this definition">#</a></dt>
+<dd><p>Apply built-in automatic grouping to all sequences.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="NscSequenceList.tabulate">
+<span class="sig-prename descclassname"><span class="pre">NscSequenceList.</span></span><span class="sig-name descname"><span class="pre">tabulate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">max_rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filter_fn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="NscSequence.html#ansys.zemax.opticstudio.opsys.nsc.NscSequence" title="ansys.zemax.opticstudio.opsys.nsc.NscSequence"><span class="pre">NscSequence</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overflow</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">rich.console.OverflowMethod</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'fold'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double_fmt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'.5g'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://rich.readthedocs.io/en/stable/reference/table.html#rich.table.Table" title="(in Rich)"><span class="pre">rich.table.Table</span></a></span></span><a class="headerlink" href="#NscSequenceList.tabulate" title="Link to this definition">#</a></dt>
+<dd><p>Create a rich table of sequences in the current sequence list.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl>
+<dt><strong>max_rows</strong><span class="classifier"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="docutils literal notranslate"><span class="pre">int</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="docutils literal notranslate"><span class="pre">None</span></code></a></span></dt><dd><p>Optional limit for the number of displayed sequences after filtering.</p>
+<p>Default: None</p>
+</dd>
+<dt><strong>filter_fn</strong><span class="classifier"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Callable</span></code>[[<a class="reference internal" href="NscSequence.html#ansys.zemax.opticstudio.opsys.nsc.NscSequence" title="ansys.zemax.opticstudio.opsys.nsc.NscSequence"><code class="xref py py-class docutils literal notranslate"><span class="pre">NscSequence</span></code></a>], <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bltin-boolean-values" title="(in Python v3.15)"><span class="xref std std-ref">bool</span></a>] | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="docutils literal notranslate"><span class="pre">None</span></code></a></span></dt><dd><p>Optional predicate used to include only matching sequences.</p>
+<p>Default: None</p>
+</dd>
+<dt><strong>overflow</strong><span class="classifier">{“fold”, “crop”, “ellipsis”, “ignore”}</span></dt><dd><p>The overflow handling method for each table column.</p>
+<p>Default: “fold”</p>
+</dd>
+<dt><strong>show</strong><span class="classifier"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bltin-boolean-values" title="(in Python v3.15)"><span class="xref std std-ref">bool</span></a></span></dt><dd><p>Whether to display the generated table via a <a class="reference external" href="https://rich.readthedocs.io/en/stable/reference/init.html#rich.print" title="(in Rich)"><code class="xref py py-func docutils literal notranslate"><span class="pre">rich.print()</span></code></a> call.</p>
+<p>Default: True</p>
+</dd>
+<dt><strong>double_fmt</strong><span class="classifier"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="docutils literal notranslate"><span class="pre">str</span></code></a></span></dt><dd><p>The format specifier for floating point values in the table.</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;.5g&quot;</span></code></p>
+</dd>
+<dt><strong>title</strong><span class="classifier"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="docutils literal notranslate"><span class="pre">None</span></code></a></span></dt><dd><p>Optional title for the generated table.</p>
+<p>Default: None, such that a default title is used.</p>
+</dd>
+<dt><strong>kwargs: Keyword Arguments</strong></dt><dd><p>Additional arguments forwarded to <a class="reference external" href="https://rich.readthedocs.io/en/stable/reference/table.html#rich.table.Table" title="(in Rich)"><code class="xref py py-class docutils literal notranslate"><span class="pre">rich.table.Table</span></code></a>.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl>
+<dt><strong>table</strong><span class="classifier"><a class="reference external" href="https://rich.readthedocs.io/en/stable/reference/table.html#rich.table.Table" title="(in Rich)"><code class="xref py py-class docutils literal notranslate"><span class="pre">rich.table.Table</span></code></a></span></dt><dd><p>The generated rich table.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ansys.zemax.opticstudio.opsys.nsc.NscSequenceList"><code class="docutils literal notranslate"><span class="pre">ansys.zemax.opticstudio.opsys.nsc.NscSequenceList</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#overview">Overview</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#import-detail">Import detail</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#property-detail">Property detail</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.opsys"><code class="docutils literal notranslate"><span class="pre">opsys</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.number_of_groups"><code class="docutils literal notranslate"><span class="pre">number_of_groups</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.group_names"><code class="docutils literal notranslate"><span class="pre">group_names</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.groups"><code class="docutils literal notranslate"><span class="pre">groups</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.names"><code class="docutils literal notranslate"><span class="pre">names</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#method-detail">Method detail</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.open_session"><code class="docutils literal notranslate"><span class="pre">open_session()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.__len__"><code class="docutils literal notranslate"><span class="pre">__len__()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.__iter__"><code class="docutils literal notranslate"><span class="pre">__iter__()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.__getitem__"><code class="docutils literal notranslate"><span class="pre">__getitem__()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.__setitem__"><code class="docutils literal notranslate"><span class="pre">__setitem__()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.__delitem__"><code class="docutils literal notranslate"><span class="pre">__delitem__()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.__contains__"><code class="docutils literal notranslate"><span class="pre">__contains__()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.__repr__"><code class="docutils literal notranslate"><span class="pre">__repr__()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.contains_name"><code class="docutils literal notranslate"><span class="pre">contains_name()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.index_of_name"><code class="docutils literal notranslate"><span class="pre">index_of_name()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.get"><code class="docutils literal notranslate"><span class="pre">get()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.find"><code class="docutils literal notranslate"><span class="pre">find()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.clear_sequences"><code class="docutils literal notranslate"><span class="pre">clear_sequences()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.clear_all"><code class="docutils literal notranslate"><span class="pre">clear_all()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.clear"><code class="docutils literal notranslate"><span class="pre">clear()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.delete"><code class="docutils literal notranslate"><span class="pre">delete()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.delete_many"><code class="docutils literal notranslate"><span class="pre">delete_many()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.delete_range"><code class="docutils literal notranslate"><span class="pre">delete_range()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.delete_invalid_sequences"><code class="docutils literal notranslate"><span class="pre">delete_invalid_sequences()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.delete_incomplete_sequences"><code class="docutils literal notranslate"><span class="pre">delete_incomplete_sequences()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.delete_sequences_below_flux"><code class="docutils literal notranslate"><span class="pre">delete_sequences_below_flux()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.rename"><code class="docutils literal notranslate"><span class="pre">rename()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.enable"><code class="docutils literal notranslate"><span class="pre">enable()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.disable"><code class="docutils literal notranslate"><span class="pre">disable()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.set_enabled"><code class="docutils literal notranslate"><span class="pre">set_enabled()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.replace"><code class="docutils literal notranslate"><span class="pre">replace()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.add_sequence"><code class="docutils literal notranslate"><span class="pre">add_sequence()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.append"><code class="docutils literal notranslate"><span class="pre">append()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.extend"><code class="docutils literal notranslate"><span class="pre">extend()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.load_sequences"><code class="docutils literal notranslate"><span class="pre">load_sequences()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.insert_sequences_from_file"><code class="docutils literal notranslate"><span class="pre">insert_sequences_from_file()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.save_sequences"><code class="docutils literal notranslate"><span class="pre">save_sequences()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.offset_object_numbers"><code class="docutils literal notranslate"><span class="pre">offset_object_numbers()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.sort"><code class="docutils literal notranslate"><span class="pre">sort()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.reset_default_sequence_names"><code class="docutils literal notranslate"><span class="pre">reset_default_sequence_names()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.reset_all_sequence_names"><code class="docutils literal notranslate"><span class="pre">reset_all_sequence_names()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.get_group_name_at"><code class="docutils literal notranslate"><span class="pre">get_group_name_at()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.get_group"><code class="docutils literal notranslate"><span class="pre">get_group()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.get_sequence_group"><code class="docutils literal notranslate"><span class="pre">get_sequence_group()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.make_new_group"><code class="docutils literal notranslate"><span class="pre">make_new_group()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.add_sequence_to_group"><code class="docutils literal notranslate"><span class="pre">add_sequence_to_group()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.add_sequences_to_group"><code class="docutils literal notranslate"><span class="pre">add_sequences_to_group()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.remove_sequence_from_group"><code class="docutils literal notranslate"><span class="pre">remove_sequence_from_group()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.remove_sequences_from_group"><code class="docutils literal notranslate"><span class="pre">remove_sequences_from_group()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.merge_sequence_groups"><code class="docutils literal notranslate"><span class="pre">merge_sequence_groups()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.merge_sequence_groups_many"><code class="docutils literal notranslate"><span class="pre">merge_sequence_groups_many()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.rename_group"><code class="docutils literal notranslate"><span class="pre">rename_group()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.remove_group"><code class="docutils literal notranslate"><span class="pre">remove_group()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.remove_all_groups"><code class="docutils literal notranslate"><span class="pre">remove_all_groups()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.apply_automatic_grouping"><code class="docutils literal notranslate"><span class="pre">apply_automatic_grouping()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#NscSequenceList.tabulate"><code class="docutils literal notranslate"><span class="pre">tabulate()</span></code></a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <ul class="this-page-menu">
+      <li><a href="../../../../../../_sources/api/ansys/zemax/opticstudio/opsys/nsc/NscSequenceList.rst.txt"
+            rel="nofollow">Show Source</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be"></script>
+<script defer src="../../../../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be"></script>
+
+
+  <!-- Include desired assets -->
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.7/require.min.js"></script>
+
+<script>
+// Passing the search options to the search.js file
+const SEARCH_OPTIONS = JSON.parse('{"includeMatches": true, "includeScore": true, "keys": [{"name": "section", "weight": 3}, {"name": "title", "weight": 3}, {"name": "text", "weight": 1}, {"name": "objectID", "weight": 0.5}], "limit": 10, "threshold": 0.2}');
+const SEARCH_FILE = "../../../../../../_static/search.json";
+const ADVANCE_SEARCH_PATH = "../../../../../../search.html";
+const EXTRA_SOURCES = JSON.parse('""');
+</script>
+
+
+<script src="../../../../../../_static/js/search.js"></script>
+
+  
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<!--
+  Theme Version Footer
+  Displays the Sphinx theme version and the last updated date.
+  Accessibility and semantic improvements included.
+-->
+<footer class="theme-version" aria-label="Theme version and last update">
+  <span>
+    
+      Built with the
+      <a href="https://sphinxdocs.ansys.com/version/stable/index.html" target="_blank" rel="noopener noreferrer">
+        Ansys Sphinx Theme
+      </a>
+      1.12.1.
+    
+  </span>
+  <br />
+  <span>Last updated on <time id="ast_build_date"></time></span>
+</footer>
+<script>
+  // Set the last updated date in a readable format
+  (function() {
+    var options = { day: "numeric", month: "long", year: "numeric" };
+    var ast_lastModifiedDate = new Date(document.lastModified);
+    var ast_build_date = ast_lastModifiedDate.toLocaleDateString("en-US", options);
+    var dateElem = document.getElementById("ast_build_date");
+    if (dateElem) {
+      dateElem.textContent = ast_build_date;
+    }
+  })();
+</script></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

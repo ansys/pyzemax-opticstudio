@@ -1,0 +1,147 @@
+
+
+
+
+
+
+The ``help_files.py`` module
+============================
+
+.. py:module:: ansys.zemax.opticstudio.utilities.help_files
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: help_files
+.. tab-set::
+
+
+
+
+
+
+
+    .. tab-item:: Functions
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~get_help_topic_link`
+            - Get the help topic link for a specific topic.
+
+
+          * - :py:obj:`~get_pyzemax_doc_link`
+            - Get the PyZemax documentation link for a specific section, page, or topic.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Utility functions for retrieving help topic links for OpticStudio.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:function:: get_help_topic_link(topic_name: str) -> str
+
+   
+   Get the help topic link for a specific topic.
+
+
+   :Parameters:
+
+       **topic_name** : :class:`python:str`
+           The name of the help topic.
+
+
+
+   :Returns:
+
+       :class:`python:str`
+           The URL to the help topic.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: get_pyzemax_doc_link(section: str | None = None, page: str | None = None, topic: str | None = None) -> str
+
+   
+   Get the PyZemax documentation link for a specific section, page, or topic.
+
+
+   :Parameters:
+
+       **section** : :class:`python:str` | :data:`python:None`
+           The section of the documentation. If None, the link will point to the main page.
+
+       **page** : :class:`python:str` | :data:`python:None`
+           The specific page within the section. If None, the link will point to the section's main page.
+
+       **topic** : :class:`python:str` | :data:`python:None`
+           The specific topic within the page. If None, the link will point to the page's main content.
+
+
+
+   :Returns:
+
+       :class:`python:str`
+           The URL to the PyZemax documentation.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+

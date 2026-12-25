@@ -1,0 +1,94 @@
+
+
+
+
+
+
+The ``polarization.py`` module
+==============================
+
+.. py:module:: ansys.zemax.opticstudio.parameter.polarization
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: polarization
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.polarization.JonesMatrixCoefficientParameter`
+            - A scalar coefficient of a Jones matrix surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.polarization.MuellerMatrixElementParameter`
+            - A scalar element of a Mueller matrix surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.parameter.polarization.ABCDMatrixElementParameter`
+            - A scalar element of an ABCD surface matrix.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> JonesMatrixCoefficientParameter</api/ansys/zemax/opticstudio/parameter/polarization/JonesMatrixCoefficientParameter>
+    <span class="nf nf-cod-symbol_class"></span> MuellerMatrixElementParameter</api/ansys/zemax/opticstudio/parameter/polarization/MuellerMatrixElementParameter>
+    <span class="nf nf-cod-symbol_class"></span> ABCDMatrixElementParameter</api/ansys/zemax/opticstudio/parameter/polarization/ABCDMatrixElementParameter>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Polarization-related parameter classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

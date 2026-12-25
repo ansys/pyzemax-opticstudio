@@ -1,0 +1,730 @@
+
+
+
+
+
+
+:class:`NscSpotAnalysis`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.nscspot.NscSpotAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.nscspot.NscSpotOutput`\ ]
+
+
+   
+   A non-sequential spot analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscSpotAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the NSC Spot analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the NSC Spot analysis settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~surf`
+            - Object face where the spot is evaluated.
+          * - :py:attr:`~group`
+            - Named sequence group used in the calculation.
+          * - :py:attr:`~sequence`
+            - Sequence used in the calculation.
+          * - :py:attr:`~wavelength`
+            - Wavelength used in the calculation, or source wavelength mode.
+          * - :py:attr:`~ray_density`
+            - Density / sampling of the ray grid.
+          * - :py:attr:`~pattern`
+            - The pattern of rays as they appear in a pupil plane.
+          * - :py:attr:`~refer_to`
+            - The reference point for the calculations.
+          * - :py:attr:`~use_direction_cosines`
+            - Whether to compute ray direction cosines instead of spatial coordinates.
+          * - :py:attr:`~use_pol`
+            - Whether polarization is considered in the calculation.
+          * - :py:attr:`~scatter_rays`
+            - Whether rays are statistically scattered where appropriate.
+          * - :py:attr:`~split_rays`
+            - Whether split rays are traced.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.nscspot import NscSpotAnalysis
+
+Property detail
+---------------
+
+.. py:property:: surf
+   :type: ansys.zemax.opticstudio.nsc_objects.NscObjectFace
+
+
+   
+   Object face where the spot is evaluated.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: group
+   :type: ansys.zemax.opticstudio.opsys.nsc.NscSequenceGroup | Literal['all']
+
+
+   
+   Named sequence group used in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sequence
+   :type: ansys.zemax.opticstudio.opsys.nsc.NscSequence | Literal['all']
+
+
+   
+   Sequence used in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wavelength
+   :type: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | Literal['all', 'source']
+
+
+   
+   Wavelength used in the calculation, or source wavelength mode.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ray_density
+   :type: int
+
+
+   
+   Density / sampling of the ray grid.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pattern
+   :type: _TY_PATTERN
+
+
+   
+   The pattern of rays as they appear in a pupil plane.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: refer_to
+   :type: _TY_REFER_TO
+
+
+   
+   The reference point for the calculations.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_direction_cosines
+   :type: bool
+
+
+   
+   Whether to compute ray direction cosines instead of spatial coordinates.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_pol
+   :type: bool
+
+
+   
+   Whether polarization is considered in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: scatter_rays
+   :type: bool
+
+
+   
+   Whether rays are statistically scattered where appropriate.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: split_rays
+   :type: bool
+
+
+   
+   Whether split rays are traced.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, surf: _TY_OBJECT_FACE | None = None, group: ansys.zemax.opticstudio.opsys.nsc.NscSequenceGroup | str | int | None = None, sequence: _TY_SEQUENCE | None = None, wavelength: _TY_WAVELENGTH | None = None, ray_density: int | None = None, pattern: _TY_PATTERN | None = None, refer_to: _TY_REFER_TO | None = None, use_direction_cosines: bool | None = None, use_pol: bool | None = None, scatter_rays: bool | None = None, split_rays: bool | Literal['auto'] | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.nscspot.NscSpotOutput
+
+   
+   Execute the NSC Spot analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **surf** : :class:`.NscObjectFace` | :class:`python:str` | :class:`python:tuple`\[:class:`.NscObject` | :class:`python:str` | :class:`python:int`, :class:`python:int` | :class:`python:str`]
+           Object face to analyze.
+           
+           This can be given as:
+           
+               - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
+               - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
+               - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **group** : :class:`.NscSequenceGroup` | :class:`python:str` | :class:`python:int` | {"all"}
+           The sequence group to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.NscSequenceGroup` instance directly (for example, ``opsys.sequences.get_group("Direct")``)
+               - a string representing the group name (for example, "Direct")
+               - an integer group number (1-based indexing)
+           
+           If specified as "all" then all sequences in the system are used, regardless of their group membership.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **sequence** : :class:`.NscSequence` | :class:`python:str` | :class:`python:int` | {"all"}
+           The sequence to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.NscSequence` instance directly (for example, ``opsys.sequences[1]``)
+               - a string representing the sequence name (for example, "SEQ1")
+               - an integer sequence number (1-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **wavelength** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all", "source"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ray_density** : :class:`python:int`
+           The number of rays to trace per source for the analysis.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **pattern** : {"dithered"}
+           The ray pattern to use for the analysis.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **refer_to** : {"centroid", "middle", "vertex"}
+           The reference point to use for the analysis.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_direction_cosines** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use direction cosines for the analysis.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization for the analysis.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **scatter_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to scatter rays for the analysis.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **split_rays** : :ref:`bool <python:bltin-boolean-values>` | {"auto"}
+           Whether to split rays for the analysis. If "auto" is specified, then splitting
+           is automatically enabled if the selected sequence(s) requires splitting.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.NscSpotOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, surf: _TY_OBJECT_FACE | None = None, group: ansys.zemax.opticstudio.opsys.nsc.NscSequenceGroup | str | int | None = None, sequence: _TY_SEQUENCE | None = None, wavelength: _TY_WAVELENGTH | None = None, ray_density: int | None = None, pattern: _TY_PATTERN | None = None, refer_to: _TY_REFER_TO | None = None, use_direction_cosines: bool | None = None, use_pol: bool | None = None, scatter_rays: bool | None = None, split_rays: bool | None = None, **_) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Specify / retrieve values for the NSC Spot analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **surf** : :class:`.NscObjectFace` | :class:`python:str` | :class:`python:tuple`\[:class:`.NscObject` | :class:`python:str` | :class:`python:int`, :class:`python:int` | :class:`python:str`]
+           Object face to analyze.
+           
+           This can be given as:
+           
+               - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
+               - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
+               - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
+           
+           Default: None, meaning this setting is not updated.
+
+       **group** : :class:`.NscSequenceGroup` | :class:`python:str` | :class:`python:int` | {"all"}
+           The sequence group to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.NscSequenceGroup` instance directly (for example, ``opsys.sequences.get_group("Direct")``)
+               - a string representing the group name (for example, "Direct")
+               - an integer group number (1-based indexing)
+           
+           If specified as "all" then all sequences in the system are used, regardless of their group membership.
+           
+           Default: None, meaning this setting is not updated.
+
+       **sequence** : :class:`.NscSequence` | :class:`python:str` | :class:`python:int` | {"all"}
+           The sequence to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.NscSequence` instance directly (for example, ``opsys.sequences[1]``)
+               - a string representing the sequence name (for example, "SEQ1")
+               - an integer sequence number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **wavelength** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all", "source"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_density** : :class:`python:int`
+           The number of rays to trace per source for the analysis.
+           
+           Default: None, meaning this setting is not updated.
+
+       **pattern** : {"dithered"}
+           The ray pattern to use for the analysis.
+           
+           Default: None, meaning this setting is not updated.
+
+       **refer_to** : {"centroid", "middle", "vertex"}
+           The reference point to use for the analysis.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_direction_cosines** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use direction cosines for the analysis.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization for the analysis.
+           
+           Default: None, meaning this setting is not updated.
+
+       **scatter_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to scatter rays for the analysis.
+           
+           Default: None, meaning this setting is not updated.
+
+       **split_rays** : :ref:`bool <python:bltin-boolean-values>` | {"auto"}
+           Whether to split rays for the analysis. If "auto" is specified, then splitting
+           is automatically enabled if the selected sequence(s) requires splitting.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, surf: _TY_OBJECT_FACE | None = None, group: ansys.zemax.opticstudio.opsys.nsc.NscSequenceGroup | str | int | None = None, sequence: _TY_SEQUENCE | None = None, wavelength: _TY_WAVELENGTH | None = None, ray_density: int | None = None, pattern: _TY_PATTERN | None = None, refer_to: _TY_REFER_TO | None = None, use_direction_cosines: bool | None = None, use_pol: bool | None = None, scatter_rays: bool | None = None, split_rays: bool | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **surf** : :class:`.NscObjectFace` | :class:`python:str` | :class:`python:tuple`\[:class:`.NscObject` | :class:`python:str` | :class:`python:int`, :class:`python:int` | :class:`python:str`]
+           Object face to analyze.
+           
+           This can be given as:
+           
+               - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
+               - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
+               - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
+           
+           Default: None, meaning this setting is not updated.
+
+       **group** : :class:`.NscSequenceGroup` | :class:`python:str` | :class:`python:int` | {"all"}
+           The sequence group to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.NscSequenceGroup` instance directly (for example, ``opsys.sequences.get_group("Direct")``)
+               - a string representing the group name (for example, "Direct")
+               - an integer group number (1-based indexing)
+           
+           If specified as "all" then all sequences in the system are used, regardless of their group membership.
+           
+           Default: None, meaning this setting is not updated.
+
+       **sequence** : :class:`.NscSequence` | :class:`python:str` | :class:`python:int` | {"all"}
+           The sequence to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.NscSequence` instance directly (for example, ``opsys.sequences[1]``)
+               - a string representing the sequence name (for example, "SEQ1")
+               - an integer sequence number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **wavelength** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all", "source"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_density** : :class:`python:int`
+           The number of rays to trace per source for the analysis.
+           
+           Default: None, meaning this setting is not updated.
+
+       **pattern** : {"dithered"}
+           The ray pattern to use for the analysis.
+           
+           Default: None, meaning this setting is not updated.
+
+       **refer_to** : {"centroid", "middle", "vertex"}
+           The reference point to use for the analysis.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_direction_cosines** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use direction cosines for the analysis.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization for the analysis.
+           
+           Default: None, meaning this setting is not updated.
+
+       **scatter_rays** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to scatter rays for the analysis.
+           
+           Default: None, meaning this setting is not updated.
+
+       **split_rays** : :ref:`bool <python:bltin-boolean-values>` | {"auto"}
+           Whether to split rays for the analysis. If "auto" is specified, then splitting
+           is automatically enabled if the selected sequence(s) requires splitting.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

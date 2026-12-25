@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``namedfilters.py`` module
+==============================
+
+.. py:module:: ansys.zemax.opticstudio.sysdata.namedfilters
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: namedfilters
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.namedfilters.SystemNamedFilters`
+            - Wrapper for system explorer named filters data.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SystemNamedFilters</api/ansys/zemax/opticstudio/sysdata/namedfilters/SystemNamedFilters>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+System explorer NSC named filters wrapper.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

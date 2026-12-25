@@ -1,0 +1,162 @@
+
+
+
+
+
+
+The ``utilities`` package
+=============================
+
+.. py:module:: ansys.zemax.opticstudio.utilities
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: utilities
+.. tab-set::
+
+
+    .. tab-item:: Submodules
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.utilities.arrays`
+            - Numerical array utility functions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.utilities.data`
+            - Data-class utilities.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.utilities.gridsag`
+            - Utilities for working with grid sag data in OpticStudio.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.utilities.help_files`
+            - Utility functions for retrieving help topic links for OpticStudio.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.utilities.json`
+            - JSON encoding and decoding helper utilities.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.utilities.math`
+            - Mathematical utility functions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.utilities.misc`
+            - Miscellaneous utility functions and classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.utilities.net`
+            - Helper functions for dealing with conversions to / from Dot Net API types and objects.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.utilities.plotting`
+            - Plotting utility functions.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.utilities.refs`
+            - Helpful tools for ownership references.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.utilities.reqs`
+            - Helper decorator functions for checking various requirements.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.utilities.strings`
+            - String manipulation and helper function utilities.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.utilities.units`
+            - Utilities relating to units.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.utilities.windows`
+            - Utilities for interacting with Windows PE version resources.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.utilities.zrd`
+            - Helper functions for dealing with ZRD data objects.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-fa-file"></span> arrays</api/ansys/zemax/opticstudio/utilities/arrays/index>
+    <span class="nf nf-fa-file"></span> data</api/ansys/zemax/opticstudio/utilities/data/index>
+    <span class="nf nf-fa-file"></span> gridsag</api/ansys/zemax/opticstudio/utilities/gridsag/index>
+    <span class="nf nf-fa-file"></span> help_files</api/ansys/zemax/opticstudio/utilities/help_files/index>
+    <span class="nf nf-fa-file"></span> json</api/ansys/zemax/opticstudio/utilities/json/index>
+    <span class="nf nf-fa-file"></span> math</api/ansys/zemax/opticstudio/utilities/math/index>
+    <span class="nf nf-fa-file"></span> misc</api/ansys/zemax/opticstudio/utilities/misc/index>
+    <span class="nf nf-fa-file"></span> net</api/ansys/zemax/opticstudio/utilities/net/index>
+    <span class="nf nf-fa-file"></span> plotting</api/ansys/zemax/opticstudio/utilities/plotting/index>
+    <span class="nf nf-fa-file"></span> refs</api/ansys/zemax/opticstudio/utilities/refs/index>
+    <span class="nf nf-fa-file"></span> reqs</api/ansys/zemax/opticstudio/utilities/reqs/index>
+    <span class="nf nf-fa-file"></span> strings</api/ansys/zemax/opticstudio/utilities/strings/index>
+    <span class="nf nf-fa-file"></span> units</api/ansys/zemax/opticstudio/utilities/units/index>
+    <span class="nf nf-fa-file"></span> windows</api/ansys/zemax/opticstudio/utilities/windows/index>
+    <span class="nf nf-fa-file"></span> zrd</api/ansys/zemax/opticstudio/utilities/zrd/index>
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+
+Utility classes and functions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+

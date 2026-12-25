@@ -1,0 +1,338 @@
+
+
+
+
+
+
+:class:`LocalOptimizationTool`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.optimize.local.LocalOptimizationTool(opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.tool.Tool`
+
+
+   
+   A representation of the local optimization tool from the ZOS-API.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: LocalOptimizationTool
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the local optimization with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the local optimization settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~algorithm`
+            - The optimization algorithm.
+          * - :py:attr:`~cycles`
+            - The number of optimization cycles.
+          * - :py:attr:`~num_cores`
+            - The number of CPU cores to use for optimization.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.optimize.local import LocalOptimizationTool
+
+Property detail
+---------------
+
+.. py:property:: algorithm
+   :type: _TY_OPT_ALG_TYPE
+
+
+   
+   The optimization algorithm.
+
+   Options are:
+
+   - "damped least squares" or "dls": Damped least squares (default)
+   - "orthogonal descent" or "od": Orthogonal descent
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: cycles
+   :type: _TY_OPT_CYCLES_TYPE
+
+
+   
+   The number of optimization cycles.
+
+   Options are:
+
+   - "auto": Automatic (default)
+   - "1": 1 cycle
+   - "5": 5 cycles
+   - "10": 10 cycles
+   - "50": 50 cycles
+   - "inf" or "infinite": Infinite
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_cores
+   :type: int
+
+
+   
+   The number of CPU cores to use for optimization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, algorithm: _TY_OPT_ALG_TYPE | None = None, cycles: _TY_OPT_CYCLES_TYPE | int | None = None, num_cores: int | Literal['auto'] | None = None, duration: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.tools.optimize.local.LocalOptimizationOutput
+
+   
+   Execute the local optimization with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the progress.
+           
+           Default: False
+
+       **algorithm** : {"damped :obj:`least` squares", "dls", "orthogonal descent", "od"}
+           The optimization algorithm to use.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **cycles** : {"auto", "1", "5", "10", "50", "inf", "infinite"} | :class:`python:int`
+           The number of optimization cycles to perform.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **num_cores** : :class:`python:int` | "auto"
+           The number of CPU cores to use for optimization.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **duration** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The duration of the optimization. Can be specified as a string (e.g., "10 s", "1 min") or a numeric
+           value representing seconds.
+           
+           This only applies when the number of cycles is set to "inf".
+           
+           Default: None
+
+
+
+   :Returns:
+
+       **out** : :class:`.LocalOptimizationOutput`
+           The results of the local optimization execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, algorithm: _TY_OPT_ALG_TYPE | None = None, cycles: _TY_OPT_CYCLES_TYPE | int | None = None, num_cores: int | Literal['auto'] | None = None, **_) -> ansys.zemax.opticstudio.task.SettingsView
+
+   
+   Specify / retrieve values for the local optimization settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **algorithm** : {"damped :obj:`least` squares", "dls", "orthogonal descent", "od"}
+           The optimization algorithm to use.
+           
+           Default: None, meaning this setting is not updated.
+
+       **cycles** : {"auto", "1", "5", "10", "50", "inf", "infinite"} | :class:`python:int`
+           The number of optimization cycles to perform.
+           
+           Default: None, meaning this setting is not updated.
+
+       **num_cores** : :class:`python:int` | "auto"
+           The number of CPU cores to use for optimization.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.SettingsView`
+           A view of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, algorithm: _TY_OPT_ALG_TYPE | None = None, cycles: _TY_OPT_CYCLES_TYPE | int | None = None, num_cores: int | Literal['auto'] | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.SettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **algorithm** : {"damped :obj:`least` squares", "dls", "orthogonal descent", "od"}
+           The optimization algorithm to use.
+           
+           Default: None, meaning this setting is not updated.
+
+       **cycles** : {"auto", "1", "5", "10", "50", "inf", "infinite"} | :class:`python:int`
+           The number of optimization cycles to perform.
+           
+           Default: None, meaning this setting is not updated.
+
+       **num_cores** : :class:`python:int` | "auto"
+           The number of CPU cores to use for optimization.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

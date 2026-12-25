@@ -1,0 +1,204 @@
+
+
+
+
+
+
+:class:`NscSequenceGeneratorToolBase`
+=====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.nsc_sequence_selector.NscSequenceGeneratorToolBase(selector_method: Literal['SelectViaZRDOrPAFGeneration', 'SelectStraightThroughPathsGeneration'], opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.tool.Tool`
+
+
+   
+   A class representing sequence generation tools.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: NscSequenceGeneratorToolBase
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the sequence generation with the specified settings.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~enable_auto_grouping`
+            - Whether to automatically group generated surfaces.
+          * - :py:attr:`~add_to_group`
+            - The name of the group to add generated sequences to.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.nsc_sequence_selector import NscSequenceGeneratorToolBase
+
+Property detail
+---------------
+
+.. py:property:: enable_auto_grouping
+   :type: bool
+
+
+   
+   Whether to automatically group generated surfaces.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: add_to_group
+   :type: str | None
+
+
+   
+   The name of the group to add generated sequences to.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, clear_existing: bool = True, enable_auto_grouping: bool | None = None, add_to_group: str | None = None, **kwargs) -> ansys.zemax.opticstudio.results.outputs.tools.nsc_sequence_selector.NscSequenceGenerationOutput
+
+   
+   Execute the sequence generation with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the sequence generation tool progress.
+           
+           Default: False
+
+       **clear_existing** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to clear existing sequences and groups before generation.
+           
+           Default: True
+
+       **enable_auto_grouping** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to automatically group the generated sequences.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **add_to_group** : :class:`python:str`
+           The name of an existing group to add generated sequences to. If the specified group does not
+           exist, a new group with the specified name is created and the generated sequences are
+           added to it.
+           
+           If ``enable_auto_grouping`` is set to ``True``, the ``add_to_group`` setting is ignored.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Additional keyword arguments for generation, such as ZRD reading settings for the
+           :class:`.NscSequenceGeneratorViaRayDatabaseTool`. See individual tool classes for supported
+           additional settings.
+
+
+
+   :Returns:
+
+       **out** : :class:`.NscSequenceGenerationOutput`
+           The output of the sequence generation execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

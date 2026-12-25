@@ -1,0 +1,129 @@
+
+
+
+
+
+
+:class:`ConvertToNscOutput`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.convert_to_nsc.ConvertToNscOutput(opsys: ansys.zemax.opticstudio.opsys.nsc.NscSystem, metadata: ConvertToNscExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.generic.ToolOutput`\ [\ :py:obj:`ConvertToNscExecMetadata`\ ]
+
+
+   
+   Results from the execution of :meth:`.ConvertToNSCTool.run`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ConvertToNscOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Brief description of the output.
+          * - :py:attr:`~opsys`
+            - The non-sequential system resulting from the conversion.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.convert_to_nsc import ConvertToNscOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Brief description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: opsys
+   :type: ansys.zemax.opticstudio.opsys.nsc.NscSystem
+
+
+   
+   The non-sequential system resulting from the conversion.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

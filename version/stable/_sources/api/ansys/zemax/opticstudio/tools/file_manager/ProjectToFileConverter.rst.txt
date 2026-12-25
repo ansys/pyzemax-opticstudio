@@ -1,0 +1,368 @@
+
+
+
+
+
+
+:class:`ProjectToFileConverter`
+===============================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.file_manager.ProjectToFileConverter(opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.tool.Tool`
+
+
+   
+   Tool for converting project files to root files.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ProjectToFileConverter
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~set_file_overwrite`
+            - Set whether to overwrite an individual file during conversion.
+          * - :py:attr:`~set_group_overwrite`
+            - Set whether to overwrite all files in a known folder during conversion.
+          * - :py:attr:`~run`
+            - Execute the Convert Project to File tool with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Convert Project to File tool settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~files_in_use`
+            - The list of files in use for the conversion, along with their overwrite status.
+          * - :py:attr:`~output_folder`
+            - The output folder for the converted files.
+          * - :py:attr:`~overwrite`
+            - Whether to overwrite existing files during conversion.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.file_manager import ProjectToFileConverter
+
+Property detail
+---------------
+
+.. py:property:: files_in_use
+   :type: list[ansys.zemax.opticstudio.results.outputs.tools.file_manager.FileWithOverwrite]
+
+
+   
+   The list of files in use for the conversion, along with their overwrite status.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: output_folder
+   :type: pathlib.Path
+
+
+   
+   The output folder for the converted files.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: overwrite
+   :type: str
+
+
+   
+   Whether to overwrite existing files during conversion.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: set_file_overwrite(target: int, overwrite: bool)
+
+   
+   Set whether to overwrite an individual file during conversion.
+
+
+   :Parameters:
+
+       **target** : :class:`python:int`
+           The id of the file to update the overwrite setting for. The file id can be
+           found in the :attr:`.files_in_use` property.
+
+       **overwrite** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to overwrite the file during conversion.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: set_group_overwrite(target: ansys.zemax.opticstudio.enums.file_manager._TY_KNOWN_FOLDERS, overwrite: bool)
+
+   
+   Set whether to overwrite all files in a known folder during conversion.
+
+
+   :Parameters:
+
+       **target** : :class:`python:str`
+           The known folder name identifying the group of files to update.
+
+       **overwrite** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to overwrite the files during conversion.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, output_folder: str | pathlib.Path | None = None, overwrite: Literal['all', 'none'] | None = None, **kwargs) -> ansys.zemax.opticstudio.results.outputs.tools.file_manager.ConvertProjectToFileOutput
+
+   
+   Execute the Convert Project to File tool with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar during execution.
+           
+           Default: False
+
+       **output_folder** : :class:`python:str` | :obj:`pathlib.Path`
+           The output folder for the converted files.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **overwrite** : {'all', 'none'}
+           Whether to overwrite existing files during conversion.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.ConvertProjectToFileOutput`
+           The output object containing information about the conversion operation.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, output_folder: str | pathlib.Path | None = None, overwrite: Literal['all', 'none'] | None = None, **_) -> ansys.zemax.opticstudio.task.SettingsView
+
+   
+   Specify / retrieve values for the Convert Project to File tool settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **output_folder** : :class:`python:str` | :obj:`pathlib.Path`
+           The output folder for the converted files.
+           
+           Default: None, meaning this setting is not updated.
+
+       **overwrite** : {'all', 'none'}
+           Whether to overwrite existing files during conversion.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, output_folder: str | pathlib.Path | None = None, overwrite: Literal['all', 'none'] | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.SettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **output_folder** : :class:`python:str` | :obj:`pathlib.Path`
+           The output folder for the converted files.
+           
+           Default: None, meaning this setting is not updated.
+
+       **overwrite** : {'all', 'none'}
+           Whether to overwrite existing files during conversion.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

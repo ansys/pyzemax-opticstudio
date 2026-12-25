@@ -1,0 +1,473 @@
+
+
+
+
+
+
+:class:`NscSpotOutput`
+======================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.nscspot.NscSpotOutput(TheResults, metadata: NscSpotExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.generic.AnalysisOutput`\ [\ :py:obj:`NscSpotExecMetadata`\ ]
+
+
+   
+   Analysis results class for NSC Spot analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+.. py:currentmodule:: NscSpotOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get`
+            - Retrieve the spot result info for a given sequence and wavelength.
+          * - :py:attr:`~plot`
+            - Plot the NSC spot diagram results on a single figure.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of the NSC spot output.
+          * - :py:attr:`~spot_info`
+            - The spot result information for each computed sequence and wavelength name pair.
+          * - :py:attr:`~weighted_geo_spot_size`
+            - The flux-weighted geometric spot size over all sequences and wavelengths.
+          * - :py:attr:`~weighted_rms_spot_size`
+            - The flux-weighted RMS spot size over all sequences and wavelengths.
+          * - :py:attr:`~units_x`
+            - Units for the x coordinate.
+          * - :py:attr:`~units_y`
+            - Units for the y coordinate.
+          * - :py:attr:`~TheNscSpotResults`
+            - The underlying ZOS-API NSC spot results object.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of the spot result data.
+          * - :py:attr:`~__getitem__`
+            - Get spot result info by sequence and / or wavelength.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.nscspot import NscSpotOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of the NSC spot output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: spot_info
+   :type: dict[tuple[str, str], NscSpotResultInfo]
+
+
+   
+   The spot result information for each computed sequence and wavelength name pair.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: weighted_geo_spot_size
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The flux-weighted geometric spot size over all sequences and wavelengths.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: weighted_rms_spot_size
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The flux-weighted RMS spot size over all sequences and wavelengths.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_x
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units for the x coordinate.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_y
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units for the y coordinate.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheNscSpotResults
+   :type: Any
+
+
+   
+   The underlying ZOS-API NSC spot results object.
+
+   Type: ``ZOSAPI.Analysis.Data.IAR_NSCSpotResults``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the spot result data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __getitem__(key: tuple[Union[ansys.zemax.opticstudio.opsys.nsc.NscSequence, str], ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str]) -> NscSpotResultInfo
+               __getitem__(key: Union[ansys.zemax.opticstudio.opsys.nsc.NscSequence, ansys.zemax.opticstudio.sysdata.wavelength.Wavelength]) -> tuple[NscSpotResultInfo, ...]
+
+   
+   Get spot result info by sequence and / or wavelength.
+
+
+   :Parameters:
+
+       **key** : :class:`python:tuple`\[:class:`.NscSequence` | :class:`python:str`, :class:`.Wavelength` | :class:`python:str`]
+           | :class:`.NscSequence` | :class:`.Wavelength`
+           The key specifying the sequence and / or wavelength for which to retrieve the spot result info.
+
+
+
+   :Returns:
+
+       :class:`.NscSpotResultInfo` | :class:`python:tuple`\[:class:`.NscSpotResultInfo`, ...]
+           The spot result info corresponding to the specified key.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get(key: tuple[Union[ansys.zemax.opticstudio.opsys.nsc.NscSequence, str] | None, ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | None]) -> NscSpotResultInfo
+               get(key: Union[ansys.zemax.opticstudio.opsys.nsc.NscSequence, ansys.zemax.opticstudio.sysdata.wavelength.Wavelength] | None) -> tuple[NscSpotResultInfo, ...]
+
+   
+   Retrieve the spot result info for a given sequence and wavelength.
+
+
+   :Parameters:
+
+       **key** : :class:`python:tuple`\[:class:`.NscSequence` | :class:`python:str`, :class:`.Wavelength` | :class:`python:str`]
+           | :class:`.NscSequence` | :class:`.Wavelength`
+           The key specifying the sequence and / or wavelength for which to retrieve the spot result info.
+
+
+
+   :Returns:
+
+       :class:`.NscSpotResultInfo` | :class:`python:tuple`\[:class:`.NscSpotResultInfo`, ...] | :data:`python:None`
+           The spot result info corresponding to the specified key, or ``None`` if not found.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: plot(fig: Optional[matplotlib.figure.Figure] = None, header: str | bool = True, title: str | bool = True, show: bool = True, cmap: Optional[Union[str, matplotlib.colors.Colormap]] = None, split: Literal['sequence', 'sequence + wave', 'wave + sequence'] | None = 'sequence', show_reference: bool = False, show_airy_disk: bool = False, marker: str | dict[str, str] = '.', markersize: float | dict[str, float] = 1.0, tight_autoscale: bool = True, **_) -> tuple[matplotlib.figure.Figure, Union[matplotlib.axes.Axes, Sequence[matplotlib.axes.Axes]]]
+
+   
+   Plot the NSC spot diagram results on a single figure.
+
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure` | :data:`python:None`
+           A pre-existing figure to plot the results onto. The current axis of this figure is used.
+           
+           Default: None, such that a new figure is created.
+
+       **header** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Figure super-title, or flag indicating whether to use default header.
+           
+           Default: True, such that the default header is used.
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Axes title string, or flag indicating whether to use default title.
+           
+           Default: True, such that the default title is used.
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the resulting figure. This argument is effectively ignored when
+           in an IPython environment such as a Jupyter Notebook, as plots are automatically
+           shown anyway after the execution of a cell.
+           
+           Default: True
+
+       **cmap** : :class:`python:str` | :class:`matplotlib.colors.Colormap` | :data:`python:None`
+           Name of a colormap, or a colormap object itself. This is sampled from
+           to plot the individual wavelength data traces.
+           
+           Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+       **split** : {"sequence", "sequence + wave", "wave + sequence"} | :data:`python:None`
+           The method to split the plots into subplots.
+           
+           Default: "sequence", such that one subplot is created for each sequence.
+
+       **show_reference** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the reference point(s) on the plot(s).
+           
+           Default: False
+
+       **show_airy_disk** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the Airy disk(s) on the plot(s).
+           
+           Default: False
+
+       **marker** : :class:`python:str` | :class:`python:dict`\[:class:`python:str`, :class:`python:str`]
+           Marker style for the plotted points. Can be a single string for all wavelengths
+           or a dictionary mapping each wavelength name to a marker style.
+           
+           Default: "."
+
+       **markersize** : :class:`python:float` | :class:`python:dict`\[:class:`python:str`, :class:`python:float`]
+           Marker size for the plotted points. Can be a single float for all wavelengths
+           or a dictionary mapping each wavelength name to a marker size.
+           
+           Default: 1.0
+
+       **tight_autoscale** : :ref:`bool <python:bltin-boolean-values>`
+           See the ``tight`` argument in :meth:`matplotlib.Axes.autoscale`.
+           
+           Default: True
+
+
+
+   :Returns:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           The figure object.
+
+       **axes** : :class:`matplotlib.axes.Axes` | :obj:`Sequence`\[:class:`matplotlib.axes.Axes`]
+           The corresponding axes object(s).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

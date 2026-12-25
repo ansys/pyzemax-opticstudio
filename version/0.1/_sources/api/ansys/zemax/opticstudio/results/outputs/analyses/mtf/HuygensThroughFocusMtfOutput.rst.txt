@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`HuygensThroughFocusMtfOutput`
+=====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.mtf.HuygensThroughFocusMtfOutput(TheResults, metadata: HuygensThroughFocusMtfExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseThroughFocusMtfOutput`\ [\ :py:obj:`HuygensThroughFocusMtfExecMetadata`\ ]
+
+
+   
+   Analysis results class for Huygens Through Focus MTF analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: HuygensThroughFocusMtfOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of what this Huygens Through Focus MTF output represents.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.mtf import HuygensThroughFocusMtfOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of what this Huygens Through Focus MTF output represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

@@ -1,0 +1,186 @@
+
+
+
+
+
+
+The ``base.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.nsc_objects.sources.base
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: base
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.base.SourceObjectData`
+            - Data common to non-sequential source objects.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.base.SourceArrayData`
+            - Data class for source array settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.base.BaseSourceArraySettings`
+            - Base class for source array settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.base.RectangularSourceArrayData`
+            - Data class for rectangular source array settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.base.RectangularSourceArraySettings`
+            - Settings class for rectangular source arrays.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.base.CircularSourceArrayData`
+            - Data class for circular source array settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.base.CircularSourceArraySettings`
+            - Settings class for circular source arrays.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.base.HexapolarSourceArrayData`
+            - Data class for hexapolar source array settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.base.HexapolarSourceArraySettings`
+            - Settings class for hexapolar source arrays.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.base.HexagonalSourceArrayData`
+            - Data class for hexagonal source array settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.base.HexagonalSourceArraySettings`
+            - Settings class for hexagonal source arrays.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.base.SourceObject`
+            - Abstract base type for a non-sequential mode source object.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_SourceObjData`
+            - 
+
+
+          * - :py:obj:`~T_ArrayData`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SourceObjectData</api/ansys/zemax/opticstudio/nsc_objects/sources/base/SourceObjectData>
+    <span class="nf nf-cod-symbol_class"></span> SourceArrayData</api/ansys/zemax/opticstudio/nsc_objects/sources/base/SourceArrayData>
+    <span class="nf nf-cod-symbol_class"></span> BaseSourceArraySettings</api/ansys/zemax/opticstudio/nsc_objects/sources/base/BaseSourceArraySettings>
+    <span class="nf nf-cod-symbol_class"></span> RectangularSourceArrayData</api/ansys/zemax/opticstudio/nsc_objects/sources/base/RectangularSourceArrayData>
+    <span class="nf nf-cod-symbol_class"></span> RectangularSourceArraySettings</api/ansys/zemax/opticstudio/nsc_objects/sources/base/RectangularSourceArraySettings>
+    <span class="nf nf-cod-symbol_class"></span> CircularSourceArrayData</api/ansys/zemax/opticstudio/nsc_objects/sources/base/CircularSourceArrayData>
+    <span class="nf nf-cod-symbol_class"></span> CircularSourceArraySettings</api/ansys/zemax/opticstudio/nsc_objects/sources/base/CircularSourceArraySettings>
+    <span class="nf nf-cod-symbol_class"></span> HexapolarSourceArrayData</api/ansys/zemax/opticstudio/nsc_objects/sources/base/HexapolarSourceArrayData>
+    <span class="nf nf-cod-symbol_class"></span> HexapolarSourceArraySettings</api/ansys/zemax/opticstudio/nsc_objects/sources/base/HexapolarSourceArraySettings>
+    <span class="nf nf-cod-symbol_class"></span> HexagonalSourceArrayData</api/ansys/zemax/opticstudio/nsc_objects/sources/base/HexagonalSourceArrayData>
+    <span class="nf nf-cod-symbol_class"></span> HexagonalSourceArraySettings</api/ansys/zemax/opticstudio/nsc_objects/sources/base/HexagonalSourceArraySettings>
+    <span class="nf nf-cod-symbol_class"></span> SourceObject</api/ansys/zemax/opticstudio/nsc_objects/sources/base/SourceObject>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Base NSC source object type and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_SourceObjData
+
+.. py:data:: T_ArrayData
+
+
+

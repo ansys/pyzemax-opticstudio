@@ -1,0 +1,735 @@
+
+
+
+
+
+
+:class:`AnalysisType`
+=====================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.analyses.AnalysisType
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.enums.base.VersionedEnum`
+
+
+   
+   The type of an analysis.
+
+   The names and values of all instances of this enum match those of the corresponding
+   ``AnalysisIDM`` enum symbol in the ZOS-API itself.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: AnalysisType
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~RayFan`
+            - 
+          * - :py:attr:`~OpticalPathFan`
+            - 
+          * - :py:attr:`~PupilAberrationFan`
+            - 
+          * - :py:attr:`~FieldCurvatureAndDistortion`
+            - 
+          * - :py:attr:`~FocalShiftDiagram`
+            - 
+          * - :py:attr:`~GridDistortion`
+            - 
+          * - :py:attr:`~LateralColor`
+            - 
+          * - :py:attr:`~LongitudinalAberration`
+            - 
+          * - :py:attr:`~RayTrace`
+            - 
+          * - :py:attr:`~SeidelCoefficients`
+            - 
+          * - :py:attr:`~SeidelDiagram`
+            - 
+          * - :py:attr:`~ZernikeAnnularCoefficients`
+            - 
+          * - :py:attr:`~ZernikeCoefficientsVsField`
+            - 
+          * - :py:attr:`~ZernikeFringeCoefficients`
+            - 
+          * - :py:attr:`~ZernikeStandardCoefficients`
+            - 
+          * - :py:attr:`~FftMtf`
+            - 
+          * - :py:attr:`~FftThroughFocusMtf`
+            - 
+          * - :py:attr:`~GeometricThroughFocusMtf`
+            - 
+          * - :py:attr:`~GeometricMtf`
+            - 
+          * - :py:attr:`~FftMtfMap`
+            - 
+          * - :py:attr:`~GeometricMtfMap`
+            - 
+          * - :py:attr:`~FftSurfaceMtf`
+            - 
+          * - :py:attr:`~FftMtfvsField`
+            - 
+          * - :py:attr:`~GeometricMtfvsField`
+            - 
+          * - :py:attr:`~HuygensMtfvsField`
+            - 
+          * - :py:attr:`~HuygensMtf`
+            - 
+          * - :py:attr:`~HuygensSurfaceMtf`
+            - 
+          * - :py:attr:`~HuygensThroughFocusMtf`
+            - 
+          * - :py:attr:`~FftPsf`
+            - 
+          * - :py:attr:`~FftPsfCrossSection`
+            - 
+          * - :py:attr:`~FftPsfLineEdgeSpread`
+            - 
+          * - :py:attr:`~HuygensPsfCrossSection`
+            - 
+          * - :py:attr:`~HuygensPsf`
+            - 
+          * - :py:attr:`~DiffractionEncircledEnergy`
+            - 
+          * - :py:attr:`~GeometricEncircledEnergy`
+            - 
+          * - :py:attr:`~GeometricLineEdgeSpread`
+            - 
+          * - :py:attr:`~ExtendedSourceEncircledEnergy`
+            - 
+          * - :py:attr:`~SurfaceCurvatureCross`
+            - 
+          * - :py:attr:`~SurfacePhaseCross`
+            - 
+          * - :py:attr:`~SurfaceSagCross`
+            - 
+          * - :py:attr:`~SurfaceCurvature`
+            - 
+          * - :py:attr:`~SurfacePhase`
+            - 
+          * - :py:attr:`~SurfaceSag`
+            - 
+          * - :py:attr:`~StandardSpot`
+            - 
+          * - :py:attr:`~ThroughFocusSpot`
+            - 
+          * - :py:attr:`~FullFieldSpot`
+            - 
+          * - :py:attr:`~MatrixSpot`
+            - 
+          * - :py:attr:`~ConfigurationMatrixSpot`
+            - 
+          * - :py:attr:`~RMSField`
+            - 
+          * - :py:attr:`~RMSFieldMap`
+            - 
+          * - :py:attr:`~RMSLambdaDiagram`
+            - 
+          * - :py:attr:`~RMSFocus`
+            - 
+          * - :py:attr:`~Foucault`
+            - 
+          * - :py:attr:`~Interferogram`
+            - 
+          * - :py:attr:`~WavefrontMap`
+            - 
+          * - :py:attr:`~DetectorViewer`
+            - 
+          * - :py:attr:`~Draw2D`
+            - 
+          * - :py:attr:`~Draw3D`
+            - 
+          * - :py:attr:`~ImageSimulation`
+            - 
+          * - :py:attr:`~GeometricImageAnalysis`
+            - 
+          * - :py:attr:`~IMABIMFileViewer`
+            - 
+          * - :py:attr:`~GeometricBitmapImageAnalysis`
+            - 
+          * - :py:attr:`~BitmapFileViewer`
+            - 
+          * - :py:attr:`~LightSourceAnalysis`
+            - 
+          * - :py:attr:`~PartiallyCoherentImageAnalysis`
+            - 
+          * - :py:attr:`~ExtendedDiffractionImageAnalysis`
+            - 
+          * - :py:attr:`~BiocularFieldOfViewAnalysis`
+            - 
+          * - :py:attr:`~BiocularDipvergenceConvergence`
+            - 
+          * - :py:attr:`~RelativeIllumination`
+            - 
+          * - :py:attr:`~VignettingDiagramSettings`
+            - 
+          * - :py:attr:`~FootprintSettings`
+            - 
+          * - :py:attr:`~YYbarDiagram`
+            - 
+          * - :py:attr:`~PowerFieldMapSettings`
+            - 
+          * - :py:attr:`~PowerPupilMapSettings`
+            - 
+          * - :py:attr:`~IncidentAnglevsImageHeight`
+            - 
+          * - :py:attr:`~FiberCouplingSettings`
+            - 
+          * - :py:attr:`~YNIContributions`
+            - 
+          * - :py:attr:`~SagTable`
+            - 
+          * - :py:attr:`~CardinalPoints`
+            - 
+          * - :py:attr:`~DispersionDiagram`
+            - 
+          * - :py:attr:`~GlassMap`
+            - 
+          * - :py:attr:`~AthermalGlassMap`
+            - 
+          * - :py:attr:`~InternalTransmissionvsWavelength`
+            - 
+          * - :py:attr:`~DispersionvsWavelength`
+            - 
+          * - :py:attr:`~GrinProfile`
+            - 
+          * - :py:attr:`~GradiumProfile`
+            - 
+          * - :py:attr:`~UniversalPlot1D`
+            - 
+          * - :py:attr:`~UniversalPlot2D`
+            - 
+          * - :py:attr:`~PolarizationRayTrace`
+            - 
+          * - :py:attr:`~PolarizationPupilMap`
+            - 
+          * - :py:attr:`~Transmission`
+            - 
+          * - :py:attr:`~PhaseAberration`
+            - 
+          * - :py:attr:`~TransmissionFan`
+            - 
+          * - :py:attr:`~ParaxialGaussianBeam`
+            - 
+          * - :py:attr:`~SkewGaussianBeam`
+            - 
+          * - :py:attr:`~PhysicalOpticsPropagation`
+            - 
+          * - :py:attr:`~BeamFileViewer`
+            - 
+          * - :py:attr:`~ReflectionvsAngle`
+            - 
+          * - :py:attr:`~TransmissionvsAngle`
+            - 
+          * - :py:attr:`~AbsorptionvsAngle`
+            - 
+          * - :py:attr:`~DiattenuationvsAngle`
+            - 
+          * - :py:attr:`~PhasevsAngle`
+            - 
+          * - :py:attr:`~RetardancevsAngle`
+            - 
+          * - :py:attr:`~ReflectionvsWavelength`
+            - 
+          * - :py:attr:`~TransmissionvsWavelength`
+            - 
+          * - :py:attr:`~AbsorptionvsWavelength`
+            - 
+          * - :py:attr:`~DiattenuationvsWavelength`
+            - 
+          * - :py:attr:`~PhasevsWavelength`
+            - 
+          * - :py:attr:`~RetardancevsWavelength`
+            - 
+          * - :py:attr:`~DirectivityPlot`
+            - 
+          * - :py:attr:`~SourcePolarViewer`
+            - 
+          * - :py:attr:`~PhotoluminscenceViewer`
+            - 
+          * - :py:attr:`~SourceSpectrumViewer`
+            - 
+          * - :py:attr:`~RadiantSourceModelViewerSettings`
+            - 
+          * - :py:attr:`~SurfaceDataSettings`
+            - 
+          * - :py:attr:`~PrescriptionDataSettings`
+            - 
+          * - :py:attr:`~FileComparatorSettings`
+            - 
+          * - :py:attr:`~PartViewer`
+            - 
+          * - :py:attr:`~ReverseRadianceAnalysis`
+            - 
+          * - :py:attr:`~PathAnalysis`
+            - 
+          * - :py:attr:`~FluxvsWavelength`
+            - 
+          * - :py:attr:`~RoadwayLighting`
+            - 
+          * - :py:attr:`~SourceIlluminationMap`
+            - 
+          * - :py:attr:`~ScatterFunctionViewer`
+            - 
+          * - :py:attr:`~ScatterPolarPlotSettings`
+            - 
+          * - :py:attr:`~ZemaxElementDrawing`
+            - 
+          * - :py:attr:`~ShadedModel`
+            - 
+          * - :py:attr:`~NSCShadedModel`
+            - 
+          * - :py:attr:`~NSC3DLayout`
+            - 
+          * - :py:attr:`~NSCObjectViewer`
+            - 
+          * - :py:attr:`~RayDatabaseViewer`
+            - 
+          * - :py:attr:`~ISOElementDrawing`
+            - 
+          * - :py:attr:`~SystemData`
+            - 
+          * - :py:attr:`~TestPlateList`
+            - 
+          * - :py:attr:`~SourceColorChart1931`
+            - 
+          * - :py:attr:`~SourceColorChart1976`
+            - 
+          * - :py:attr:`~PrescriptionGraphic`
+            - 
+          * - :py:attr:`~CriticalRayTracer`
+            - 
+          * - :py:attr:`~ContrastLoss`
+            - 
+          * - :py:attr:`~CoatingListing`
+            - 
+          * - :py:attr:`~FullFieldAberration`
+            - 
+          * - :py:attr:`~SurfaceSlope`
+            - 
+          * - :py:attr:`~SurfaceSlopeCross`
+            - 
+          * - :py:attr:`~QuickYield`
+            - 
+          * - :py:attr:`~SystemCheck`
+            - 
+          * - :py:attr:`~ToleranceYield`
+            - 
+          * - :py:attr:`~ToleranceHistogram`
+            - 
+          * - :py:attr:`~DiffEfficiency2D`
+            - 
+          * - :py:attr:`~DiffEfficiencyAngular`
+            - 
+          * - :py:attr:`~DiffEfficiencyChromatic`
+            - 
+          * - :py:attr:`~NSCSurfaceSag`
+            - 
+          * - :py:attr:`~NSCSingleRayTrace`
+            - 
+          * - :py:attr:`~NSCGeometricMtf`
+            - 
+          * - :py:attr:`~SurfacePhaseSlope`
+            - 
+          * - :py:attr:`~SurfacePhaseSlopeCross`
+            - 
+          * - :py:attr:`~STARAlignCheck`
+            - 
+          * - :py:attr:`~STARSysViewer`
+            - 
+          * - :py:attr:`~STAR2DDefPlot`
+            - 
+          * - :py:attr:`~STARPerfChange`
+            - 
+          * - :py:attr:`~STARIndexVsTemp`
+            - 
+          * - :py:attr:`~STARInspectFEA`
+            - 
+          * - :py:attr:`~UserDefinedCOM`
+            - 
+          * - :py:attr:`~NEST`
+            - 
+          * - :py:attr:`~NSCSpotStandardNative`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.analyses import AnalysisType
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: RayFan
+   :value: 0
+
+
+.. py:attribute:: OpticalPathFan
+
+.. py:attribute:: PupilAberrationFan
+
+.. py:attribute:: FieldCurvatureAndDistortion
+
+.. py:attribute:: FocalShiftDiagram
+
+.. py:attribute:: GridDistortion
+
+.. py:attribute:: LateralColor
+
+.. py:attribute:: LongitudinalAberration
+
+.. py:attribute:: RayTrace
+
+.. py:attribute:: SeidelCoefficients
+
+.. py:attribute:: SeidelDiagram
+
+.. py:attribute:: ZernikeAnnularCoefficients
+
+.. py:attribute:: ZernikeCoefficientsVsField
+
+.. py:attribute:: ZernikeFringeCoefficients
+
+.. py:attribute:: ZernikeStandardCoefficients
+
+.. py:attribute:: FftMtf
+
+.. py:attribute:: FftThroughFocusMtf
+
+.. py:attribute:: GeometricThroughFocusMtf
+
+.. py:attribute:: GeometricMtf
+
+.. py:attribute:: FftMtfMap
+
+.. py:attribute:: GeometricMtfMap
+
+.. py:attribute:: FftSurfaceMtf
+
+.. py:attribute:: FftMtfvsField
+
+.. py:attribute:: GeometricMtfvsField
+
+.. py:attribute:: HuygensMtfvsField
+
+.. py:attribute:: HuygensMtf
+
+.. py:attribute:: HuygensSurfaceMtf
+
+.. py:attribute:: HuygensThroughFocusMtf
+
+.. py:attribute:: FftPsf
+
+.. py:attribute:: FftPsfCrossSection
+
+.. py:attribute:: FftPsfLineEdgeSpread
+
+.. py:attribute:: HuygensPsfCrossSection
+
+.. py:attribute:: HuygensPsf
+
+.. py:attribute:: DiffractionEncircledEnergy
+
+.. py:attribute:: GeometricEncircledEnergy
+
+.. py:attribute:: GeometricLineEdgeSpread
+
+.. py:attribute:: ExtendedSourceEncircledEnergy
+
+.. py:attribute:: SurfaceCurvatureCross
+
+.. py:attribute:: SurfacePhaseCross
+
+.. py:attribute:: SurfaceSagCross
+
+.. py:attribute:: SurfaceCurvature
+
+.. py:attribute:: SurfacePhase
+
+.. py:attribute:: SurfaceSag
+
+.. py:attribute:: StandardSpot
+
+.. py:attribute:: ThroughFocusSpot
+
+.. py:attribute:: FullFieldSpot
+
+.. py:attribute:: MatrixSpot
+
+.. py:attribute:: ConfigurationMatrixSpot
+
+.. py:attribute:: RMSField
+
+.. py:attribute:: RMSFieldMap
+
+.. py:attribute:: RMSLambdaDiagram
+
+.. py:attribute:: RMSFocus
+
+.. py:attribute:: Foucault
+
+.. py:attribute:: Interferogram
+
+.. py:attribute:: WavefrontMap
+
+.. py:attribute:: DetectorViewer
+
+.. py:attribute:: Draw2D
+
+.. py:attribute:: Draw3D
+
+.. py:attribute:: ImageSimulation
+
+.. py:attribute:: GeometricImageAnalysis
+
+.. py:attribute:: IMABIMFileViewer
+
+.. py:attribute:: GeometricBitmapImageAnalysis
+
+.. py:attribute:: BitmapFileViewer
+
+.. py:attribute:: LightSourceAnalysis
+
+.. py:attribute:: PartiallyCoherentImageAnalysis
+
+.. py:attribute:: ExtendedDiffractionImageAnalysis
+
+.. py:attribute:: BiocularFieldOfViewAnalysis
+
+.. py:attribute:: BiocularDipvergenceConvergence
+
+.. py:attribute:: RelativeIllumination
+
+.. py:attribute:: VignettingDiagramSettings
+
+.. py:attribute:: FootprintSettings
+
+.. py:attribute:: YYbarDiagram
+
+.. py:attribute:: PowerFieldMapSettings
+
+.. py:attribute:: PowerPupilMapSettings
+
+.. py:attribute:: IncidentAnglevsImageHeight
+
+.. py:attribute:: FiberCouplingSettings
+
+.. py:attribute:: YNIContributions
+
+.. py:attribute:: SagTable
+
+.. py:attribute:: CardinalPoints
+
+.. py:attribute:: DispersionDiagram
+
+.. py:attribute:: GlassMap
+
+.. py:attribute:: AthermalGlassMap
+
+.. py:attribute:: InternalTransmissionvsWavelength
+
+.. py:attribute:: DispersionvsWavelength
+
+.. py:attribute:: GrinProfile
+
+.. py:attribute:: GradiumProfile
+
+.. py:attribute:: UniversalPlot1D
+
+.. py:attribute:: UniversalPlot2D
+
+.. py:attribute:: PolarizationRayTrace
+
+.. py:attribute:: PolarizationPupilMap
+
+.. py:attribute:: Transmission
+
+.. py:attribute:: PhaseAberration
+
+.. py:attribute:: TransmissionFan
+
+.. py:attribute:: ParaxialGaussianBeam
+
+.. py:attribute:: SkewGaussianBeam
+
+.. py:attribute:: PhysicalOpticsPropagation
+
+.. py:attribute:: BeamFileViewer
+
+.. py:attribute:: ReflectionvsAngle
+
+.. py:attribute:: TransmissionvsAngle
+
+.. py:attribute:: AbsorptionvsAngle
+
+.. py:attribute:: DiattenuationvsAngle
+
+.. py:attribute:: PhasevsAngle
+
+.. py:attribute:: RetardancevsAngle
+
+.. py:attribute:: ReflectionvsWavelength
+
+.. py:attribute:: TransmissionvsWavelength
+
+.. py:attribute:: AbsorptionvsWavelength
+
+.. py:attribute:: DiattenuationvsWavelength
+
+.. py:attribute:: PhasevsWavelength
+
+.. py:attribute:: RetardancevsWavelength
+
+.. py:attribute:: DirectivityPlot
+
+.. py:attribute:: SourcePolarViewer
+
+.. py:attribute:: PhotoluminscenceViewer
+
+.. py:attribute:: SourceSpectrumViewer
+
+.. py:attribute:: RadiantSourceModelViewerSettings
+
+.. py:attribute:: SurfaceDataSettings
+
+.. py:attribute:: PrescriptionDataSettings
+
+.. py:attribute:: FileComparatorSettings
+
+.. py:attribute:: PartViewer
+
+.. py:attribute:: ReverseRadianceAnalysis
+
+.. py:attribute:: PathAnalysis
+
+.. py:attribute:: FluxvsWavelength
+
+.. py:attribute:: RoadwayLighting
+
+.. py:attribute:: SourceIlluminationMap
+
+.. py:attribute:: ScatterFunctionViewer
+
+.. py:attribute:: ScatterPolarPlotSettings
+
+.. py:attribute:: ZemaxElementDrawing
+
+.. py:attribute:: ShadedModel
+
+.. py:attribute:: NSCShadedModel
+
+.. py:attribute:: NSC3DLayout
+
+.. py:attribute:: NSCObjectViewer
+
+.. py:attribute:: RayDatabaseViewer
+
+.. py:attribute:: ISOElementDrawing
+
+.. py:attribute:: SystemData
+
+.. py:attribute:: TestPlateList
+
+.. py:attribute:: SourceColorChart1931
+
+.. py:attribute:: SourceColorChart1976
+
+.. py:attribute:: PrescriptionGraphic
+
+.. py:attribute:: CriticalRayTracer
+
+.. py:attribute:: ContrastLoss
+
+.. py:attribute:: CoatingListing
+
+.. py:attribute:: FullFieldAberration
+
+.. py:attribute:: SurfaceSlope
+
+.. py:attribute:: SurfaceSlopeCross
+
+.. py:attribute:: QuickYield
+
+.. py:attribute:: SystemCheck
+
+.. py:attribute:: ToleranceYield
+
+.. py:attribute:: ToleranceHistogram
+
+.. py:attribute:: DiffEfficiency2D
+
+.. py:attribute:: DiffEfficiencyAngular
+
+.. py:attribute:: DiffEfficiencyChromatic
+
+.. py:attribute:: NSCSurfaceSag
+
+.. py:attribute:: NSCSingleRayTrace
+
+.. py:attribute:: NSCGeometricMtf
+
+.. py:attribute:: SurfacePhaseSlope
+
+.. py:attribute:: SurfacePhaseSlopeCross
+
+.. py:attribute:: STARAlignCheck
+
+.. py:attribute:: STARSysViewer
+
+.. py:attribute:: STAR2DDefPlot
+
+.. py:attribute:: STARPerfChange
+
+.. py:attribute:: STARIndexVsTemp
+
+.. py:attribute:: STARInspectFEA
+
+.. py:attribute:: UserDefinedCOM
+
+.. py:attribute:: NEST
+
+.. py:attribute:: NSCSpotStandardNative
+
+
+
+
+

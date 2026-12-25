@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`FftMtfVsFieldOutput`
+============================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.mtf.FftMtfVsFieldOutput(TheResults, metadata: FftMtfVsFieldExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseMtfVsFieldOutput`\ [\ :py:obj:`FftMtfVsFieldExecMetadata`\ ]
+
+
+   
+   Analysis results class for FFT MTF versus field analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FftMtfVsFieldOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of what this FFT MTF versus field output represents.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.mtf import FftMtfVsFieldOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of what this FFT MTF versus field output represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

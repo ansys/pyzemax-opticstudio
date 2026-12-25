@@ -1,0 +1,688 @@
+
+
+
+
+
+
+:class:`RmsFieldMapAnalysis`
+============================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.rms.RmsFieldMapAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`BaseRmsAnalysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.rms.RmsFieldMapOutput`\ ]
+
+
+   
+   A sequential mode RMS vs Field Map analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: RmsFieldMapAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the RMS vs Field analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the RMS vs Field analysis settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~wave`
+            - Wavelength used in the calculation.
+          * - :py:attr:`~ref_field`
+            - Reference field used for the calculation.
+          * - :py:attr:`~surf`
+            - Surface at which RMS data are evaluated.
+          * - :py:attr:`~x_field_size`
+            - Half-width of the field in the X direction.
+          * - :py:attr:`~y_field_size`
+            - Half-width of the field in the Y direction.
+          * - :py:attr:`~x_field_sampling`
+            - Number of field samples in the X direction.
+          * - :py:attr:`~y_field_sampling`
+            - Number of field samples in the Y direction.
+          * - :py:attr:`~remove_vign`
+            - Whether to remove vignetting factors.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.rms import RmsFieldMapAnalysis
+
+Property detail
+---------------
+
+.. py:property:: wave
+   :type: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | Literal['all']
+
+
+   
+   Wavelength used in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ref_field
+   :type: ansys.zemax.opticstudio.sysdata.field.Field
+
+
+   
+   Reference field used for the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: surf
+   :type: ansys.zemax.opticstudio.surfaces.Surface
+
+
+   
+   Surface at which RMS data are evaluated.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x_field_size
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Half-width of the field in the X direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y_field_size
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Half-width of the field in the Y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x_field_sampling
+   :type: int
+
+
+   
+   Number of field samples in the X direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y_field_sampling
+   :type: int
+
+
+   
+   Number of field samples in the Y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: remove_vign
+   :type: bool
+
+
+   
+   Whether to remove vignetting factors.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, ref_field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, data_type: Literal['wavefront', 'spot', 'xspot', 'yspot', 'strehl'] | None = None, ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None, x_field_size: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, y_field_size: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, x_field_sampling: int | None = None, y_field_sampling: int | None = None, refer_to: Literal['chief', 'centroid'] | None = None, method: Literal['gauss_quad', 'rect_array'] | None = None, use_pol: bool | None = None, remove_vign: bool | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.rms.RmsFieldMapOutput
+
+   
+   Execute the RMS vs Field analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ref_field** : :class:`.Field` | :class:`python:str` | :class:`python:int`
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface at which the RMS metric is to be evaluated.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **data_type** : {"wavefront", "spot", "xspot", "yspot", "strehl"}
+           Type of RMS data to compute.
+           
+           If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
+           primary wavelength of the system.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ray_density** : :class:`python:str` | :class:`python:int`
+           If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+           to be traced. Can be any integer value in [1, 20].
+           
+           If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+           "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
+           "16384x16384".
+           
+           Default: None, such that the current value of this setting is used.
+
+       **x_field_size** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Half-width of the field in the X direction.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **y_field_size** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Half-width of the field in the Y direction.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **x_field_sampling** : :class:`python:int`
+           Number of field samples in the X direction.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **y_field_sampling** : :class:`python:int`
+           Number of field samples in the Y direction.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **refer_to** : {"chief", "centroid"}
+           Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
+           is used for reference. For polychromatic calculations, the primary wavelength of the system is
+           used for reference. Both reference methods subtract out wavefront piston. The centroid reference
+           mode also subtracts out the tilt of the wavefront.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **method** : {"gauss_quad", "rect_array"}
+           Either Gaussian Quadrature or Rectangular Array.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **remove_vign** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to remove vignetting factors.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.RmsFieldMapOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, ref_field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, data_type: Literal['wavefront', 'spot', 'xspot', 'yspot', 'strehl'] | None = None, ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None, x_field_size: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, y_field_size: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, x_field_sampling: int | None = None, y_field_sampling: int | None = None, refer_to: Literal['chief', 'centroid'] | None = None, method: Literal['gauss_quad', 'rect_array'] | None = None, use_pol: bool | None = None, remove_vign: bool | None = None, **_) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Specify / retrieve values for the RMS vs Field analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **ref_field** : :class:`.Field` | :class:`python:str` | :class:`python:int`
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface at which the RMS metric is to be evaluated.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **data_type** : {"wavefront", "spot", "xspot", "yspot", "strehl"}
+           Type of RMS data to compute.
+           
+           If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
+           primary wavelength of the system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_density** : :class:`python:str` | :class:`python:int`
+           If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+           to be traced. Can be any integer value in [1, 20].
+           
+           If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+           "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
+           "16384x16384".
+           
+           Default: None, meaning this setting is not updated.
+
+       **x_field_size** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Half-width of the field in the X direction.
+           
+           Default: None, meaning this setting is not updated.
+
+       **y_field_size** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Half-width of the field in the Y direction.
+           
+           Default: None, meaning this setting is not updated.
+
+       **x_field_sampling** : :class:`python:int`
+           Number of field samples in the X direction.
+           
+           Default: None, meaning this setting is not updated.
+
+       **y_field_sampling** : :class:`python:int`
+           Number of field samples in the Y direction.
+           
+           Default: None, meaning this setting is not updated.
+
+       **refer_to** : {"chief", "centroid"}
+           Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
+           is used for reference. For polychromatic calculations, the primary wavelength of the system is
+           used for reference. Both reference methods subtract out wavefront piston. The centroid reference
+           mode also subtracts out the tilt of the wavefront.
+           
+           Default: None, meaning this setting is not updated.
+
+       **method** : {"gauss_quad", "rect_array"}
+           Either Gaussian Quadrature or Rectangular Array.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, meaning this setting is not updated.
+
+       **remove_vign** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to remove vignetting factors.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, wave: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | Literal['all'] | None = None, ref_field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, surf: ansys.zemax.opticstudio.surfaces.Surface | str | int | None = None, data_type: Literal['wavefront', 'spot', 'xspot', 'yspot', 'strehl'] | None = None, ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None, refer_to: Literal['chief', 'centroid'] | None = None, method: Literal['gauss_quad', 'rect_array'] | None = None, use_pol: bool | None = None, remove_vign: bool | None = None, x_field_size: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, y_field_size: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, x_field_sampling: int | None = None, y_field_sampling: int | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **wave** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int` | {"all"}
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - the string "all" to indicate all wavelengths should be used
+           
+           Default: None, meaning this setting is not updated.
+
+       **ref_field** : :class:`.Field` | :class:`python:str` | :class:`python:int`
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **surf** : :class:`.Surface` | :class:`python:str` | :class:`python:int`
+           Surface at which the RMS metric is to be evaluated.
+           
+           This can be given as:
+           
+               - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+               - a string representing the surface name (for example, "image")
+               - an integer surface number (0-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **data_type** : {"wavefront", "spot", "xspot", "yspot", "strehl"}
+           Type of RMS data to compute.
+           
+           If "strehl" is specified, and ``wave`` is "all", ``wave`` is automatically set to the
+           primary wavelength of the system.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ray_density** : :class:`python:str` | :class:`python:int`
+           If the ``method`` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+           to be traced. Can be any integer value in [1, 20].
+           
+           If the ``method`` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+           "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
+           "16384x16384".
+           
+           Default: None, meaning this setting is not updated.
+
+       **x_field_size** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Half-width of the field in the X direction.
+           
+           Default: None, meaning this setting is not updated.
+
+       **y_field_size** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Half-width of the field in the Y direction.
+           
+           Default: None, meaning this setting is not updated.
+
+       **x_field_sampling** : :class:`python:int`
+           Number of field samples in the X direction.
+           
+           Default: None, meaning this setting is not updated.
+
+       **y_field_sampling** : :class:`python:int`
+           Number of field samples in the Y direction.
+           
+           Default: None, meaning this setting is not updated.
+
+       **refer_to** : {"chief", "centroid"}
+           Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
+           is used for reference. For polychromatic calculations, the primary wavelength of the system is
+           used for reference. Both reference methods subtract out wavefront piston. The centroid reference
+           mode also subtracts out the tilt of the wavefront.
+           
+           Default: None, meaning this setting is not updated.
+
+       **method** : {"gauss_quad", "rect_array"}
+           Either Gaussian Quadrature or Rectangular Array.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_pol** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable polarization considerations in the calculations.
+           
+           Default: None, meaning this setting is not updated.
+
+       **remove_vign** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to remove vignetting factors.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

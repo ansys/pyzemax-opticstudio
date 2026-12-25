@@ -1,0 +1,97 @@
+
+
+
+
+
+
+The ``fieldcur.py`` module
+==========================
+
+.. py:module:: ansys.zemax.opticstudio.analyses.fieldcur
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: fieldcur
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.fieldcur.FieldCurvatureAndDistortionAnalysis`
+            - A sequential mode field curvature and distortion analysis.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> FieldCurvatureAndDistortionAnalysis</api/ansys/zemax/opticstudio/analyses/fieldcur/FieldCurvatureAndDistortionAnalysis>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Field curvature and distortion analysis classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

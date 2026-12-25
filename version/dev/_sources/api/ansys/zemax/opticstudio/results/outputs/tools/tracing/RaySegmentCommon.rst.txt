@@ -1,0 +1,333 @@
+
+
+
+
+
+
+:class:`RaySegmentCommon`
+=========================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.tracing.RaySegmentCommon
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.utilities.data.BaseFrozenData`
+
+
+   
+   Basic segment data held by all rays.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: RaySegmentCommon
+
+Overview
+--------
+
+.. tab-set::
+
+
+   .. tab-item:: Constructors
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_dtype`
+            - Make a :class:`numpy.dtype` object holding type information for each field.
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~level`
+            - The hierarchical level of the ray segment.
+          * - :py:attr:`~parent`
+            - The parent segment index of the ray segment.
+          * - :py:attr:`~hit_obj`
+            - The object number that the ray segment hit.
+          * - :py:attr:`~status`
+            - The status of the ray segment.
+          * - :py:attr:`~x`
+            - The x-coordinate of the ray segment.
+          * - :py:attr:`~y`
+            - The y-coordinate of the ray segment.
+          * - :py:attr:`~z`
+            - The z-coordinate of the ray segment.
+          * - :py:attr:`~intensity`
+            - The intensity of the ray segment.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.tracing import RaySegmentCommon
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: level
+   :type:  numpy.int32
+
+   
+   The hierarchical level of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: parent
+   :type:  numpy.int32
+
+   
+   The parent segment index of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: hit_obj
+   :type:  numpy.int32
+
+   
+   The object number that the ray segment hit.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: status
+   :type:  ansys.zemax.opticstudio.enums.tracing.RayStatus
+
+   
+   The status of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: x
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.FloatPQuantityTy
+
+   
+   The x-coordinate of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: y
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.FloatPQuantityTy
+
+   
+   The y-coordinate of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: z
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.FloatPQuantityTy
+
+   
+   The z-coordinate of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: intensity
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.FloatPQuantityTy
+
+   
+   The intensity of the ray segment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Method detail
+-------------
+
+.. py:method:: get_dtype(quantity_as_float: bool = False) -> numpy.dtype
+   :classmethod:
+
+
+   
+   Make a :class:`numpy.dtype` object holding type information for each field.
+
+
+   :Parameters:
+
+       **quantity_as_float** : :ref:`bool <python:bltin-boolean-values>`
+           If set to True then any fields which are of type :class:`.Quantity`
+           is interpreted as having type ``float`` instead of ``object``.
+           
+           Default: False
+
+
+
+   :Returns:
+
+       **dtype** : :class:`numpy.dtype`
+           The dtype object representing field names with their types.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

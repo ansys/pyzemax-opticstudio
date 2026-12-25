@@ -1,0 +1,230 @@
+
+
+
+
+
+
+:class:`CommonParameterSolver`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver(owner: Parameter[T_ParValueType, Self])
+
+   Bases: :py:obj:`BaseParameterSolver`\ [\ :py:obj:`T_ParValueType`\ ]
+
+
+   
+   A base class for common parameter solver types.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: CommonParameterSolver
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~solve`
+            - Solve the parameter.
+          * - :py:attr:`~make_fixed`
+            - Make the parameter fixed.
+          * - :py:attr:`~make_variable`
+            - Make the parameter variable.
+          * - :py:attr:`~pickup_from`
+            - Pickup the parameter value from another parameter.
+          * - :py:attr:`~apply_macro`
+            - Apply a ZPL macro to the parameter.
+
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.base import CommonParameterSolver
+
+
+
+Method detail
+-------------
+
+.. py:method:: solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Fixed, 'Fixed']) -> ParameterSolveResults[T_ParValueType]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Variable, 'Variable']) -> ParameterSolveResults[T_ParValueType]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.SurfacePickup, ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.ObjectPickup, 'Pickup', 'pickup', 'SurfacePickup', 'ObjectPickup'], *, pickup_param: NumericParameter[T_NumericValueType] = ..., scale_factor: float | None = ..., offset: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = ...) -> ParameterSolveResults[T_ParValueType]
+               solve(solve_type: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.ZPLMacro, 'ZPLMacro', 'ZPL', 'Macro', 'zpl', 'macro'], *, filename: pathlib.Path | str = ...) -> ParameterSolveResults[T_ParValueType]
+               solve(solve_type: ansys.zemax.opticstudio.enums.parameters.ParameterSolveType | str, **kwargs) -> ParameterSolveResults[T_ParValueType]
+
+   
+   Solve the parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make_fixed() -> ParameterSolveResults[T_ParValueType]
+
+   
+   Make the parameter fixed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make_variable() -> ParameterSolveResults[T_ParValueType]
+
+   
+   Make the parameter variable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: pickup_from(from_param: NumericParameter[T_NumericValueType], scale_factor: float | None = 1.0, offset: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = 0) -> ParameterSolveResults[T_ParValueType]
+
+   
+   Pickup the parameter value from another parameter.
+
+
+   :Parameters:
+
+       **from_param** : :class:`.NumericParameter`
+           The numeric parameter to pick up the value from, with or without physical units.
+
+       **scale_factor** : :class:`python:float` | :data:`python:None`
+           The scale factor to apply when picking up the value.
+           
+           Default: 1.0.
+
+       **offset** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           The offset to apply when picking up the value.
+           
+           Default: 0.
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of the pickup operation.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: apply_macro(macro_file: pathlib.Path | str) -> ParameterSolveResults[T_ParValueType]
+
+   
+   Apply a ZPL macro to the parameter.
+
+
+   :Parameters:
+
+       **macro_file** : :obj:`pathlib.Path` | :class:`python:str`
+           The path to the ZPL macro file to apply.
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of applying the ZPL macro.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

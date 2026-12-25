@@ -1,0 +1,292 @@
+
+
+
+
+
+
+:class:`CoordinateBreak`
+========================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.coordbrk.CoordinateBreak(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.Surface`\ [\ :py:obj:`CoordinateBreakData`\ ]
+
+
+   
+   A sequential coordinate break surface type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: CoordinateBreak
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~sag`
+            - Sag of the coordinate break.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~order`
+            - Order of transformation.
+          * - :py:attr:`~xdec`
+            - Decenter in x-direction.
+          * - :py:attr:`~ydec`
+            - Decenter in y-direction.
+          * - :py:attr:`~xtilt`
+            - Tilt angle about the x-axis.
+          * - :py:attr:`~ytilt`
+            - Tilt angle about the y-axis.
+          * - :py:attr:`~ztilt`
+            - Tilt angle about the z-axis.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.coordbrk import CoordinateBreak
+
+Property detail
+---------------
+
+.. py:property:: order
+   :type: Literal['decenter -> tilt', 'tilt -> decenter']
+
+
+   
+   Order of transformation.
+
+   This can be either "decenter -> tilt" or "tilt -> decenter".
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xdec
+   :type: ansys.zemax.opticstudio.parameter.coord.DecenterParameter
+
+
+   
+   Decenter in x-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ydec
+   :type: ansys.zemax.opticstudio.parameter.coord.DecenterParameter
+
+
+   
+   Decenter in y-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xtilt
+   :type: ansys.zemax.opticstudio.parameter.coord.TiltParameter
+
+
+   
+   Tilt angle about the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ytilt
+   :type: ansys.zemax.opticstudio.parameter.coord.TiltParameter
+
+
+   
+   Tilt angle about the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ztilt
+   :type: ansys.zemax.opticstudio.parameter.coord.TiltParameter
+
+
+   
+   Tilt angle about the z-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: sag(x: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str, y: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str) -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityMaybeArrayTy
+
+   
+   Sag of the coordinate break.
+
+   This method always returns zero, as the coordinate break does not introduce any sag.
+
+   See :meth:`.Surface.sag` for parameter and return object details.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

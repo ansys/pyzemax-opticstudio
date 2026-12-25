@@ -1,0 +1,104 @@
+
+
+
+
+
+
+The ``reference.py`` module
+===========================
+
+.. py:module:: ansys.zemax.opticstudio.nsc_objects.sources.reference
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: reference
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.reference.SourceReferenceObjectData`
+            - Data associated with a non-sequential source object reference.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.reference.SourceReferenceObject`
+            - A source object reference non-sequential object type.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SourceReferenceObjectData</api/ansys/zemax/opticstudio/nsc_objects/sources/reference/SourceReferenceObjectData>
+    <span class="nf nf-cod-symbol_class"></span> SourceReferenceObject</api/ansys/zemax/opticstudio/nsc_objects/sources/reference/SourceReferenceObject>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Reference object source type and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

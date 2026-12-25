@@ -1,0 +1,97 @@
+
+
+
+
+
+
+The ``nsc_layout_export_common.py`` module
+==========================================
+
+.. py:module:: ansys.zemax.opticstudio.tools.nsc_layout_export_common
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: nsc_layout_export_common
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.nsc_layout_export_common.NscLayoutExportToolBase`
+            - A non-sequential layout export tool base class.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> NscLayoutExportToolBase</api/ansys/zemax/opticstudio/tools/nsc_layout_export_common/NscLayoutExportToolBase>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Non-sequential layout export tool base class.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

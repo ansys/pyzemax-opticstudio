@@ -1,0 +1,124 @@
+
+
+
+
+
+
+The ``surface.py`` module
+=========================
+
+.. py:module:: ansys.zemax.opticstudio.surfaces.surface
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: surface
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.surface.SurfaceData`
+            - Data common to all sequential surfaces.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.surface.Surface`
+            - Abstract base type for a sequential mode surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.surface.ProxySurfaceData`
+            - Data associated with a not-yet-implemented surface class.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.surface.ProxySurface`
+            - A proxy surface class for surfaces that are not yet implemented.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_SurfData`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SurfaceData</api/ansys/zemax/opticstudio/surfaces/surface/SurfaceData>
+    <span class="nf nf-cod-symbol_class"></span> Surface</api/ansys/zemax/opticstudio/surfaces/surface/Surface>
+    <span class="nf nf-cod-symbol_class"></span> ProxySurfaceData</api/ansys/zemax/opticstudio/surfaces/surface/ProxySurfaceData>
+    <span class="nf nf-cod-symbol_class"></span> ProxySurface</api/ansys/zemax/opticstudio/surfaces/surface/ProxySurface>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Base surface type and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_SurfData
+
+
+

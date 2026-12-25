@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`Nsc3DViewExportExecMetadata`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.nsc_layout_export.Nsc3DViewExportExecMetadata
+
+   Bases: :py:obj:`NscLayoutExportExecMetadata`
+
+
+   
+   Execution metadata for non-sequential 3D view export tool executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.nsc_layout_export import Nsc3DViewExportExecMetadata
+
+
+
+
+

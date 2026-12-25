@@ -1,0 +1,152 @@
+
+
+
+
+
+
+The ``fresnel.py`` module
+=========================
+
+.. py:module:: ansys.zemax.opticstudio.surfaces.fresnel
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: fresnel
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.fresnel.FresnelSurfaceData`
+            - Data associated with a Fresnel lens surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.fresnel.FresnelSurface`
+            - A sequential Fresnel surface type.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.fresnel.ExtendedFresnelSurfaceData`
+            - Data associated with an Extended Fresnel lens surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.fresnel.ExtendedFresnelSurface`
+            - A sequential Extended Fresnel surface type.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.fresnel.CylinderFresnelSurfaceData`
+            - Data associated with a Cylinder Fresnel lens surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.fresnel.CylinderFresnelSurface`
+            - A sequential Cylinder Fresnel surface type.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.fresnel.GeneralizedFresnelSurfaceData`
+            - Data associated with a Generalized Fresnel lens surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.fresnel.GeneralizedFresnelSurface`
+            - A sequential Generalized Fresnel surface type.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~Ty_AsphereCoeffs`
+            - 
+
+
+          * - :py:obj:`~Ty_ExtPolyCoeffs`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> FresnelSurfaceData</api/ansys/zemax/opticstudio/surfaces/fresnel/FresnelSurfaceData>
+    <span class="nf nf-cod-symbol_class"></span> FresnelSurface</api/ansys/zemax/opticstudio/surfaces/fresnel/FresnelSurface>
+    <span class="nf nf-cod-symbol_class"></span> ExtendedFresnelSurfaceData</api/ansys/zemax/opticstudio/surfaces/fresnel/ExtendedFresnelSurfaceData>
+    <span class="nf nf-cod-symbol_class"></span> ExtendedFresnelSurface</api/ansys/zemax/opticstudio/surfaces/fresnel/ExtendedFresnelSurface>
+    <span class="nf nf-cod-symbol_class"></span> CylinderFresnelSurfaceData</api/ansys/zemax/opticstudio/surfaces/fresnel/CylinderFresnelSurfaceData>
+    <span class="nf nf-cod-symbol_class"></span> CylinderFresnelSurface</api/ansys/zemax/opticstudio/surfaces/fresnel/CylinderFresnelSurface>
+    <span class="nf nf-cod-symbol_class"></span> GeneralizedFresnelSurfaceData</api/ansys/zemax/opticstudio/surfaces/fresnel/GeneralizedFresnelSurfaceData>
+    <span class="nf nf-cod-symbol_class"></span> GeneralizedFresnelSurface</api/ansys/zemax/opticstudio/surfaces/fresnel/GeneralizedFresnelSurface>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Fresnel surface types and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: Ty_AsphereCoeffs
+
+.. py:data:: Ty_ExtPolyCoeffs
+
+
+

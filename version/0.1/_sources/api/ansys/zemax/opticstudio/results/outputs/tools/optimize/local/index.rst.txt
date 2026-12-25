@@ -1,0 +1,138 @@
+
+
+
+
+
+
+The ``local.py`` module
+=======================
+
+.. py:module:: ansys.zemax.opticstudio.results.outputs.tools.optimize.local
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: local
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.optimize.local.BaseLocalOptimizationExecMetadata`
+            - Local type optimization execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.optimize.local.BaseLocalOptimizationOutput`
+            - Results from the execution of :meth:`.LocalOptimizationTool.run`.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.optimize.local.LocalOptimizationExecMetadata`
+            - Local optimization execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.optimize.local.LocalOptimizationOutput`
+            - Results from the execution of :meth:`.LocalOptimizationTool.run`.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.optimize.local.HammerOptimizationExecMetadata`
+            - Hammer optimization execution metadata.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.results.outputs.tools.optimize.local.HammerOptimizationOutput`
+            - Results from the execution of :meth:`.HammerOptimizationTool.run`.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_LocalOptExecMetadata`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BaseLocalOptimizationExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/optimize/local/BaseLocalOptimizationExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> BaseLocalOptimizationOutput</api/ansys/zemax/opticstudio/results/outputs/tools/optimize/local/BaseLocalOptimizationOutput>
+    <span class="nf nf-cod-symbol_class"></span> LocalOptimizationExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/optimize/local/LocalOptimizationExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> LocalOptimizationOutput</api/ansys/zemax/opticstudio/results/outputs/tools/optimize/local/LocalOptimizationOutput>
+    <span class="nf nf-cod-symbol_class"></span> HammerOptimizationExecMetadata</api/ansys/zemax/opticstudio/results/outputs/tools/optimize/local/HammerOptimizationExecMetadata>
+    <span class="nf nf-cod-symbol_class"></span> HammerOptimizationOutput</api/ansys/zemax/opticstudio/results/outputs/tools/optimize/local/HammerOptimizationOutput>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Result classes for Local Optimization tool executions.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_LocalOptExecMetadata
+
+
+

@@ -1,0 +1,171 @@
+
+
+
+
+
+
+The ``surface.py`` module
+=========================
+
+.. py:module:: ansys.zemax.opticstudio.analyses.surface
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: surface
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.surface.BaseSurfaceAnalysis`
+            - Base class of surface-related analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.surface.BaseSurfaceCrossAnalysis`
+            - Base class of surface-cross-related analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.surface.BaseSurfaceSagAnalysis`
+            - Base class for Surface Sag analysis types.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.surface.BaseSurfacePhaseAnalysis`
+            - Base class for Surface Phase analysis types.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.surface.SurfaceSagAnalysis`
+            - A sequential mode surface sag map analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.surface.SurfaceSagCrossAnalysis`
+            - A sequential mode surface sag map analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.surface.SurfaceSlopeAnalysis`
+            - A sequential mode surface slope map analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.surface.SurfaceSlopeCrossAnalysis`
+            - A sequential mode surface slope cross analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.surface.SurfaceCurvatureAnalysis`
+            - A sequential mode surface curvature map analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.surface.SurfaceCurvatureCrossAnalysis`
+            - A sequential mode surface curvature cross analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.surface.SurfacePhaseAnalysis`
+            - A sequential mode surface phase map analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.surface.SurfacePhaseCrossAnalysis`
+            - A sequential mode surface phase cross analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.surface.SurfacePhaseSlopeAnalysis`
+            - A sequential mode surface phase slope map analysis.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.surface.SurfacePhaseSlopeCrossAnalysis`
+            - A sequential mode surface phase slope cross analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BaseSurfaceAnalysis</api/ansys/zemax/opticstudio/analyses/surface/BaseSurfaceAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> BaseSurfaceCrossAnalysis</api/ansys/zemax/opticstudio/analyses/surface/BaseSurfaceCrossAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> BaseSurfaceSagAnalysis</api/ansys/zemax/opticstudio/analyses/surface/BaseSurfaceSagAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> BaseSurfacePhaseAnalysis</api/ansys/zemax/opticstudio/analyses/surface/BaseSurfacePhaseAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceSagAnalysis</api/ansys/zemax/opticstudio/analyses/surface/SurfaceSagAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceSagCrossAnalysis</api/ansys/zemax/opticstudio/analyses/surface/SurfaceSagCrossAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceSlopeAnalysis</api/ansys/zemax/opticstudio/analyses/surface/SurfaceSlopeAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceSlopeCrossAnalysis</api/ansys/zemax/opticstudio/analyses/surface/SurfaceSlopeCrossAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceCurvatureAnalysis</api/ansys/zemax/opticstudio/analyses/surface/SurfaceCurvatureAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> SurfaceCurvatureCrossAnalysis</api/ansys/zemax/opticstudio/analyses/surface/SurfaceCurvatureCrossAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> SurfacePhaseAnalysis</api/ansys/zemax/opticstudio/analyses/surface/SurfacePhaseAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> SurfacePhaseCrossAnalysis</api/ansys/zemax/opticstudio/analyses/surface/SurfacePhaseCrossAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> SurfacePhaseSlopeAnalysis</api/ansys/zemax/opticstudio/analyses/surface/SurfacePhaseSlopeAnalysis>
+    <span class="nf nf-cod-symbol_class"></span> SurfacePhaseSlopeCrossAnalysis</api/ansys/zemax/opticstudio/analyses/surface/SurfacePhaseSlopeCrossAnalysis>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Surface analysis classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

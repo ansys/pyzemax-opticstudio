@@ -1,0 +1,349 @@
+
+
+
+
+
+
+:class:`EditorRowBase`
+======================
+
+
+.. py:class:: ansys.zemax.opticstudio.editor_row_base.EditorRowBase(Row, owner: ansys.zemax.opticstudio.model_dep_base.T_Owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.model_dep_base.OpticalModelDependentBase`\ [\ :py:obj:`T_RowData`\ , :py:obj:`ansys.zemax.opticstudio.model_dep_base.T_Owner`\ ], :py:obj:`abc.ABC`
+
+
+   
+   Abstract base type for editor row-like classes.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+.. py:currentmodule:: EditorRowBase
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_basic_info`
+            - Get basic metadata associated with the row-like object.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief, one-liner description of the row-like object.
+          * - :py:attr:`~has_alias`
+            - Whether an alias string has been assigned to the row object.
+          * - :py:attr:`~label`
+            - Short label descriptor for the row-like object, typically used in automated plotting.
+          * - :py:attr:`~name`
+            - Name of the row object.
+          * - :py:attr:`~number`
+            - Number of the object in the underlying editor.
+          * - :py:attr:`~TheRow`
+            - The underlying editor row-like object.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__getattribute__`
+            - Intercept access to attributes, checking if the row has been removed.
+          * - :py:attr:`~__str__`
+            - Make a string representation of the row-like object.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.editor_row_base import EditorRowBase
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief, one-liner description of the row-like object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_alias
+   :type: bool
+
+
+   
+   Whether an alias string has been assigned to the row object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: label
+   :type: str
+
+
+   
+   Short label descriptor for the row-like object, typically used in automated plotting.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: name
+   :type: str
+
+
+   
+   Name of the row object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: number
+   :type: int
+
+
+   
+   Number of the object in the underlying editor.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheRow
+
+   
+   The underlying editor row-like object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: __getattribute__(attr) -> Any
+
+   
+   Intercept access to attributes, checking if the row has been removed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of the row-like object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_basic_info() -> BasicEditorRowInfo
+
+   
+   Get basic metadata associated with the row-like object.
+
+
+
+
+
+   :Returns:
+
+       **info** : :class:`.BasicEditorRowInfo`
+           The info data object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

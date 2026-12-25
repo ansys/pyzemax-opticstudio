@@ -1,0 +1,160 @@
+
+
+
+
+
+
+:class:`ZRDFileOption`
+======================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.arghelpers.ZRDFileOption(filename: str | None = None, format_type: ansys.zemax.opticstudio.enums.files.ZRDFormatType | Literal['UFD', 'CBD', 'CFD', 'UncompressedFullData', 'CompressedBasicData', 'CompressedFullData'] = ZRDFormatType.CompressedFullData)
+
+   
+   Dataclass representing a ZRD file output to be used with :class:`.NscRayTraceTool`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ZRDFileOption
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~asdict`
+            - Construct a dict representation of the dataclass.
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~filename`
+            - Name of the ZRD file (not including the path).
+          * - :py:attr:`~format_type`
+            - Format type of the ZRD file.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.arghelpers import ZRDFileOption
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: filename
+   :type:  str | None
+
+   
+   Name of the ZRD file (not including the path).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: format_type
+   :type:  ansys.zemax.opticstudio.enums.files.ZRDFormatType
+
+   
+   Format type of the ZRD file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Method detail
+-------------
+
+.. py:method:: asdict()
+
+   
+   Construct a dict representation of the dataclass.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

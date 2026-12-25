@@ -1,0 +1,385 @@
+
+
+
+
+
+
+:class:`BaseParameterSolver`
+============================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.base.BaseParameterSolver(owner: Parameter[T_ParValueType, Self])
+
+   Bases: :py:obj:`Generic`\ [\ :py:obj:`T_ParValueType`\ ]
+
+
+   
+   Base parameter solver.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseParameterSolver
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~clear`
+            - Clear the solve from the parameter, if any.
+          * - :py:attr:`~remove_solve`
+            - Clear the solve from the parameter, if any.
+          * - :py:attr:`~solve`
+            - Apply a solve to the parameter.
+          * - :py:attr:`~solve_once`
+            - Apply a solve to the parameter, but do not keep the solve type on the parameter after applying it.
+          * - :py:attr:`~supports`
+            - Whether the given solve type is supported for this parameter.
+          * - :py:attr:`~temp_solve`
+            - Context manager to temporarily apply a solve to the parameter.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~owner`
+            - The parameter that owns this solver.
+          * - :py:attr:`~settings`
+            - The parameter solve settings.
+          * - :py:attr:`~solve_type`
+            - The current solve type on the parameter.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.base import BaseParameterSolver
+
+Property detail
+---------------
+
+.. py:property:: owner
+   :type: Parameter[T_ParValueType, Self]
+
+
+   
+   The parameter that owns this solver.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: settings
+   :type: ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettings
+
+
+   
+   The parameter solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: solve_type
+   :type: ansys.zemax.opticstudio.enums.parameters.ParameterSolveType
+
+
+   
+   The current solve type on the parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: clear() -> ParameterSolveResults[T_ParValueType]
+
+   
+   Clear the solve from the parameter, if any.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: remove_solve() -> ParameterSolveResults[T_ParValueType]
+
+   
+   Clear the solve from the parameter, if any.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: solve(solve_type: ansys.zemax.opticstudio.enums.parameters.ParameterSolveType | str, **kwargs) -> ParameterSolveResults[T_ParValueType]
+
+   
+   Apply a solve to the parameter.
+
+
+   :Parameters:
+
+       **solve_type** : :class:`.ParameterSolveType` | :class:`python:str`
+           The type of solve to apply. See the ZOS-API documentation for details on all
+           the available solve types.
+
+       **\*\*kwargs**
+           Additional keyword arguments specifying settings for the solve.
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of the solve operation, including the old and new parameter values and the time taken
+           to execute the solve.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: solve_once(solve_type: ansys.zemax.opticstudio.enums.parameters.ParameterSolveType | str, **kwargs) -> ParameterSolveResults[T_ParValueType]
+
+   
+   Apply a solve to the parameter, but do not keep the solve type on the parameter after applying it.
+
+   This is a convenience method that uses the :meth:`.temp_solve` context manager to apply the solve only
+   temporarily, so that the parameter's original solve type is restored after applying the solve, even
+   if an error occurs.
+
+   :Parameters:
+
+       **solve_type** : :class:`python:str`
+           The type of solve to apply. See the ZOS-API documentation for details on all
+           the available solve types.
+
+       **\*\*kwargs**
+           Additional keyword arguments specifying settings for the solve.
+
+
+
+   :Returns:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of the solve operation, including the old and new parameter values and the time taken.
+
+
+
+
+
+
+
+
+
+
+   .. rubric:: Examples
+
+   The curvature of the last surface in a system may already be set as Variable (e.g., from loading the file),
+   but one may want to quickly set it with a solve for the marginal ray angle without keeping this solve type
+   (i.e., if this parameter should still be a Variable for optimization purposes). In this case, one can use
+   ``solve_once`` to apply the solve temporarily, returning to the original Variable solve type after applying
+   the solve:
+
+   >>> opsys.last_surface.curv.solver.solve_once("MarginalRayAngle", angle=-0.15)
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: supports(solve_type: ansys.zemax.opticstudio.enums.parameters.ParameterSolveType | str) -> bool
+
+   
+   Whether the given solve type is supported for this parameter.
+
+
+   :Parameters:
+
+       **solve_type** : :class:`python:str`
+           The type of solve to check. See the ZOS-API documentation for details on all
+           the available solve types.
+
+
+
+   :Returns:
+
+       **flag** : :ref:`bool <python:bltin-boolean-values>`
+           True if the solve type is supported for this parameter, False otherwise.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_solve(solve_type: ansys.zemax.opticstudio.enums.parameters.ParameterSolveType | str, reset_value: bool = False, **kwargs) -> Generator[ParameterSolveResults, None, None]
+
+   
+   Context manager to temporarily apply a solve to the parameter.
+
+   The given solve applies only within the context, and the parameter is reset to its
+   original solve after exiting the context, even if an error occurs within the context. Or, if
+   ``reset_value`` is True, the parameter value is reset to its original value after exiting
+   the context and the solve is cleared from the parameter.
+
+   :Parameters:
+
+       **solve_type** : :class:`python:str`
+           The type of solve to apply. See the ZOS-API documentation for details on all
+           the available solve types.
+
+       **reset_value** : :ref:`bool <python:bltin-boolean-values>`, :obj:`optional`
+           Whether to reset the parameter value to its original value after exiting the context. This
+           also clears the solve from the parameter, rather than restoring the original solve type.
+           
+           Default: False
+
+       **\*\*kwargs**
+           Additional keyword arguments specifying settings for the solve.
+
+
+
+
+   :Yields:
+
+       **results** : :class:`.ParameterSolveResults`
+           The results of the temporary solve applied within the context.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

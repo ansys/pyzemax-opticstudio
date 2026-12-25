@@ -1,0 +1,153 @@
+
+
+
+
+
+
+:class:`FullSeqRaySegmentPolarized`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace.FullSeqRaySegmentPolarized
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.tracing.RaySegmentCommon`
+
+
+   
+   Polarized segment data held by sequential ray formats.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FullSeqRaySegmentPolarized
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~ex`
+            - The segments' electric field component along the x-axis.
+          * - :py:attr:`~ey`
+            - The segments' electric field component along the y-axis.
+          * - :py:attr:`~ez`
+            - The segments' electric field component along the z-axis.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.seq_ray_trace import FullSeqRaySegmentPolarized
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: ex
+   :type:  numpy.complex128
+
+   
+   The segments' electric field component along the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: ey
+   :type:  numpy.complex128
+
+   
+   The segments' electric field component along the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: ez
+   :type:  numpy.complex128
+
+   
+   The segments' electric field component along the z-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

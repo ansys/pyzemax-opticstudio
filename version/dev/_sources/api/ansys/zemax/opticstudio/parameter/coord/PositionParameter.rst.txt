@@ -1,0 +1,129 @@
+
+
+
+
+
+
+:class:`PositionParameter`
+==========================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.coord.PositionParameter(axis: Literal['x', 'y', 'z'], number: int | None = None, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.base.LensQuantityParameter`\ [\ :py:obj:`ansys.zemax.opticstudio.parameter.solvers.base.CommonParameterSolver`\ [\ :py:obj:`pint.facets.plain.PlainQuantity`\ [\ :py:obj:`float`\ ]\ ]\ ]
+
+
+   
+   A coordinate position type parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: PositionParameter
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~axis`
+            - The axis, either 'x','y' or 'z'.
+          * - :py:attr:`~number`
+            - The number of the position parameter, if applicable.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.coord import PositionParameter
+
+Property detail
+---------------
+
+.. py:property:: axis
+   :type: Literal['x', 'y', 'z']
+
+
+   
+   The axis, either 'x','y' or 'z'.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: number
+   :type: int | None
+
+
+   
+   The number of the position parameter, if applicable.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

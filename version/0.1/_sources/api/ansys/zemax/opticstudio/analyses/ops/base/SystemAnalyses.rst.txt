@@ -1,0 +1,257 @@
+
+
+
+
+
+
+:class:`SystemAnalyses`
+=======================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.ops.base.SystemAnalyses(opsys: T_SystemType)
+
+   Bases: :py:obj:`Generic`\ [\ :py:obj:`T_SystemType`\ ]
+
+
+   
+   An interface through which to open and run analyses on a specific optical system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SystemAnalyses
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~close_all`
+            - Close all currently open analyses on the associated optical system.
+          * - :py:attr:`~open`
+            - Open a new analysis of the specified type.
+          * - :py:attr:`~run`
+            - Execute a new analysis of the specified type, with settings given via keyword arguments.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~opsys`
+            - The :class:`.OpticalSystem` associated with this analyses interface.
+          * - :py:attr:`~count_open`
+            - Get the number of currently open analyses on the associated optical system.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.ops.base import SystemAnalyses
+
+Property detail
+---------------
+
+.. py:property:: opsys
+   :type: T_SystemType
+
+
+   
+   The :class:`.OpticalSystem` associated with this analyses interface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: count_open
+   :type: int
+
+
+   
+   Get the number of currently open analyses on the associated optical system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: close_all() -> int
+
+   
+   Close all currently open analyses on the associated optical system.
+
+
+
+
+
+   :Returns:
+
+       **num_closed** : :class:`python:int`
+           The number of analyses which were successfully closed.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: open(analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType | str) -> ansys.zemax.opticstudio.analyses.analysis.Analysis
+
+   
+   Open a new analysis of the specified type.
+
+   Use :meth:`.Analysis.close` to close the returned analysis object once you
+   are finished with it. Alternatively, and the recommended way, call this method
+   in a context-managed scope (via a ``with`` block) to do this automatically.
+
+   .. note::
+
+       This is a generic, catch-all method for opening any analysis type; returning
+       a base :class:`.Analysis` instance. If a specific method exists for the analysis
+       type you need, then you should use that as it provides a more
+       tailored API for that analysis. For example, to open a FFT-MTF analysis you
+       should call :meth:`.SeqSystemAnalyses.open_fft_mtf` instead of calling this method
+       with the corresponding type specified.
+
+   :Parameters:
+
+       **analysis_type** : :class:`.AnalysisType` | :class:`python:str`
+           The type of analysis to open.
+
+
+
+   :Returns:
+
+       **analysis** : :class:`.Analysis`
+           The newly instantiated analysis object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run(analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType | str, **kwargs) -> ansys.zemax.opticstudio.results.outputs.analyses.generic.AnalysisOutput
+
+   
+   Execute a new analysis of the specified type, with settings given via keyword arguments.
+
+   .. note::
+
+       This is a generic, catch-all method for running any analysis type. If a specific method
+       exists for the analysis type you need, then you should use that as it provides
+       a more tailored API for that analysis. For example, to run a FFT-MTF analysis you
+       should call :meth:`.SeqSystemAnalyses.run_fft_mtf` instead of calling this method with the
+       corresponding type specified.
+
+   :Parameters:
+
+       **analysis_type** : :class:`.AnalysisType` | :class:`python:str`
+           The type of analysis to open.
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Settings to pass to the analysis before execution.
+
+
+
+   :Returns:
+
+       **out** : :class:`.AnalysisOutput`
+           An object containing the results from the analysis execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

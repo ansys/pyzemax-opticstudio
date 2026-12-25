@@ -1,0 +1,573 @@
+
+
+
+
+
+
+:class:`BaseDetectorRectangleObject`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.detectors.rectangle.BaseDetectorRectangleObject(Row, owner: ansys.zemax.opticstudio.model_dep_base.T_Owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.detectors.base.DetectorObject`\ [\ :py:obj:`T_DetRectObjData`\ ], :py:obj:`abc.ABC`
+
+
+   
+   Base non-sequential detector rectangle object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseDetectorRectangleObject
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~front_only`
+            - Whether the detector only detects rays from the front side.
+          * - :py:attr:`~min_x_angle`
+            - Minimum detection angle in the x direction.
+          * - :py:attr:`~max_x_angle`
+            - Maximum detection angle in the x direction.
+          * - :py:attr:`~min_y_angle`
+            - Minimum detection angle in the y direction.
+          * - :py:attr:`~max_y_angle`
+            - Maximum detection angle in the y direction.
+          * - :py:attr:`~num_x_pixels`
+            - Number of pixels in the x direction.
+          * - :py:attr:`~num_y_pixels`
+            - Number of pixels in the y direction.
+          * - :py:attr:`~mirroring`
+            - Get or set detector mirroring mode.
+          * - :py:attr:`~mirroring_conserve_energy`
+            - Get or set detector mirroring conserve energy flag.
+          * - :py:attr:`~polarization`
+            - Get or set detector polarization mode.
+          * - :py:attr:`~nx`
+            - Get the number of pixels in the x direction.
+          * - :py:attr:`~ny`
+            - Get the number of pixels in the y direction.
+          * - :py:attr:`~dx`
+            - Get the pixel size in the x direction.
+          * - :py:attr:`~dy`
+            - Get the pixel size in the y direction.
+          * - :py:attr:`~shape`
+            - Get the detector resolution as (num_x_pixels, num_y_pixels).
+          * - :py:attr:`~x_half_width`
+            - Half width in the x direction.
+          * - :py:attr:`~y_half_width`
+            - Half width in the y direction.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.detectors.rectangle import BaseDetectorRectangleObject
+
+Property detail
+---------------
+
+.. py:property:: front_only
+   :type: bool
+
+
+   
+   Whether the detector only detects rays from the front side.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: min_x_angle
+   :type: ansys.zemax.opticstudio.parameter.coord.MinTransverseAngleParameter
+
+
+   
+   Minimum detection angle in the x direction.
+
+   .. note::
+
+       This only applies when detecting radiant intensity or radiance in angle space.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: max_x_angle
+   :type: ansys.zemax.opticstudio.parameter.coord.MaxTransverseAngleParameter
+
+
+   
+   Maximum detection angle in the x direction.
+
+   .. note::
+
+       This only applies when detecting radiant intensity or radiance in angle space.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: min_y_angle
+   :type: ansys.zemax.opticstudio.parameter.coord.MinTransverseAngleParameter
+
+
+   
+   Minimum detection angle in the y direction.
+
+   .. note::
+
+       This only applies when detecting radiant intensity or radiance in angle space.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: max_y_angle
+   :type: ansys.zemax.opticstudio.parameter.coord.MaxTransverseAngleParameter
+
+
+   
+   Maximum detection angle in the y direction.
+
+   .. note::
+
+       This only applies when detecting radiant intensity or radiance in angle space.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_x_pixels
+   :type: ansys.zemax.opticstudio.parameter.detectors.NumPixelsParameter
+
+
+   
+   Number of pixels in the x direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: num_y_pixels
+   :type: ansys.zemax.opticstudio.parameter.detectors.NumPixelsParameter
+
+
+   
+   Number of pixels in the y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: mirroring
+   :type: ansys.zemax.opticstudio.enums.detectors.DetectorMirroringMode
+
+
+   
+   Get or set detector mirroring mode.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: mirroring_conserve_energy
+   :type: bool
+
+
+   
+   Get or set detector mirroring conserve energy flag.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: polarization
+   :type: ansys.zemax.opticstudio.enums.detectors.DetectorPolarizationMode
+
+
+   
+   Get or set detector polarization mode.
+
+   Returns an enum indicating how polarization is handled. Setting accepts
+   either a DetectorPolarizationMode enum or a case-insensitive string with one of:
+   - "ignore" (ignore polarization)
+   - "x_with_phase", "y_with_phase", "z_with_phase"
+   - "xy_no_phase", "xz_no_phase", "yz_no_phase"
+   - "x_no_phase", "y_no_phase", "z_no_phase"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: nx
+   :type: int
+
+
+   
+   Get the number of pixels in the x direction.
+
+   .. note::
+
+       This is an alias for :attr:`num_x_pixels.value`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ny
+   :type: int
+
+
+   
+   Get the number of pixels in the y direction.
+
+   .. note::
+
+       This is an alias for :attr:`num_y_pixels.value`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: dx
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Get the pixel size in the x direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: dy
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Get the pixel size in the y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: shape
+   :type: tuple[int, int]
+
+
+   
+   Get the detector resolution as (num_x_pixels, num_y_pixels).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x_half_width
+   :type: ansys.zemax.opticstudio.parameter.sdia.HalfWidthParameter
+
+
+   
+   Half width in the x direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y_half_width
+   :type: ansys.zemax.opticstudio.parameter.sdia.HalfWidthParameter
+
+
+   
+   Half width in the y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

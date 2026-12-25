@@ -1,0 +1,127 @@
+
+
+
+
+
+
+:class:`ConvertProjectToFileExecMetadata`
+=========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.file_manager.ConvertProjectToFileExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Metadata for the execution of the Convert Project to File tool.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ConvertProjectToFileExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~output_folder`
+            - Path to the output folder.
+          * - :py:attr:`~files_in_use`
+            - List of files currently in use, with their overwrite status.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.file_manager import ConvertProjectToFileExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: output_folder
+   :type:  pathlib.Path
+
+   
+   Path to the output folder.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: files_in_use
+   :type:  list[FileWithOverwrite]
+
+   
+   List of files currently in use, with their overwrite status.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

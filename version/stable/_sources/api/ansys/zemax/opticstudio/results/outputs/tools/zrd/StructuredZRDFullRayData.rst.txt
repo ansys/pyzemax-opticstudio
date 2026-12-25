@@ -1,0 +1,83 @@
+
+
+
+
+
+
+:class:`StructuredZRDFullRayData`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.zrd.StructuredZRDFullRayData(data: ansys.zemax.opticstudio.utilities._type_aliases.StructArrayTy, segs_per_ray: ansys.zemax.opticstudio.utilities._type_aliases.Int32ArrayTy, wavelengths: ansys.zemax.opticstudio.utilities._type_aliases.FloatArrayQuantityTy, units_map: dict[str, pint.facets.plain.PlainUnit])
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.tracing.StructuredMultiRayCollection`\ [\ :py:obj:`_ZRDSegmentDataFull`\ , :py:obj:`ZRDRaySegmentFull`\ ]
+
+
+   
+   A wrapper around a structured :class:`numpy.ndarray` holding full ZRD ray data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: StructuredZRDFullRayData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~segment_array_type`
+            - 
+          * - :py:attr:`~segment_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.zrd import StructuredZRDFullRayData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: segment_array_type
+
+.. py:attribute:: segment_type
+
+
+
+
+

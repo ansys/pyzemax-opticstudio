@@ -1,0 +1,1300 @@
+
+
+
+
+
+
+:class:`ImageSimulationAnalysis`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.image_simulation.ImageSimulationAnalysis(opsys=None, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.image_simulation.ImageSimulationOutput`\ ]
+
+
+   
+   Image Simulation analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ImageSimulationAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_available_image_files`
+            - Get the available image files in the current OpticStudio installation.
+          * - :py:attr:`~run`
+            - Execute the Image Simulation analysis with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify or retrieve values for the Image Simulation analysis settings.
+          * - :py:attr:`~temp_settings`
+            - Temporarily specify values for the Image Simulation analysis settings.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~output_file`
+            - The final output image file path.
+          * - :py:attr:`~available_input_files`
+            - Get the available input image files for the analysis.
+          * - :py:attr:`~input_file`
+            - Input image file name or path.
+          * - :py:attr:`~wavelength`
+            - Wavelength mode or wavelength used in the calculation.
+          * - :py:attr:`~field`
+            - Field used in the calculation.
+          * - :py:attr:`~field_height`
+            - Field height for the source image.
+          * - :py:attr:`~flip_source`
+            - How to flip the source image.
+          * - :py:attr:`~rotation_source`
+            - Source image rotation in degrees, any of: 0, 90, 180, 270.
+          * - :py:attr:`~oversampling`
+            - Source image oversampling factor.
+          * - :py:attr:`~guard_band`
+            - Source image guard-band factor.
+          * - :py:attr:`~pupil_sampling`
+            - Resolution of ray grid used to sample the pupil.
+          * - :py:attr:`~image_sampling`
+            - Resolution used to sample the image.
+          * - :py:attr:`~aberrations`
+            - Aberration model used in the calculation.
+          * - :py:attr:`~psf_x_points`
+            - Number of PSF points in the x direction.
+          * - :py:attr:`~psf_y_points`
+            - Number of PSF points in the y direction.
+          * - :py:attr:`~use_polarization`
+            - Whether polarization is considered in the calculation.
+          * - :py:attr:`~apply_fixed_apertures`
+            - Whether fixed apertures are applied in the calculation.
+          * - :py:attr:`~use_relative_illumination`
+            - Whether relative illumination is applied in the calculation.
+          * - :py:attr:`~reference`
+            - Reference point for the calculation.
+          * - :py:attr:`~flip_image`
+            - How to flip the simulated image.
+          * - :py:attr:`~pixel_size`
+            - Image pixel size.
+          * - :py:attr:`~xpixels`
+            - Number of pixels in the x direction.
+          * - :py:attr:`~ypixels`
+            - Number of pixels in the y direction.
+          * - :py:attr:`~suppress_frame`
+            - Whether to suppress the image frame.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.image_simulation import ImageSimulationAnalysis
+
+Property detail
+---------------
+
+.. py:property:: output_file
+   :type: pathlib.Path
+
+
+   
+   The final output image file path.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: available_input_files
+   :type: list[pathlib.Path]
+
+
+   
+   Get the available input image files for the analysis.
+
+
+
+
+
+   :Returns:
+
+       :class:`python:list`\[:obj:`pathlib.Path`]
+           A list of available input image files for the analysis.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: input_file
+   :type: str
+
+
+   
+   Input image file name or path.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: wavelength
+   :type: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | Literal['rgb', '123']
+
+
+   
+   Wavelength mode or wavelength used in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: field
+   :type: ansys.zemax.opticstudio.sysdata.field.Field
+
+
+   
+   Field used in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: field_height
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Field height for the source image.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: flip_source
+   :type: _TY_FLIP
+
+
+   
+   How to flip the source image.
+
+   Can be any of:
+   - "none"
+   - "top_bottom"
+   - "left_right"
+   - "top_bottom_left_right"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: rotation_source
+   :type: _TY_ROTATION
+
+
+   
+   Source image rotation in degrees, any of: 0, 90, 180, 270.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: oversampling
+   :type: _TY_IS_SAMPLING
+
+
+   
+   Source image oversampling factor.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: guard_band
+   :type: _TY_IS_SAMPLING
+
+
+   
+   Source image guard-band factor.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pupil_sampling
+   :type: _TY_SAMPLING
+
+
+   
+   Resolution of ray grid used to sample the pupil.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: image_sampling
+   :type: _TY_SAMPLING
+
+
+   
+   Resolution used to sample the image.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: aberrations
+   :type: _TY_ABERRATIONS
+
+
+   
+   Aberration model used in the calculation.
+
+   Can be any of:
+   - "none"
+   - "geometric"
+   - "diffraction"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: psf_x_points
+   :type: int
+
+
+   
+   Number of PSF points in the x direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: psf_y_points
+   :type: int
+
+
+   
+   Number of PSF points in the y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_polarization
+   :type: bool
+
+
+   
+   Whether polarization is considered in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: apply_fixed_apertures
+   :type: bool
+
+
+   
+   Whether fixed apertures are applied in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_relative_illumination
+   :type: bool
+
+
+   
+   Whether relative illumination is applied in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: reference
+   :type: _TY_REFERENCE
+
+
+   
+   Reference point for the calculation.
+
+   Can be any of:
+   - "chief_ray"
+   - "vertex"
+   - "primary_chief"
+   - "centroid"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: flip_image
+   :type: _TY_FLIP
+
+
+   
+   How to flip the simulated image.
+
+   Can be any of:
+   - "none"
+   - "top_bottom"
+   - "left_right"
+   - "top_bottom_left_right"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: pixel_size
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Image pixel size.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xpixels
+   :type: int
+
+
+   
+   Number of pixels in the x direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ypixels
+   :type: int
+
+
+   
+   Number of pixels in the y direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: suppress_frame
+   :type: bool
+
+
+   
+   Whether to suppress the image frame.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: get_available_image_files() -> Generator[pathlib.Path, None, None]
+
+   
+   Get the available image files in the current OpticStudio installation.
+
+
+
+
+
+
+   :Yields:
+
+       **filepath** : :obj:`pathlib.Path`
+           The path to an available image file.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, cache_image_data: bool = True, input_file: str | pathlib.Path | None = None, wavelength: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, field_height: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, flip_source: _TY_FLIP | None = None, rotation_source: _TY_ROTATION | None = None, oversampling: _TY_IS_SAMPLING | None = None, guard_band: _TY_IS_SAMPLING | None = None, pupil_sampling: _TY_SAMPLING | None = None, image_sampling: _TY_SAMPLING | None = None, aberrations: _TY_ABERRATIONS | None = None, psf_x_points: int | None = None, psf_y_points: int | None = None, use_polarization: bool | None = None, apply_fixed_apertures: bool | None = None, use_relative_illumination: bool | None = None, reference: _TY_REFERENCE | None = None, flip_image: _TY_FLIP | None = None, pixel_size: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, xpixels: int | None = None, ypixels: int | None = None, suppress_frame: bool | None = None, output_file: pathlib.Path | str | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.analyses.image_simulation.ImageSimulationOutput
+
+   
+   Execute the Image Simulation analysis with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **input_file** : :class:`python:str` | :obj:`pathlib.Path`
+           Input image file name or path. A file name is resolved by OpticStudio against its image file locations.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **wavelength** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int`
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - a string representing a wavelength group (for example, "rgb" or "123")
+           
+           Default: None, such that the current value of this setting is used.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int`
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           Default: None, such that the current value of this setting is used.
+
+       **field_height** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Field height for the source image, interpreted in the system field units when no units are supplied.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **flip_source** : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
+           How to flip the source image.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **rotation_source** : {0, 90, 180, 270}
+           Source image rotation in degrees.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **oversampling** : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
+           Source image oversampling factor.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **guard_band** : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
+           Source image guard-band factor.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **pupil_sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096",
+           ..
+
+       **"8192x8192", "16384x16384"}**
+           Resolution of ray grid used to sample the pupil.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **image_sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096",
+           ..
+
+       **"8192x8192", "16384x16384"}**
+           Resolution used to sample the image.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **aberrations** : {"none", "geometric", "diffraction"}
+           Aberration model used in the calculation.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **psf_x_points** : :class:`python:int`
+           Number of PSF points in the x direction.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **psf_y_points** : :class:`python:int`
+           Number of PSF points in the y direction.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_polarization** : :ref:`bool <python:bltin-boolean-values>`
+           Whether polarization is considered in the calculation.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **apply_fixed_apertures** : :ref:`bool <python:bltin-boolean-values>`
+           Whether fixed apertures are applied in the calculation.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_relative_illumination** : :ref:`bool <python:bltin-boolean-values>`
+           Whether relative illumination is applied in the calculation.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **reference** : {"chief_ray", "vertex", "primary_chief", "centroid"}
+           Reference point for the calculation.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **flip_image** : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
+           How to flip the simulated image.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **pixel_size** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Image pixel size.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **xpixels** : :class:`python:int`
+           Number of pixels in the x direction.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **ypixels** : :class:`python:int`
+           Number of pixels in the y direction.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **suppress_frame** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to suppress the image frame.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **output_file** : :obj:`pathlib.Path` | :class:`python:str`
+           Final output image file path.
+           
+           Use:
+           
+           - ``"default"`` to use the default output file path based on the current project file name.
+           - ``"temp"`` to use a temporary file path in the system temporary directory.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       **out** : :class:`.ImageSimulationOutput`
+           Output object containing the generated image file path and image data.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, input_file: str | pathlib.Path | None = None, wavelength: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, field_height: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, flip_source: _TY_FLIP | None = None, rotation_source: _TY_ROTATION | None = None, oversampling: _TY_IS_SAMPLING | None = None, guard_band: _TY_IS_SAMPLING | None = None, pupil_sampling: _TY_SAMPLING | None = None, image_sampling: _TY_SAMPLING | None = None, aberrations: _TY_ABERRATIONS | None = None, psf_x_points: int | None = None, psf_y_points: int | None = None, use_polarization: bool | None = None, apply_fixed_apertures: bool | None = None, use_relative_illumination: bool | None = None, reference: _TY_REFERENCE | None = None, flip_image: _TY_FLIP | None = None, pixel_size: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, xpixels: int | None = None, ypixels: int | None = None, suppress_frame: bool | None = None, output_file: pathlib.Path | str | None = None, **_) -> ansys.zemax.opticstudio.task.ConfigSettingsView
+
+   
+   Specify or retrieve values for the Image Simulation analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+           
+           Default: False.
+
+       **input_file** : :class:`python:str` | :obj:`pathlib.Path`
+           Input image file name or path.
+           
+           Default: None, meaning this setting is not updated.
+
+       **wavelength** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int`
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - a string representing a wavelength group (for example, "rgb" or "123")
+           
+           Default: None, meaning this setting is not updated.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int`
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **field_height** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Field height for the source image, interpreted in the system field units when no units are supplied.
+           
+           Default: None, meaning this setting is not updated.
+
+       **flip_source** : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
+           How to flip the source image.
+           
+           Default: None, meaning this setting is not updated.
+
+       **rotation_source** : {0, 90, 180, 270}
+           Source image rotation in degrees.
+           
+           Default: None, meaning this setting is not updated.
+
+       **oversampling** : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
+           Source image oversampling factor.
+           
+           Default: None, meaning this setting is not updated.
+
+       **guard_band** : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
+           Source image guard-band factor.
+           
+           Default: None, meaning this setting is not updated.
+
+       **pupil_sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096",
+           ..
+
+       **"8192x8192", "16384x16384"}**
+           Resolution of ray grid used to sample the pupil.
+           
+           Default: None, meaning this setting is not updated.
+
+       **image_sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096",
+           ..
+
+       **"8192x8192", "16384x16384"}**
+           Resolution used to sample the image.
+           
+           Default: None, meaning this setting is not updated.
+
+       **aberrations** : {"none", "geometric", "diffraction"}
+           Aberration model used in the calculation.
+           
+           Default: None, meaning this setting is not updated.
+
+       **psf_x_points** : :class:`python:int`
+           Number of PSF points in the x direction.
+           
+           Default: None, meaning this setting is not updated.
+
+       **psf_y_points** : :class:`python:int`
+           Number of PSF points in the y direction.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_polarization** : :ref:`bool <python:bltin-boolean-values>`
+           Whether polarization is considered in the calculation.
+           
+           Default: None, meaning this setting is not updated.
+
+       **apply_fixed_apertures** : :ref:`bool <python:bltin-boolean-values>`
+           Whether fixed apertures are applied in the calculation.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_relative_illumination** : :ref:`bool <python:bltin-boolean-values>`
+           Whether relative illumination is applied in the calculation.
+           
+           Default: None, meaning this setting is not updated.
+
+       **reference** : {"chief_ray", "vertex", "primary_chief", "centroid"}
+           Reference point for the calculation.
+           
+           Default: None, meaning this setting is not updated.
+
+       **flip_image** : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
+           How to flip the simulated image.
+           
+           Default: None, meaning this setting is not updated.
+
+       **pixel_size** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Image pixel size.
+           
+           Default: None, meaning this setting is not updated.
+
+       **xpixels** : :class:`python:int`
+           Number of pixels in the x direction.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ypixels** : :class:`python:int`
+           Number of pixels in the y direction.
+           
+           Default: None, meaning this setting is not updated.
+
+       **suppress_frame** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to suppress the image frame.
+           
+           Default: None, meaning this setting is not updated.
+
+       **output_file** : :obj:`pathlib.Path` | :class:`python:str`
+           Final output image file path. Use ``"default"`` to write to a temporary PNG in the OpticStudio image
+           files folder.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, input_file: str | pathlib.Path | None = None, wavelength: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | str | int | None = None, field: ansys.zemax.opticstudio.sysdata.field.Field | str | int | None = None, field_height: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, flip_source: _TY_FLIP | None = None, rotation_source: _TY_ROTATION | None = None, oversampling: _TY_IS_SAMPLING | None = None, guard_band: _TY_IS_SAMPLING | None = None, pupil_sampling: _TY_SAMPLING | None = None, image_sampling: _TY_SAMPLING | None = None, aberrations: _TY_ABERRATIONS | None = None, psf_x_points: int | None = None, psf_y_points: int | None = None, use_polarization: bool | None = None, apply_fixed_apertures: bool | None = None, use_relative_illumination: bool | None = None, reference: _TY_REFERENCE | None = None, flip_image: _TY_FLIP | None = None, pixel_size: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy | None = None, xpixels: int | None = None, ypixels: int | None = None, suppress_frame: bool | None = None, output_file: pathlib.Path | str | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.ConfigSettingsView, None, None]
+
+   
+   Temporarily specify values for the Image Simulation analysis settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+           
+           Default: False.
+
+       **input_file** : :class:`python:str` | :obj:`pathlib.Path`
+           Input image file name or path.
+           
+           Default: None, meaning this setting is not updated.
+
+       **wavelength** : :class:`.Wavelength` | :class:`python:str` | :class:`python:int`
+           The wavelength to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+               - a string representing the wavelength name (for example, "primary")
+               - an integer wavelength number (1-based indexing)
+               - a string representing a wavelength group (for example, "rgb" or "123")
+           
+           Default: None, meaning this setting is not updated.
+
+       **field** : :class:`.Field` | :class:`python:str` | :class:`python:int`
+           The field to use for the analysis.
+           
+           This can be given as:
+           
+               - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+               - a string representing the field name (for example, "custom field name")
+               - an integer field number (1-based indexing)
+           
+           Default: None, meaning this setting is not updated.
+
+       **field_height** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Field height for the source image, interpreted in the system field units when no units are supplied.
+           
+           Default: None, meaning this setting is not updated.
+
+       **flip_source** : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
+           How to flip the source image.
+           
+           Default: None, meaning this setting is not updated.
+
+       **rotation_source** : {0, 90, 180, 270}
+           Source image rotation in degrees.
+           
+           Default: None, meaning this setting is not updated.
+
+       **oversampling** : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
+           Source image oversampling factor.
+           
+           Default: None, meaning this setting is not updated.
+
+       **guard_band** : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
+           Source image guard-band factor.
+           
+           Default: None, meaning this setting is not updated.
+
+       **pupil_sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096",
+           ..
+
+       **"8192x8192", "16384x16384"}**
+           Resolution of ray grid used to sample the pupil.
+           
+           Default: None, meaning this setting is not updated.
+
+       **image_sampling** : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096",
+           ..
+
+       **"8192x8192", "16384x16384"}**
+           Resolution used to sample the image.
+           
+           Default: None, meaning this setting is not updated.
+
+       **aberrations** : {"none", "geometric", "diffraction"}
+           Aberration model used in the calculation.
+           
+           Default: None, meaning this setting is not updated.
+
+       **psf_x_points** : :class:`python:int`
+           Number of PSF points in the x direction.
+           
+           Default: None, meaning this setting is not updated.
+
+       **psf_y_points** : :class:`python:int`
+           Number of PSF points in the y direction.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_polarization** : :ref:`bool <python:bltin-boolean-values>`
+           Whether polarization is considered in the calculation.
+           
+           Default: None, meaning this setting is not updated.
+
+       **apply_fixed_apertures** : :ref:`bool <python:bltin-boolean-values>`
+           Whether fixed apertures are applied in the calculation.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_relative_illumination** : :ref:`bool <python:bltin-boolean-values>`
+           Whether relative illumination is applied in the calculation.
+           
+           Default: None, meaning this setting is not updated.
+
+       **reference** : {"chief_ray", "vertex", "primary_chief", "centroid"}
+           Reference point for the calculation.
+           
+           Default: None, meaning this setting is not updated.
+
+       **flip_image** : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
+           How to flip the simulated image.
+           
+           Default: None, meaning this setting is not updated.
+
+       **pixel_size** : :class:`pint.Quantity` | :class:`python:float` | :class:`python:int` | :class:`python:str`
+           Image pixel size.
+           
+           Default: None, meaning this setting is not updated.
+
+       **xpixels** : :class:`python:int`
+           Number of pixels in the x direction.
+           
+           Default: None, meaning this setting is not updated.
+
+       **ypixels** : :class:`python:int`
+           Number of pixels in the y direction.
+           
+           Default: None, meaning this setting is not updated.
+
+       **suppress_frame** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to suppress the image frame.
+           
+           Default: None, meaning this setting is not updated.
+
+       **output_file** : :obj:`pathlib.Path` | :class:`python:str`
+           Final output image file path. Use ``"default"`` to write to a temporary PNG in the OpticStudio image
+           files folder.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       **settings** : :class:`.ConfigSettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

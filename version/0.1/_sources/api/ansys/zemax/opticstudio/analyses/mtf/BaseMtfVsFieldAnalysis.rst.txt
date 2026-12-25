@@ -1,0 +1,426 @@
+
+
+
+
+
+
+:class:`BaseMtfVsFieldAnalysis`
+===============================
+
+
+.. py:class:: ansys.zemax.opticstudio.analyses.mtf.BaseMtfVsFieldAnalysis(analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType, opsys: Optional[Union[ansys.zemax.opticstudio.opsys.SeqSystem, ansys.zemax.opticstudio.opsys.NscSystem, str]] = None, defer_sview_init=False, existing_analysis_handle=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.analyses.analysis.Analysis`
+
+
+   
+   Base class for Through Focus MTF analysis types.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseMtfVsFieldAnalysis
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~wave`
+            - Wavelength used in the calculation.
+          * - :py:attr:`~sampling`
+            - Resolution of ray grid used to sample the pupil.
+          * - :py:attr:`~use_pol`
+            - Whether polarization is considered in the calculation.
+          * - :py:attr:`~freq_1`
+            - The first frequency at which to evaluate the MTF.
+          * - :py:attr:`~freq_2`
+            - The second frequency at which to evaluate the MTF.
+          * - :py:attr:`~freq_3`
+            - The third frequency at which to evaluate the MTF.
+          * - :py:attr:`~freq_4`
+            - The fourth frequency at which to evaluate the MTF.
+          * - :py:attr:`~freq_5`
+            - The fifth frequency at which to evaluate the MTF.
+          * - :py:attr:`~freq_6`
+            - The sixth frequency at which to evaluate the MTF.
+          * - :py:attr:`~freqs`
+            - Dictionary of frequencies used in the calculation.
+          * - :py:attr:`~remove_vignetting`
+            - Whether vignetting is removed in the calculation.
+          * - :py:attr:`~field_density`
+            - The field density.
+          * - :py:attr:`~scan_type`
+            - The scan type.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.analyses.mtf import BaseMtfVsFieldAnalysis
+
+Property detail
+---------------
+
+.. py:property:: wave
+   :type: ansys.zemax.opticstudio.sysdata.wavelength.Wavelength | Literal['all']
+
+
+   
+   Wavelength used in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: sampling
+   :type: _TY_SAMPLING
+
+
+   
+   Resolution of ray grid used to sample the pupil.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_pol
+   :type: bool
+
+
+   
+   Whether polarization is considered in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: freq_1
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The first frequency at which to evaluate the MTF.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: freq_2
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The second frequency at which to evaluate the MTF.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: freq_3
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The third frequency at which to evaluate the MTF.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: freq_4
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The fourth frequency at which to evaluate the MTF.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: freq_5
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The fifth frequency at which to evaluate the MTF.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: freq_6
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   The sixth frequency at which to evaluate the MTF.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: freqs
+   :type: dict[str, ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy]
+
+
+   
+   Dictionary of frequencies used in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: remove_vignetting
+   :type: bool
+
+
+   
+   Whether vignetting is removed in the calculation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: field_density
+   :type: int
+
+
+   
+   The field density.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: scan_type
+   :type: str
+
+
+   
+   The scan type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

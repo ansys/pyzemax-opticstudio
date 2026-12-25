@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`ConcentricRadiusParameterSolveSettingsData`
+===================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ConcentricRadiusParameterSolveSettingsData
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettingsData`
+
+
+   
+   Frozen solve settings for a concentric radius solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ConcentricRadiusParameterSolveSettingsData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~surf`
+            - The surface about which the concentric radius solve is applied.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.curvature import ConcentricRadiusParameterSolveSettingsData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: surf
+   :type:  ansys.zemax.opticstudio.surfaces.surface.Surface
+
+   
+   The surface about which the concentric radius solve is applied.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

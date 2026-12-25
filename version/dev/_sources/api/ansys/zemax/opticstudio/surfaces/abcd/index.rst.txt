@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``abcd.py`` module
+======================
+
+.. py:module:: ansys.zemax.opticstudio.surfaces.abcd
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: abcd
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.abcd.ABCDData`
+            - Data associated with an ABCD surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.abcd.ABCDSurface`
+            - An ABCD surface.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> ABCDData</api/ansys/zemax/opticstudio/surfaces/abcd/ABCDData>
+    <span class="nf nf-cod-symbol_class"></span> ABCDSurface</api/ansys/zemax/opticstudio/surfaces/abcd/ABCDSurface>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+ABCD surface type and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

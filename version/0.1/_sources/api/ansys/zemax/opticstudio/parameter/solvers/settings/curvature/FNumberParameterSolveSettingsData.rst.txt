@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`FNumberParameterSolveSettingsData`
+==========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.curvature.FNumberParameterSolveSettingsData(f_number: float)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettingsData`
+
+
+   
+   Frozen data class for F-number solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FNumberParameterSolveSettingsData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~f_number`
+            - The target F-number for the F-number solve.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.curvature import FNumberParameterSolveSettingsData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: f_number
+   :type:  float
+
+   
+   The target F-number for the F-number solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

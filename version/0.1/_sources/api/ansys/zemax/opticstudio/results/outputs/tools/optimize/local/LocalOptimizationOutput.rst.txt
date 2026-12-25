@@ -1,0 +1,102 @@
+
+
+
+
+
+
+:class:`LocalOptimizationOutput`
+================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.optimize.local.LocalOptimizationOutput(metadata: LocalOptimizationExecMetadata, variables: dict[ansys.zemax.opticstudio.parameter.Parameter, tuple[ansys.zemax.opticstudio.utilities._type_aliases.ParameterValueTy, ansys.zemax.opticstudio.utilities._type_aliases.ParameterValueTy]], *args, **kwargs)
+
+   Bases: :py:obj:`BaseLocalOptimizationOutput`\ [\ :py:obj:`LocalOptimizationExecMetadata`\ ]
+
+
+   
+   Results from the execution of :meth:`.LocalOptimizationTool.run`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: LocalOptimizationOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - Brief description of the output.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.optimize.local import LocalOptimizationOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   Brief description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

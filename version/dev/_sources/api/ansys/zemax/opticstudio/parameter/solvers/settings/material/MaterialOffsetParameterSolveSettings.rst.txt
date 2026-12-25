@@ -1,0 +1,144 @@
+
+
+
+
+
+
+:class:`MaterialOffsetParameterSolveSettings`
+=============================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.material.MaterialOffsetParameterSolveSettings(owner, NewSolveData=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettings`\ [\ :py:obj:`MaterialOffsetParameterSolveSettingsData`\ ]
+
+
+   
+   Settings for solving for a material parameter by applying offsets to the current material's nd and vd values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: MaterialOffsetParameterSolveSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~nd_offset`
+            - The parameter representing the target refractive index offset.
+          * - :py:attr:`~vd_offset`
+            - The parameter representing the target Abbe number offset.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.material import MaterialOffsetParameterSolveSettings
+
+Property detail
+---------------
+
+.. py:property:: nd_offset
+   :type: MaterialOffsetIndexNdSolveParameter
+
+
+   
+   The parameter representing the target refractive index offset.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: vd_offset
+   :type: MaterialOffsetIndexVdSolveParameter
+
+
+   
+   The parameter representing the target Abbe number offset.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

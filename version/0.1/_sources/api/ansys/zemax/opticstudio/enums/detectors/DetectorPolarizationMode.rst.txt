@@ -1,0 +1,185 @@
+
+
+
+
+
+
+:class:`DetectorPolarizationMode`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.enums.detectors.DetectorPolarizationMode
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   
+   Polarization modes for relevant NSC detector objects.
+
+   Mapping to underlying integer flag:
+   - 0  : ignore (ignore polarization, consider all rays)
+   - 1  : x_with_phase (X component, include phase in OPL)
+   - 2  : y_with_phase (Y component, include phase in OPL)
+   - 3  : z_with_phase (Z component, include phase in OPL)
+   - 4  : xy_no_phase (X and Y components, ignore phase)
+   - 5  : xz_no_phase (X and Z components, ignore phase)
+   - 6  : yz_no_phase (Y and Z components, ignore phase)
+   - 7  : x_no_phase (X component, ignore phase)
+   - 8  : y_no_phase (Y component, ignore phase)
+   - 9  : z_no_phase (Z component, ignore phase)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: DetectorPolarizationMode
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~IGNORE`
+            - 
+          * - :py:attr:`~X_WITH_PHASE`
+            - 
+          * - :py:attr:`~Y_WITH_PHASE`
+            - 
+          * - :py:attr:`~Z_WITH_PHASE`
+            - 
+          * - :py:attr:`~XY_NO_PHASE`
+            - 
+          * - :py:attr:`~XZ_NO_PHASE`
+            - 
+          * - :py:attr:`~YZ_NO_PHASE`
+            - 
+          * - :py:attr:`~X_NO_PHASE`
+            - 
+          * - :py:attr:`~Y_NO_PHASE`
+            - 
+          * - :py:attr:`~Z_NO_PHASE`
+            - 
+
+
+   .. tab-item:: Static methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~from_string`
+            - Convert a string to a DetectorPolarizationMode enum member.
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.enums.detectors import DetectorPolarizationMode
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: IGNORE
+   :value: 0
+
+
+.. py:attribute:: X_WITH_PHASE
+   :value: 1
+
+
+.. py:attribute:: Y_WITH_PHASE
+   :value: 2
+
+
+.. py:attribute:: Z_WITH_PHASE
+   :value: 3
+
+
+.. py:attribute:: XY_NO_PHASE
+   :value: 4
+
+
+.. py:attribute:: XZ_NO_PHASE
+   :value: 5
+
+
+.. py:attribute:: YZ_NO_PHASE
+   :value: 6
+
+
+.. py:attribute:: X_NO_PHASE
+   :value: 7
+
+
+.. py:attribute:: Y_NO_PHASE
+   :value: 8
+
+
+.. py:attribute:: Z_NO_PHASE
+   :value: 9
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: from_string(value: str) -> DetectorPolarizationMode
+   :staticmethod:
+
+
+   
+   Convert a string to a DetectorPolarizationMode enum member.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

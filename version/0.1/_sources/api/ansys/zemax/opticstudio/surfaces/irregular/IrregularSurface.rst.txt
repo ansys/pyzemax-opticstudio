@@ -1,0 +1,367 @@
+
+
+
+
+
+
+:class:`IrregularSurface`
+=========================
+
+
+.. py:class:: ansys.zemax.opticstudio.surfaces.irregular.IrregularSurface(Row, owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.surfaces.surface.Surface`\ [\ :py:obj:`IrregularData`\ ]
+
+
+   
+   An Irregular sequential surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: IrregularSurface
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~sag`
+            - Sag of the irregular surface, as measured from the vertex along the local z-axis.
+          * - :py:attr:`~sag_mask`
+            - Boolean mask indicating valid sag points within the irregular surface aperture.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~xdec`
+            - Decenter in x-direction.
+          * - :py:attr:`~ydec`
+            - Decenter in y-direction.
+          * - :py:attr:`~xtilt`
+            - Tilt angle about the x-axis.
+          * - :py:attr:`~ytilt`
+            - Tilt angle about the y-axis.
+          * - :py:attr:`~spherical`
+            - Spherical aberration coefficient.
+          * - :py:attr:`~astigmatism`
+            - Astigmatism coefficient.
+          * - :py:attr:`~coma`
+            - Coma coefficient.
+          * - :py:attr:`~angle`
+            - Orientation angle for the astigmatism and coma terms.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.surfaces.irregular import IrregularSurface
+
+Property detail
+---------------
+
+.. py:property:: xdec
+   :type: ansys.zemax.opticstudio.parameter.coord.DecenterParameter
+
+
+   
+   Decenter in x-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ydec
+   :type: ansys.zemax.opticstudio.parameter.coord.DecenterParameter
+
+
+   
+   Decenter in y-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xtilt
+   :type: ansys.zemax.opticstudio.parameter.coord.TiltParameter
+
+
+   
+   Tilt angle about the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ytilt
+   :type: ansys.zemax.opticstudio.parameter.coord.TiltParameter
+
+
+   
+   Tilt angle about the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: spherical
+   :type: ansys.zemax.opticstudio.parameter.irregular.IrregularSphericalParameter
+
+
+   
+   Spherical aberration coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: astigmatism
+   :type: ansys.zemax.opticstudio.parameter.irregular.IrregularAstigmatismParameter
+
+
+   
+   Astigmatism coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: coma
+   :type: ansys.zemax.opticstudio.parameter.irregular.IrregularComaParameter
+
+
+   
+   Coma coefficient.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: angle
+   :type: ansys.zemax.opticstudio.parameter.irregular.IrregularAngleParameter
+
+
+   
+   Orientation angle for the astigmatism and coma terms.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: sag(x: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str, y: ansys.zemax.opticstudio.utilities._type_aliases.RealFlexTy | str) -> ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityMaybeArrayTy
+
+   
+   Sag of the irregular surface, as measured from the vertex along the local z-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: sag_mask(nx: int, ny: int) -> ansys.zemax.opticstudio.utilities._type_aliases.BooleanArrayTy
+
+   
+   Boolean mask indicating valid sag points within the irregular surface aperture.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

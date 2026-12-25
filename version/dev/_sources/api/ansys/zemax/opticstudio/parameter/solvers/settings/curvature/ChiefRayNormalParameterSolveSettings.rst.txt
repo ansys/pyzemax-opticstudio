@@ -1,0 +1,79 @@
+
+
+
+
+
+
+:class:`ChiefRayNormalParameterSolveSettings`
+=============================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ChiefRayNormalParameterSolveSettings(owner, NewSolveData=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettings`\ [\ :py:obj:`ChiefRayNormalParameterSolveSettingsData`\ ]
+
+
+   
+   Solve settings for a chief ray normal solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ChiefRayNormalParameterSolveSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.curvature import ChiefRayNormalParameterSolveSettings
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+
+

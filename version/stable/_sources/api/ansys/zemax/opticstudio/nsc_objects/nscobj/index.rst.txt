@@ -1,0 +1,124 @@
+
+
+
+
+
+
+The ``nscobj.py`` module
+========================
+
+.. py:module:: ansys.zemax.opticstudio.nsc_objects.nscobj
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: nscobj
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.nscobj.NscObjectData`
+            - Data common to all non-sequential objects.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.nscobj.NscObject`
+            - Abstract base type for a non-sequential mode object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.nscobj.ProxyNscObjectData`
+            - Data associated with a not-yet-implemented NSC object class.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.nscobj.ProxyNscObject`
+            - A proxy NSC object class for objects that are not yet implemented.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+          * - :py:obj:`~T_NscObjData`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> NscObjectData</api/ansys/zemax/opticstudio/nsc_objects/nscobj/NscObjectData>
+    <span class="nf nf-cod-symbol_class"></span> NscObject</api/ansys/zemax/opticstudio/nsc_objects/nscobj/NscObject>
+    <span class="nf nf-cod-symbol_class"></span> ProxyNscObjectData</api/ansys/zemax/opticstudio/nsc_objects/nscobj/ProxyNscObjectData>
+    <span class="nf nf-cod-symbol_class"></span> ProxyNscObject</api/ansys/zemax/opticstudio/nsc_objects/nscobj/ProxyNscObject>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Base NSC object type and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+.. py:data:: T_NscObjData
+
+
+

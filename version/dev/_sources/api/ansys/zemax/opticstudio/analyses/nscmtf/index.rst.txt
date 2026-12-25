@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``nscmtf.py`` module
+========================
+
+.. py:module:: ansys.zemax.opticstudio.analyses.nscmtf
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: nscmtf
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.analyses.nscmtf.NscGeometricMtfAnalysis`
+            - A non-sequential mode Geometric MTF analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> NscGeometricMtfAnalysis</api/ansys/zemax/opticstudio/analyses/nscmtf/NscGeometricMtfAnalysis>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+NSC MTF analysis classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

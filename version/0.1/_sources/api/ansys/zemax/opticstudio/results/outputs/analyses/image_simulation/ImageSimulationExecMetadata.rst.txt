@@ -1,0 +1,127 @@
+
+
+
+
+
+
+:class:`ImageSimulationExecMetadata`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.image_simulation.ImageSimulationExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Image Simulation analysis execution metadata.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ImageSimulationExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~image_file`
+            - The image file produced by the analysis.
+          * - :py:attr:`~image_shape`
+            - The shape of the image as a tuple of integers.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.image_simulation import ImageSimulationExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: image_file
+   :type:  pathlib.Path | None
+
+   
+   The image file produced by the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: image_shape
+   :type:  tuple[int, ...]
+
+   
+   The shape of the image as a tuple of integers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

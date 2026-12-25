@@ -1,0 +1,466 @@
+
+
+
+
+
+
+:class:`OpticalModelDependentBase`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.model_dep_base.OpticalModelDependentBase(owner: T_Owner)
+
+   Bases: :py:obj:`Generic`\ [\ :py:obj:`T_ModelDependentData`\ , :py:obj:`T_Owner`\ ], :py:obj:`ansys.zemax.opticstudio.utilities.misc._NoNewAttributesMixin`, :py:obj:`ansys.zemax.opticstudio.utilities.misc.PrintableBase`
+
+
+   
+   Base class for optical model dependent objects.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: OpticalModelDependentBase
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~iter_params`
+            - Iterate over all :class:`.Parameter` objects owned by this component.
+          * - :py:attr:`~iter_named_params`
+            - Iterate over all :class:`.Parameter` objects owned by this component, along with their names.
+          * - :py:attr:`~get_params`
+            - Get a tuple containing all the :class:`.Parameter` objects owned by this component.
+          * - :py:attr:`~get_params_dict`
+            - Get a dictionary containing all the :class:`.Parameter` objects owned by this component.
+          * - :py:attr:`~temp_params`
+            - Use temporary parameter values within a context-managed scope.
+          * - :py:attr:`~getdata`
+            - Get a frozen copy of the data associated with the row-like object.
+          * - :py:attr:`~setdata`
+            - Assign values to multiple properties of the row-like object.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~type_name`
+            - Get the type name of this model-dependent object, used for logging.
+          * - :py:attr:`~name`
+            - The name of this model-dependent object.
+          * - :py:attr:`~owner`
+            - The owner of this model-dependent object.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__str__`
+            - Make a string representation of this model-dependent object, including its type name, name, and data.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.model_dep_base import OpticalModelDependentBase
+
+Property detail
+---------------
+
+.. py:property:: type_name
+   :type: str
+
+
+   
+   Get the type name of this model-dependent object, used for logging.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: name
+   :type: str
+
+
+   
+   The name of this model-dependent object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: owner
+   :type: T_Owner
+
+
+   
+   The owner of this model-dependent object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+   :type:  ClassVar[Type[OpticalModelDependentData]]
+
+
+
+Method detail
+-------------
+
+.. py:method:: __str__() -> str
+
+   
+   Make a string representation of this model-dependent object, including its type name, name, and data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: iter_params(shallow: bool = False) -> Generator[ansys.zemax.opticstudio.parameter.base.Parameter, None, None]
+
+   
+   Iterate over all :class:`.Parameter` objects owned by this component.
+
+   If ``shallow`` is False (the default), this includes any parameters associated with
+   sub-components (e.g., parameters of a solver settings object associated with a parameter
+   of this component).
+
+   :Parameters:
+
+       **shallow** : :ref:`bool <python:bltin-boolean-values>`
+           If True, only yield parameters directly associated with this component, and not any
+           parameters associated with sub-components.
+           
+           Default: False
+
+
+
+
+   :Yields:
+
+       **param** : :class:`.Parameter`
+           Each :class:`.Parameter` instance associated with this component.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: iter_named_params(shallow: bool = False) -> Generator[tuple[str, ansys.zemax.opticstudio.parameter.base.Parameter], None, None]
+
+   
+   Iterate over all :class:`.Parameter` objects owned by this component, along with their names.
+
+   If ``shallow`` is False (the default), this includes any parameters associated with
+   sub-components (e.g., parameters of a solver settings object associated with a parameter
+   of this component).
+
+   :Parameters:
+
+       **shallow** : :ref:`bool <python:bltin-boolean-values>`
+           If True, only yield parameters directly associated with this component, and not any
+           parameters associated with sub-components.
+           
+           Default: False
+
+
+
+
+   :Yields:
+
+       **name, param** : :class:`python:tuple`\[:class:`python:str`, :class:`.Parameter`]
+           Each :class:`.Parameter` instance associated with this component, along with its attribute name.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_params(shallow: bool = False) -> tuple[ansys.zemax.opticstudio.parameter.base.Parameter, ...]
+
+   
+   Get a tuple containing all the :class:`.Parameter` objects owned by this component.
+
+   If ``shallow`` is False (the default), this includes any parameters associated with
+   sub-components (e.g., parameters of a solver settings object associated with a parameter
+   of this component).
+
+   :Parameters:
+
+       **shallow** : :ref:`bool <python:bltin-boolean-values>`
+           If True, only yield parameters directly associated with this component, and not any
+           parameters associated with sub-components.
+           
+           Default: False
+
+
+
+   :Returns:
+
+       **params** : :class:`python:tuple`\[:class:`.Parameter`]
+           All the :class:`.Parameter` instances associated with this component.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_params_dict(shallow: bool = False) -> dict[str, ansys.zemax.opticstudio.parameter.base.Parameter]
+
+   
+   Get a dictionary containing all the :class:`.Parameter` objects owned by this component.
+
+   If ``shallow`` is False (the default), this includes any parameters associated with
+   sub-components (e.g., parameters of a solver settings object associated with a parameter
+   of this component).
+
+   :Parameters:
+
+       **shallow** : :ref:`bool <python:bltin-boolean-values>`
+           If True, only yield parameters directly associated with this component, and not any
+           parameters associated with sub-components.
+           
+           Default: False
+
+
+
+   :Returns:
+
+       **params** : :class:`python:dict`\[:class:`python:str`, :class:`.Parameter`]
+           All the :class:`.Parameter` instances associated with this component, keyed by their attribute names.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_params()
+
+   
+   Use temporary parameter values within a context-managed scope.
+
+   Any changes to :class:`.Parameter` values, associated with this component, inside the
+   context block are reversed (to their initial values) on exit from the scope.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: getdata() -> T_ModelDependentData
+
+   
+   Get a frozen copy of the data associated with the row-like object.
+
+
+
+
+
+   :Returns:
+
+       **data** : :class:`.EditorRowData`
+           The derived row object data.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: setdata(data: T_ModelDependentData | None = None, **kwargs) -> ansys.zemax.opticstudio._typing.Self
+
+   
+   Assign values to multiple properties of the row-like object.
+
+
+   :Parameters:
+
+       **data** : :class:`.EditorRowData`
+           The derived row object data.
+           
+           Default: None
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Arguments corresponding to parameters of the object.
+
+
+
+   :Returns:
+
+       **self** : :class:`.EditorRowBase`
+           This object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

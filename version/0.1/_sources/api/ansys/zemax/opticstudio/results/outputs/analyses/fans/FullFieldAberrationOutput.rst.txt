@@ -1,0 +1,1081 @@
+
+
+
+
+
+
+:class:`FullFieldAberrationOutput`
+==================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.fans.FullFieldAberrationOutput(TheResults, metadata: FullFieldAberrationExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.analyses.generic.AnalysisOutput`\ [\ :py:obj:`FullFieldAberrationExecMetadata`\ ]
+
+
+   
+   Analysis results class for Full Field Aberration analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: FullFieldAberrationOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get`
+            - Get the aberration data for a named component.
+          * - :py:attr:`~make_grid_interp`
+            - Construct an interpolator on the full-field aberration grid space.
+          * - :py:attr:`~plot`
+            - Plot the Full Field Aberration output results on a single figure.
+          * - :py:attr:`~pvplot`
+            - Plot the Full Field Aberration results as a 3D surface using PyVista.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of the output.
+          * - :py:attr:`~dx`
+            - Field grid spacing in x-direction.
+          * - :py:attr:`~dy`
+            - Field grid spacing in y-direction.
+          * - :py:attr:`~components`
+            - Names of the data grid components contained in this output.
+          * - :py:attr:`~extent`
+            - Extent of the field grid as a :class:`numpy.ndarray`.
+          * - :py:attr:`~grid`
+            - An alias to :attr:`.FullFieldAberrationOutput.mesh`.
+          * - :py:attr:`~mesh`
+            - A mesh-grid of the underlying field grid data coordinates.
+          * - :py:attr:`~nx`
+            - Number of elements along x-direction.
+          * - :py:attr:`~ny`
+            - Number of elements along y-direction.
+          * - :py:attr:`~shape`
+            - Resolution of the field grid, equivalent to ``(nx, ny)``.
+          * - :py:attr:`~x`
+            - The x-field values of the grid.
+          * - :py:attr:`~y`
+            - The y-field values of the grid.
+          * - :py:attr:`~z`
+            - The primary full field aberration data as a 2D :class:`numpy.ndarray`.
+          * - :py:attr:`~all_z`
+            - All full field aberration data components as 2D :class:`numpy.ndarray` objects.
+          * - :py:attr:`~magnitude`
+            - The magnitude component for vector-valued aberration outputs.
+          * - :py:attr:`~angle`
+            - The angle component for vector-valued aberration outputs.
+          * - :py:attr:`~z_masked`
+            - The aberration data, with NaNs masked, as a :class:`numpy.ma.MaskedArray`.
+          * - :py:attr:`~xlabel`
+            - Label for the x-axis.
+          * - :py:attr:`~ylabel`
+            - Label for the y-axis.
+          * - :py:attr:`~zlabel`
+            - Label for the z-axis.
+          * - :py:attr:`~xmin`
+            - Smallest field grid coordinate along x-axis.
+          * - :py:attr:`~xmax`
+            - Largest field grid coordinate along x-axis.
+          * - :py:attr:`~ymin`
+            - Smallest field grid coordinate along y-axis.
+          * - :py:attr:`~ymax`
+            - Largest field grid coordinate along y-axis.
+          * - :py:attr:`~units_x`
+            - Units of the x-axis data.
+          * - :py:attr:`~units_y`
+            - Units of the y-axis data.
+          * - :py:attr:`~units_z`
+            - Units of the computed aberration data.
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__setstate__`
+            - Restore the state of the object.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.fans import FullFieldAberrationOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: dx
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Field grid spacing in x-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: dy
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Field grid spacing in y-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: components
+   :type: tuple[str, ...]
+
+
+   
+   Names of the data grid components contained in this output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: extent
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   Extent of the field grid as a :class:`numpy.ndarray`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: grid
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   An alias to :attr:`.FullFieldAberrationOutput.mesh`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: mesh
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   A mesh-grid of the underlying field grid data coordinates.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: nx
+   :type: int
+
+
+   
+   Number of elements along x-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ny
+   :type: int
+
+
+   
+   Number of elements along y-direction.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: shape
+   :type: tuple[int, int]
+
+
+   
+   Resolution of the field grid, equivalent to ``(nx, ny)``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The x-field values of the grid.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayQuantityTy
+
+
+   
+   The y-field values of the grid.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: z
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The primary full field aberration data as a 2D :class:`numpy.ndarray`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: all_z
+   :type: dict[str, ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy]
+
+
+   
+   All full field aberration data components as 2D :class:`numpy.ndarray` objects.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: magnitude
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The magnitude component for vector-valued aberration outputs.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: angle
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+
+   
+   The angle component for vector-valued aberration outputs.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: z_masked
+   :type: numpy.ma.MaskedArray
+
+
+   
+   The aberration data, with NaNs masked, as a :class:`numpy.ma.MaskedArray`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xlabel
+   :type: str
+
+
+   
+   Label for the x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ylabel
+   :type: str
+
+
+   
+   Label for the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: zlabel
+   :type: str
+
+
+   
+   Label for the z-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xmin
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Smallest field grid coordinate along x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: xmax
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Largest field grid coordinate along x-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ymin
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Smallest field grid coordinate along y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ymax
+   :type: ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+
+   
+   Largest field grid coordinate along y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_x
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units of the x-axis data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_y
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units of the y-axis data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: units_z
+   :type: pint.facets.plain.PlainUnit
+
+
+   
+   Units of the computed aberration data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: __setstate__(state)
+
+   
+   Restore the state of the object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get(component: str | int | None = None) -> ansys.zemax.opticstudio.utilities._type_aliases.DoubleArrayTy
+
+   
+   Get the aberration data for a named component.
+
+
+   :Parameters:
+
+       **component** : :class:`python:str` | :class:`python:int` | :data:`python:None`
+           The component of the aberration data to access. Can be specified by name or index.
+           If None, the default component is used.
+           
+           Default: None
+
+
+
+   :Returns:
+
+       **out** : :class:`~numpy.ndarray`
+           The aberration data.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: make_grid_interp(component: str | int | None = None, **kwargs)
+
+   
+   Construct an interpolator on the full-field aberration grid space.
+
+
+   :Parameters:
+
+       **component** : :class:`python:str` | :class:`python:int` | :data:`python:None`
+           The component of the aberration data to interpolate. Can be specified by name or index.
+           If None, the default component is used.
+           
+           Default: None
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Optional arguments to forward to :class:`scipy.interpolate.RegularGridInterpolator`.
+
+
+
+   :Returns:
+
+       **interp** : :class:`scipy.interpolate.RegularGridInterpolator`
+           The grid interpolator object constructed from the wavefront error data.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: plot(fig: Optional[matplotlib.figure.Figure] = None, header: str | bool = True, title: str | bool = True, show: bool = True, plot_type: Literal['image', 'contour', 'contourf'] = 'image', component: str | int | None = None, log: bool = False, cmap: Optional[Union[str, matplotlib.colors.Colormap]] = None, **_) -> tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]
+               plot(fig: Optional[matplotlib.figure.Figure] = None, header: str | bool = True, title: str | bool = True, show: bool = True, plot_type: Literal['surface'] = 'surface', component: str | int | None = None, log: bool = False, cmap: Optional[Union[str, matplotlib.colors.Colormap]] = None, **_) -> tuple[matplotlib.figure.Figure, mpl_toolkits.mplot3d.Axes3D]
+
+   
+   Plot the Full Field Aberration output results on a single figure.
+
+
+   :Parameters:
+
+       **fig** : :class:`matplotlib.figure.Figure` | :data:`python:None`
+           A pre-existing figure to plot the results onto. The current axis of this figure is used.
+           
+           Default: None, such that a new figure is created.
+
+       **header** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Figure super-title, or flag indicating whether to use default header.
+           
+           Default: True, such that the default header is used.
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Axes title string, or flag indicating whether to use default title.
+           
+           Default: True, such that the default title is used.
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the resulting figure. This argument is effectively ignored when
+           in an IPython environment such as a Jupyter Notebook, as plots are automatically
+           shown anyway after the execution of a cell.
+           
+           Default: True
+
+       **plot_type** : :obj:`Literal`\["image", "surface", "contour", "contourf"]
+           Type of plot to display.
+           
+           Default: "image", such that :func:`matplotlib.pyplot.imshow` is used.
+
+       **component** : :class:`python:str` | :class:`python:int` | :data:`python:None`
+           The component of the aberration data to plot. Can be specified by name or index.
+           If None, the default component is used.
+           
+           Default: None
+
+       **log** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to apply a logarithmic normalization to the data values before plotting.
+           
+           Default: False
+
+       **cmap** : :class:`python:str` | :class:`matplotlib.colors.Colormap` | :data:`python:None`
+           Name of a colormap, or a colormap object itself.
+           
+           Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+
+
+   :Returns:
+
+       **fig** : :class:`matplotlib.figure.Figure`
+           The figure object.
+
+       **ax** : :class:`matplotlib.axes.Axes` | :class:`mpl_toolkits.mplot3d.Axes3D`
+           The corresponding axes object(s).
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: pvplot(plotter: Optional[pyvista.Plotter] = None, title: str | bool = True, component: str | int | None = None, cmap: Optional[Union[str, matplotlib.colors.Colormap]] = None, show_edges: bool = False, show_scalar_bar: bool = True, lighting: bool = True, off_screen: bool | None = None, show: bool = True, add_logo: bool = True, jupyter_backend: Optional[pyvista.jupyter.JupyterBackendOptions] = None, **kwargs) -> pyvista.Plotter
+
+   
+   Plot the Full Field Aberration results as a 3D surface using PyVista.
+
+
+   :Parameters:
+
+       **plotter** : :class:`pyvista.Plotter` | :data:`python:None`
+           An existing PyVista plotter to add the mesh to. If ``None``, a new plotter
+           is created.
+           
+           Default: None
+
+       **title** : :class:`python:str` | :ref:`bool <python:bltin-boolean-values>`
+           A custom Axes title string, or flag indicating whether to use default title.
+           
+           Default: True, such that the default title is used.
+
+       **component** : :class:`python:str` | :class:`python:int` | :data:`python:None`
+           The component of the aberration data to plot. Can be specified by name or index.
+           If None, the default component is used.
+           
+           Default: None
+
+       **cmap** : :class:`python:str` | :class:`matplotlib.colors.Colormap` | :data:`python:None`
+           Name of a colormap, or a colormap object itself.
+           
+           Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+       **show_edges** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to show the mesh edges.
+           
+           Default: False
+
+       **show_scalar_bar** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the scalar bar (colorbar).
+           
+           Default: True
+
+       **lighting** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to enable lighting on the surface.
+           
+           Default: True
+
+       **off_screen** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to create the plotter in off-screen mode.
+           
+           Default: False
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the plotter window. Set to ``False`` if you want to
+           further customise the plotter before displaying.
+           
+           Default: True
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Additional keyword arguments passed to :meth:`pyvista.Plotter.add_mesh`.
+
+
+
+   :Returns:
+
+       **plotter** : :class:`pyvista.Plotter`
+           The PyVista plotter object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

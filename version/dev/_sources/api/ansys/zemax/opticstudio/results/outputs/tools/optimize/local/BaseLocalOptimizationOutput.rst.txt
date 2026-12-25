@@ -1,0 +1,194 @@
+
+
+
+
+
+
+:class:`BaseLocalOptimizationOutput`
+====================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.optimize.local.BaseLocalOptimizationOutput(tool_type: Literal[ansys.zemax.opticstudio.enums.tools.ToolType.LocalOptimization, ansys.zemax.opticstudio.enums.tools.ToolType.HammerOptimization], metadata: T_LocalOptExecMetadata, variables: dict[ansys.zemax.opticstudio.parameter.Parameter, tuple[ansys.zemax.opticstudio.utilities._type_aliases.ParameterValueTy, ansys.zemax.opticstudio.utilities._type_aliases.ParameterValueTy]], *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.tools.generic.ToolOutput`\ [\ :py:obj:`T_LocalOptExecMetadata`\ ]
+
+
+   
+   Results from the execution of :meth:`.LocalOptimizationTool.run`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BaseLocalOptimizationOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~tabulate`
+            - Create rich tables showing changes in variable values due to local optimization.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~improvement_factor`
+            - Get the improvement factor of the merit function.
+          * - :py:attr:`~variables`
+            - Get the variables and their initial and final values.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.optimize.local import BaseLocalOptimizationOutput
+
+Property detail
+---------------
+
+.. py:property:: improvement_factor
+   :type: float
+
+
+   
+   Get the improvement factor of the merit function.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: variables
+   :type: dict[ansys.zemax.opticstudio.parameter.Parameter, tuple[ansys.zemax.opticstudio.utilities._type_aliases.ParameterValueTy, ansys.zemax.opticstudio.utilities._type_aliases.ParameterValueTy]]
+
+
+   
+   Get the variables and their initial and final values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: tabulate(apply_cmap: Optional[Union[str, matplotlib.colors.Colormap]] = 'auto', overflow: rich.console.OverflowMethod = 'fold', show: bool = True, double_fmt: str = '.5g', **kwargs) -> dict[ansys.zemax.opticstudio.enums.parameters.ParameterCategory, rich.table.Table]
+
+   
+   Create rich tables showing changes in variable values due to local optimization.
+
+
+   :Parameters:
+
+       **apply_cmap** : :class:`python:str` | :class:`matplotlib.colors.Colormap` | "auto"
+           Colormap to apply for showing percentage change in variable values. Set to
+           None to disable colormap application.
+           
+           Default: "auto", such that the colormap is automatically chosen based on the current theme.
+
+       **overflow** : {"fold", "crop", "ellipsis", "ignore"}
+           The overflow handling method for each table column.
+           
+           Default: "fold"
+
+       **show** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display the table(s) immediately.
+           
+           Default: True
+
+       **double_fmt** : :class:`python:str`
+           Format string for floating-point values.
+           
+           Default: ".5g"
+
+       **\*\*kwargs** : :obj:`Keyword` :obj:`Arguments`
+           Additional keyword arguments passed to the table constructor.
+
+
+
+   :Returns:
+
+       **tables** : :class:`python:dict`\[:class:`.ParameterCategory`, :class:`rich.table.Table`]
+           The rich table objects, grouped by parameter category.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,153 @@
+
+
+
+
+
+
+The ``utils.py`` module
+=======================
+
+.. py:module:: ansys.zemax.opticstudio.results.utils
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: utils
+.. tab-set::
+
+
+
+
+
+
+
+    .. tab-item:: Functions
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~view_global_search_design_candidates`
+            - View designs saved during a global search optimization execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Utility functions for handling and viewing results.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:function:: view_global_search_design_candidates(folder: str | pathlib.Path, instance_id: int | None = None, filtering_level: ansys.zemax.opticstudio.results.outputs.tools.optimize.global_search._TY_FILTERING_LEVEL | None = 'medium', min_design: int = 1, max_design: int | None = None) -> ansys.zemax.opticstudio.results.outputs.tools.optimize.global_search.GlobalSearchDesignCandidatesViewer
+
+   
+   View designs saved during a global search optimization execution.
+
+   Example usage:
+
+   .. code:: python
+
+       import ansys.zemax.opticstudio as zmx
+       zmx.auto_configure()
+
+       import matplotlib.pyplot as plt
+
+       zos = zmx.launch_zos()
+
+       gs_viewer = zmx.results.utils.view_global_search_design_candidates("path/to/saved/designs")
+
+       # Quickly compare cross-section images of the first 8 designs:
+       gs_viewer.compare_design_images("cross-section", max_designs=8)
+
+       # Iterate over the designs and run wavefront map analysis on each, plotting the results in a single figure:
+       fig, axes = plt.subplots(nrows=2, ncols=len(gs_viewer) // 2)
+       for i, (design, ax) in enumerate(zip(gs_viewer, axes.flatten())):
+           design = design.infer_as("seq")
+
+           fig.sca(ax)
+           design.analyses.run_wavefront_map().plot(
+               fig=fig, header=False, title=f"Design {i+1}", show=False
+           )
+
+       plt.show()
+
+   :Parameters:
+
+       **folder** : :class:`python:str` | :obj:`pathlib.Path`
+           The path to the folder containing the saved designs.
+
+       **instance_id** : :class:`python:int` | :data:`python:None`
+           The instance ID of the global search optimization execution.
+           
+           Default: None, such that the instance ID of the currently connected OpticStudio session is used.
+
+       **filtering_level** : {"off", "low", "medium", "high", "very high"} | :data:`python:None`
+           The filtering level of the designs to be included in the viewer.
+           
+           Default: "medium"
+
+       **min_design** : :class:`python:int`
+           The minimum design number to include in the viewer.
+           
+           Default: 1, such that all designs starting from the first design are included.
+
+       **max_design** : :class:`python:int` | :data:`python:None`
+           The maximum design number to include in the viewer.
+           
+           Default: None, such that all designs up to and including the last design are included.
+
+
+
+   :Returns:
+
+       **viewer** : :class:`.GlobalSearchDesignCandidatesViewer`
+           A viewer for the saved designs.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+

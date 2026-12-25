@@ -1,0 +1,213 @@
+
+
+
+
+
+
+:class:`ZPLMacroParameterSolveSettings`
+=======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.base.ZPLMacroParameterSolveSettings(owner, NewSolveData=None)
+
+   Bases: :py:obj:`BaseParameterSolveSettings`\ [\ :py:obj:`ZPLMacroParameterSolveSettingsData`\ ]
+
+
+   
+   Solve settings for a ZPL macro solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ZPLMacroParameterSolveSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_available_filenames`
+            - Get a generator of available ZPL macro file names for this parameter's owning model.
+          * - :py:attr:`~get_available_filepaths`
+            - Get a generator of available ZPL macro file paths for this parameter's owning model.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~filename`
+            - The name of the ZPL macro file currently set for this parameter solve.
+          * - :py:attr:`~filepath`
+            - The path of the ZPL macro file currently set for this parameter solve.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.base import ZPLMacroParameterSolveSettings
+
+Property detail
+---------------
+
+.. py:property:: filename
+   :type: str
+
+
+   
+   The name of the ZPL macro file currently set for this parameter solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: filepath
+   :type: pathlib.Path
+
+
+   
+   The path of the ZPL macro file currently set for this parameter solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: get_available_filenames() -> Generator[str, None, None]
+
+   
+   Get a generator of available ZPL macro file names for this parameter's owning model.
+
+
+
+
+
+
+   :Yields:
+
+       :class:`python:str`
+           The name of an available ZPL macro file.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: get_available_filepaths() -> Generator[pathlib.Path, None, None]
+
+   
+   Get a generator of available ZPL macro file paths for this parameter's owning model.
+
+
+
+
+
+
+   :Yields:
+
+       :obj:`pathlib.Path`
+           The path to an available ZPL macro file.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

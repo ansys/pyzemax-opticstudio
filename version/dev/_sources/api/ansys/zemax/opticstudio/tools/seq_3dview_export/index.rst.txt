@@ -1,0 +1,97 @@
+
+
+
+
+
+
+The ``seq_3dview_export.py`` module
+===================================
+
+.. py:module:: ansys.zemax.opticstudio.tools.seq_3dview_export
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: seq_3dview_export
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.seq_3dview_export.Seq3DViewExportTool`
+            - A sequential 3D view export tool.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> Seq3DViewExportTool</api/ansys/zemax/opticstudio/tools/seq_3dview_export/Seq3DViewExportTool>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Sequential 3D layout export tool related classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

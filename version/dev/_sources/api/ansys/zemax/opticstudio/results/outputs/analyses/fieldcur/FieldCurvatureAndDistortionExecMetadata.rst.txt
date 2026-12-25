@@ -1,0 +1,231 @@
+
+
+
+
+
+
+:class:`FieldCurvatureAndDistortionExecMetadata`
+================================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.fieldcur.FieldCurvatureAndDistortionExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Execution metadata for field curvature and distortion analyses.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: FieldCurvatureAndDistortionExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~waves`
+            - The wavelengths used in the analysis.
+          * - :py:attr:`~orientation`
+            - The orientation of the field used in the analysis.
+          * - :py:attr:`~distortion_type`
+            - The type of distortion used in the analysis.
+          * - :py:attr:`~used_relative_distortion`
+            - Whether relative distortion was used in the analysis.
+          * - :py:attr:`~curvature_units`
+            - The units used for curvature measurements.
+          * - :py:attr:`~distortion_units`
+            - The units used for distortion measurements.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.fieldcur import FieldCurvatureAndDistortionExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: waves
+   :type:  dict[str, ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData]
+
+   
+   The wavelengths used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: orientation
+   :type:  Literal['-x', '+x', '-y', '+y']
+
+   
+   The orientation of the field used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: distortion_type
+   :type:  Literal['ftan-theta', 'ftheta', 'calibrated-fthan-theta', 'calibrated-ftheta', 'smia-tv']
+
+   
+   The type of distortion used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: used_relative_distortion
+   :type:  bool
+
+   
+   Whether relative distortion was used in the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: curvature_units
+   :type:  pint.facets.plain.PlainUnit
+
+   
+   The units used for curvature measurements.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: distortion_units
+   :type:  pint.facets.plain.PlainUnit
+
+   
+   The units used for distortion measurements.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

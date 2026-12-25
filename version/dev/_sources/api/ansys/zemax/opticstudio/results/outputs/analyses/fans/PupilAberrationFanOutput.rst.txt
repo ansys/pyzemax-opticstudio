@@ -1,0 +1,129 @@
+
+
+
+
+
+
+:class:`PupilAberrationFanOutput`
+=================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.fans.PupilAberrationFanOutput(TheResults, metadata: PupilAberrFanExecMetadata, *args, **kwargs)
+
+   Bases: :py:obj:`BaseFanOutput`\ [\ :py:obj:`PupilAberrFanExecMetadata`\ ]
+
+
+   
+   Analysis results class for Pupil Aberration Fan analysis executions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: PupilAberrationFanOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief description of the output.
+          * - :py:attr:`~ylabel`
+            - Label for the y-axis.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.fans import PupilAberrationFanOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief description of the output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: ylabel
+   :type: str
+
+
+   
+   Label for the y-axis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

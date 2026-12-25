@@ -1,0 +1,162 @@
+
+
+
+
+
+
+The ``sysdata`` package
+===========================
+
+.. py:module:: ansys.zemax.opticstudio.sysdata
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: sysdata
+.. tab-set::
+
+
+    .. tab-item:: Submodules
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.aperture`
+            - System explorer aperture data classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.base`
+            - Common system explorer data wrappers.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.environment`
+            - System explorer environment data wrapper.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.field`
+            - System field data classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.files`
+            - System explorer notes data wrapper.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.materials`
+            - Material catalog system data classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.namedfilters`
+            - System explorer NSC named filters wrapper.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.notes`
+            - System explorer notes data wrapper.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.nscsd`
+            - System explorer data wrappers for non-sequential mode.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.nscsettings`
+            - System explorer non-sequential mode settings wrapper.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.polarization`
+            - System explorer polarization data wrappers.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.rayaiming`
+            - System ray aiming data and settings.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.seqsd`
+            - System explorer data wrappers for sequential mode.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.units`
+            - System explorer units data classes.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.sysdata.wavelength`
+            - System wavelength data classes.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-fa-file"></span> aperture</api/ansys/zemax/opticstudio/sysdata/aperture/index>
+    <span class="nf nf-fa-file"></span> base</api/ansys/zemax/opticstudio/sysdata/base/index>
+    <span class="nf nf-fa-file"></span> environment</api/ansys/zemax/opticstudio/sysdata/environment/index>
+    <span class="nf nf-fa-file"></span> field</api/ansys/zemax/opticstudio/sysdata/field/index>
+    <span class="nf nf-fa-file"></span> files</api/ansys/zemax/opticstudio/sysdata/files/index>
+    <span class="nf nf-fa-file"></span> materials</api/ansys/zemax/opticstudio/sysdata/materials/index>
+    <span class="nf nf-fa-file"></span> namedfilters</api/ansys/zemax/opticstudio/sysdata/namedfilters/index>
+    <span class="nf nf-fa-file"></span> notes</api/ansys/zemax/opticstudio/sysdata/notes/index>
+    <span class="nf nf-fa-file"></span> nscsd</api/ansys/zemax/opticstudio/sysdata/nscsd/index>
+    <span class="nf nf-fa-file"></span> nscsettings</api/ansys/zemax/opticstudio/sysdata/nscsettings/index>
+    <span class="nf nf-fa-file"></span> polarization</api/ansys/zemax/opticstudio/sysdata/polarization/index>
+    <span class="nf nf-fa-file"></span> rayaiming</api/ansys/zemax/opticstudio/sysdata/rayaiming/index>
+    <span class="nf nf-fa-file"></span> seqsd</api/ansys/zemax/opticstudio/sysdata/seqsd/index>
+    <span class="nf nf-fa-file"></span> units</api/ansys/zemax/opticstudio/sysdata/units/index>
+    <span class="nf nf-fa-file"></span> wavelength</api/ansys/zemax/opticstudio/sysdata/wavelength/index>
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+
+System explorer data wrapper classes and related tools.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+

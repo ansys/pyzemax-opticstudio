@@ -1,0 +1,245 @@
+
+
+
+
+
+
+:class:`File`
+=============
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.file_manager.File
+
+   
+   A file in the context of the File Manager tool.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: File
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~asdict`
+            - Return a JSON-serializable dict representation of this file.
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~name`
+            - Name of the file.
+          * - :py:attr:`~known_folder`
+            - Known folder where the file is located.
+          * - :py:attr:`~relative_path`
+            - Relative path of the file within the known folder.
+          * - :py:attr:`~source`
+            - Source of the file.
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__post_init__`
+            - Convert string inputs to enums.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.file_manager import File
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: name
+   :type:  str
+
+   
+   Name of the file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: known_folder
+   :type:  ansys.zemax.opticstudio.enums.file_manager.KnownFolder
+
+   
+   Known folder where the file is located.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: relative_path
+   :type:  str
+
+   
+   Relative path of the file within the known folder.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: source
+   :type:  ansys.zemax.opticstudio.enums.file_manager.FileSource
+
+   
+   Source of the file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Method detail
+-------------
+
+.. py:method:: __post_init__()
+
+   
+   Convert string inputs to enums.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: asdict() -> dict
+
+   
+   Return a JSON-serializable dict representation of this file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

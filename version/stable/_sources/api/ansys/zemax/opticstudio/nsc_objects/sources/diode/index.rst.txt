@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``diode.py`` module
+=======================
+
+.. py:module:: ansys.zemax.opticstudio.nsc_objects.sources.diode
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: diode
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.diode.SourceDiodeObjectData`
+            - Data associated with a non-sequential source diode object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.sources.diode.SourceDiodeObject`
+            - A source diode non-sequential object type.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> SourceDiodeObjectData</api/ansys/zemax/opticstudio/nsc_objects/sources/diode/SourceDiodeObjectData>
+    <span class="nf nf-cod-symbol_class"></span> SourceDiodeObject</api/ansys/zemax/opticstudio/nsc_objects/sources/diode/SourceDiodeObject>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Diode source type and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

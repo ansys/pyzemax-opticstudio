@@ -1,0 +1,101 @@
+
+
+
+
+
+
+:class:`classproperty`
+======================
+
+
+.. py:class:: ansys.zemax.opticstudio.utilities.misc.classproperty
+
+   Bases: :py:obj:`property`
+
+
+   
+   Decorator for defining class-level properties.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: classproperty
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__get__`
+            - Return instance attribute.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.utilities.misc import classproperty
+
+
+
+Method detail
+-------------
+
+.. py:method:: __get__(_, owner_cls=None)
+
+   
+   Return instance attribute.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

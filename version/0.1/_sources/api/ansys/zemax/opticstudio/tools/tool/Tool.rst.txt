@@ -1,0 +1,232 @@
+
+
+
+
+
+
+:class:`Tool`
+=============
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.tool.Tool(tool_type: ansys.zemax.opticstudio.enums.tools.ToolType, opsys=None, defer_sview_init=False)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.task.Task`
+
+
+   
+   A representation of a tool from the ZOS-API.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: Tool
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~close`
+            - Close the tool instance.
+          * - :py:attr:`~run`
+            - Execute the tool, and wait for completion, using settings specified via keyword arguments.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~default_name`
+            - Default name of the tool.
+          * - :py:attr:`~tool_type`
+            - The tool type.
+          * - :py:attr:`~TheTool`
+            - The underlying ZOS-API tool object.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.tool import Tool
+
+Property detail
+---------------
+
+.. py:property:: default_name
+   :type: str
+
+
+   
+   Default name of the tool.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: tool_type
+   :type: ansys.zemax.opticstudio.enums.tools.ToolType
+
+
+   
+   The tool type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheTool
+
+   
+   The underlying ZOS-API tool object.
+
+   Type: Derivative of base ``ZOSAPI.Tools.ISystemTool``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: close()
+
+   
+   Close the tool instance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, **kwargs)
+
+   
+   Execute the tool, and wait for completion, using settings specified via keyword arguments.
+
+   Any settings specified here are reset to their values prior to this method call on
+   completion. To keep setting values, use the :meth:`.Tool.settings` method, or the
+   corresponding properties of the tool class you instantiated.
+
+   :Parameters:
+
+       **name** : :class:`python:str` | :data:`python:None`
+           Optional name to assign to the output object returned by this method.
+           
+           Default: None
+
+       **kwargs** : :obj:`Keyword` :obj:`Arguments`
+           The settings to use for this tool execution, specified as keyword arguments.
+
+
+
+   :Returns:
+
+       **output** : :class:`.ToolOutput`
+           An output for the tool execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

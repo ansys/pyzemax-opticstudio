@@ -1,0 +1,179 @@
+
+
+
+
+
+
+:class:`SeidelCoefficientsExecMetadata`
+=======================================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.analyses.seidel.SeidelCoefficientsExecMetadata
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.base.BaseExecMetadata`
+
+
+   
+   Execution metadata for a Seidel coefficients analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: SeidelCoefficientsExecMetadata
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~wavelength`
+            - The wavelength used for the analysis.
+          * - :py:attr:`~stop_surf_number`
+            - The surface number of the STOP surface.
+          * - :py:attr:`~imag_surf_number`
+            - The surface number of the IMAGE surface.
+          * - :py:attr:`~lens_units`
+            - The lens units of the underlying system that the analysis was executed on.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.analyses.seidel import SeidelCoefficientsExecMetadata
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: wavelength
+   :type:  ansys.zemax.opticstudio.sysdata.wavelength.WavelengthData
+
+   
+   The wavelength used for the analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: stop_surf_number
+   :type:  int
+
+   
+   The surface number of the STOP surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: imag_surf_number
+   :type:  int
+
+   
+   The surface number of the IMAGE surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: lens_units
+   :type:  pint.facets.plain.PlainUnit
+
+   
+   The lens units of the underlying system that the analysis was executed on.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

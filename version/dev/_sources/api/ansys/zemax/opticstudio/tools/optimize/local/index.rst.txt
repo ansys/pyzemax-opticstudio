@@ -1,0 +1,97 @@
+
+
+
+
+
+
+The ``local.py`` module
+=======================
+
+.. py:module:: ansys.zemax.opticstudio.tools.optimize.local
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: local
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.tools.optimize.local.LocalOptimizationTool`
+            - A representation of the local optimization tool from the ZOS-API.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> LocalOptimizationTool</api/ansys/zemax/opticstudio/tools/optimize/local/LocalOptimizationTool>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Local optimization tool related classes.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

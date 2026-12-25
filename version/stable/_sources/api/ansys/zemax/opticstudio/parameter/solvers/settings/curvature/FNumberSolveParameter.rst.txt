@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`FNumberSolveParameter`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.curvature.FNumberSolveParameter(*args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base._SolverParameterMixin`, :py:obj:`ansys.zemax.opticstudio.parameter.base.DimensionlessFloatParameter`
+
+
+   
+   A parameter representing the target value for an F-number solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.curvature import FNumberSolveParameter
+
+
+
+
+

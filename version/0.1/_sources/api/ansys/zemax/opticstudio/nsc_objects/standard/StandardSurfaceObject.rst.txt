@@ -1,0 +1,353 @@
+
+
+
+
+
+
+:class:`StandardSurfaceObject`
+==============================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.standard.StandardSurfaceObject(Row, owner: ansys.zemax.opticstudio.model_dep_base.T_Owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.nsc_objects.nscobj.NscObject`\ [\ :py:obj:`StandardSurfaceObjectData`\ ]
+
+
+   
+   A standard surface non-sequential object type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: StandardSurfaceObject
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~flatten`
+            - Flatten the surface, setting the :attr:`.StandardSurfaceObject.radius` to infinite.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~face`
+            - The face of the standard surface.
+          * - :py:attr:`~conic`
+            - Conic constant parameter.
+          * - :py:attr:`~curv`
+            - Curvature (reciprocal of radius of curvature) of the standard surface.
+          * - :py:attr:`~has_hole`
+            - Whether the surface has a hole (i.e., min aperture > 0).
+          * - :py:attr:`~is_flat`
+            - Whether the surface is flat (i.e., has infinite-valued radius).
+          * - :py:attr:`~min_aper`
+            - Minimum aperture of the surface.
+          * - :py:attr:`~max_aper`
+            - Maximum aperture of the surface.
+          * - :py:attr:`~radius`
+            - Radius of curvature of the surface.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.standard import StandardSurfaceObject
+
+Property detail
+---------------
+
+.. py:property:: face
+   :type: ansys.zemax.opticstudio.nsc_objects.faces.NscObjectFace
+
+
+   
+   The face of the standard surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: conic
+   :type: ansys.zemax.opticstudio.parameter.radius.ConicParameter
+
+
+   
+   Conic constant parameter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: curv
+   :type: ansys.zemax.opticstudio.parameter.radius.NscCurvatureAuxParameter
+
+
+   
+   Curvature (reciprocal of radius of curvature) of the standard surface.
+
+   .. note::
+
+       This is an "auxiliary" parameter, as there is no underlying cell in the
+       NCE corresponding to curvature. Instead, :attr:`.Parameter.TheCell` property
+       of this parameter is the same as for the :attr:`.StandardSurfaceObject.radius`
+       (i.e., the radius cell). The :attr:`.NscCurvatureAuxParameter.value` property
+       applies the reciprocal to the value of the underlying cell to get / set the radius
+       from the curvature.
+
+       In short, this parameter exists as a convenient way for you to work with
+       curvatures instead of radius of curvatures if you so desire.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: has_hole
+   :type: bool
+
+
+   
+   Whether the surface has a hole (i.e., min aperture > 0).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_flat
+   :type: bool
+
+
+   
+   Whether the surface is flat (i.e., has infinite-valued radius).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: min_aper
+   :type: ansys.zemax.opticstudio.parameter.sdia.MinApertureParameter
+
+
+   
+   Minimum aperture of the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: max_aper
+   :type: ansys.zemax.opticstudio.parameter.sdia.MaxApertureParameter
+
+
+   
+   Maximum aperture of the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: radius
+   :type: ansys.zemax.opticstudio.parameter.radius.NscRadiusOfCurvParameter
+
+
+   
+   Radius of curvature of the surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: flatten()
+
+   
+   Flatten the surface, setting the :attr:`.StandardSurfaceObject.radius` to infinite.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,375 @@
+
+
+
+
+
+
+:class:`BaseParameterSolveSettings`
+===================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettings(owner, NewSolveData=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.model_dep_base.OpticalModelDependentBase`\ [\ :py:obj:`T_SolveSettingsData`\ , :py:obj:`ansys.zemax.opticstudio.parameter.base.Parameter`\ ]
+
+
+   
+   Base parameter solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+.. py:currentmodule:: BaseParameterSolveSettings
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~infer_as`
+            - Infer these settings as a more specific solve settings class for the given solve type string.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~has_settings`
+            - Whether the solve settings class has any specific settings.
+          * - :py:attr:`~solve_type`
+            - Solve type associated with these solve settings.
+          * - :py:attr:`~is_fixed`
+            - Whether these solve settings represent a fixed solve.
+          * - :py:attr:`~is_variable`
+            - Whether these solve settings represent a variable solve.
+          * - :py:attr:`~is_new`
+            - Whether these solve settings are for a new solve, or represent the current solve settings.
+          * - :py:attr:`~is_valid`
+            - Whether these solve settings are valid.
+          * - :py:attr:`~TheSolveData`
+            - The underlying ZOS-API solve settings data object.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+   .. tab-item:: Special methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~__bool__`
+            - Whether these solve settings represent an actual solve setting, or the absence of one.
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.base import BaseParameterSolveSettings
+
+Property detail
+---------------
+
+.. py:property:: has_settings
+   :type: bool
+
+
+   
+   Whether the solve settings class has any specific settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: solve_type
+   :type: ansys.zemax.opticstudio.enums.parameters.ParameterSolveType
+
+
+   
+   Solve type associated with these solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_fixed
+   :type: bool
+
+
+   
+   Whether these solve settings represent a fixed solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_variable
+   :type: bool
+
+
+   
+   Whether these solve settings represent a variable solve.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_new
+   :type: bool
+
+
+   
+   Whether these solve settings are for a new solve, or represent the current solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_valid
+   :type: bool
+
+
+   
+   Whether these solve settings are valid.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheSolveData
+
+   
+   The underlying ZOS-API solve settings data object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: __bool__() -> bool
+
+   
+   Whether these solve settings represent an actual solve setting, or the absence of one.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Fixed, 'Fixed']) -> FixedParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Variable, 'Variable']) -> VariableParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.SurfacePickup, 'SurfacePickup']) -> SurfacePickupParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.ObjectPickup, 'ObjectPickup']) -> NscObjectPickupParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.ZPLMacro, 'ZPLMacro']) -> ZPLMacroParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.MarginalRayAngle, 'MarginalRayAngle']) -> ansys.zemax.opticstudio.parameter.solvers.settings.curvature.MarginalRayAngleParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.ChiefRayAngle, 'ChiefRayAngle']) -> ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ChiefRayAngleParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.MarginalRayNormal, 'MarginalRayNormal']) -> ansys.zemax.opticstudio.parameter.solvers.settings.curvature.MarginalRayNormalParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.ChiefRayNormal, 'ChiefRayNormal']) -> ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ChiefRayNormalParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Aplanatic, 'Aplanatic']) -> ansys.zemax.opticstudio.parameter.solvers.settings.curvature.AplanaticParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.ElementPower, 'ElementPower']) -> ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ElementPowerParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.ConcentricRadius, 'ConcentricRadius']) -> ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ConcentricRadiusParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.ConcentricSurface, 'ConcentricSurface']) -> ansys.zemax.opticstudio.parameter.solvers.settings.curvature.ConcentricSurfaceParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.FNumber, 'F/#', 'f/#', 'FNumber']) -> ansys.zemax.opticstudio.parameter.solvers.settings.curvature.FNumberParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.MarginalRayHeight, 'MarginalRayHeight']) -> ansys.zemax.opticstudio.parameter.solvers.settings.thickness.MarginalRayHeightParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.ChiefRayHeight, 'ChiefRayHeight']) -> ansys.zemax.opticstudio.parameter.solvers.settings.thickness.ChiefRayHeightParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.EdgeThickness, 'EdgeThickness']) -> ansys.zemax.opticstudio.parameter.solvers.settings.thickness.EdgeThicknessParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.CenterOfCurvature, 'CenterOfCurvature']) -> ansys.zemax.opticstudio.parameter.solvers.settings.thickness.CenterOfCurvatureParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.PupilPosition, 'PupilPosition']) -> ansys.zemax.opticstudio.parameter.solvers.settings.thickness.PupilPositionParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Position, 'Position']) -> ansys.zemax.opticstudio.parameter.solvers.settings.thickness.PositionParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.OpticalPathDifference, 'OPD', 'OpticalPathDifference']) -> ansys.zemax.opticstudio.parameter.solvers.settings.thickness.OPDParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Compensator, 'Compensator']) -> ansys.zemax.opticstudio.parameter.solvers.settings.thickness.CompensatorParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Automatic, 'Automatic']) -> ansys.zemax.opticstudio.parameter.solvers.settings.sdia.AutomaticSDIASolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.Maximum, 'Maximum']) -> ansys.zemax.opticstudio.parameter.solvers.settings.sdia.MaximumSDIASolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.MaterialModel, 'MaterialModel']) -> ansys.zemax.opticstudio.parameter.solvers.settings.material.MaterialModelParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.MaterialOffset, 'MaterialOffset']) -> ansys.zemax.opticstudio.parameter.solvers.settings.material.MaterialOffsetParameterSolveSettings
+               infer_as(stype: Literal[ansys.zemax.opticstudio.enums.parameters.ParameterSolveType.MaterialSubstitute, 'MaterialSubstitute']) -> ansys.zemax.opticstudio.parameter.solvers.settings.material.MaterialSubstituteParameterSolveSettings
+
+   
+   Infer these settings as a more specific solve settings class for the given solve type string.
+
+   This does not change the underlying solver type or class of this settings object, it only returns
+   the solver settings object itself with no modifications or any other operations. It primarily exists
+   as a convenience method for type hinting purposes.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

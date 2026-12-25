@@ -1,0 +1,104 @@
+
+
+
+
+
+
+The ``grating.py`` module
+=========================
+
+.. py:module:: ansys.zemax.opticstudio.surfaces.grating
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: grating
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.grating.DiffractionGratingData`
+            - Data associated with a diffraction grating surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.grating.DiffractionGratingSurface`
+            - A diffraction grating surface.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> DiffractionGratingData</api/ansys/zemax/opticstudio/surfaces/grating/DiffractionGratingData>
+    <span class="nf nf-cod-symbol_class"></span> DiffractionGratingSurface</api/ansys/zemax/opticstudio/surfaces/grating/DiffractionGratingSurface>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Grating surface types and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

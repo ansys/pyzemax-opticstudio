@@ -1,0 +1,129 @@
+
+
+
+
+
+
+:class:`ToolOutput`
+===================
+
+
+.. py:class:: ansys.zemax.opticstudio.results.outputs.tools.generic.ToolOutput(tool_type: ansys.zemax.opticstudio.enums.tools.ToolType, *args, **kwargs)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.results.outputs.Output`\ [\ :py:obj:`ansys.zemax.opticstudio.results.outputs.base.T_ExecMetaData`\ ]
+
+
+   
+   Base class for storing tool results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ToolOutput
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~description`
+            - A brief, one-liner description of what the output represents.
+          * - :py:attr:`~tool_type`
+            - The tool type which produced this output.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.results.outputs.tools.generic import ToolOutput
+
+Property detail
+---------------
+
+.. py:property:: description
+   :type: str
+
+
+   
+   A brief, one-liner description of what the output represents.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: tool_type
+   :type: ansys.zemax.opticstudio.enums.tools.ToolType
+
+
+   
+   The tool type which produced this output.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+
+

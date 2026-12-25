@@ -1,0 +1,318 @@
+
+
+
+
+
+
+:class:`CreateZPRJTool`
+=======================
+
+
+.. py:class:: ansys.zemax.opticstudio.tools.zprj.CreateZPRJTool(opsys=None)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.tools.tool.Tool`
+
+
+   
+   Tool to create a Zemax Project Archive from an OpticStudio system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: CreateZPRJTool
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~run`
+            - Execute the Zemax Archive Project tool with the specified settings.
+          * - :py:attr:`~settings`
+            - Specify / retrieve values for the Zemax Project Archive Creator settings.
+          * - :py:attr:`~temp_settings`
+            - Use temporary settings in a context-managed scope.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~zprj_file`
+            - The Zemax Project Archive file to create.
+          * - :py:attr:`~use_data_compression`
+            - Whether to use data compression in the Zemax Project Archive file.
+          * - :py:attr:`~overwrite`
+            - Whether to overwrite an existing Zemax Project Archive file.
+
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.tools.zprj import CreateZPRJTool
+
+Property detail
+---------------
+
+.. py:property:: zprj_file
+   :type: pathlib.Path
+
+
+   
+   The Zemax Project Archive file to create.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: use_data_compression
+   :type: bool
+
+
+   
+   Whether to use data compression in the Zemax Project Archive file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: overwrite
+   :type: bool
+
+
+   
+   Whether to overwrite an existing Zemax Project Archive file.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: run(name: str | None = None, *, show_progress: bool = False, zprj_file: str | pathlib.Path | None = None, use_data_compression: bool | None = None, overwrite: bool | None = None, **_) -> ansys.zemax.opticstudio.results.outputs.tools.zprj.CreateProjectArchiveOutput
+
+   
+   Execute the Zemax Archive Project tool with the specified settings.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name to assign to the resulting output object.
+           
+           Default: None
+
+       **show_progress** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to display a progress bar of the tool progress.
+           
+           Default: False
+
+       **zprj_file** : :class:`python:str` | :obj:`pathlib.Path`
+           Path to the Zemax Archive file to create.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **use_data_compression** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use data compression in the Zemax Archive file.
+           
+           Default: None, such that the current value of this setting is used.
+
+       **overwrite** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to overwrite the existing Zemax Archive file.
+           
+           Default: None, such that the current value of this setting is used.
+
+
+
+   :Returns:
+
+       :class:`.CreateProjectArchiveOutput`
+           The output associated with the Create Zemax Project Archive execution.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: settings(lock: bool | str | Iterable[str] = False, zprj_file: str | pathlib.Path | None = None, use_data_compression: bool | None = None, overwrite: bool | None = None, **_) -> ansys.zemax.opticstudio.task.SettingsView
+
+   
+   Specify / retrieve values for the Zemax Project Archive Creator settings.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.settings`.
+
+       **zprj_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The Zemax Project Archive file path.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_data_compression** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use data compression in the Zemax Project Archive file.
+           
+           Default: None, meaning this setting is not updated.
+
+       **overwrite** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to overwrite the existing Zemax Project Archive file.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+   :Returns:
+
+       **settings** : :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: temp_settings(lock: bool | str | Iterable[str] = False, zprj_file: str | pathlib.Path | None = None, use_data_compression: bool | None = None, overwrite: bool | None = None, **_) -> Generator[ansys.zemax.opticstudio.task.SettingsView, None, None]
+
+   
+   Use temporary settings in a context-managed scope.
+
+
+   :Parameters:
+
+       **lock** : :ref:`bool <python:bltin-boolean-values>` | :class:`python:str` | :obj:`Iterable`\[:class:`python:str`]
+           See :meth:`.Task.temp_settings`.
+
+       **zprj_file** : :class:`python:str` | :obj:`pathlib.Path`
+           The Zemax Project Archive file path.
+           
+           Default: None, meaning this setting is not updated.
+
+       **use_data_compression** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to use data compression in the Zemax Project Archive file.
+           
+           Default: None, meaning this setting is not updated.
+
+       **overwrite** : :ref:`bool <python:bltin-boolean-values>`
+           Whether to overwrite the existing Zemax Project Archive file.
+           
+           Default: None, meaning this setting is not updated.
+
+
+
+
+   :Yields:
+
+       :class:`.SettingsView`
+           A view object of the underlying settings.
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

@@ -1,0 +1,87 @@
+
+
+
+
+
+
+The ``nullobj.py`` module
+=========================
+
+.. py:module:: ansys.zemax.opticstudio.nsc_objects.nullobj
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: nullobj
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.nullobj.NullObjectData`
+            - Data associated with a null non-sequential object.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.nsc_objects.nullobj.NullObject`
+            - A null non-sequential object type.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> NullObjectData</api/ansys/zemax/opticstudio/nsc_objects/nullobj/NullObjectData>
+    <span class="nf nf-cod-symbol_class"></span> NullObject</api/ansys/zemax/opticstudio/nsc_objects/nullobj/NullObject>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Null non-sequential object type.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+

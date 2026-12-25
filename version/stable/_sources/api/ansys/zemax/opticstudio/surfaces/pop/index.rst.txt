@@ -1,0 +1,97 @@
+
+
+
+
+
+
+The ``pop.py`` module
+=====================
+
+.. py:module:: ansys.zemax.opticstudio.surfaces.pop
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: pop
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.pop.PhysicalOpticsSurfaceSettings`
+            - Physical optics settings associated with a sequential surface.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> PhysicalOpticsSurfaceSettings</api/ansys/zemax/opticstudio/surfaces/pop/PhysicalOpticsSurfaceSettings>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Surface settings for physical optics propagation.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

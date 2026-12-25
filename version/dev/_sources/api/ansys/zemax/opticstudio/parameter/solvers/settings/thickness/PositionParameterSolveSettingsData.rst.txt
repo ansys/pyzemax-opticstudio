@@ -1,0 +1,127 @@
+
+
+
+
+
+
+:class:`PositionParameterSolveSettingsData`
+===========================================
+
+
+.. py:class:: ansys.zemax.opticstudio.parameter.solvers.settings.thickness.PositionParameterSolveSettingsData(from_surf: ansys.zemax.opticstudio.surfaces.surface.Surface, distance: ansys.zemax.opticstudio.utilities._type_aliases.ConvertableToRealScalarQuantityTy = 0.0)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.parameter.solvers.settings.base.BaseParameterSolveSettingsData`
+
+
+   
+   Frozen data class for position solve settings.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: PositionParameterSolveSettingsData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~from_surf`
+            - The reference surface from which the position is measured.
+          * - :py:attr:`~distance`
+            - The distance from the reference surface.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.parameter.solvers.settings.thickness import PositionParameterSolveSettingsData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: from_surf
+   :type:  ansys.zemax.opticstudio.surfaces.surface.Surface
+
+   
+   The reference surface from which the position is measured.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: distance
+   :type:  ansys.zemax.opticstudio.utilities._type_aliases.RealQuantityTy
+
+   
+   The distance from the reference surface.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

@@ -1,0 +1,104 @@
+
+
+
+
+
+
+The ``blackbox.py`` module
+==========================
+
+.. py:module:: ansys.zemax.opticstudio.surfaces.blackbox
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: blackbox
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.blackbox.BlackBoxSurfaceData`
+            - Data associated with a black box lens surface.
+
+
+          * - :py:obj:`~ansys.zemax.opticstudio.surfaces.blackbox.BlackBoxSurface`
+            - A black box lens surface.
+
+
+
+
+
+
+    .. tab-item:: Attributes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~logger`
+            - 
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BlackBoxSurfaceData</api/ansys/zemax/opticstudio/surfaces/blackbox/BlackBoxSurfaceData>
+    <span class="nf nf-cod-symbol_class"></span> BlackBoxSurface</api/ansys/zemax/opticstudio/surfaces/blackbox/BlackBoxSurface>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Black box lens surface types and associated logic.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:data:: logger
+
+
+

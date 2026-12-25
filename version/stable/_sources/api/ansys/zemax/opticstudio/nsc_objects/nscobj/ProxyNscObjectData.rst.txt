@@ -1,0 +1,127 @@
+
+
+
+
+
+
+:class:`ProxyNscObjectData`
+===========================
+
+
+.. py:class:: ansys.zemax.opticstudio.nsc_objects.nscobj.ProxyNscObjectData(data_type: ansys.zemax.opticstudio.enums.NscObjectType, proxy_data: dict[str, Any], **kwargs)
+
+   Bases: :py:obj:`NscObjectData`
+
+
+   
+   Data associated with a not-yet-implemented NSC object class.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: ProxyNscObjectData
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_type`
+            - The type of the NSC object.
+          * - :py:attr:`~proxy_data`
+            - Dictionary of data specific to this NSC object type.
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.nsc_objects.nscobj import ProxyNscObjectData
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_type
+   :type:  ansys.zemax.opticstudio.enums.NscObjectType
+
+   
+   The type of the NSC object.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:attribute:: proxy_data
+   :type:  dict[str, Any]
+
+   
+   Dictionary of data specific to this NSC object type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+
+

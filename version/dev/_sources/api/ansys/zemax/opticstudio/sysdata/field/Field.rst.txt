@@ -1,0 +1,474 @@
+
+
+
+
+
+
+:class:`Field`
+==============
+
+
+.. py:class:: ansys.zemax.opticstudio.sysdata.field.Field(Row, owner: ansys.zemax.opticstudio.model_dep_base.T_Owner)
+
+   Bases: :py:obj:`ansys.zemax.opticstudio.editor_row_base.EditorRowBase`\ [\ :py:obj:`FieldData`\ , :py:obj:`SystemFields`\ ]
+
+
+   
+   A wrapped system explorer field instance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: Field
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~enable`
+            - Enable this field.
+          * - :py:attr:`~ignore`
+            - Ignore this field.
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~comment`
+            - Comment label given to the field.
+          * - :py:attr:`~is_active`
+            - Whether the field is currently enabled.
+          * - :py:attr:`~vdx`
+            - Value of vignetting factor VDX.
+          * - :py:attr:`~vdy`
+            - Value of vignetting factor VDY.
+          * - :py:attr:`~vcx`
+            - Value of vignetting factor VCX.
+          * - :py:attr:`~vcy`
+            - Value of vignetting factor VCY.
+          * - :py:attr:`~van`
+            - Value of vignetting factor VAN.
+          * - :py:attr:`~tan`
+            - Value of vignetting factor TAN.
+          * - :py:attr:`~weight`
+            - Weight value associated with the field.
+          * - :py:attr:`~x`
+            - The x-value of the field.
+          * - :py:attr:`~y`
+            - The y-value of the field.
+          * - :py:attr:`~TheField`
+            - The underlying field object.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~data_class_type`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.zemax.opticstudio.sysdata.field import Field
+
+Property detail
+---------------
+
+.. py:property:: comment
+   :type: str
+
+
+   
+   Comment label given to the field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: is_active
+   :type: bool
+
+
+   
+   Whether the field is currently enabled.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: vdx
+   :type: ansys.zemax.opticstudio.parameter.fields.SystemFieldVDXParameter
+
+
+   
+   Value of vignetting factor VDX.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: vdy
+   :type: ansys.zemax.opticstudio.parameter.fields.SystemFieldVDYParameter
+
+
+   
+   Value of vignetting factor VDY.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: vcx
+   :type: ansys.zemax.opticstudio.parameter.fields.SystemFieldVCXParameter
+
+
+   
+   Value of vignetting factor VCX.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: vcy
+   :type: ansys.zemax.opticstudio.parameter.fields.SystemFieldVCYParameter
+
+
+   
+   Value of vignetting factor VCY.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: van
+   :type: ansys.zemax.opticstudio.parameter.fields.SystemFieldVANParameter
+
+
+   
+   Value of vignetting factor VAN.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: tan
+   :type: ansys.zemax.opticstudio.parameter.fields.SystemFieldTANParameter
+
+
+   
+   Value of vignetting factor TAN.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: weight
+   :type: ansys.zemax.opticstudio.parameter.fields.SystemFieldWeightParameter
+
+
+   
+   Weight value associated with the field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: x
+   :type: ansys.zemax.opticstudio.parameter.fields.SystemFieldXParameter
+
+
+   
+   The x-value of the field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: y
+   :type: ansys.zemax.opticstudio.parameter.fields.SystemFieldYParameter
+
+
+   
+   The y-value of the field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:property:: TheField
+
+   
+   The underlying field object.
+
+   Type: ``ZOSAPI.SystemData.IField``
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: data_class_type
+
+
+
+Method detail
+-------------
+
+.. py:method:: enable()
+
+   
+   Enable this field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:method:: ignore()
+
+   
+   Ignore this field.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+

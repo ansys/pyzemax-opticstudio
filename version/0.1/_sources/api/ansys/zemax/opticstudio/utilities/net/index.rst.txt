@@ -1,0 +1,364 @@
+
+
+
+
+
+
+The ``net.py`` module
+=====================
+
+.. py:module:: ansys.zemax.opticstudio.utilities.net
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+.. py:currentmodule:: net
+.. tab-set::
+
+
+
+
+
+
+
+    .. tab-item:: Functions
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~get_zosapi_module`
+            - Retrieve the ZOS-API module, or a qualified sub-module of this.
+
+
+          * - :py:obj:`~get_zosapi_symbol`
+            - Retrieve a nested symbol within the root ZOS-API module.
+
+
+          * - :py:obj:`~getsettingsinterface`
+            - Retrieve the ZOS-API interface class type corresponding to the specified analysis.
+
+
+          * - :py:obj:`~getsettingstypecodeprefix`
+            - Get the type code prefix for setting names for the specified analysis type.
+
+
+          * - :py:obj:`~getsettingnames`
+            - Get the ZOS-API names of the settings associated with the given ZOS-API settings object.
+
+
+          * - :py:obj:`~raise_if_disconnected`
+            - Raise error when accessing ZOS-API type or object if connection is not open.
+
+
+          * - :py:obj:`~raise_if_owner_destroyed`
+            - Raise error when accessing an "owner" type property when owner deleted.
+
+
+          * - :py:obj:`~suppress_remoting_exception`
+            - Suppress `System.Runtime.Remoting.RemotingException` exceptions via decorator.
+
+
+          * - :py:obj:`~make_dotnet_list`
+            - Construct a ``System.Collections.Generic.List`` from the given arguments.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+Helper functions for dealing with conversions to / from Dot Net API types and objects.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:function:: get_zosapi_module(sub_pkg: str | None = None) -> types.ModuleType
+
+   
+   Retrieve the ZOS-API module, or a qualified sub-module of this.
+
+
+   :Parameters:
+
+       **sub_pkg** : :class:`python:str` | :data:`python:None`
+           Sub-module of ZOS-API namespace, qualified with dots between
+           each child name.
+           
+           Default: None, such that the root ZOS-API module is returned.
+
+
+
+   :Returns:
+
+       **module** : :obj:`ModuleType`
+           The ZOS-API module, or the requested sub-module if ``sub_pkg`` given.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: get_zosapi_symbol(name: str) -> Any
+
+   
+   Retrieve a nested symbol within the root ZOS-API module.
+
+
+   :Parameters:
+
+       **name** : :class:`python:str`
+           Name of the symbol to retrieve, excluding the leading ``"ZOSAPI."``
+
+
+
+   :Returns:
+
+       **symbol** : :obj:`Any`
+           The ZOS-API symbol corresponding to the given name.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: getsettingsinterface(analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType) -> Any
+
+   
+   Retrieve the ZOS-API interface class type corresponding to the specified analysis.
+
+
+   :Parameters:
+
+       **analysis_type** : :class:`.AnalysisType`
+           The type of analysis to retrieve the settings interface for.
+
+
+
+   :Returns:
+
+       **IAS_Object** : :obj:`Any`
+           The ZOS-API settings interface type for the analysis.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: getsettingstypecodeprefix(analysis_type: ansys.zemax.opticstudio.enums.analyses.AnalysisType) -> str
+
+   
+   Get the type code prefix for setting names for the specified analysis type.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: getsettingnames(TheSettings, unreadable=None) -> tuple[str, ...]
+
+   
+   Get the ZOS-API names of the settings associated with the given ZOS-API settings object.
+
+
+   :Parameters:
+
+       **TheSettings** : :obj:`Any`
+           The .NET API settings, or settings-like, object.
+
+
+
+   :Returns:
+
+       **names** : :class:`python:tuple`\[:class:`python:str`]
+           The names of all the settings associated with the settings object.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: raise_if_disconnected(prop)
+
+   
+   Raise error when accessing ZOS-API type or object if connection is not open.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: raise_if_owner_destroyed(owner_type_name: str, self_type_name: str)
+
+   
+   Raise error when accessing an "owner" type property when owner deleted.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: suppress_remoting_exception(func)
+
+   
+   Suppress `System.Runtime.Remoting.RemotingException` exceptions via decorator.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: make_dotnet_list(*args, dtype: type | None = None)
+
+   
+   Construct a ``System.Collections.Generic.List`` from the given arguments.
+
+
+   :Parameters:
+
+       **args** : :class:`python:tuple`
+           A sequence of arguments to construct the List from. All arguments must
+           be convertible to ``dtype`` (see below) for this function to work.
+
+       **dtype** : :obj:`type`
+           The inner type of the elements in the created container. All items in
+           ``args`` is converted to this type before being added to the container.
+           
+           Default: None, such that the type of the first item in ``args`` is used.
+
+
+
+   :Returns:
+
+       **net_list** : :obj:`System.Collections.Generic.List`
+           A .NET List object containing the data from ``args``.
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
